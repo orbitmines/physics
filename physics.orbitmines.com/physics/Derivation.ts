@@ -283,51 +283,51 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
         { kind: 'computed', because: `in a box of ${N} whose ends are joined`, eq: R`\Phi\paren{\bar{R}} = \Phi_{0}\paren{1 - \frac{\paren{2\bar{R} + 1}^{3}}{N^{3}}}`, says: `what is sent has to come back through the box, a little at every point; taken out, Φ₀ is the same to ${f(spread * 100, 2)}%`, work: [g1.map(x => R`\Phi_{0} = ${f(x.phi)} \aside{at ${x.R}}`).join(', '), R`\frac{\Phi_{0}\paren{.02}}{\Phi_{0}\paren{.01}} = ${f(phi2 / phi, 4)}`], notes: [] },
       ],
     })
-    const sent = .01 * W, lit = sent * (1 - rho), kInf = phi / lit, reachInf = 1 - kInf
-    const kept = A1.R.map((r, i) => ({ r, k: A1.outflow[i] / lit / (1 - (2 * r + 1) ** 3 / N ** 3), law: 1 - reachInf * (1 - Math.exp(-r / ell)) }))
-    const REACH = R`l.reach\paren{\bar{R}} = l.reach\paren{\infty}·\paren{1 - e^{-\bar{R}/\ell}}`
-    const MASSR = R`\bar{m}\paren{\bar{R}} = \Phi\paren{\bar{R}} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\bar{R}}}`
-    const massParts = [{ part: CHOOSE, is: 'the bare mass: what it sends a tick', because: 'how often each way, over every way it has, on the ticks it didn\'t step: a body that moves sends less, which is its inertia' }, { part: R`\paren{1 - \rho}`, is: 'the room the space has for it', because: 'a way already lit gains nothing: the fuller the vacuum, the less a body adds to it' }, { part: R`\paren{1 - l.reach\paren{\bar{R}}}`, is: 'what of it the vacuum hasn\'t taken back by R', because: 'its binding: the vacuum pulls the rays too many back within ℓ, so seen from further out a body is worth less than at itself' }]
+    const sent = .01 * W, lit = sent * (1 - rho), kInf = phi / lit
+    const near = A1.R.map((r, i) => ({ r, d: A1.outflow[i] / lit / (1 - (2 * r + 1) ** 3 / N ** 3) / kInf - 1 }))
+    const KAPPA = R`\kappa = \frac{\Phi_{0}}{\bar{m}\paren{0}}`, M0 = R`\bar{m}\paren{0} = ${CHOOSE}·\paren{1 - \rho}`
+    const MASSR = R`\bar{m}\paren{\bar{R}} = \Phi\paren{\bar{R}} = ${CHOOSE}·\paren{1 - \rho}·\kappa·\paren{1 + \delta\paren{\bar{R}}}`
+    const massParts = [{ part: CHOOSE, is: 'the bare mass: what it sends a tick', because: 'how often each way, over every way it has, on the ticks it didn\'t step: a body that moves sends less, which is its inertia' }, { part: R`\paren{1 - \rho}`, is: 'the room the space has for it', because: 'a way already lit gains nothing: the fuller the vacuum, the less a body adds to it' }, { part: R`\kappa`, is: 'what the vacuum lets through', because: 'of a ray more, the share that goes on as a current once the vacuum has made up its count: the vacuum\'s, the same for every body' }]
     out.push({
-      id: 'gravity.mass', about: R`\bar{m}\paren{\bar{R}}`, asks: 'A source only says how often it sends a ray, and which ways. Mass is what a body does to the space round it: how much of it crosses a shell at R?', rules: ids, stands: kept.filter(x => x.r >= 3).every(x => Math.abs(x.k / x.law - 1) < .05), notes: [],
-      line: MASSR, beneath: [REACH, R`l.reach\paren{\infty} = ${f(reachInf, 3)}, \quad \ell = ${f(ell, 3)} \aside{steps}`],
-      says: 'mass is what crosses the shell: what it chooses to send, on the ways the space has room for, less what the vacuum has taken back by R',
+      id: 'gravity.mass', about: R`\bar{m}\paren{\bar{R}}`, asks: 'A source only says how often it sends a ray, and which ways. Mass is what a body does to the space round it: how much of it crosses a shell at R?', rules: ids, stands: near.filter(x => x.r >= 3).every(x => Math.abs(x.d) < .03), notes: [],
+      line: MASSR, beneath: [R`\delta\paren{\bar{R}} \to 0 \aside{within a few} \ell, \quad \kappa = ${f(kInf, 3)}`],
+      says: 'mass is what crosses the shell: what it chooses to send, on the ways the space has room for, as much as the vacuum lets through; up close, a little more or less, gone within a few steps',
       steps: [
         { kind: 'theorem', because: 'vacuum.equation', eq: MASS, says: 'what a source puts in is what the vacuum leaves over, per way', work: [MX], notes: [], derive: 'vacuum.equation' },
         ruleStep('/S.1', 'a source lights a way with the chance it gives that way, \\bar{m}_{x}, on a tick it didn\'t step, and only where the way was dark', [R`\varepsilon = \bar{m}_{x}·\paren{1 - \text{stepped}}`]),
         ruleStep('/S.v', 'it steps at β a tick: on those ticks it sends nothing', [R`\beta = v`]),
         { kind: 'computed', because: 'over every way it has', eq: R`l.\bar{m} = ${CHOOSE} = \sum_{d}^{l.DEG}\bar{m}_{x,d}\paren{1 - \beta}`, says: 'which ways and how often each is the free parameter a source is given; the (1 − β) is the mass/velocity tradeoff', work: [], notes: [] },
-        { kind: 'computed', because: 'what it lights', eq: R`\bar{m}\paren{0} = ${CHOOSE}·\paren{1 - \rho}`, says: 'of every ray it sends, only one on a dark way is a ray more: that is all of it, at the body itself', work: [R`\rho \leftarrow \rho + \varepsilon\paren{1 - \rho}`], notes: [] },
-        { kind: 'theorem', because: 'count.screened', eq: R`\Delta\rho\paren{\bar{R}} \propto e^{-\bar{R}/\ell}`, says: 'the rays it adds are pulled back to the vacuum\'s count as they go out', work: [], notes: [], derive: 'count.screened' },
-        { kind: 'computed', because: 'what the vacuum takes back within R', eq: REACH, says: 'the meetings take the rays too many where there are rays too many, so what is gone by R adds up over the shells inside it', work: [R`l.reach\paren{\bar{R}} \propto \int_{0}^{\bar{R}} e^{-r/\ell}\,dr = \ell\paren{1 - e^{-\bar{R}/\ell}}`], notes: [] },
-        { kind: 'computed', because: 'so', eq: MASSR, says: 'what crosses the shell at R a tick: at the body everything it lights; a few ℓ out, what the vacuum let through. As with g R² = G M, mass is read on a shell round it', work: [], notes: [] },
-        { kind: 'theorem', because: 'outflow.kept', eq: R`l.reach\paren{\infty} = 1 - \frac{\Phi_{0}}{\bar{m}\paren{0}} = 1 - \frac{${f(phi)}}{${f(sent)}·${f(1 - rho, 4)}} = ${f(reachInf, 3)}`, says: 'how much is taken back in all: what crosses the shells far out, against what it lit, computed on the field, run on the same rules', work: [], notes: [], derive: 'outflow.kept' },
-        { kind: 'computed', because: `brightness .01, held still, box ${N} with its own drain taken out`, eq: R`1 - l.reach\paren{\bar{R}} = \frac{\Phi\paren{\bar{R}}}{\bar{m}\paren{0}}`, says: 'on the field against the line: the same from 3 steps out; at 1 and 2 the shells are a few points of a lattice', work: [kept.map(x => R`${f(x.k, 3)} \aside{vs} ${f(x.law, 3)} \aside{at ${x.r}}`).join(', ')], notes: [] },
+        { kind: 'computed', because: 'what it lights', eq: M0, says: 'of every ray it sends, only one on a dark way is a ray more: that is all of it, at the body itself', work: [R`\rho \leftarrow \rho + \varepsilon\paren{1 - \rho}`], notes: [] },
+        { kind: 'computed', because: 'a ray more, the tick after', eq: R`\Delta n = -2\rho - \paren{1 - \frac{\partial\rho'}{\partial\rho} - 2\rho} = -\paren{1 - ${f(slope, 4)}}`, says: 'it meets the ray facing it with the chance that one is lit, and both are gone (G/1): 2ρ; and where it lights a line, creation lights nothing (G/2): the rest. What is left is the vacuum\'s own slope', work: [R`2\rho = ${f(2 * rho, 4)}, \quad \frac{\partial\rho'}{\partial\rho}|_{\rho_{\infty}} = ${f(slope, 4)}`], notes: [] },
+        { kind: 'theorem', because: 'heading.kept', eq: R`\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0`, says: 'but no rule changes the heading: a meeting takes a ray going out and one coming in, so what is taken from the count is not taken from the current. Once the count is made up, the current goes on', work: [], notes: [], derive: 'heading.kept' },
+        { kind: 'theorem', because: 'outflow.kept', eq: R`\kappa = \frac{\Phi_{0}}{\bar{m}\paren{0}} = \frac{${f(phi)}}{${f(sent)}·${f(1 - rho, 4)}} = ${f(kInf, 3)}`, says: 'the share that goes on: what crosses every shell far out, over what it lit, computed on the field, run on the same rules. It is the vacuum\'s: the same for every body, and for twice the brightness', work: [R`\frac{\Phi_{0}\paren{.02}}{\Phi_{0}\paren{.01}} = ${f(phi2 / phi, 4)}`], notes: [], derive: 'outflow.kept' },
+        { kind: 'computed', because: 'so', eq: MASSR, says: 'what crosses the shell at R a tick. As with g R² = G M, mass is read on a shell round it', work: [R`1 + \delta\paren{\bar{R}} = \frac{\Phi\paren{\bar{R}}}{\Phi_{0}}`], notes: [] },
+        { kind: 'computed', because: `brightness .01, held still, box ${N} with its own drain taken out`, eq: R`\delta\paren{\bar{R}}`, says: 'up close the count is not made up yet, so a shell there catches more or less than the current; past a few ℓ it is the current alone', work: [near.map(x => R`${x.d >= 0 ? '+' : ''}${f(x.d, 3)} \aside{at ${x.r}}`).join(', ')], notes: [] },
       ],
-      standing: [{ name: R`\rho`, is: R`\rho_{\infty} = ${f(rho, 6)}`, because: 'the vacuum it sits in' }, { name: R`\ell`, is: R`${f(ell, 3)} \aside{steps}`, because: 'how far a ray too many lasts (count.screened)' }, { name: R`l.reach\paren{\infty}`, is: R`${f(reachInf, 3)}`, because: 'what of what it lights the vacuum takes back in all, computed on the field' }],
-      parts: massParts,
+      standing: [{ name: R`\rho`, is: R`\rho_{\infty} = ${f(rho, 6)}`, because: 'the vacuum it sits in' }, { name: R`\kappa`, is: R`${f(kInf, 3)}`, because: 'what the vacuum lets through of a ray more, computed on the field' }, { name: R`\ell`, is: R`${f(ell, 3)} \aside{steps}`, because: 'how far a ray too many lasts (count.screened)' }],
+      parts: [...massParts, { part: R`\paren{1 + \delta\paren{\bar{R}}}`, is: 'up close', because: 'where the vacuum has not made up its count yet; gone within a few ℓ' }],
     })
     out.push({
       id: 'gravity.saturation', about: R`\bar{m}`, asks: 'And seen from far out, as an orbit sees it?', rules: ids, stands: spread < .03, notes: [],
-      line: R`\bar{m} = \lim_{\bar{R} \to \infty}\bar{m}\paren{\bar{R}} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, beneath: [R`1 - l.reach\paren{\infty} = ${f(kInf, 3)}`],
-      says: `a few ℓ out the shell stops mattering: this is the mass an orbit measures, ${f(kInf, 3)} of what it lights`,
+      line: R`\bar{m} = \lim_{\bar{R} \to \infty}\bar{m}\paren{\bar{R}} = ${CHOOSE}·\paren{1 - \rho}·\kappa`, beneath: [R`\kappa = ${f(kInf, 3)}`],
+      says: `a few ℓ out the shell stops mattering: this is the mass an orbit measures, what it sends times what the vacuum makes room for and lets through`,
       steps: [
-        { kind: 'theorem', because: 'gravity.mass', eq: MASSR, says: '', work: [REACH], notes: [], derive: 'gravity.mass' },
-        { kind: 'computed', because: 'past a few ℓ', eq: R`e^{-\bar{R}/\ell} \to 0 \Rightarrow l.reach\paren{\bar{R}} \to l.reach\paren{\infty}`, says: `at 3ℓ it is ${f(Math.exp(-3), 3)} of the way off`, work: [], notes: [] },
-        { kind: 'computed', because: 'so', eq: R`\bar{m} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, says: `and the same for twice the brightness (${f(phi2 / phi, 4)}× the outflow): what it is worth is in proportion to what it sends`, work: [], notes: [] },
+        { kind: 'theorem', because: 'gravity.mass', eq: MASSR, says: '', work: [], notes: [], derive: 'gravity.mass' },
+        { kind: 'computed', because: 'past a few ℓ', eq: R`\delta\paren{\bar{R}} \to 0`, says: `the count is made up; only the current crosses`, work: [], notes: [] },
+        { kind: 'computed', because: 'so', eq: R`\bar{m} = ${CHOOSE}·\paren{1 - \rho}·\kappa`, says: `(1 − ρ) and κ are the vacuum's, so what a body is worth is in proportion to what it sends (${f(phi2 / phi, 4)}× for twice the brightness)`, work: [], notes: [] },
       ],
-      parts: massParts.slice(0, 2).concat([{ part: R`\paren{1 - l.reach\paren{\infty}}`, is: 'what of those gets out for good', because: 'past a few ℓ the vacuum takes nothing more back' }]), standing: [{ name: R`l.reach\paren{\infty}`, is: R`${f(reachInf, 3)}`, because: 'what of that the vacuum takes back in all' }],
+      parts: massParts, standing: [{ name: R`\kappa`, is: R`${f(kInf, 3)}`, because: 'what the vacuum lets through of a ray more' }],
     })
     const brights = n.alone.map(a => { const g = gauss(a), p = g.reduce((t, x) => t + x.phi, 0) / g.length; return { b: +a.bright, r: p / (+a.bright * W) } }).sort((a, b) => a.b - b.b), r0 = brights[0].r
     const holds = brights.filter(x => Math.abs(x.r / r0 - 1) < .02), breaks = brights.find(x => Math.abs(x.r / r0 - 1) >= .02)
     out.push({
       id: 'gravity.equivalence', about: R`m_{g}, m_{i}`, asks: 'Is what a body pulls with the same as what keeps it from being pushed?', rules: ids, stands: holds.length >= 2, notes: [],
-      line: R`m_{g} = \paren{1 - \rho_{\infty}}·\paren{1 - l.reach\paren{\infty}}·m_{i}`, beneath: [R`\frac{m_{g}}{m_{i}} = ${f(r0, 3)} \aside{for every body up to} b = ${holds.at(-1)?.b}`],
+      line: R`m_{g} = \paren{1 - \rho_{\infty}}·\kappa·m_{i}`, beneath: [R`\frac{m_{g}}{m_{i}} = ${f(r0, 3)} \aside{for every body up to} b = ${holds.at(-1)?.b}`],
       says: `the same for every body as long as it doesn't fill the space round it: ${f(r0, 3)} of what resists being pushed is what pulls${breaks ? `; from brightness ${breaks.b} on a body pulls with ${f(breaks.r / r0, 3)}× that` : ''}`,
       steps: [
         ruleStep('/S.v', 'what keeps a body from being pushed is its own rays: the more it sends, the less a push moves it', [R`m_{i} = ${CHOOSE}`]),
-        { kind: 'theorem', because: 'gravity.saturation', eq: R`m_{g} = \bar{m} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, says: 'what it pulls with is what crosses the shells far out', work: [], notes: [], derive: 'gravity.saturation' },
-        { kind: 'computed', because: 'so', eq: R`\frac{m_{g}}{m_{i}} = \paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, says: 'neither factor is the body\'s: both are the vacuum\'s. So it is one number for every body, and with it in Ḡ the two masses are one', work: [], notes: [] },
+        { kind: 'theorem', because: 'gravity.saturation', eq: R`m_{g} = \bar{m} = ${CHOOSE}·\paren{1 - \rho}·\kappa`, says: 'what it pulls with is what crosses the shells far out', work: [], notes: [], derive: 'gravity.saturation' },
+        { kind: 'computed', because: 'so', eq: R`\frac{m_{g}}{m_{i}} = \paren{1 - \rho}·\kappa`, says: 'neither factor is the body\'s: both are the vacuum\'s. So it is one number for every body, and with it in Ḡ the two masses are one', work: [], notes: [] },
         { kind: 'computed', because: `one body alone at each brightness, box ${N}`, eq: R`\frac{\Phi_{0}}{b·DEG} = ${f(r0, 3)}`, says: breaks ? 'until it is bright enough to light much of the space round it: its own rays then keep creation from lighting the lines there, so the vacuum has less to take back with, and it pulls with more than it resists with' : 'the same at every brightness run', work: brights.map(x => R`${f(x.r, 4)} \aside{at} b = ${x.b}`), notes: [] },
       ],
     })
@@ -446,7 +446,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
         says: `each pulled toward the other alike, as m m' / R² G = ${f(Gm, 3)} a tick, with the masses read on the shells far out, held by each body as (1 + a₀/g): Newton where the pull is strong, flat where it is weak`,
         steps: [
           { kind: 'theorem', because: 'outflow.kept', eq: R`j_{A}\paren{\bar{R}} = \frac{\Phi_{0,A}}{4\pi\bar{R}^{2}}`, says: 'what A sends arrives at B spread over the shell', work: [], notes: [], derive: 'outflow.kept' },
-          { kind: 'theorem', because: 'gravity.saturation', eq: R`\bar{m} = \Phi_{0} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, says: 'what crosses the shells far out is its mass', work: [], notes: [], derive: 'gravity.saturation' },
+          { kind: 'theorem', because: 'gravity.saturation', eq: R`\bar{m} = \Phi_{0} = ${CHOOSE}·\paren{1 - \rho}·\kappa`, says: 'what crosses the shells far out is its mass', work: [], notes: [], derive: 'gravity.saturation' },
           { kind: 'theorem', because: 'force.short', eq: R`F_{0}\paren{\bar{R}} \propto -e^{-\bar{R}/\ell_{F}}`, says: 'whatever is there without both sending is gone past a few steps', work: [], notes: [], derive: 'force.short' },
           { kind: 'reading', because: 'while both are dim', eq: R`F = F_{0} + F_{A}b_{A} + F_{B}b_{B} + \gamma\paren{\bar{R}}b_{A}b_{B} + \ldots`, says: 'every rule draws, so a pull changes smoothly with each brightness; the part that\'s only there because both send is γ: their rays meeting each other', work: [], notes: [] },
           { kind: 'computed', because: `both at ${B}, box of 20, the parts with one or neither sending taken away`, eq: rows.map(r => R`\gamma\paren{${r.dx}} = ${f(r.g)}`).join(R`, \quad `), says: 'equal on both, and toward each other', work: n.pairs.filter(p => p.A === B && p.B === B).map(p => R`F_{A} = ${f(p.onA)}, \quad F_{B} = ${f(p.onB)} \aside{at ${p.dx}}`), notes: [] },
