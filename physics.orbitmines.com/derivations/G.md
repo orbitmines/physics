@@ -326,7 +326,6 @@ a_{0} = 1.03e-10 \aside{m/s² at} H_{0} = 70
 
 ```
 F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}
-recur = \frac{F_{g}}{\bar{m}'} = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}
 F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}
 \bar{G} = 0.000124 \aside{a tick}, \quad a_{0} = 0.151\,\bar{c}H_{0}
 ```
@@ -350,7 +349,7 @@ F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\b
 12. **computed** · put in again, and again: `g = g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \ldots}}}}} = g_{N}\paren{1 + \frac{a_{0}}{recur}}` - acceleration driving more acceleration: each held pull adds to the next
 13. **computed** · times g: `g^{2} = g_{N}·g + g_{N}·a_{0}` - where g_N is far above a₀ that's g_N, Newton, and the solar system doesn't change; where it's far below, g = √(g_N a₀)  
    `g^{2} = g_{N}^{2}\paren{1 + \nu}^{2} = g_{N}^{2}\paren{1 + \nu} + g_{N}^{2}\paren{\nu + \nu^{2}} = g_{N}g + g_{N}a_{0}`
-14. **computed** · on a body of mass m̄': `F_{g} = \bar{m}'·recur = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}` - the force, with the whole of it in its own place
+14. **computed** · on a body of mass m̄': `F_{g} = \bar{m}'·g = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}` - the force, with the whole of it in its own place
 
 ## rotation.curve
 

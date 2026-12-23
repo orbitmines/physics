@@ -1,7 +1,7 @@
 {
  "theory": "G",
  "text": "G: Theory = class {\n  name = \"G\"\n\n  rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    a.deactivate\n    b.deactivate\n    a.behind.leaving.grow if !(a.behind.active)\n    b.behind.leaving.grow if !(b.behind.active)\n    a.vertex.fold(b.vertex)\n  }\n\n  rule /c \"Movement\" | σ (x: Ray{active}) => x.hand(x.steps)\n\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  rule /2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      out.activate\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n",
- "made": "2026-12-23T22:08:47.281Z",
+ "made": "2026-12-23T22:11:28.830Z",
  "vacuum": {
   "rho": 0.19786909222602844,
   "path": [

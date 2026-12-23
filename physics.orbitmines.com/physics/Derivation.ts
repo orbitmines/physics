@@ -442,7 +442,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       })
       out.push({
         id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [],
-        line: a0 === undefined ? NEWTON : R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, beneath: [...(a0 === undefined ? [] : [R`recur = \frac{F_{g}}{\bar{m}'} = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, R`F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}`]), R`\bar{G} = ${f(Gm, 3)} \aside{a tick}, \quad a_{0} = ${f(a0 ?? NaN, 3)}\,\bar{c}H_{0}`],
+        line: a0 === undefined ? NEWTON : R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, beneath: [...(a0 === undefined ? [] : [R`F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}`]), R`\bar{G} = ${f(Gm, 3)} \aside{a tick}, \quad a_{0} = ${f(a0 ?? NaN, 3)}\,\bar{c}H_{0}`],
         says: `each pulled toward the other alike, as m m' / R² G = ${f(Gm, 3)} a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak`,
         steps: [
           { kind: 'theorem', because: 'outflow.kept', eq: R`j_{A}\paren{\bar{R}} = \frac{\Phi_{0,A}}{4\pi\bar{R}^{2}}`, says: 'what A sends arrives at B spread over the shell', work: [], notes: [], derive: 'outflow.kept' },
@@ -459,7 +459,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
             { kind: 'computed' as const, because: 'ν over ν + 1', eq: R`\nu = \frac{a_{0}}{g_{N}\paren{1 + \nu}} = \frac{a_{0}}{g} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}`, says: 'what it holds is what it is pulled by: the whole pull sits again in its own place', work: [], notes: [] },
             { kind: 'computed' as const, because: 'put in again, and again', eq: R`g = g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \ldots}}}}} = g_{N}\paren{1 + \frac{a_{0}}{recur}}`, says: 'acceleration driving more acceleration: each held pull adds to the next', work: [], notes: [] },
             { kind: 'computed' as const, because: 'times g', eq: R`g^{2} = g_{N}·g + g_{N}·a_{0}`, says: 'where g_N is far above a₀ that\'s g_N, Newton, and the solar system doesn\'t change; where it\'s far below, g = √(g_N a₀)', work: [R`g^{2} = g_{N}^{2}\paren{1 + \nu}^{2} = g_{N}^{2}\paren{1 + \nu} + g_{N}^{2}\paren{\nu + \nu^{2}} = g_{N}g + g_{N}a_{0}`], notes: [] },
-            { kind: 'computed' as const, because: 'on a body of mass m̄\'', eq: R`F_{g} = \bar{m}'·recur = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, says: 'the force, with the whole of it in its own place', work: [], notes: [] },
+            { kind: 'computed' as const, because: 'on a body of mass m̄\'', eq: R`F_{g} = \bar{m}'·g = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, says: 'the force, with the whole of it in its own place', work: [], notes: [] },
           ]),
         ],
       })
