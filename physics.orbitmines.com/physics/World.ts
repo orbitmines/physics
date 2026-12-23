@@ -2,6 +2,7 @@
 // same setup gives the same world at every tick, in every browser and every language, so a run can be left, taken over by
 // someone else's machine, gone back in, and picked up again.
 import { formula, place, counting } from './Formula.ts'
+import { empty, hold } from './Calm.ts'
 import { space, selected, structural, type Edit, type Selection, type Space, type SpaceSetup } from './Space.ts'
 import { AS_WRITTEN, fixed, lists, lower, type Kernel, type Lowered, type Readings } from './Kernel.ts'
 import { JavaScript, COUNTING } from '../languages/JavaScript.ts'
@@ -69,7 +70,7 @@ export type Setup = {
   /** Run beside it as well: the first body alone, the rest alone, and none - the others there but dark - so a film can tell whose is whose. */
   parts?: boolean
 }
-export type State = { tick: number, pass: number, state: Int32Array }
+export type State = { tick: number, pass: number, state: Int32Array, twin?: State }
 export type Layout = Record<string, { at: number, length: number }>
 
 const chance = (p: number) => Math.max(0, Math.min(2147483647, Math.round((Number.isFinite(p) ? p : 0) * 2147483648)))
@@ -125,7 +126,13 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     const made = new Function('lists', 'draws', code)(this.of, draws) as { set: (t: number) => void, rnd: (k: number, i: number) => number, runs: (() => void)[] }
     this.setTick = made.set; this.rnd = made.rnd; this.kernels = all.map((x, i) => ({ ...x, run: made.runs[i] }))
     this.begin()
+    if (this.space.calm) { this.twin = new World(empty(this.setup), draws); this.perPoint = Object.entries(lists(theory)).filter(([, sh]) => sh.over === 'ray' || sh.over === 'point').map(([n, sh]) => [this.layout[n].at, this.twin!.layout[n].at, (sh.over === 'ray' ? W : 1) * sh.each]); this.calm() }
   }
+  /** The empty run beside the box, where an end is `vacuum`. */
+  twin?: World
+  private perPoint: [number, number, number][] = []
+  /** The shell holds what the empty run holds. */
+  calm() { if (this.twin && this.space.calm) hold(this.state, this.twin.state, this.perPoint, this.space.calm, this.tick * 64 + this.pass) }
 
   private begin() {
     const { P, W, WAYS, at, D } = this.space, { of } = this, { theory, sources, start } = this.setup, flat = D < 3
@@ -203,14 +210,18 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     this.setTick(this.tick)
     if (this.pass === 0) for (const k of this.kernels) if (k.rule < 0) k.run()
     for (const k of this.kernels) if (k.rule === this.pass) k.run()
+    if (this.twin) { this.twin.step(); this.calm() }
     if (++this.pass >= this.lowered.passes.length) { this.pass = 0; this.tick++; this.act() }
   }
   /** Only this rule, once. */
   only(rule: number) { this.setTick(this.tick); for (const k of this.kernels) if (k.rule < 0 || k.rule === rule) k.run() }
   run(ticks = 1) { for (const to = this.tick + ticks; this.tick < to;) this.step() }
 
-  save(): State { return { tick: this.tick, pass: this.pass, state: this.state.slice() } }
-  load(s: State) { if (s.state.length !== this.state.length) throw new Error('That is another world\'s'); this.state.set(s.state); this.tick = s.tick; this.pass = s.pass }
+  save(): State { return { tick: this.tick, pass: this.pass, state: this.state.slice(), ...(this.twin ? { twin: this.twin.save() } : {}) } }
+  load(s: State) {
+    if (s.state.length !== this.state.length) throw new Error('That is another world\'s'); this.state.set(s.state); this.tick = s.tick; this.pass = s.pass
+    if (this.twin) { if (s.twin) this.twin.load(s.twin); else { this.twin = new World(this.twin.setup); while (this.twin.tick < s.tick || this.twin.pass < s.pass) this.twin.step() } }
+  }
   /** Two worlds are the same where these are. */
   hash() {
     let h = 0; const mix = (x: number) => { x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); return x ^ (x >>> 16) }

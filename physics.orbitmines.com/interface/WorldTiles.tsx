@@ -227,7 +227,7 @@ export function RunAs({ link }: { link: Link }) {
 }
 
 // ---- Space ----
-const ENDS: Record<End, [string, string]> = { open: ['○', 'nothing: it ends'], closed: ['↻', 'round again: the other end'], twisted: ['⟲', 'round again, turned over'] }
+const ENDS: Record<End, [string, string]> = { open: ['○', 'nothing: it ends'], closed: ['↻', 'round again: the other end'], twisted: ['⟲', 'round again, turned over'], vacuum: ['∿', 'the empty vacuum, going on past the box'] }
 export function SpaceTile({ link, on, act, changed }: { link: Link, on: boolean, act: () => void, changed?: boolean }) {
   const s = link.graph.at(`${link.id}/space`).one?.value as SpaceSetup | undefined; if (!s) return <Tile icon="space" name="Space" sub="…" />
   const g = Object.hasOwn(GEOMETRIES, s.geometry) ? GEOMETRIES[s.geometry] : undefined, D = g?.D ?? s.dimension ?? 3, may = link.may.edit, set = (x: Partial<SpaceSetup>, what = 'changed space') => link.done(what, ...respace(link.graph, link.id, { ...s, ...x } as SpaceSetup)), written = s.geometry === 'graph'
@@ -235,7 +235,7 @@ export function SpaceTile({ link, on, act, changed }: { link: Link, on: boolean,
   const star = g ? <Star ways={g.ways} /> : s.geometry === 'ways' ? <Star ways={Array.from({ length: s.ways ?? 24 }, (_, i) => [Math.cos(i * 2 * Math.PI / (s.ways ?? 24)), Math.sin(i * 2 * Math.PI / (s.ways ?? 24)), 0])} /> : <Icon of="space" size={20} />
   const axes = [0, 1, 2].slice(0, D), drawn = drawnFor(D).find(([, f]) => JSON.stringify(f.map(x => x.replace(/\bA\b/g, String(s.size[0])).replace(/\bB\b/g, String(s.size[1])))) === JSON.stringify(s.drawn ?? ['', '', '']))?.[0]
   const sub = written ? 'points and edges, written out' : `${axes.map(i => s.size[i]).join(' × ')} · ${D}D · ${g ? g.ways.length : s.ways ?? 24} ways a point${s.ends.slice(0, D).some(e => e !== 'open') ? ' · ends joined' : ''}${s.keep ? ` · only ${s.keep}` : ''}${drawn && drawn !== 'flat' ? ` · as ${drawn}` : ''}`
-  const next = (e: End): End => e === 'open' ? 'closed' : e === 'closed' && D > 1 ? 'twisted' : 'open'
+  const next = (e: End): End => e === 'open' ? 'closed' : e === 'closed' && D > 1 ? 'twisted' : e === 'vacuum' ? 'open' : 'vacuum'
   const grow = (k: number) => set({ size: s.size.map((n, i) => i < D ? Math.max(3, Math.min(400, Math.round(n * k))) : n) as [number, number, number], ...(s.drawn ? { drawn: undefined } : {}) }, k > 1 ? 'made space larger' : 'made space smaller')
   const dial: DialItem[] | undefined = may && !written ? [{ name: 'Larger', icon: 'add', act: () => grow(1.25) }, { name: 'Smaller', icon: 'down', act: () => grow(.8) }, { name: s.ends.slice(0, D).some(e => e !== 'open') ? 'Ends open' : 'Ends joined', icon: 'join', act: () => set({ ends: s.ends.map((e, i) => i < D ? (s.ends.slice(0, D).some(x => x !== 'open') ? 'open' : 'closed') : e) as SpaceSetup['ends'] }, 'changed the ends of space') }, ...(s.geometry === 'ways' ? [1, 2, 3].filter(d => d !== D).map(d => ({ name: `In ${d}D`, icon: 'space', act: () => set({ dimension: d as 1 | 2 | 3, ...to(d) } as Partial<SpaceSetup>, `made space ${d}D`) })) : [])] : undefined
   return <Tile pic={star} name="Space" sub={sub} on={on} act={act} dial={dial} changed={changed}>

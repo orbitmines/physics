@@ -5,12 +5,14 @@
 // Every place gathers what comes to it, so no two threads write to one number, and the card can run it as it runs the rest.
 import { equation, kinds, tables, type Table } from './Reading.ts'
 import type { Kernel } from './Kernel.ts'
-import type { Layout, Setup, World } from './World.ts'
+import { World, type Layout, type Setup } from './World.ts'
+import { hold } from './Calm.ts'
 import { read } from '../ray/Program.ts'
 import { JavaScript } from '../languages/JavaScript.ts'
 import { formula, place } from './Formula.ts'
 import { selected, structural, type Edit } from './Space.ts'
 
+type FieldState = { tick: number, pass: number, state: Int32Array, reals?: Float32Array, twin?: FieldState }
 export class Field {
   readonly world: World
   readonly setup: Setup
@@ -235,7 +237,12 @@ function root(x) { return Math.floor(Math.sqrt(x)) }\nfunction rnd() { return 0 
 ${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t }, runs: [${order.map(x => x.kernel.name).join(', ')}] }`
     const run = new Function('lists', code)({ ...world.of, ...this.of, ...this.extra }) as { set: (t: number) => void, runs: (() => void)[] }
     this.setTick = run.set; this.kernels = order.map((x, i) => ({ ...x, run: run.runs[i] })); this.begin(); void K
+    if (world.twin && s.calm) { this.twin = new Field(world.twin); this.perPoint = Object.entries(this.layout).filter(([n, l]) => n !== 'push' && n !== 'tap_weight' && l.length % P === 0).map(([n, l]) => [l.at, this.twin!.layout[n].at, l.length / P]); this.calm() }
   }
+  /** The empty run beside the box, where an end is `vacuum` (Calm.ts). */
+  twin?: Field
+  private perPoint: [number, number, number][] = []
+  private calm() { if (this.twin && this.world.space.calm) { this.world.calm(); hold(this.reals, this.twin.reals, this.perPoint, this.world.space.calm) } }
   private kind(polarity: number, charge: number) { const { theory } = this.setup, k = kinds(theory).find(k => (k.polarity ?? polarity) === polarity && (k.charge ?? charge) === charge) ?? kinds(theory)[0]; return this.species.findIndex(s => Object.keys(k).every(f => s.kind[f] === k[f])) }
   private begin() {
     const { P, W, at, D } = this.world.space, { lit, polarity, charge } = this.setup.start ?? {}, flat = D < 3
@@ -265,13 +272,17 @@ ${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t },
     this.setTick(this.tick)
     if (this.pass === 0) for (const k of this.kernels) if (k.rule < 0) k.run()
     for (const k of this.kernels) if (k.rule === this.pass) k.run()
+    if (this.twin) { this.twin.step(); this.calm() }
     if (++this.pass >= this.setup.theory.rules.length) { this.pass = 0; this.tick++; this.world.tick = this.tick; this.act() }
   }
   run(ticks = 1) { for (const to = this.tick + ticks; this.tick < to;) this.step() }
   /** How many rays there are, on average. */
   count() { let a = 0; for (const s of this.species) for (const x of this.of[s.name]) a += x; return a }
-  save() { return { tick: this.tick, pass: this.pass, state: this.world.state.slice(), reals: this.reals.slice() } }
-  load(s: { tick: number, pass: number, state: Int32Array, reals?: Float32Array }) { if (s.reals?.length !== this.reals.length) throw new Error('That is another field\'s'); this.world.state.set(s.state); this.reals.set(s.reals); this.tick = this.world.tick = s.tick; this.pass = s.pass }
+  save(): FieldState { return { tick: this.tick, pass: this.pass, state: this.world.state.slice(), reals: this.reals.slice(), ...(this.twin ? { twin: this.twin.save() } : {}) } }
+  load(s: FieldState) {
+    if (s.reals?.length !== this.reals.length) throw new Error('That is another field\'s'); this.world.state.set(s.state); this.reals.set(s.reals); this.tick = this.world.tick = s.tick; this.pass = s.pass
+    if (this.twin) { if (s.twin) this.twin.load(s.twin); else { this.twin = new Field(new World(this.twin.setup)); while (this.twin.tick < s.tick || this.twin.pass < s.pass) this.twin.step() } }
+  }
 }
 /** Written so that it is a number with something after the point, whatever it is. */
 const num = (x: number) => Number.isInteger(x) ? `real(${x})` : x < 1e-6 ? 'real(0)' : String(x)

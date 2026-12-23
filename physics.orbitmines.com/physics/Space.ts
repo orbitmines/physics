@@ -4,7 +4,8 @@
 import { formula, place, type Formula } from './Formula.ts'
 import { GEOMETRIES, headings, opposites, type Vector } from './Geometry.ts'
 
-export type End = 'open' | 'closed' | 'twisted'
+/** `vacuum`: the empty vacuum goes on past the box. A shell along that face is held to an empty run of the same space (see Calm.ts). */
+export type End = 'open' | 'closed' | 'twisted' | 'vacuum'
 export type SpaceSetup = {
   /** A lattice by name, `ways` for directions evenly spread, or `graph` for points and edges written out. */
   geometry: string
@@ -45,6 +46,8 @@ export type Space = {
   spread: number, tap?: Int32Array, weight?: Float32Array
   /** Points taken out by hand. */
   holes?: Uint8Array
+  /** Along an end that is `vacuum`: how much each point is held to the empty vacuum, every rule (1 is wholly, 0 not at all). */
+  calm?: Float32Array
   /** How long a step is in the numbers of `at`. */
   step: number
   key: (n: number) => string, index: (key: string) => number
@@ -123,6 +126,12 @@ function grid(setup: SpaceSetup): Space {
     index: key => { const [x, y, z] = key.split(',').map(Number); if (![x, y, z].every((c, i) => Number.isInteger(c) && c >= low[i] && c < low[i] + size[i])) return -1; return id[cell(x, y, z)] },
   }
   out.drawn = drawn(out)
+  // The shell: the outer `reach` points (as deep as a step reaches) are the empty vacuum's outright; the 3 · reach inside them
+  // are drawn toward it, more the further out, so what leaves the box goes on out instead of being sent back off a wall.
+  if (setup.ends.some((e, i) => e === 'vacuum' && i < D)) {
+    const reach = Math.max(1, ...ways.flat().map(Math.abs)) + (fine > 1 ? 1 : 0), deep = 4 * reach; out.calm = new Float32Array(P)
+    for (let n = 0; n < P; n++) { const p = where(order[n]); for (let i = 0; i < D; i++) if (setup.ends[i] === 'vacuum') { const d = Math.min(p[i] - low[i], low[i] + size[i] - 1 - p[i]); if (d < deep) out.calm[n] = Math.max(out.calm[n], d < reach ? 1 : ((deep - d) / (deep - reach + 1)) ** 2) } }
+  }
   if (setup.geometry === 'ways' && fine > 1) between(out, exact, size, low, setup, (x, y, z) => id[cell(x, y, z)])
   return out
 }
@@ -135,7 +144,7 @@ function between(s: Space, exact: Vector[], size: Vector, low: number[], setup: 
     weight[d * T + k] = [0, 1, 2].slice(0, D).reduce((a, i) => a * (corner[i] ? exact[d][i] - base[i] : 1 - exact[d][i] + base[i]), 1)
     for (let n = 0; n < P; n++) {
       const to = [0, 1, 2].map(i => Math.round(s.at[n * 3 + i] * fine) + (i < D ? base[i] + corner[i] : 0)); let out = false
-      for (let i = 0; i < D; i++) if (to[i] < low[i] || to[i] >= low[i] + size[i]) { if (setup.ends[i] !== 'closed') out = true; else to[i] = ((to[i] - low[i]) % size[i] + size[i]) % size[i] + low[i] }
+      for (let i = 0; i < D; i++) if (to[i] < low[i] || to[i] >= low[i] + size[i]) { if (setup.ends[i] !== 'closed' && setup.ends[i] !== 'vacuum') out = true; else to[i] = ((to[i] - low[i]) % size[i] + size[i]) % size[i] + low[i] }
       const m = out ? -1 : find(to[0], to[1], to[2]); if (m >= 0) tap[(n * W + d) * T + k] = m * W + back[d]
     }
   }
