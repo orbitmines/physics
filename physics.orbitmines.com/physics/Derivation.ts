@@ -28,7 +28,11 @@ export function vacuum(theory: Theory) {
   const f = new Field(new World({ theory, space: EVEN(4), sources: [], events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '.02' } })), L = f.of.f0.length, path: number[] = []
   let was = -1, now = 0
   for (let t = 0; t < 400; t++) { f.run(); now = f.count() / L; if (t < 8) path.push(now); if (Math.abs(now - was) < 1e-9) break; was = now }
-  return { rho: now, path, DEG: f.world.space.W }
+  // Once settled: how much of the creation tried is blocked (A), and how much room the vacuum would make a point a tick, net of
+  // what it folds away (grows) - which it cannot use where every point is there already.
+  const P = f.world.space.P, sum = (a: Float32Array) => a.reduce((x, y) => x + y, 0) / P, T = 40, s0 = sum(f.of.space) - sum(f.of.lost)
+  let made = 0; for (let t = 0; t < T; t++) { f.run(); made += sum(f.of.wdark) / T }
+  return { rho: now, path, DEG: f.world.space.W, blocked: 1 - made, grows: (sum(f.of.space) - sum(f.of.lost) - s0) / T }
 }
 /** The same, written out: the field's equation on an even vacuum, as G's rules make it (Reading.ts, the lines of /1 and /2). */
 export function closedForm(DEG: number) {
@@ -121,7 +125,7 @@ function mixed(ps: Pair[], dx: number, b: string) {
  * body sends goes on through each sphere round it (`kept`, 1 at every R where nothing is lost on the way; else as far as it goes,
  * `reach`), and how hard it pulls, `G` a tick, a mass being the rays a body sends a tick. Undefined where the runs are not there.
  */
-export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi: number[], R: number[] } | undefined {
+export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi: number[], R: number[], a0cH?: number } | undefined {
   const A1 = n.alone.find(a => a.bright === '.01'), W = n.vacuum.DEG; if (!A1) return
   const N = A1.N, g = A1.R.map((R, i) => ({ R, phi: A1.outflow[i] / (1 - (2 * R + 1) ** 3 / N ** 3) })).filter(x => x.R >= 3)
   const mean = g.reduce((s, x) => s + x.phi, 0) / g.length, kept = g.every(x => Math.abs(x.phi / mean - 1) < .03)
@@ -129,7 +133,11 @@ export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi:
   const fall = Math.log(g[0].phi / g.at(-1)!.phi) / (g.at(-1)!.R - g[0].R), reach = kept || !(fall > 0) ? Infinity : 1 / fall
   const Gs = [6, 8].map(dx => { const m = mixed(n.pairs, dx, B); return m === undefined ? undefined : m * dx * dx / images(dx, 20) / (W * W) }).filter((x): x is number => x !== undefined)
   if (!Gs.length) return
-  return { G: Gs.reduce((a, b) => a + b, 0) / Gs.length, kept, reach, phi: g.map(x => x.phi), R: g.map(x => x.R) }
+  // What a body holds of what it meets (S), let go in pairs at the vacuum's own growth: g² = g_N g + g_N a0 (spec/answers.md,
+  // 2026-12-23), a0 = A c H with A the share of creation the vacuum blocks itself, H its growth a tick (a third of the room it would
+  // make a point a tick: room is volume). Read with a tick of the universe's own growth, a0 / c H0 = A.
+  const a0cH = n.vacuum.blocked !== undefined && (n.vacuum.grows ?? 0) > 0 ? n.vacuum.blocked : undefined
+  return { G: Gs.reduce((a, b) => a + b, 0) / Gs.length, kept, reach, phi: g.map(x => x.phi), R: g.map(x => x.R), a0cH }
 }
 export function theorems(theory: Theory, n: Numbers): Found[] {
   const ids = theory.rules.map(r => r.id), vac = ids.filter(id => !/^\/S/.test(id)), out: Found[] = [], W = n.vacuum.DEG

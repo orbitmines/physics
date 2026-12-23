@@ -12,15 +12,17 @@ import type { Ink2D } from './Looks.ts'
 import { SPARC } from './catalogues/sparc.ts'
 import { C, curveBox, curveKey, run, rows } from './Galaxies.ts'
 import { expR, gauss, LAW, rng, type Star } from './Sky.ts'
-import { carried, carriedOf, type Carried } from '../physics/Carry.ts'
+import { carried, carriedOf, held, type Carried } from '../physics/Carry.ts'
 import { law as lawOf, type Numbers } from '../physics/Derivation.ts'
 import numbers from '../derivations/G.json' with { type: 'json' }
 
 const G_KPC = 4.30091e-6, KMS_PER_KPC_MYR = 1.0227e-3, G_RULES = lawOf(numbers as Numbers)?.G ?? NaN, M_RULES = 24
+// a0 in the rules' own units (steps a tick a tick): A H, H the vacuum's growth a tick (Derivation.ts `law`)
+const V = (numbers as Numbers).vacuum, A0_RULES = (lawOf(numbers as Numbers)?.a0cH ?? 0) * Math.max(0, V.grows ?? 0) / 3
 const { curves: T, names } = SPARC
 
 /** A disc of stars on the law, stepped (leapfrog) as it is first asked for, its frames kept. */
-type Disc = { stars: Star[], mesh: Carried, pull?: Float64Array, frames: Float32Array[], arms: number[][], middles: number[][], k: number, steps: number, Rd: number, half: number }
+type Disc = { stars: Star[], mesh: Carried, a0: number, pull?: Float64Array, frames: Float32Array[], arms: number[][], middles: number[][], k: number, steps: number, Rd: number, half: number }
 function middleOf(stars: Star[]) { let x = 0, y = 0, vx = 0, vy = 0, m = 0; for (const s of stars) { x += s.x; y += s.y; vx += s.vx; vy += s.vy; m++ } return [x / m, y / m, vx / m, vy / m] }
 /** How much arm: |Σ e^{imφ}| over the stars between one and three scale lengths, m = 2, 3, 4 (smooth ≈ 1/√N). */
 function armsOf(stars: Star[], mid: number[], Rd: number) {
@@ -32,10 +34,10 @@ function armsOf(stars: Star[], mid: number[], Rd: number) {
  * An exponential disc of `n` stars, `M` in all, scale `Rd`, launched at Toomre's Q: each star circling at the pull the mesh
  * gives where it is, stirred by σ_R = Q 3.36 G Σ / κ and σ_φ = σ_R κ / 2Ω, its mean circling short by the drift of that stir.
  */
-function disc(n: number, M: number, Rd: number, half: number, Q: number, g: number, seed: number): Star[] {
+function disc(n: number, M: number, Rd: number, half: number, Q: number, g: number, seed: number, a0 = 0): Star[] {
   const r = rng(seed), stars: Star[] = []
   for (let i = 0; i < n; i++) { let R = 0; do { R = expR(r, Rd) } while (R > .95 * half); const t = 2 * Math.PI * r(); stars.push({ x: R * Math.cos(t), y: R * Math.sin(t), vx: 0, vy: 0, tag: 0, g: 0, m: M / n }) }
-  const p = carried(stars, carriedOf(half, { G: g, reach: LAW.reach })), bins = 64, sum = new Float64Array(bins), cnt = new Float64Array(bins), at = (R: number) => Math.min(bins - 1, Math.floor(R / half * bins))
+  const p = held(carried(stars, carriedOf(half, { G: g, reach: LAW.reach })), a0), bins = 64, sum = new Float64Array(bins), cnt = new Float64Array(bins), at = (R: number) => Math.min(bins - 1, Math.floor(R / half * bins))
   stars.forEach((s, k) => { const R = Math.hypot(s.x, s.y) || 1e-9, ar = -(p[2 * k] * s.x + p[2 * k + 1] * s.y) / R; sum[at(R)] += ar * R; cnt[at(R)]++ })
   const v2 = Array.from(sum, (x, b) => cnt[b] ? Math.max(0, x / cnt[b]) : 0), Rb = (b: number) => (b + .5) / bins * half
   for (let b = 1; b < bins; b++) if (!cnt[b]) v2[b] = v2[b - 1]
@@ -51,10 +53,10 @@ function disc(n: number, M: number, Rd: number, half: number, Q: number, g: numb
 function frameOf(d: Disc, f: number) {
   while (d.frames.length <= f) {
     if (d.frames.length) for (let j = 0; j < d.steps; j++) {
-      if (!d.pull) d.pull = carried(d.stars, d.mesh)
+      if (!d.pull) d.pull = held(carried(d.stars, d.mesh), d.a0)
       const p = d.pull, k = d.k; d.stars.forEach((s, i) => { s.vx += p[2 * i] * k / 2; s.vy += p[2 * i + 1] * k / 2; s.x += s.vx * k; s.y += s.vy * k })
       // the mesh goes with the disc: its middle is the stars' middle
-      const mid = middleOf(d.stars), q = d.pull = carried(d.stars, d.mesh, -1, mid[0], mid[1]); d.stars.forEach((s, i) => { s.vx += q[2 * i] * k / 2; s.vy += q[2 * i + 1] * k / 2 })
+      const mid = middleOf(d.stars), q = d.pull = held(carried(d.stars, d.mesh, -1, mid[0], mid[1]), d.a0); d.stars.forEach((s, i) => { s.vx += q[2 * i] * k / 2; s.vy += q[2 * i + 1] * k / 2 })
     }
     const xy = new Float32Array(d.stars.length * 2); d.stars.forEach((s, i) => { xy[2 * i] = s.x; xy[2 * i + 1] = s.y }); d.frames.push(xy)
     const mid = middleOf(d.stars); d.middles.push(mid); d.arms.push(armsOf(d.stars, mid, d.Rd))
@@ -87,9 +89,9 @@ export const FORMED = { names: ['a bright disc', 'a dwarf'], mass: [5.0118723362
 /** The discs a film follows, laid and set going: what the worker does (discs.worker.ts), and the page where there is none. */
 export function makeDiscs(kind: 'formed' | 'medium'): Disc[] {
   const formed: Disc[] = []
-  if (kind === 'medium') { const steps = 5, stars = disc(MEDIUM.stars, MEDIUM.mass * M_RULES, MEDIUM.scale, MEDIUM.span, 1.2, G_RULES, 5); return [{ stars, mesh: carriedOf(MEDIUM.span, { G: G_RULES, reach: LAW.reach }), frames: [], arms: [], middles: [], k: MEDIUM.tpf / steps, steps, Rd: MEDIUM.scale, half: MEDIUM.span }] }
+  if (kind === 'medium') { const steps = 5, stars = disc(MEDIUM.stars, MEDIUM.mass * M_RULES, MEDIUM.scale, MEDIUM.span, 1.2, G_RULES, 5, A0_RULES); return [{ stars, a0: A0_RULES, mesh: carriedOf(MEDIUM.span, { G: G_RULES, reach: LAW.reach }), frames: [], arms: [], middles: [], k: MEDIUM.tpf / steps, steps, Rd: MEDIUM.scale, half: MEDIUM.span }] }
   const FR = FORMED.frames, dt = 3, myr = FORMED.gyr * 1000 / (FR - 1)
-  FORMED.names.forEach((_, g) => { const stars = disc(FORMED.stars, FORMED.mass[g], FORMED.scale[g], FORMED.span[g], FORMED.Q, G_KPC, 11 + g); formed.push({ stars, mesh: carriedOf(FORMED.span[g], LAW), frames: [], arms: [], middles: [], k: myr / Math.ceil(myr / dt) * KMS_PER_KPC_MYR, steps: Math.ceil(myr / dt), Rd: FORMED.scale[g], half: FORMED.span[g] }) })
+  FORMED.names.forEach((_, g) => { const stars = disc(FORMED.stars, FORMED.mass[g], FORMED.scale[g], FORMED.span[g], FORMED.Q, G_KPC, 11 + g, LAW.a0); formed.push({ stars, a0: LAW.a0 ?? 0, mesh: carriedOf(FORMED.span[g], LAW), frames: [], arms: [], middles: [], k: myr / Math.ceil(myr / dt) * KMS_PER_KPC_MYR, steps: Math.ceil(myr / dt), Rd: FORMED.scale[g], half: FORMED.span[g] }) })
   return formed
 }
 /** Frame f of each disc, as the film shows it: where its stars are, its middle, how much arm, and the speed it was launched at. */

@@ -13,7 +13,7 @@
  * galaxy together but its own stars: where the rules give no flat curve, the outer disc circles slower than it is seen to.
  */
 import type { Ink2D } from './Looks.ts'
-import { carried, carriedOf, type Carried, type Law } from '../physics/Carry.ts'
+import { carried, carriedOf, held, type Carried, type Law } from '../physics/Carry.ts'
 import { law as lawOf, type Numbers } from '../physics/Derivation.ts'
 import numbers from '../derivations/G.json' with { type: 'json' }
 const G = 4.30091e-6 // kpc (km/s)² per sun
@@ -85,7 +85,9 @@ function layGalaxy(which: 'milkyway' | 'milkyway.measured' | 'andromeda' | 'andr
  */
 /** The pull as the theory's own runs found it (derivations/G.json: what a body sends goes on through every sphere, and pulls at G), carried locally
  * (physics/Carry.ts); in the films' units, where a sun's mass is what pulls at G_phys. */
-export const LAW: Law = { G, reach: lawOf(numbers as Numbers)?.reach ?? Infinity }
+// a0 in the films' units: the rules give a0 / c H0 (Derivation.ts `law`, a body holding what it meets); c and H0 as measured
+const C_KMS = 299792.458, H0_KPC = 70 / 1000
+export const LAW: Law = { G, reach: lawOf(numbers as Numbers)?.reach ?? Infinity, a0: (lawOf(numbers as Numbers)?.a0cH ?? 0) * C_KMS * H0_KPC }
 /** The galaxies of a film, laid, and set going. */
 export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Carried[], pull?: Float64Array } {
   const r = rng(seed), stars: Star[] = [], galaxies: Laid['galaxies'] = [], launch: { k: number, sigma: number[], m: number, sense: number, at: number[], v: number[], ci: number }[] = []
@@ -108,7 +110,7 @@ export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Carried
   if (film.startsWith('milkyway') || film.startsWith('collision')) { const g = galaxies[0]; sun = stars.length; launch.push({ k: sun, sigma: [0, 1], m: 0, sense: -1, at: [g.x, g.y], v: [g.vx, g.vy], ci: 1 }); stars.push({ x: g.x - MW.sun, y: g.y, vx: 0, vy: 0, tag: 0, g: 0, m: 0 } as Star) }
   const l = { stars, galaxies, sun, meshes: galaxies.map(g => carriedOf(1.25 * g.edge, LAW)) }
   // set going: each star circling at its own galaxy's pull where it is (the field's, not a guess), less the drift of the stir that is measured
-  const own = galaxies.map((g, i) => carried(l.stars, carriedOf(1.25 * g.edge, LAW), i, g.x, g.y))
+  const own = galaxies.map((g, i) => held(carried(l.stars, carriedOf(1.25 * g.edge, LAW), i, g.x, g.y), LAW.a0))
   for (const q of launch) {
     const s = stars[q.k], g = galaxies[s.g], x = s.x - q.at[0], y = (s.y - q.at[1]) / q.ci, R = Math.max(.05, Math.hypot(x, y)), a = own[s.g], ar = -(a[2 * q.k] * x + a[2 * q.k + 1] * y / q.ci) / R
     const vc = Math.sqrt(Math.max(0, ar * R)), sR = q.k === sun ? 0 : q.sigma[0] * Math.exp(-(R - MW.sun) / q.sigma[1]) * (q.m ? 1 : .3)
@@ -119,7 +121,7 @@ export function lay(film: string, n = 60000, seed = 7): Laid & { meshes: Carried
 }
 /** A tick of `dt` Myr, leapfrog: every star kicked by every galaxy's pull (each on a mesh that goes with it), drifted, kicked again. */
 export function step(l: ReturnType<typeof lay>, dt: number) {
-  const k = dt * KMS_PER_KPC_MYR, all = () => { const out = new Float64Array(l.stars.length * 2); l.galaxies.forEach((g, i) => { const p = carried(l.stars, l.meshes[i], i, g.x, g.y); for (let j = 0; j < out.length; j++) out[j] += p[j] }); return out }
+  const k = dt * KMS_PER_KPC_MYR, all = () => { const out = new Float64Array(l.stars.length * 2); l.galaxies.forEach((g, i) => { const p = carried(l.stars, l.meshes[i], i, g.x, g.y); for (let j = 0; j < out.length; j++) out[j] += p[j] }); return held(out, LAW.a0) }
   if (!l.pull) l.pull = all()
   l.stars.forEach((s, i) => { s.vx += l.pull![2 * i] * k / 2; s.vy += l.pull![2 * i + 1] * k / 2; s.x += s.vx * k; s.y += s.vy * k })
   // where each galaxy is now: the middle of its stars within its own reach of where it was (its own mesh goes with it)

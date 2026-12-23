@@ -14,8 +14,16 @@
  * quarter, an eighth of its cells, each pass still reading only neighbours, so a change crosses the box in a few passes.
  */
 
-/** What a theory's runs say a body's sending does: its pull, a tick, and how far it reaches (Infinity where all of it goes on). */
-export type Law = { G: number, reach: number }
+/** What a theory's runs say a body's sending does: its pull, a tick, and how far it reaches (Infinity where all of it goes on); and
+ *  `a0`, where a body holds what it meets and lets it go in pairs (Derivation.ts `law`): its pull g of g² = g_N g + g_N a0. */
+export type Law = { G: number, reach: number, a0?: number }
+/** A body that holds what it meets: each pull (x, y pairs) taken from g_N to g, g² = g_N g + g_N a0 - Newton where g_N is far over
+ *  a0, √(g_N a0) where it is far under. In place. */
+export function held(p: Float64Array, a0 = 0) {
+  if (!(a0 > 0)) return p
+  for (let k = 0; k < p.length; k += 2) { const g = Math.hypot(p[k], p[k + 1]); if (g > 0) { const s = .5 + Math.sqrt(.25 + a0 / g); p[k] *= s; p[k + 1] *= s } }
+  return p
+}
 /** The plane's cells a side (2^p + 1) and how many deep the box goes over it. */
 const SIDE = 129, DEEP = 33
 type Level = { nx: number, nz: number, h: number, phi: Float32Array, f: Float32Array, r: Float32Array }
