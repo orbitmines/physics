@@ -628,3 +628,17 @@ So both are probed: the pulled body's boundary and a shell round the source.
   top, so no closing q^2 = x(1 - q) is formed there.
 - So, of 12 readings: none gives δq ∝ √b, none falls as 1/R. The only far-reaching held space (beat + xor) falls as R^-2.3 or faster and
   grows as b^1.5. The vacuum filling the store (57% held with no body, as written) is still what kills the root.
+
+## 2026-12-23: report 9's questions
+
+Asked: in empty vacuum 15–68% of points stay folded and not handed back under every reading. Should a vacuum fold always be handed back at the next creation?
+
+> "handed back IS THE CREATION RULE"
+
+So a point is handed back whenever creation acts there (G/2, section 2: "yes good always hands back"). A point stays held only where creation cannot act, because rays are standing on it (section 3, fact 2). The 15–68% has to be read as exactly that, not as a store of its own.
+
+Asked: what empties the boundary store, two held points meeting (q², a root) or a held point meeting a vacuum ray (in step with q, no root)?
+
+> "Measure what the rules do"
+
+Not re-asked: xor is not G's concern ("XOR shouldnt be your concern now, youre dealing with full gravity onlu").
