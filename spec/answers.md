@@ -817,3 +817,9 @@ Read: the body's own rays, which carry its past outward at a step a tick, are th
 - Time-averaged, pulsing raises (i) by about a fifth from 7 out and (ii) by about a tenth, at every R alike: the shape against R
   is the steady one. Pulses carry the source's past outward, but on the mean they leave the law as it was: (i) screened, (ii) a
   push away as 1/R^2.
+
+## 2026-12-23: report 15 and the build-up
+
+Asked: pulsing only scales the mean pull; the S.1 "sends only on a tick it did not step" loop is a few percent at orbital speeds and shrinks outward, so it can't make a tail. The missing part (the pull building on itself, let go two at a time): a far body locked to the arriving pulse, a response that outlasts the pulse and adds up, or held space at a body's edge let go in pairs?
+
+> "permute which one works"
