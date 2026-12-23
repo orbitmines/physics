@@ -677,3 +677,17 @@ So the target is the old recursive law's shape: the acceleration compounds on it
   feel by less than 0.5% of what that G says: on the field a single point's light is back to the vacuum's .198 one step away.
 - Open: a boundary where the vacuum goes on past the box (rays coming in at the vacuum's own state), so that neither images nor
   faces enter. Then galaxies of stars in the field (Swarm) are the rotation-curve test.
+
+## 2026-12-23: report 10's questions
+
+Asked: may the derived field get an end where the vacuum carries on past the box (rays coming in at the empty vacuum's own state), so neither torus images nor face pushes enter?
+
+> "Yes, vacuum carries on"
+
+Asked: empty vacuum already holds 58% of its points, so every response is linear. Is the root's store something empty vacuum holds none of, and which held points don't count?
+
+> "I dont understand why this is relevant"
+
+Asked: is g = g_N(1 + a0/g), read as g² = g_N·g + g_N·a0 (the store fills where the source's rays land, in proportion to what is already held plus the vacuum's growth a0, emptied two at a time), the intended reading?
+
+> "I think so. I feel like youre not actually searching in a directed way. Do that now keeping all my notes in mind keep me up to date."
