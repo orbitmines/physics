@@ -802,3 +802,18 @@ Asked: for acceleration to drive more acceleration something round a body must r
 
 Read: the body's own rays, which carry its past outward at a step a tick, are the memory; and the 2-3 ticks was measured with sources sending the same chance every tick, so the memory time may be set by the body's pulse schedule. Both to be tested.
 - Main session, near-zone memory against the pulse schedule (scratch `coast/G.ts`; driven lone body, v .05 = a step every 20 ticks, field, vacuum ends, box 20; push averaged over the 9 steps, aligned on the step): steady b .02: -.0092, -.0092 on the two ticks after the step, then +.0017, +.0012, then -1e-4, and ~1e-6 from the 6th tick on. Pulsed, same mean: 't % 8 < 4' (b .04) -.0111, -.0111, +.0021, +.0015, then ~0 from the 6th; 't % 16 < 8' -.0163, -.0186, +.0030, +.0025, then ~0 from the 6th. So the pulse schedule changes how big the kick is (-.0161, -.0145, -.0310 a step), not how long the vacuum next to the body remembers: about 4-5 ticks in all three, even with an 8-tick dark half.
+
+### 2026-12-23 — pulsed sources, the far side: the pulse travels out, the law does not change (scratch `root9/D.ts`, `an.py`, `map.*.png`)
+- Field, G as is, vacuum ends, box 36, ball r 2; steady b .3 against b .6 sending on 4 ticks of 8 and on 8 of 16 (same mean);
+  ticks 40-72, probes on the four axes in the z = 0 plane. g R^2, toward the source positive, R 5-12:
+  (i) blocked expansion next door: steady .084 .046 .024 .0144 .0108 .0081 .0040 .0071
+                                   8 of 16 .143 .057 .029 .0176 .0127 .0095 .0048 .0080 (4 of 8 within 2% of it from 7 out)
+  (ii) rays arriving (momentum carried in): steady -5.5 -5.6 -5.5 -5.3 -4.9 -4.5 -3.9 -3.1 (pushed away, flat 5-8 as 1/R^2,
+       thinning past 9); pulsed -6.1 ... -3.4.
+- The pulse travels out at a step a tick in both: the tick of the peak moves one later per step outward (8 of 16, reading (i):
+  12 13 14 0 1 2 3 at R 6-12). In (i) the swing over a cycle is 11-24 times the mean at every R: the mean is a small remainder of
+  large alternating pushes, and the swing falls with R as the mean does. In (ii) the swing fades outward (8 of 16: 1.23 of the
+  mean at 5, .29 at 12).
+- Time-averaged, pulsing raises (i) by about a fifth from 7 out and (ii) by about a tenth, at every R alike: the shape against R
+  is the steady one. Pulses carry the source's past outward, but on the mean they leave the law as it was: (i) screened, (ii) a
+  push away as 1/R^2.
