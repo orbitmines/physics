@@ -926,3 +926,13 @@ one which is dynamic, since this thing is actually dynamic right?"
 - Done as derivations/G.md a0.empty (.165 c H, the empty vacuum) and a0.measured: the vacuum run with matter in it (an eighth of
   the points bodies, brightness .025-.3): H rises with matter, and a0 rises too but less; where H = H_empty/√Ω_Λ (Ω_Λ .685, the
   one measured input) a0 = .151 c H0 = 1.03e-10 m/s². Now the law everywhere (editor afa5bae5).
+
+## 2026-12-23: the article's package, simulations, GR, old theorems
+
+- Simulations to build (all four offered): vacuum settling (rays beside field), outflow through shells, held pull growing (a ring
+  of test bodies settling at Newton near, √(g_N a0) far), vacuum with matter (beside the empty one).
+- GR: "Derive it next, see the mass velocity tradeoff from which GR will follow, shouldve been done before somewhere perhaps in
+  the old setup for inspiration." (old chain: Prove.ray ~1830-1960, move-or-emit beat √(1-β²) → fall β² = 2Φ → held clock
+  A = 1 - r_s/r → ruler B = 1/A → light 2 r_s/b → shadow.)
+- Old theorems the article cites but the editor doesn't derive: "Only if it makes sense to keep them story-wise".
+- gravity.pull film (15,669 ticks on 81³): "Keep old webm".
