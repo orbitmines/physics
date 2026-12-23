@@ -865,3 +865,11 @@ The permutation, solved exactly (main session): with q what S holds and its push
 - Step 1, does G give the fill (scratch `store/coin.ts`; field, vacuum ends, box 36, ticks 30-42, six axis probes): the coincidences C (a ray arriving along m -> n where creation at m is blocked; the missing ray leaves a push toward m) come out C = A·F to 2-6%, A = .938 the vacuum's blocked share, pointing toward the source. C·R² from R 4 to 8: b .1 1.45-1.51, b .3 5.05-5.46, b 1 20.2-21.9 (b^1.15). So the fill F·A is G's own. But the arriving flux thins past R 8 (C·R² at 9-13, b .3: 4.29, 3.83, 3.29, 2.65, 1.97), being checked in a box of 48 and at later ticks.
 - The thinning past R 8 is mostly the box's end: C·R² at R 12 is 2.98 in a box of 36 and 3.86 in 48; from 8 to 12 it falls 41% in 36 and 23% in 48 (b .3, `store/c36late.json`, `c48far.json`).
 - Step 2 offline (`store/curve.py`, picture `store/curve.png`): S holding q, filled by G's measured C (box 48, b .3) and by what it holds, emptied in pairs: g² = gN·g + gN·a0, gN = C/A, a0 = k·A with k S's pair rate. v(R) rises above Newton and flattens more as a0 grows (a0 = gN(8)·.25 / 1 / 4: v(16)/v(8) = .63, .71, .76 against Newton's .48). It is the recursive law by construction once S is read this way. What G gives is the fill; what S adds is holding and the pair rate k, which sets a0 = k·A and is not yet derived.
+
+Asked: what sets S's pair rate k (a0 = k·A): the body's own rays, the vacuum's hand-back, or the vacuum's growth?
+
+> "Permute"
+
+- (a) The body's own rays: k follows the pulled body's brightness, so a0 would differ from body to body. Not universal: out.
+- (b) The vacuum's hand-back: k ~ the creation made, .062 a tick, so a0 ~ .058 a tick. Every pull in a box (1e-4 at R 8) is far below it, so the root would hold everywhere, with no Newton near a body: out.
+- (c) The vacuum's growth: a0 = c·H, the same for every body. It is small only if H is the vacuum's NET growth (made minus folded away), which in a settled vacuum is near nought. The field's counters give grown .754, lost .470, net .284 a point a tick (empty, box 12, `store/grow.ts`), which is churn and not settled: the field's growth bookkeeping has to be checked against the rays before H can be read. The only candidate left; next.
