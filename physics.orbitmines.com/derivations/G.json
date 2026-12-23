@@ -1,7 +1,7 @@
 {
  "theory": "G",
  "text": "G: Theory = class {\n  name = \"G\"\n\n  rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    a.deactivate\n    b.deactivate\n    a.behind.leaving.grow if !(a.behind.active)\n    b.behind.leaving.grow if !(b.behind.active)\n    a.vertex.fold(b.vertex)\n  }\n\n  rule /c \"Movement\" | σ (x: Ray{active}) => x.hand(x.steps)\n\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  rule /2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      out.activate\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n",
- "made": "2026-12-23T20:37:54.501Z",
+ "made": "2026-12-23T20:46:30.147Z",
  "vacuum": {
   "rho": 0.19786909222602844,
   "path": [
@@ -109,6 +109,64 @@
     0.000046679315789375895,
     0.00004894863133414639,
     0.00004830553817969272
+   ]
+  },
+  {
+   "N": 16,
+   "bright": ".1",
+   "ticks": 80,
+   "R": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "outflow": [
+    0.9643928706645966,
+    0.6224038302898407,
+    0.6543477177619934,
+    0.587527796626091,
+    0.47902093827724457,
+    0.32890376448631287
+   ],
+   "excess": [
+    0.0019384817435191227,
+    0.0014768679227147783,
+    0.0002987256290715769,
+    0.0002480790482283874,
+    0.00025954748506957907,
+    0.00025635530987182334
+   ]
+  },
+  {
+   "N": 16,
+   "bright": ".4",
+   "ticks": 80,
+   "R": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "outflow": [
+    4.740072846412659,
+    3.206362158060074,
+    3.277545541524887,
+    2.9478864520788193,
+    2.405955597758293,
+    1.651638925075531
+   ],
+   "excess": [
+    0.011099070883714236,
+    0.005973844199764485,
+    0.0015360817586610076,
+    0.0012543006882148704,
+    0.0012999910898382878,
+    0.0012869069193582336
    ]
   }
  ],

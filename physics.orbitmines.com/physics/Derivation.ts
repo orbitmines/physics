@@ -124,7 +124,7 @@ function erfc(x: number) { const t = 1 / (1 + .5 * Math.abs(x)), y = t * Math.ex
 export const B = '.04', BRIGHT = ['.25', '1']
 /** Every run the derivations need: each is independent of the others, so they are run side by side (`npm run derive`). */
 export const RUNS = [
-  { alone: [16, '.01'] }, { alone: [16, '.02'] },
+  { alone: [16, '.01'] }, { alone: [16, '.02'] }, { alone: [16, '.1'] }, { alone: [16, '.4'] },
   ...[6, 8].flatMap(dx => [['0', '0'], ['0', B], [B, B]].map(([a, b]) => ({ pair: [20, dx, a, b] }))),
   ...BRIGHT.flatMap(b => [['0', b], [b, b]].map(([x, y]) => ({ pair: [20, 6, x, y] }))),
 ] as ({ alone: [number, string] } | { pair: [number, number, string, string] })[]
@@ -286,12 +286,12 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
     const sent = .01 * W, lit = sent * (1 - rho), kInf = phi / lit, reachInf = 1 - kInf
     const kept = A1.R.map((r, i) => ({ r, k: A1.outflow[i] / lit / (1 - (2 * r + 1) ** 3 / N ** 3), law: 1 - reachInf * (1 - Math.exp(-r / ell)) }))
     const REACH = R`l.reach\paren{\bar{R}} = l.reach\paren{\infty}·\paren{1 - e^{-\bar{R}/\ell}}`
-    const MASSR = R`\bar{m}\paren{\bar{R}} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\bar{R}}}`
-    const massParts = [{ part: CHOOSE, is: 'what it sends a tick', because: 'how often each way, over every way it has, on the ticks it didn\'t step' }, { part: R`\paren{1 - \rho}`, is: 'the ways dark enough to take one', because: 'a way already lit gets no second ray' }, { part: R`\paren{1 - l.reach\paren{\bar{R}}}`, is: 'what of those is still there at R', because: 'the vacuum takes some back on the way out, and only within ℓ of it' }]
+    const MASSR = R`\bar{m}\paren{\bar{R}} = \Phi\paren{\bar{R}} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\bar{R}}}`
+    const massParts = [{ part: CHOOSE, is: 'the bare mass: what it sends a tick', because: 'how often each way, over every way it has, on the ticks it didn\'t step: a body that moves sends less, which is its inertia' }, { part: R`\paren{1 - \rho}`, is: 'the room the space has for it', because: 'a way already lit gains nothing: the fuller the vacuum, the less a body adds to it' }, { part: R`\paren{1 - l.reach\paren{\bar{R}}}`, is: 'what of it the vacuum hasn\'t taken back by R', because: 'its binding: the vacuum pulls the rays too many back within ℓ, so seen from further out a body is worth less than at itself' }]
     out.push({
-      id: 'gravity.mass', about: R`\bar{m}\paren{\bar{R}}`, asks: 'A source only says how often it sends a ray, and which ways. What is that worth to everything around it, through a shell at R?', rules: ids, stands: kept.filter(x => x.r >= 3).every(x => Math.abs(x.k / x.law - 1) < .05), notes: [],
+      id: 'gravity.mass', about: R`\bar{m}\paren{\bar{R}}`, asks: 'A source only says how often it sends a ray, and which ways. Mass is what a body does to the space round it: how much of it crosses a shell at R?', rules: ids, stands: kept.filter(x => x.r >= 3).every(x => Math.abs(x.k / x.law - 1) < .05), notes: [],
       line: MASSR, beneath: [REACH, R`l.reach\paren{\infty} = ${f(reachInf, 3)}, \quad \ell = ${f(ell, 3)} \aside{steps}`],
-      says: 'what it chooses to send, on the ways dark enough to take it, less what the vacuum takes back before R',
+      says: 'mass is what crosses the shell: what it chooses to send, on the ways the space has room for, less what the vacuum has taken back by R',
       steps: [
         { kind: 'theorem', because: 'vacuum.equation', eq: MASS, says: 'what a source puts in is what the vacuum leaves over, per way', work: [MX], notes: [], derive: 'vacuum.equation' },
         ruleStep('/S.1', 'a source lights a way with the chance it gives that way, \\bar{m}_{x}, on a tick it didn\'t step, and only where the way was dark', [R`\varepsilon = \bar{m}_{x}·\paren{1 - \text{stepped}}`]),
@@ -300,7 +300,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
         { kind: 'computed', because: 'what it lights', eq: R`\bar{m}\paren{0} = ${CHOOSE}·\paren{1 - \rho}`, says: 'of every ray it sends, only one on a dark way is a ray more: that is all of it, at the body itself', work: [R`\rho \leftarrow \rho + \varepsilon\paren{1 - \rho}`], notes: [] },
         { kind: 'theorem', because: 'count.screened', eq: R`\Delta\rho\paren{\bar{R}} \propto e^{-\bar{R}/\ell}`, says: 'the rays it adds are pulled back to the vacuum\'s count as they go out', work: [], notes: [], derive: 'count.screened' },
         { kind: 'computed', because: 'what the vacuum takes back within R', eq: REACH, says: 'the meetings take the rays too many where there are rays too many, so what is gone by R adds up over the shells inside it', work: [R`l.reach\paren{\bar{R}} \propto \int_{0}^{\bar{R}} e^{-r/\ell}\,dr = \ell\paren{1 - e^{-\bar{R}/\ell}}`], notes: [] },
-        { kind: 'computed', because: 'so', eq: MASSR, says: 'at the body everything it lights; a few ℓ out, what the vacuum let through', work: [], notes: [] },
+        { kind: 'computed', because: 'so', eq: MASSR, says: 'what crosses the shell at R a tick: at the body everything it lights; a few ℓ out, what the vacuum let through. As with g R² = G M, mass is read on a shell round it', work: [], notes: [] },
         { kind: 'theorem', because: 'outflow.kept', eq: R`l.reach\paren{\infty} = 1 - \frac{\Phi_{0}}{\bar{m}\paren{0}} = 1 - \frac{${f(phi)}}{${f(sent)}·${f(1 - rho, 4)}} = ${f(reachInf, 3)}`, says: 'how much is taken back in all: what crosses the shells far out, against what it lit, computed on the field, run on the same rules', work: [], notes: [], derive: 'outflow.kept' },
         { kind: 'computed', because: `brightness .01, held still, box ${N} with its own drain taken out`, eq: R`1 - l.reach\paren{\bar{R}} = \frac{\Phi\paren{\bar{R}}}{\bar{m}\paren{0}}`, says: 'on the field against the line: the same from 3 steps out; at 1 and 2 the shells are a few points of a lattice', work: [kept.map(x => R`${f(x.k, 3)} \aside{vs} ${f(x.law, 3)} \aside{at ${x.r}}`).join(', ')], notes: [] },
       ],
@@ -308,15 +308,28 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       parts: massParts,
     })
     out.push({
-      id: 'gravity.saturation', about: R`\bar{m}`, asks: 'And with the space round it taken out of it: what is a body worth once R no longer matters?', rules: ids, stands: spread < .03, notes: [],
+      id: 'gravity.saturation', about: R`\bar{m}`, asks: 'And seen from far out, as an orbit sees it?', rules: ids, stands: spread < .03, notes: [],
       line: R`\bar{m} = \lim_{\bar{R} \to \infty}\bar{m}\paren{\bar{R}} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, beneath: [R`1 - l.reach\paren{\infty} = ${f(kInf, 3)}`],
-      says: `a few ℓ out the space round it stops mattering: a body is worth ${f(kInf, 3)} of what it lights, whatever R`,
+      says: `a few ℓ out the shell stops mattering: this is the mass an orbit measures, ${f(kInf, 3)} of what it lights`,
       steps: [
         { kind: 'theorem', because: 'gravity.mass', eq: MASSR, says: '', work: [REACH], notes: [], derive: 'gravity.mass' },
         { kind: 'computed', because: 'past a few ℓ', eq: R`e^{-\bar{R}/\ell} \to 0 \Rightarrow l.reach\paren{\bar{R}} \to l.reach\paren{\infty}`, says: `at 3ℓ it is ${f(Math.exp(-3), 3)} of the way off`, work: [], notes: [] },
         { kind: 'computed', because: 'so', eq: R`\bar{m} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, says: `and the same for twice the brightness (${f(phi2 / phi, 4)}× the outflow): what it is worth is in proportion to what it sends`, work: [], notes: [] },
       ],
       parts: massParts.slice(0, 2).concat([{ part: R`\paren{1 - l.reach\paren{\infty}}`, is: 'what of those gets out for good', because: 'past a few ℓ the vacuum takes nothing more back' }]), standing: [{ name: R`l.reach\paren{\infty}`, is: R`${f(reachInf, 3)}`, because: 'what of that the vacuum takes back in all' }],
+    })
+    const brights = n.alone.map(a => { const g = gauss(a), p = g.reduce((t, x) => t + x.phi, 0) / g.length; return { b: +a.bright, r: p / (+a.bright * W) } }).sort((a, b) => a.b - b.b), r0 = brights[0].r
+    const holds = brights.filter(x => Math.abs(x.r / r0 - 1) < .02), breaks = brights.find(x => Math.abs(x.r / r0 - 1) >= .02)
+    out.push({
+      id: 'gravity.equivalence', about: R`m_{g}, m_{i}`, asks: 'Is what a body pulls with the same as what keeps it from being pushed?', rules: ids, stands: holds.length >= 2, notes: [],
+      line: R`m_{g} = \paren{1 - \rho_{\infty}}·\paren{1 - l.reach\paren{\infty}}·m_{i}`, beneath: [R`\frac{m_{g}}{m_{i}} = ${f(r0, 3)} \aside{for every body up to} b = ${holds.at(-1)?.b}`],
+      says: `the same for every body as long as it doesn't fill the space round it: ${f(r0, 3)} of what resists being pushed is what pulls${breaks ? `; from brightness ${breaks.b} on a body pulls with ${f(breaks.r / r0, 3)}× that` : ''}`,
+      steps: [
+        ruleStep('/S.v', 'what keeps a body from being pushed is its own rays: the more it sends, the less a push moves it', [R`m_{i} = ${CHOOSE}`]),
+        { kind: 'theorem', because: 'gravity.saturation', eq: R`m_{g} = \bar{m} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, says: 'what it pulls with is what crosses the shells far out', work: [], notes: [], derive: 'gravity.saturation' },
+        { kind: 'computed', because: 'so', eq: R`\frac{m_{g}}{m_{i}} = \paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, says: 'neither factor is the body\'s: both are the vacuum\'s. So it is one number for every body, and with it in Ḡ the two masses are one', work: [], notes: [] },
+        { kind: 'computed', because: `one body alone at each brightness, box ${N}`, eq: R`\frac{\Phi_{0}}{b·DEG} = ${f(r0, 3)}`, says: breaks ? 'until it is bright enough to light much of the space round it: its own rays then keep creation from lighting the lines there, so the vacuum has less to take back with, and it pulls with more than it resists with' : 'the same at every brightness run', work: brights.map(x => R`${f(x.r, 4)} \aside{at} b = ${x.b}`), notes: [] },
+      ],
     })
     const rows = [6, 8].flatMap(dx => [20].map(N2 => { const g = mixed(n.pairs, dx, B); return g === undefined ? [] : [{ dx, N: N2, g, e: images(dx, N2), G: g * dx * dx / images(dx, N2) / (W * W) }] })).flat()
     const none = (dx: number) => n.pairs.find(p => p.dx === dx && p.A === '0' && p.B === '0')
@@ -331,19 +344,6 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           { kind: 'theorem', because: 'count.screened', eq: R`\Delta\rho\paren{\bar{R}} \propto e^{-\bar{R}/\ell}`, says: 'a body that sends nothing changes the count only, and only within ℓ', work: [], notes: [], derive: 'count.screened' },
           { kind: 'computed', because: 'two dark points, box of 20', eq: R`F_{0}\paren{6} = ${f(f6, 3)}, \quad F_{0}\paren{8} = ${f(f8, 3)}`, says: 'negative: apart', work: [], notes: [] },
           { kind: 'computed', because: 'so', eq: R`\ell_{F} = \frac{8 - 6}{\ln\frac{F_{0}\paren{6}}{F_{0}\paren{8}}} = ${f(ellF, 3)}`, says: 'shorter still than ℓ: it needs the change round both', work: [], notes: [] },
-        ],
-      })
-      out.push({
-        id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [],
-        line: NEWTON, beneath: [R`\bar{G} = ${f(Gm, 3)} \aside{a tick, with} \bar{m} = ${CHOOSE}`],
-        says: `each pulled toward the other alike, as m m' / R², G = ${f(Gm, 3)} a tick`,
-        steps: [
-          { kind: 'theorem', because: 'outflow.kept', eq: R`j_{A}\paren{\bar{R}} = \frac{\Phi_{0,A}}{4\pi\bar{R}^{2}}`, says: 'what A sends arrives at B spread over the shell', work: [], notes: [], derive: 'outflow.kept' },
-          { kind: 'theorem', because: 'gravity.saturation', eq: R`\Phi_{0} \propto ${CHOOSE}`, says: 'and what crosses is in proportion to what it sends', work: [], notes: [], derive: 'gravity.saturation' },
-          { kind: 'theorem', because: 'force.short', eq: R`F_{0}\paren{\bar{R}} \propto -e^{-\bar{R}/\ell_{F}}`, says: 'whatever is there without both sending is gone past a few steps', work: [], notes: [], derive: 'force.short' },
-          { kind: 'reading', because: 'while both are dim', eq: R`F = F_{0} + F_{A}b_{A} + F_{B}b_{B} + \gamma\paren{\bar{R}}b_{A}b_{B} + \ldots`, says: 'every rule draws, so a pull changes smoothly with each brightness; the part that\'s only there because both send is γ: their rays meeting each other', work: [], notes: [] },
-          { kind: 'computed', because: `both at ${B}, box of 20, the parts with one or neither sending taken away`, eq: rows.map(r => R`\gamma\paren{${r.dx}} = ${f(r.g)}`).join(R`, \quad `), says: 'equal on both, and toward each other', work: n.pairs.filter(p => p.A === B && p.B === B).map(p => R`F_{A} = ${f(p.onA)}, \quad F_{B} = ${f(p.onB)} \aside{at ${p.dx}}`), notes: [] },
-          { kind: 'computed', because: 'with the box\'s copies of each body taken out (Ewald)', eq: R`\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·DEG^{2}} = ${f(Gm, 3)}`, says: `the same at 6 and 8 to ${f(Math.abs(r6.G / r8.G - 1) * 100, 2)}%: the pull falls as 1/R²`, work: rows.map(r => R`${f(r.G, 3)} \aside{at ${r.dx}, images ${f(r.e, 3)}}`), notes: [] },
         ],
       })
       const shade = BRIGHT.map(b => ({ b, g: mixed(n.pairs, 6, b) })).filter(x => x.g !== undefined)
@@ -440,17 +440,34 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           ...(now.a0cH === undefined ? [] : [{ kind: 'computed' as const, because: `our world grows 1/√Ω_Λ faster than its vacuum alone would (Ω_Λ ${OMEGA_L}, measured)`, eq: R`\frac{H}{H_{empty}} = \frac{1}{\sqrt{\Omega_{\Lambda}}} = ${f(now.want, 4)} \Rightarrow \frac{a_{0}}{\bar{c}H_{0}} = ${f(now.a0cH, 3)}`, says: 'how much matter there is, is the one thing taken from measurement', work: [R`${f(now.rays!, 2)} \aside{rays a point}, \quad \frac{a_{0}}{a_{0,empty}} = ${f(now.a0!, 4)}`], notes: [] }]),
         ],
       })
+      out.push({
+        id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [],
+        line: a0 === undefined ? NEWTON : R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{g}}`, beneath: [...(a0 === undefined ? [] : [R`g = \text{the } g \text{ where } g^{2} = g_{N}·g + g_{N}·a_{0}`]), R`\bar{G} = ${f(Gm, 3)} \aside{a tick}, \quad a_{0} = ${f(a0 ?? NaN, 3)}\,\bar{c}H_{0}`],
+        says: `each pulled toward the other alike, as m m' / R² G = ${f(Gm, 3)} a tick, with the masses read on the shells far out, held by each body as (1 + a₀/g): Newton where the pull is strong, flat where it is weak`,
+        steps: [
+          { kind: 'theorem', because: 'outflow.kept', eq: R`j_{A}\paren{\bar{R}} = \frac{\Phi_{0,A}}{4\pi\bar{R}^{2}}`, says: 'what A sends arrives at B spread over the shell', work: [], notes: [], derive: 'outflow.kept' },
+          { kind: 'theorem', because: 'gravity.saturation', eq: R`\bar{m} = \Phi_{0} = ${CHOOSE}·\paren{1 - \rho}·\paren{1 - l.reach\paren{\infty}}`, says: 'what crosses the shells far out is its mass', work: [], notes: [], derive: 'gravity.saturation' },
+          { kind: 'theorem', because: 'force.short', eq: R`F_{0}\paren{\bar{R}} \propto -e^{-\bar{R}/\ell_{F}}`, says: 'whatever is there without both sending is gone past a few steps', work: [], notes: [], derive: 'force.short' },
+          { kind: 'reading', because: 'while both are dim', eq: R`F = F_{0} + F_{A}b_{A} + F_{B}b_{B} + \gamma\paren{\bar{R}}b_{A}b_{B} + \ldots`, says: 'every rule draws, so a pull changes smoothly with each brightness; the part that\'s only there because both send is γ: their rays meeting each other', work: [], notes: [] },
+          { kind: 'computed', because: `both at ${B}, box of 20, the parts with one or neither sending taken away`, eq: rows.map(r => R`\gamma\paren{${r.dx}} = ${f(r.g)}`).join(R`, \quad `), says: 'equal on both, and toward each other', work: n.pairs.filter(p => p.A === B && p.B === B).map(p => R`F_{A} = ${f(p.onA)}, \quad F_{B} = ${f(p.onB)} \aside{at ${p.dx}}`), notes: [] },
+          { kind: 'computed', because: 'with the box\'s copies of each body taken out (Ewald)', eq: R`\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·DEG^{2}} = ${f(Gm, 3)}`, says: `the same at 6 and 8 to ${f(Math.abs(r6.G / r8.G - 1) * 100, 2)}%: the pull falls as 1/R²`, work: rows.map(r => R`${f(r.G, 3)} \aside{at ${r.dx}, images ${f(r.e, 3)}}`), notes: [] },
+          { kind: 'computed', because: 'so, as sent', eq: NEWTON, says: 'g_N = Ḡ m̄ / R², what it is sent', work: [], notes: [] },
+          ruleStep('/S.v', 'a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets', [R`h \leftarrow h - \frac{h}{HOLD} + \Delta p`, R`p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`]),
+          ...(a0 === undefined ? [] : [
+            { kind: 'theorem' as const, because: now?.a0cH !== undefined ? 'a0.measured' : 'a0.empty', eq: R`a_{0} = ${f(a0, 3)}\,\bar{c}H_{0}`, says: 'the room the vacuum it meets would make', work: [], notes: [], derive: now?.a0cH !== undefined ? 'a0.measured' : 'a0.empty' },
+            { kind: 'computed' as const, because: 'held, with |h| = m̄ g_N', eq: R`g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}`, says: '', work: [], notes: [] },
+            { kind: 'computed' as const, because: 'so', eq: R`g^{2} = g_{N}·g + g_{N}·a_{0} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}`, says: 'where g_N is far above a₀ that\'s g_N, Newton, and the solar system doesn\'t change; where it\'s far below, g = √(g_N a₀)', work: [R`g^{2} = g_{N}^{2}\paren{1 + \nu}^{2} = g_{N}^{2}\paren{1 + \nu} + g_{N}^{2}\paren{\nu + \nu^{2}} = g_{N}g + g_{N}a_{0}`], notes: [] },
+            { kind: 'computed' as const, because: 'on a body of mass m̄\'', eq: R`F_{g} = \bar{m}'·g = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{g}}`, says: '', work: [], notes: [] },
+          ]),
+        ],
+      })
       const LAW = R`g^{2} = g_{N}·g + g_{N}·a_{0}`
       out.push({
         id: 'rotation.curve', about: R`g`, asks: 'How fast does something go round a body, by how far out it is?', rules: ids, stands: a0 !== undefined, notes: [],
         line: a0 === undefined ? R`v^{2} = \frac{\bar{G}\bar{m}}{\bar{R}}` : LAW, beneath: a0 === undefined ? [] : [R`v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = ${f(a0, 3)}\,\bar{c}H_{0}`],
         says: a0 === undefined ? 'Kepler: the vacuum doesn\'t grow, so nothing is held' : 'Newton where the pull is strong, and flat where it is weak',
         steps: [
-          { kind: 'theorem', because: 'gravity.newton', eq: R`g_{N} = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}`, says: 'what it is sent', work: [], notes: [], derive: 'gravity.newton' },
-          ruleStep('/S.v', 'a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets', [R`h \leftarrow h - \frac{h}{HOLD} + \Delta p`, R`p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`]),
-          now?.a0cH !== undefined ? { kind: 'theorem', because: 'a0.measured', eq: R`a_{0} = ${f(a0!, 3)}\,\bar{c}H_{0}`, says: 'the room the vacuum it meets would make', work: [], notes: [], derive: 'a0.measured' } : { kind: 'theorem', because: 'a0.empty', eq: A0, says: 'the room the vacuum it meets would make', work: [], notes: [], derive: 'a0.empty' },
-          { kind: 'computed', because: 'held, with |h| = m̄ g_N', eq: R`g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}`, says: '', work: [], notes: [] },
-          { kind: 'computed', because: 'so', eq: LAW, says: 'where g_N is far above a₀ that\'s g_N, Newton, and the solar system doesn\'t change; where it\'s far below, g = √(g_N a₀)', work: [R`g^{2} = g_{N}^{2}\paren{1 + \nu}^{2} = g_{N}^{2}\paren{1 + \nu} + g_{N}^{2}\paren{\nu + \nu^{2}} = g_{N}g + g_{N}a_{0}`], notes: [] },
+          { kind: 'theorem', because: 'gravity.newton', eq: R`g = g_{N}\paren{1 + \frac{a_{0}}{g}}, \quad g_{N} = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}`, says: 'what pulls something going round it', work: [LAW], notes: [], derive: 'gravity.newton' },
           { kind: 'computed', because: 'going round', eq: R`\frac{v^{2}}{\bar{R}} = g \to \frac{\sqrt{\bar{G}\bar{m}a_{0}}}{\bar{R}} \Rightarrow v^{4} = \bar{G}·\bar{m}·a_{0}`, says: 'R drops out: the speed stops falling', work: [], notes: [] },
         ],
       })
