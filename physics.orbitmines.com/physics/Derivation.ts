@@ -184,10 +184,10 @@ export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi:
 export function tex(line: string): string {
   const eq = (s: string) => s
     .replace(/ρ̄/g, '\\bar{\\rho}').replace(/ρ/g, '\\rho').replace(/Σ_d/g, '\\sum_{d} ').replace(/Σₑ/g, '\\sum_{e} ').replace(/Π_d/g, '\\prod_{d} ')
-    .replace(/Σ/g, '\\sum ').replace(/Π₀/g, '\\Pi_{0}').replace(/Π/g, '\\Pi').replace(/←/g, '\\leftarrow').replace(/−/g, '-').replace(/±/g, '\\pm')
+    .replace(/Σ/g, '\\sum ').replace(/Π₀/g, '\\Pi_{0}').replace(/Π/g, '\\Pi').replace(/←/g, '\\leftarrow').replace(/−/g, '-').replace(/±/g, '\\pm ')
     .replace(/½/g, '\\frac{1}{2}').replace(/d̂/g, '\\hat{d}').replace(/ε/g, '\\varepsilon').replace(/Δ/g, '\\Delta ').replace(/√\(([^()]*)\)/g, '\\sqrt{$1}')
     .replace(/e\^\(([^()]*)\)/g, 'e^{$1}').replace(/²/g, '^{2}').replace(/·/g, '·').replace(/\b([A-Za-z])_([A-Za-z0-9]+)\b/g, '$1_{$2}')
-    .replace(/\bspace behind\b/g, '\\text{space behind}').replace(/\bspace\b/g, '\\text{space}')
+    .replace(/\bspace( behind)?\b/g, (_m: string, b?: string) => `\\text{space${b ?? ''}}`).replace(/\bD_\{d\}/g, 'L_{d}')
   return line.split('; ').map(part => {
     const at = part.search(/: (?=[a-z])/), words = (s: string) => (s.match(/[a-z]{3,}/g) ?? []).length
     if (at > 0 && words(part.slice(at + 2)) >= 2) return `${eq(part.slice(0, at))} \\aside{${part.slice(at + 2)}}`
@@ -203,30 +203,45 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
   const eq = equation(theory), lineOf = (id: string) => eq.find(e => e.rule === id), R = String.raw
   const ruleStep = (id: string, why: string, work: string[] = []): Step => { const e = lineOf(id); return { kind: 'rule', because: `${id} ${e?.name ?? ''}`.trim(), eq: e ? tex(e.lines[0] ?? '') : R`\text{not in this theory}`, says: why, work: [...(e?.lines.slice(1).map(tex) ?? []), ...work], notes: [] } }
   const CHOOSE = R`l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}`
-  const VAC = R`\rho' = \rho_{1} + D_{d}T_{d}\prod_{e \ne d}\paren{1 - D_{e}\paren{1 - T_{e}}}`
-  const EVEN = R`\rho' = \rho_{1} + \paren{1 - \rho_{1}}^{4}\paren{1 - D\paren{1 - D}}^{\frac{DEG}{2} - 1}`
+  const VAC = R`\rho' = \rho_{1} + L_{d}T_{d}\prod_{e \ne d}\paren{1 - L_{e}\paren{1 - T_{e}}}`
+  const EVEN = R`\rho' = \rho_{1} + \paren{1 - \rho_{1}}^{4}\paren{1 - L\paren{1 - L}}^{\frac{DEG}{2} - 1}`
 
+  const SM = R`S^{-} = \rho·\bar{\rho}`, SP = R`S^{+} = L_{d}T_{d}\prod_{e \ne d}\paren{1 - L_{e}\paren{1 - T_{e}}}`, MX = R`\bar{m} = \bar{m}_{x}\paren{1 - \beta}\paren{1 - \rho}`
+  const LEDGER = R`\Delta\rho = S^{+} + \bar{m} - S^{-}`, MASS = R`\bar{m} = \Delta\rho + S^{-} - S^{+}`
   out.push({
-    id: 'vacuum.equation', about: R`\rho\paren{x, d}`, asks: 'Every rule is a line on how likely a way is to hold a ray. What is one tick of all of them together?', stands: true, rules: ids, notes: [],
-    line: VAC, beneath: [R`\rho_{1} = \rho\paren{1 - \bar{\rho}}, \quad D_{d} = \paren{1 - \rho_{1}\paren{x, d}}\paren{1 - \rho_{1}\paren{x, -d}}, \quad T_{d} = \paren{1 - \rho_{1}\paren{x + d, d}}\paren{1 - \rho_{1}\paren{x - d, -d}}`],
-    says: 'one tick on a way: what is left after annihilation, plus what creation lights there',
+    id: 'vacuum.equation', about: R`\bar{m}`, asks: 'Every rule of the theory is a term, and every rule touches the rays at a place. What are the continuous equations, counted off the rules?', stands: true, rules: ids, notes: [],
+    line: MASS, beneath: [LEDGER],
+    says: 'the rays at a place move by what creation lights, what a source lights and what the meetings take; the mass is what is left over once the vacuum\'s own rules are taken out',
     steps: [
-      ...['/1', '/c', '/t', '/2'].filter(id => ids.includes(id)).map(id => ruleStep(id, 'Read off by running the rule in every small neighbourhood it can find itself in, with every draw it can make, and writing down what comes out on average (Reading.ts). Nothing in it is written by hand: change the rule and the line changes with it.')),
-      { kind: 'computed', because: 'after (G/1)', eq: R`\rho_{1} = \rho\paren{1 - \bar{\rho}}`, says: 'a ray is left where the way facing it across the edge was dark', work: [], notes: [] },
-      { kind: 'computed', because: '(G/c) and (G/t)', eq: R`\sum_{d}\rho_{1}\paren{x, d} \aside{and} \sum_{d}\rho_{1}\paren{x, d}\hat{d} \aside{unchanged}`, says: 'movement only carries every ray a step, refraction only trades ways with the same sum: neither changes how many there are, or their heading', work: [], notes: [] },
-      { kind: 'computed', because: 'and (G/2)', eq: VAC, says: 'creation lights the way d where its line is dark here (D) and both rays it would light are dark (T), and no other line of the point blocks it', work: [R`\Pi = \prod_{e}\paren{1 - D_{e}\paren{1 - T_{e}}}`, R`\frac{\Pi}{1 - D_{d}\paren{1 - T_{d}}} = \prod_{e \ne d}\paren{1 - D_{e}\paren{1 - T_{e}}}`], notes: [] },
+      ruleStep('/1', 'Annihilation at a way: it fires on an edge whose two ends are lit, this way and the one facing it across the edge, and takes the one ray on each. So it takes ρ ρ̄ of the ways a tick, −1 a way: written S⁻, S for a rule, marked by what it does to the rays'),
+      { kind: 'computed', because: 'so (G/1)', eq: SM, says: '', work: [], notes: [] },
+      ruleStep('/c', 'Movement: every ray goes a step a tick on its own heading. That is what Δ is on the left: the lit share followed along its heading, a step and a tick'),
+      { kind: 'computed', because: 'so (G/c)', eq: R`\Delta\rho = \rho\paren{x + d, d, t + 1} - \rho\paren{x, d, t}`, says: '', work: [], notes: [] },
+      ruleStep('/t', 'Refraction trades the ways of a point among themselves, keeping how many there are and their heading: what it moves on a way, τ, sums to nothing over the point'),
+      { kind: 'computed', because: 'so (G/t)', eq: R`\tau_{d}, \quad \sum_{d}\tau_{d} = 0, \quad \sum_{d}\tau_{d}\hat{d} = 0`, says: '', work: [], notes: [] },
+      ruleStep('/2', 'Creation at a way: the point lights the two rays a step on along a line that is dark at it (L), where both rays it would light are dark (T), and no other line of the point blocks it. +1 a way, on that share: S⁺'),
+      { kind: 'computed', because: 'so (G/2)', eq: SP, says: 'read after (G/1), on what the meetings left', work: [R`L_{d} = \paren{1 - \rho_{1}\paren{x, d}}\paren{1 - \rho_{1}\paren{x, -d}}, \quad \rho_{1} = \rho\paren{1 - \bar{\rho}}`], notes: [] },
+      ruleStep('/S.1', 'Emission at a way: a source lights it with the chance it gives that way, on a tick it didn\'t step, and only where the way was dark', [R`\varepsilon = \bar{m}_{x}\paren{1 - \beta}`]),
+      { kind: 'computed', because: 'so (G/S.1)', eq: MX, says: 'the share of the ways a source lights: what we called its mass, per way', work: [R`\sum_{d}^{l.DEG}\bar{m} = ${CHOOSE}·\paren{1 - \rho}`], notes: [] },
+      { kind: 'computed', because: 'and the terms add', eq: R`\Delta\rho = S^{+} + \bar{m} - S^{-} + \tau_{d}`, says: 'the rules don\'t consult one another, each fires on its own matches once a tick, so what they do to the rays adds. A theory with a rule taken out writes one term fewer here, nothing else changing', work: [], notes: [] },
+      { kind: 'computed', because: 'over a point\'s ways', eq: R`\sum_{d}\Delta\rho = \sum_{d}\paren{S^{+} - S^{-}} + ${CHOOSE}·\paren{1 - \rho}`, says: 'refraction drops out: it only trades', work: [], notes: [] },
+      { kind: 'computed', because: 'per way, every way alike', eq: LEDGER, says: 'the rays at a place, per way', work: [], notes: [] },
+      { kind: 'computed', because: 'the mass is what the vacuum leaves over', eq: MASS, says: 'the line is linear in what a source puts in, so it solves for it: the share of ways a source lights is how the lit share moved, less what the vacuum\'s own rules did to it. Where the rays do only what the vacuum does it is nought; anything else is a source', work: [R`1·\bar{m} + S^{+} - S^{-} - \Delta\rho = 0`], notes: [] },
     ],
+    parts: [{ part: R`\Delta\rho`, is: 'how the lit share moved, followed along its heading', because: '(G/c)' }, { part: R`S^{-}`, is: 'what the meetings take', because: '(G/1)' }, { part: R`S^{+}`, is: 'what creation lights', because: '(G/2)' }, { part: R`\bar{m}`, is: 'what a source lights', because: '(G/S.1)' }],
   })
+  const OCC = R`\rho^{2} = \paren{1 - \rho_{1}}^{4}\paren{1 - L\paren{1 - L}}^{\frac{DEG}{2} - 1}`
   out.push({
-    id: 'vacuum.occupancy', about: R`\rho_{\infty}`, asks: 'Leave empty space alone, every way alike: how much of it is lit once it settles?', rules: vac, stands: Math.abs(n.vacuum.rho - n.closed) < 1e-5, notes: [],
-    line: R`\rho_{\infty} = \text{the } \rho \text{ where } \rho = \rho_{1} + \paren{1 - \rho_{1}}^{4}\paren{1 - D\paren{1 - D}}^{\frac{DEG}{2} - 1}`,
-    beneath: [R`\rho_{1} = \rho\paren{1 - \rho}, \quad D = \paren{1 - \rho_{1}}^{2}`, R`\rho_{\infty} = ${f(n.vacuum.rho, 6)} \aside{at} DEG = ${W}`],
+    id: 'vacuum.occupancy', about: R`\rho_{\infty}`, asks: 'No source anywhere, and nothing changing any more: how much of space is lit?', rules: vac, stands: Math.abs(n.vacuum.rho - n.closed) < 1e-5, notes: [],
+    line: R`\rho_{\infty} = \text{the } \rho \text{ where } ${OCC}`,
+    beneath: [R`\rho_{1} = \rho\paren{1 - \rho}, \quad L = \paren{1 - \rho_{1}}^{2}`, R`\rho_{\infty} = ${f(n.vacuum.rho, 6)} \aside{at} DEG = ${W}`],
     says: `ρ∞ = ${f(n.vacuum.rho, 6)}: about a fifth of every way lit`,
     steps: [
-      { kind: 'theorem', because: 'vacuum.equation', eq: VAC, says: 'one tick on a way', work: [], notes: [], derive: 'vacuum.equation' },
-      { kind: 'computed', because: 'every way alike', eq: R`\bar{\rho} = \rho, \quad T = D = \paren{1 - \rho_{1}}^{2}`, says: 'with nothing in space no way differs from another: the way across an edge, and the ways a step on, hold what this one holds', work: [], notes: [] },
-      { kind: 'computed', because: 'so', eq: EVEN, says: 'the four dark ways of D and T, and the other DEG/2 − 1 lines of the point', work: [], notes: [] },
-      { kind: 'computed', because: 'where it stops changing', eq: R`\rho_{\infty} = ${f(n.vacuum.rho, 6)}`, says: 'run from a fiftieth lit, it settles within a few ticks. Note this isn\'t a vacuum that is kept somewhere: rays meet and are gone, points light up again, and every tick it comes out at the same fifth.', work: [n.vacuum.path.map(x => f(x)).join(R` \to `)], notes: [] },
+      { kind: 'theorem', because: 'vacuum.equation', eq: LEDGER, says: '', work: [], notes: [], derive: 'vacuum.equation' },
+      { kind: 'computed', because: 'no source, and settled', eq: R`\bar{m} = 0, \quad \Delta\rho = 0 \Rightarrow S^{+} = S^{-}`, says: 'the vacuum settles where what creation lights pays exactly for what the meetings take', work: [], notes: [] },
+      { kind: 'computed', because: 'every way alike', eq: R`\bar{\rho} = \rho, \quad T = L = \paren{1 - \rho_{1}}^{2}`, says: 'with nothing in space no way differs from another', work: [R`S^{-} = \rho^{2}`, R`S^{+} = \paren{1 - \rho_{1}}^{4}\paren{1 - L\paren{1 - L}}^{\frac{DEG}{2} - 1}`], notes: [] },
+      { kind: 'computed', because: 'so', eq: OCC, says: '', work: [], notes: [] },
+      { kind: 'computed', because: 'solved', eq: R`\rho_{\infty} = ${f(n.vacuum.rho, 6)}`, says: 'run from a fiftieth lit, it settles within a few ticks. This isn\'t a vacuum that is kept somewhere: rays meet and are gone, points light up again, and every tick it comes out at the same fifth.', work: [n.vacuum.path.map(x => f(x)).join(R` \to `)], notes: [] },
       { kind: 'computed', because: 'and the rays themselves', eq: R`\rho_{rays} = 0.1992 \pm 0.0012`, says: 'the discrete world, run on the same rules, settles at the same fifth in three dimensions (test/field.test.ts)', work: [], notes: [] },
     ],
   })
@@ -251,7 +266,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       line: R`\Delta\rho\paren{\bar{R}} \propto e^{-\bar{R}/\ell}, \quad \ell = -\frac{1}{\ln\frac{\partial\rho'}{\partial\rho}|_{\rho_{\infty}}}`, beneath: [R`\ell = ${f(ell, 3)} \aside{steps}`],
       says: `a ray too many is pulled back to the vacuum's count at ${f(slope, 3)} of itself a tick, so whatever a body changes dies off within ℓ = ${f(ell, 3)} steps; past that only the box's own count moves, by ${f(far)} a point`,
       steps: [
-        { kind: 'theorem', because: 'vacuum.occupancy', eq: EVEN, says: 'the vacuum is made again every tick', work: [], notes: [], derive: 'vacuum.occupancy' },
+        { kind: 'theorem', because: 'vacuum.occupancy', eq: R`\rho\paren{t + 1} = \rho_{1} + \paren{1 - \rho_{1}}^{4}\paren{1 - L\paren{1 - L}}^{\frac{DEG}{2} - 1}`, says: 'the vacuum is made again every tick: what the meetings leave, and what creation lights', work: [], notes: [], derive: 'vacuum.occupancy' },
         { kind: 'computed', because: 'a little away from it', eq: R`\rho' - \rho_{\infty} = \frac{\partial\rho'}{\partial\rho}\paren{\rho - \rho_{\infty}}, \quad \frac{\partial\rho'}{\partial\rho}|_{\rho_{\infty}} = ${f(slope, 4)}`, says: 'a ray too many meets more and is made less often', work: [], notes: [] },
         { kind: 'computed', because: 'and rays go a step a tick', eq: R`\Delta\rho\paren{\bar{R}} \propto \paren{\frac{\partial\rho'}{\partial\rho}}^{\bar{R}} = e^{-\bar{R}/\ell}, \quad \ell = ${f(ell, 3)}`, says: 'so what is R steps out has had R ticks to be pulled back', work: [], notes: [] },
         { kind: 'computed', because: `one body of brightness .01 in a box of ${N}, less the same box empty`, eq: R`\Delta n\paren{\bar{R}} \to ${f(far)} \aside{past} \bar{R} = ${screen}`, says: 'in the field, run on the same rules: the excess counted in each shell', work: [A1.R.map((r, i) => R`${f(A1.excess[i], 3)} \aside{at ${r}}`).join(', ')], notes: [] },
@@ -275,6 +290,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       line: R`\bar{m}\paren{\bar{R}} = ${CHOOSE}·\paren{1 - \rho}·\kappa\paren{\bar{R}}`,
       says: 'what it chooses to send, on the ways dark enough to take it, times what of that gets through the shell at R',
       steps: [
+        { kind: 'theorem', because: 'vacuum.equation', eq: MASS, says: 'what a source puts in is what the vacuum leaves over, per way', work: [MX], notes: [], derive: 'vacuum.equation' },
         ruleStep('/S.1', 'a source lights a way with the chance it gives that way, \\bar{m}_{x}, on a tick it didn\'t step, and only where the way was dark', [R`\varepsilon = \bar{m}_{x}·\paren{1 - \text{stepped}}`]),
         ruleStep('/S.v', 'it steps at β a tick: on those ticks it sends nothing', [R`\beta = v`]),
         { kind: 'computed', because: 'over every way it has', eq: R`l.\bar{m} = ${CHOOSE} = \sum_{d}^{l.DEG}\bar{m}_{x,d}\paren{1 - \beta}`, says: 'which ways and how often each is the free parameter a source is given; the (1 − β) is the mass/velocity tradeoff', work: [], notes: [] },
