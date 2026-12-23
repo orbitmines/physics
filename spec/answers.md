@@ -781,3 +781,15 @@ Asked: a ray of the vacuum's blocked expansion going into a body: does it push t
 
 Read: yes, bodies are sources (mass is what a body sends, section 2). Physically a ray pushes what it goes into along its heading (momentum carried, the same as emission's recoil `s.momentum - x.ray.along`), so that sign stands: it attracts. A drag on uniform motion is not physical (a body coasting must keep its speed), so the drag found is the body's own near zone lagging behind it on the field (the creation it holds back round itself refills in 2-3 ticks, so on each step the points ahead are fresh). What must hold: a coasting body's own blocked zone moves with it. Then whatever is left of the lag goes with the acceleration, not the speed ("think in acceleration not velocity", earlier).
 - Main session, driven body (scratch `coast/F.ts`; field, vacuum ends, box 20, lone body b .02, momentum set each tick to mass·(v + a t)): the blocked-expansion push comes only as a kick on the tick the body steps, and is ~0 between steps (at rest -8.7e-7). The kick is the same per step whether the body moves steadily or accelerates: -0.0156 a step at v .03 (5 steps), -0.0157 a step at a = .0003 (3 steps). So the "drag" is a fixed cost per step (the points ahead are fresh vacuum, the zone refills in 2-3 ticks), and nothing goes with the acceleration: at any speed under about a step per 3 ticks, the vacuum round a body has forgotten its last step before the next. A coasting body's zone moving with it would remove the kick and leave nothing. For acceleration to drive more acceleration, something in the vacuum round a body must remember for much longer than 2-3 ticks.
+
+### 2026-12-23 — the push as blocked expansion, (2) the would-be ray carried on through the source (scratch `root8/C.ts`, pictures `root8/map.*.png`)
+- Field, G as is, vacuum ends, box 36, ball r 2, ticks 40-60. At the ball's boundary, the creation blocked because the ray a
+  step on (inside the ball) is lit is read as a ray going into the ball; it carries on along its line through the ball's points and
+  comes out on the far side, heading on (added to that ray's lit share each tick): 78 rays a tick at b .3, 63 at b 1.
+- Pull toward the source from blocked expansion at a probe, times R^2 (Newton flat), R 5-12:
+  b .3, as is:      .084 .046 .024 .0145 .0108 .0081 .0039 .0067
+  b .3, carried on: .31  .146 .075 .056  .041  .030  .018  .021
+  b 1,  as is:      1.71 .94  .43  .27   .20   .14   .095  .082
+  b 1,  carried on: 1.47 1.45 .80  .51   .34   .24   .16   .13
+- Carrying the ray on multiplies the pull by about 3-4 (b .3) or 1.5-1.9 (b 1) at every R, but leaves its fall the same: g R^2
+  still drops about tenfold from 5 to 12, so faster than Newton, and nowhere as 1/R. The rise at 13 is the vacuum end's band.
