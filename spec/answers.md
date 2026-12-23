@@ -824,3 +824,17 @@ Asked: pulsing only scales the mean pull; the S.1 "sends only on a tick it did n
 
 > "permute which one works"
 - Main session, (3) pair release (scratch `pair/FieldP.ts`, the field's release `_back` multiplied by the held share a: a held point is let go only with another held one; field, vacuum ends, box 28, ball r 2, ticks 40-60, six axis probes): empty vacuum then holds .654 instead of .580. Held excess over empty at R 6: as written b .1 +.0004, b 1 +.0028; pairs b .1 +.0002, b 1 +.0019 (b^0.9, no root). Creation made and the blocked-expansion pull are identical to every digit with and without pairs (g·R² at R 5-9, b 1: 1.73, .945, .422, .258, .308): on the field the held share feeds nothing that pulls. So (3) fails twice: the store is not a root, and the store does not act on the body.
+
+### 2026-12-23 — permuted: (1) a far body locked to the arriving pulse, (2) a response that outlasts the pulse (scratch `root10/E.ts`, `an.py`, `phase.png`)
+- Field, G as is, vacuum ends, box 36, ball r 2 sending b .6 on 8 ticks of 16 (and steady b .3); test bodies b .04 sending 8 of
+  16 at phase 0, 4, 8, 12 or locked (phase = R, the arrival delay), or steady b .02; held at R 6, 8, 10; ticks 40-88.
+- (1) g R^2 toward the source (G's fold push), R 6 / 8 / 10: phase 0 .0146 .0143 .0140; 4 .0225 .0173 .0133; 8 .0202 .0210
+  .0167; 12 .0123 .0181 .0175; locked .0224 .0205 .0164; test steady .0179 .0183 .0163; steady source, steady test .0160 .0163
+  .0138. The phase moves the pull by up to a third at one R, but the locked body's falls with R (no tail): locking to the pulse
+  does not work. Blocked expansion next door: .057 .019 .010 for every phase alike (screened, as before).
+- (2) The held share at a test body's edge rises with the arriving pulse and is halfway back 2-5 ticks after its peak, inside
+  the 8-tick pulse: nothing builds up from pulse to pulse. In G's wording nothing keeps it: every creation made at a point hands
+  a held point back (G/2 `ν (x: Vertex) => x.unfold if x.lights_around`), whether or not a body is sending next to it, and G as
+  is reads no `x.was`.
+- Seen on the way: on the field with vacuum ends, G's own fold push on a dim body is close to Newton from 6 to 10 (g R^2 flat
+  within 15%), while the blocked-expansion reading falls fivefold over the same range.
