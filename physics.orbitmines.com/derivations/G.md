@@ -234,7 +234,7 @@ s\paren{.25} = 0.877, \quad s\paren{1} = 0.487
 
 1. **theorem** · gravity.newton: `g = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}` - the pull on it, for every gram of it alike: it's the rays it meets
 2. **computed** · the work the pull does on it: `\frac{d}{dt}\frac{\beta^{2}}{2} = g·\beta \Rightarrow \beta^{2} = 2\int_{\bar{R}}^{\infty} g\,dr` - let go at rest far off
-3. **computed** · summed: `\beta^{2} = 2\Phi = \frac{2\bar{G}\bar{m}}{\bar{R}}` - checked: from R = 10 out the sum comes to 0.000296591 against G m / R = 0.000296594
+3. **computed** · summed: `\beta^{2} = 2\Phi = \frac{2\bar{G}\bar{m}}{\bar{R}}` - checked: from R = 10 out the sum comes to 0.00106968 against G m / R = 0.00106969
 
 ## gravity.metric
 
@@ -242,7 +242,7 @@ s\paren{.25} = 0.877, \quad s\paren{1} = 0.487
 
 ```
 A = 1 - \frac{r_{s}}{r}, \quad B = \frac{1}{A}
-r_{s} = 2\bar{G}\bar{m} = 0.00593 \aside{steps, for} \bar{m} = 24
+r_{s} = 2\bar{G}\bar{m} = 0.0214 \aside{steps, for} \bar{m} = 6.65 \aside{every way lit}
 ```
 
 **Schwarzschild's metric**
@@ -327,29 +327,33 @@ a_{0} = 1.03e-10 \aside{m/s² at} H_{0} = 70
 ```
 F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}
 F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}
-\bar{G} = 0.000124 \aside{a tick}, \quad a_{0} = 0.151\,\bar{c}H_{0}
+\bar{G} = 0.00161 \aside{a tick}, \quad a_{0} = 0.151\,\bar{c}H_{0}
+\bar{m}, \bar{R} \aside{as each was when it sent, at least} \bar{R} \aside{ticks back}
 ```
 
-**each pulled toward the other alike, as m m' / R² G = 0.000124 a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak**
+**each pulled toward the other alike, as m m' / R² G = 0.00161 a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak**
 
 1. **theorem** · outflow.kept: `j_{A}\paren{\bar{R}} = \frac{\Phi_{0,A}}{4\pi\bar{R}^{2}}` - what A sends arrives at B spread over the shell
 2. **theorem** · gravity.saturation: `\bar{m} = \Phi_{0} = l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}·\paren{1 - \rho}·\kappa` - what crosses the shells far out is its mass
 3. **theorem** · force.short: `F_{0}\paren{\bar{R}} \propto -e^{-\bar{R}/\ell_{F}}` - whatever is there without both sending is gone past a few steps
 4. **reading** · while both are dim: `F = F_{0} + F_{A}b_{A} + F_{B}b_{B} + \gamma\paren{\bar{R}}b_{A}b_{B} + \ldots` - every rule draws, so a pull changes smoothly with each brightness; the part that's only there because both send is γ: their rays meeting each other
-5. **computed** · both at .04, box of 20, the parts with one or neither sending taken away: `\gamma\paren{6} = 0.001742, \quad \gamma\paren{8} = 0.0006394` - equal on both, and toward each other  
+5. **computed** · A goes dark at t₀, both held, box of 28: `F_{B}\paren{t} = F_{B}\paren{t_{0}} \aside{for} t - t_{0} < \bar{R} - 1` - the pull doesn't hear it until the rays A no longer sends would have reached B's edge, a step a tick: it travels  
+   `\bar{R} = 6: \quad \text{heard after } 5, \quad \text{kept } 8.48 = 1.4\bar{R} \aside{ticks}`; `\bar{R} = 10: \quad \text{heard after } 10, \quad \text{kept } 13.9 = 1.4\bar{R} \aside{ticks}`
+6. **computed** · while both are dim, it is linear in what A sends, tick by tick: `F_{B}\paren{t} = \sum_{s} b_{A}\paren{s}·g\paren{\bar{R}_{s}, t - s}, \quad g = 0 \aside{for} t - s < \bar{R}_{s} - 1` - a moving body pulls from where it was when it sent. Its sendings bunch up ahead of it as it goes - that is the Doppler shift - and it is all in this sum, with no factor of its own; how often it sends, 1 − β, is in l.choose
+7. **computed** · both at .04, box of 20, the parts with one or neither sending taken away: `\gamma\paren{6} = 0.001742, \quad \gamma\paren{8} = 0.0006394` - equal on both, and toward each other  
    `F_{A} = 0.000002215, \quad F_{B} = 0.000002215 \aside{at 6}`; `F_{A} = 9.912e-7, \quad F_{B} = 9.916e-7 \aside{at 8}`
-6. **computed** · with the box's copies of each body taken out (Ewald): `\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·DEG^{2}} = 0.000124` - the same at 6 and 8 to 7.5%: the pull falls as 1/R²  
-   `0.000128 \aside{at 6, images 0.85}`; `0.000119 \aside{at 8, images 0.596}`
-7. **computed** · so, as sent: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - g_N = Ḡ m̄ / R², what it is sent
-8. **rule** · /S.v Transport: `v = p / \sqrt{m^{2} + p^{2}}` - a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets  
+8. **computed** · with the box's copies of each body taken out (Ewald): `\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·\paren{DEG·\paren{1 - \rho}·\kappa}^{2}} = 0.00161` - the same at 6 and 8 to 7.5%: the pull falls as 1/R²  
+   `0.00167 \aside{at 6, images 0.85}`; `0.00155 \aside{at 8, images 0.596}`
+9. **computed** · so, as sent: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - g_N = Ḡ m̄ / R², what it is sent
+10. **rule** · /S.v Transport: `v = p / \sqrt{m^{2} + p^{2}}` - a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets  
    `h \leftarrow h - \frac{h}{HOLD} + \Delta p`; `p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`
-9. **theorem** · a0.measured: `a_{0} = 0.151\,\bar{c}H_{0}` - the room the vacuum it meets would make
-10. **computed** · held, with |h| = m̄ g_N: `g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}` - what it is pushed by, and on top what it holds let go
-11. **computed** · ν over ν + 1: `\nu = \frac{a_{0}}{g_{N}\paren{1 + \nu}} = \frac{a_{0}}{g} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}` - what it holds is what it is pulled by: the whole pull sits again in its own place
-12. **computed** · put in again, and again: `g = g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \ldots}}}}} = g_{N}\paren{1 + \frac{a_{0}}{recur}}` - acceleration driving more acceleration: each held pull adds to the next
-13. **computed** · times g: `g^{2} = g_{N}·g + g_{N}·a_{0}` - where g_N is far above a₀ that's g_N, Newton, and the solar system doesn't change; where it's far below, g = √(g_N a₀)  
+11. **theorem** · a0.measured: `a_{0} = 0.151\,\bar{c}H_{0}` - the room the vacuum it meets would make
+12. **computed** · held, with |h| = m̄ g_N: `g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}` - what it is pushed by, and on top what it holds let go
+13. **computed** · ν over ν + 1: `\nu = \frac{a_{0}}{g_{N}\paren{1 + \nu}} = \frac{a_{0}}{g} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}` - what it holds is what it is pulled by: the whole pull sits again in its own place
+14. **computed** · put in again, and again: `g = g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \ldots}}}}} = g_{N}\paren{1 + \frac{a_{0}}{recur}}` - acceleration driving more acceleration: each held pull adds to the next
+15. **computed** · times g: `g^{2} = g_{N}·g + g_{N}·a_{0}` - where g_N is far above a₀ that's g_N, Newton, and the solar system doesn't change; where it's far below, g = √(g_N a₀)  
    `g^{2} = g_{N}^{2}\paren{1 + \nu}^{2} = g_{N}^{2}\paren{1 + \nu} + g_{N}^{2}\paren{\nu + \nu^{2}} = g_{N}g + g_{N}a_{0}`
-14. **computed** · on a body of mass m̄': `F_{g} = \bar{m}'·g = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}` - the force, with the whole of it in its own place
+16. **computed** · on a body of mass m̄': `F_{g} = \bar{m}'·g = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}` - the force, with the whole of it in its own place
 
 ## rotation.curve
 

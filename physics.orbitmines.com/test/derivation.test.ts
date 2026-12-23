@@ -23,5 +23,5 @@ test('every theorem of G stands, and every step that opens one opens one that is
   const d = derivationOf(fs, 'gravity.newton', 'G'); assert.ok(d.panels['outflow.kept'].steps.length > 0)
 })
 test('Newton\'s G is the same at two distances, once the box is taken out', () => {
-  const n = theorems(G, kept).find(f => f.id === 'gravity.newton')!; assert.match(n.says, /G = 0\.000\d+/)
+  const n = theorems(G, kept).find(f => f.id === 'gravity.newton')!; assert.match(n.says, /G = 0\.0\d+/)
 })

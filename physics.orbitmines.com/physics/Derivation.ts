@@ -105,6 +105,27 @@ export function pair(theory: Theory, N: number, dx: number, A: string, B: string
   return { N, dx, A, B, onA: (b[0] - a[0]) / (to - from), onB: -(b[1] - a[1]) / (to - from) }
 }
 
+/**
+ * RUN: two held points `dx` apart in a wrapped box, both sending; at tick `T0` A goes dark. B's pull from the part only there because
+ * both send (both, less each alone, plus neither), a tick at a time after, over what it was before: how long the pull takes to
+ * hear, and how long it keeps what it heard.
+ */
+export type Off = { N: number, dx: number, T0: number, steady: number, after: number[] }
+export function off(theory: Theory, N: number, dx: number, T0 = 60, T = 130): Off {
+  const xa = -Math.floor(dx / 2), xb = xa + dx
+  const go = (A: string, Bb: string) => {
+    const w = new World({ theory, space: EVEN(N), sources: [{ name: 'A', points: point(xa), bright: A }, { name: 'B', points: point(xb), bright: Bb }], events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '.197869' } })
+    const f = new Field(w, true), W = w.space.W, p = () => w.of.momentum[3] + f.of.push[3], out: number[] = []; let was = p()
+    for (let t = 0; t < T; t++) { if (t === T0) for (let d = 0; d < W; d++) w.of.bright[d] = 0; f.run(1); const now = p(); out.push(now - was); was = now }
+    return out
+  }
+  const both = go(B, B), a = go(B, '0'), b = go('0', B), none = go('0', '0'), mixed = both.map((v, t) => v - a[t] - b[t] + none[t])
+  const steady = mixed.slice(T0 - 10, T0).reduce((x, y) => x + y, 0) / 10
+  return { N, dx, T0, steady, after: mixed.slice(T0).map(v => v / steady) }
+}
+/** When a pull first hears that its source went dark (it is still 97% of what it was the tick before), and how long it keeps what it heard after, in ticks. */
+export const heard = (o: Off) => { const i = o.after.findIndex(v => v < .97), front = i < 0 ? NaN : i + 1; return { front, kept: o.after.slice(Math.max(0, i)).reduce((x, y) => x + y, 0) } }
+
 /** Newton's pull in a wrapped box of side L, beside the pull in open space: the box's images (Ewald, with the even background the box's vacuum is). */
 export function images(R: number, L: number) {
   const a = 5.6 / L, r = [R, 0, 0], F = [0, 0, 0], n = [-3, -2, -1, 0, 1, 2, 3]
@@ -127,15 +148,16 @@ export const RUNS = [
   { alone: [16, '.01'] }, { alone: [16, '.02'] }, { alone: [16, '.1'] }, { alone: [16, '.4'] },
   ...[6, 8].flatMap(dx => [['0', '0'], ['0', B], [B, B]].map(([a, b]) => ({ pair: [20, dx, a, b] }))),
   ...BRIGHT.flatMap(b => [['0', b], [b, b]].map(([x, y]) => ({ pair: [20, 6, x, y] }))),
-] as ({ alone: [number, string] } | { pair: [number, number, string, string] })[]
-export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter> }
+  { off: [28, 6] }, { off: [28, 10] },
+] as ({ alone: [number, string] } | { pair: [number, number, string, string] } | { off: [number, number] })[]
+export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter> }
 /** Only the runs the law of a body rests on (law): the vacuum, one dim body alone, and the pairs its pull is read off. */
 export function lawRuns(theory: Theory, made = ''): Numbers {
   const v = vacuum(theory), n: Numbers = { theory: theory.name, made, vacuum: v, closed: closedForm(v.DEG), headings: [] as unknown as Numbers['headings'], alone: [], pairs: [], matter: withMatter(theory, v.rho) }
-  for (const x of RUNS) { if ('alone' in x) { if (x.alone[1] === '.01') n.alone.push(alone(theory, ...x.alone)) } else if (x.pair[3] === B || x.pair[2] === '0' && x.pair[3] === '0') n.pairs.push(pair(theory, ...x.pair)) }
+  for (const x of RUNS) { if ('off' in x) continue; if ('alone' in x) { if (x.alone[1] === '.01') n.alone.push(alone(theory, ...x.alone)) } else if (x.pair[3] === B || x.pair[2] === '0' && x.pair[3] === '0') n.pairs.push(pair(theory, ...x.pair)) }
   return n
 }
-export function run(theory: Theory, x: (typeof RUNS)[number]): Alone | Pair { return 'alone' in x ? alone(theory, ...x.alone) : pair(theory, ...x.pair) }
+export function run(theory: Theory, x: (typeof RUNS)[number]): Alone | Pair | Off { return 'off' in x ? off(theory, ...x.off) : 'alone' in x ? alone(theory, ...x.alone) : pair(theory, ...x.pair) }
 
 const f = (x: number, d = 4) => Number(x.toPrecision(d)).toString()
 /** The mixed part of a pull: what is there only because both bodies send, divided by both brightnesses. */
@@ -334,7 +356,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
     const rows = [6, 8].flatMap(dx => [20].map(N2 => { const g = mixed(n.pairs, dx, B); return g === undefined ? [] : [{ dx, N: N2, g, e: images(dx, N2), G: g * dx * dx / images(dx, N2) / (W * W) }] })).flat()
     const none = (dx: number) => n.pairs.find(p => p.dx === dx && p.A === '0' && p.B === '0')
     if (rows.length === 2) {
-      const [r6, r8] = rows, Gm = (r6.G + r8.G) / 2, f6 = none(6)!.onA, f8 = none(8)!.onA, ellF = 2 / Math.log(f6 / f8)
+      const [r6, r8] = rows, shell = ((1 - rho) * kInf) ** 2, Gm = (r6.G + r8.G) / 2 / shell, f6 = none(6)!.onA, f8 = none(8)!.onA, ellF = 2 / Math.log(f6 / f8)
       const NEWTON = R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}`
       out.push({
         id: 'force.short', about: R`F_{0}\paren{\bar{R}}`, asks: 'Two bodies that send nothing: do they do anything to each other?', rules: ids, stands: Math.abs(f8) < Math.abs(f6) / 20, notes: [],
@@ -360,7 +382,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       })
       // ---- General relativity: off the move-or-emit tradeoff and the pull above ----
       {
-        const M = W, rs = 2 * Gm * M, far2 = (R0: number) => { let s = 0; const k = 200000, top = 1e6; for (let i = 0; i < k; i++) { const a = R0 * Math.pow(top / R0, i / k), b = R0 * Math.pow(top / R0, (i + 1) / k); s += Gm * M / (a * b) * (b - a) } return s }
+        const M = W * (1 - rho) * kInf, rs = 2 * Gm * M, far2 = (R0: number) => { let s = 0; const k = 200000, top = 1e6; for (let i = 0; i < k; i++) { const a = R0 * Math.pow(top / R0, i / k), b = R0 * Math.pow(top / R0, (i + 1) / k); s += Gm * M / (a * b) * (b - a) } return s }
         const R0 = 10, work = far2(R0), phi0 = Gm * M / R0, A = (r: number, s: number) => 1 - s / r
         const turn = (s: number) => { const k = 4000, hh = 1e-4; let t = 0; for (let i = 0; i < k; i++) { const th = Math.PI * (i + .5) / k - Math.PI / 2, z = Math.tan(th), dz = Math.PI / k / Math.cos(th) ** 2, ix = (r: number) => 1 / A(r, s); t -= (ix(Math.hypot(1 + hh, z)) - ix(Math.hypot(1 - hh, z))) / (2 * hh) * dz } return t / s }
         const one = turn(2e-4), two = turn(1e-4), bend = 2 * two - one
@@ -387,7 +409,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
         })
         out.push({
           id: 'gravity.metric', about: R`A, B`, asks: 'Then what does a clock held still near a body read, and a ruler held there?', rules: ids, stands: true, notes: [],
-          line: METRIC, beneath: [R`r_{s} = 2\bar{G}\bar{m} = ${f(rs, 3)} \aside{steps, for} \bar{m} = ${M}`],
+          line: METRIC, beneath: [R`r_{s} = 2\bar{G}\bar{m} = ${f(rs, 3)} \aside{steps, for} \bar{m} = ${f(M, 3)} \aside{every way lit}`],
           says: 'Schwarzschild\'s metric',
           steps: [
             { kind: 'theorem', because: 'gravity.clock', eq: CLOCK, says: '', work: [], notes: [], derive: 'gravity.clock' },
@@ -442,15 +464,19 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       })
       out.push({
         id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [],
-        line: a0 === undefined ? NEWTON : R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, beneath: [...(a0 === undefined ? [] : [R`F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}`]), R`\bar{G} = ${f(Gm, 3)} \aside{a tick}, \quad a_{0} = ${f(a0 ?? NaN, 3)}\,\bar{c}H_{0}`],
+        line: a0 === undefined ? NEWTON : R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, beneath: [...(a0 === undefined ? [] : [R`F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}`]), R`\bar{G} = ${f(Gm, 3)} \aside{a tick}, \quad a_{0} = ${f(a0 ?? NaN, 3)}\,\bar{c}H_{0}`, ...(n.offs?.length ? [R`\bar{m}, \bar{R} \aside{as each was when it sent, at least} \bar{R} \aside{ticks back}`] : [])],
         says: `each pulled toward the other alike, as m m' / R² G = ${f(Gm, 3)} a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak`,
         steps: [
           { kind: 'theorem', because: 'outflow.kept', eq: R`j_{A}\paren{\bar{R}} = \frac{\Phi_{0,A}}{4\pi\bar{R}^{2}}`, says: 'what A sends arrives at B spread over the shell', work: [], notes: [], derive: 'outflow.kept' },
           { kind: 'theorem', because: 'gravity.saturation', eq: R`\bar{m} = \Phi_{0} = ${CHOOSE}·\paren{1 - \rho}·\kappa`, says: 'what crosses the shells far out is its mass', work: [], notes: [], derive: 'gravity.saturation' },
           { kind: 'theorem', because: 'force.short', eq: R`F_{0}\paren{\bar{R}} \propto -e^{-\bar{R}/\ell_{F}}`, says: 'whatever is there without both sending is gone past a few steps', work: [], notes: [], derive: 'force.short' },
           { kind: 'reading', because: 'while both are dim', eq: R`F = F_{0} + F_{A}b_{A} + F_{B}b_{B} + \gamma\paren{\bar{R}}b_{A}b_{B} + \ldots`, says: 'every rule draws, so a pull changes smoothly with each brightness; the part that\'s only there because both send is γ: their rays meeting each other', work: [], notes: [] },
+          ...(n.offs?.length ? [
+            { kind: 'computed' as const, because: `A goes dark at t₀, both held, box of ${n.offs[0].N}`, eq: R`F_{B}\paren{t} = F_{B}\paren{t_{0}} \aside{for} t - t_{0} < \bar{R} - 1`, says: 'the pull doesn\'t hear it until the rays A no longer sends would have reached B\'s edge, a step a tick: it travels', work: n.offs.map(o => { const h = heard(o); return R`\bar{R} = ${o.dx}: \quad \text{heard after } ${h.front}, \quad \text{kept } ${f(h.kept, 3)} = ${f(h.kept / o.dx, 2)}\bar{R} \aside{ticks}` }), notes: [] },
+            { kind: 'computed' as const, because: 'while both are dim, it is linear in what A sends, tick by tick', eq: R`F_{B}\paren{t} = \sum_{s} b_{A}\paren{s}·g\paren{\bar{R}_{s}, t - s}, \quad g = 0 \aside{for} t - s < \bar{R}_{s} - 1`, says: 'a moving body pulls from where it was when it sent. Its sendings bunch up ahead of it as it goes - that is the Doppler shift - and it is all in this sum, with no factor of its own; how often it sends, 1 − β, is in l.choose', work: [], notes: [] },
+          ] : []),
           { kind: 'computed', because: `both at ${B}, box of 20, the parts with one or neither sending taken away`, eq: rows.map(r => R`\gamma\paren{${r.dx}} = ${f(r.g)}`).join(R`, \quad `), says: 'equal on both, and toward each other', work: n.pairs.filter(p => p.A === B && p.B === B).map(p => R`F_{A} = ${f(p.onA)}, \quad F_{B} = ${f(p.onB)} \aside{at ${p.dx}}`), notes: [] },
-          { kind: 'computed', because: 'with the box\'s copies of each body taken out (Ewald)', eq: R`\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·DEG^{2}} = ${f(Gm, 3)}`, says: `the same at 6 and 8 to ${f(Math.abs(r6.G / r8.G - 1) * 100, 2)}%: the pull falls as 1/R²`, work: rows.map(r => R`${f(r.G, 3)} \aside{at ${r.dx}, images ${f(r.e, 3)}}`), notes: [] },
+          { kind: 'computed', because: 'with the box\'s copies of each body taken out (Ewald)', eq: R`\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·\paren{DEG·\paren{1 - \rho}·\kappa}^{2}} = ${f(Gm, 3)}`, says: `the same at 6 and 8 to ${f(Math.abs(r6.G / r8.G - 1) * 100, 2)}%: the pull falls as 1/R²`, work: rows.map(r => R`${f(r.G / shell, 3)} \aside{at ${r.dx}, images ${f(r.e, 3)}}`), notes: [] },
           { kind: 'computed', because: 'so, as sent', eq: NEWTON, says: 'g_N = Ḡ m̄ / R², what it is sent', work: [], notes: [] },
           ruleStep('/S.v', 'a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets', [R`h \leftarrow h - \frac{h}{HOLD} + \Delta p`, R`p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`]),
           ...(a0 === undefined ? [] : [

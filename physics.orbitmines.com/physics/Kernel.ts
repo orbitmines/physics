@@ -471,7 +471,7 @@ export function lower(theory: Theory, readings: Readings, { extra = false, flat 
     try { return { rule, kernels: rulePass(theory, readings, rule, i, K, was, trades) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
   })
   // `begins`: what a source does at the start of each tick besides, as a kernel's text (a scripted source's plan: World.ts).
-  const begin = [...(was.read ? [K('remembered', 'rays', 'was[r] = active[r]')] : []), K('begin', 'sources', ['moved[s] = 0', 'on[s] = 1', ...when.map((w, s) => w ? `if s == ${s} {\non[s] = ${w} ? 1 : 0\n}` : ''), ...begins.map((b, s) => b ? `if s == ${s} {\n${b}\n}` : '')].filter(Boolean).join('\n'))]
+  const begin = [...(was.read ? [K('remembered', 'rays', 'was[r] = active[r]')] : []), K('begin', 'sources', ['on[s] = 1', ...when.map((w, s) => w ? `if s == ${s} {\non[s] = ${w} ? 1 : 0\n}` : ''), ...begins.map((b, s) => b ? `if s == ${s} {\n${b}\n}` : '')].filter(Boolean).join('\n'))]
   return { passes, begin }
 }
 
@@ -787,7 +787,10 @@ was_p[s * 3 + i] = momentum[s * 3 + i]
 /** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. */
 function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel, readings?: Readings): Kernel[] {
   return [
-    K(name, 'sources', `going[s] = 0
+    // whether it stepped is kept until it next may (/S.v): /S.1 comes first in a tick, so `spare` reads the tick before - a
+    // tick spent crossing a cell is one not spent sending
+    K(name, 'sources', `moved[s] = 0
+going[s] = 0
 blocked[s] = 0
 ${readings?.keeps === 'nothing' ? '' : holding}if ${where} {
 px := momentum[s * 3]
