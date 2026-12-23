@@ -78,6 +78,7 @@ density = unpacked("1 12 0 96")
 met = [0] * 108
 made = [0] * 108
 made_at = [0] * 108
+grew_n = [0] * 108
 folded_at = [0] * 108
 last = [0] * 108
 newest = [0] * 108
@@ -89,6 +90,10 @@ landing = [0] * 108
 body_next = unpacked("-1 12 0 31 47 1 0 2 48 1 50 1 0 1 62 1 0 5 -47 1 0 2 -48 1 -50 1 0 1 1 1 65 1 0 1 68 1 0 2 69 1 80 1 0 4 -63 1 -65 1 0 1 -68 1 0 2 14 1 -80 1 0 1 84 1 86 1 0 7 -83 1 0 2 -84 1 -86 1 0 12")
 body_next_new = [0] * 108
 momentum = [0] * 3
+hold_p = [0] * 3
+was_p = [0] * 3
+owed_p = [0] * 3
+room_s = [0] * 2
 advance = [0] * 3
 moved = [0] * 1
 going = [0] * 1
@@ -164,6 +169,7 @@ def rule0():
                             if (there[v1] != 1):
                                 there[v1] = 2
                             else:
+                                grew_n[v1] += 1
                                 v2 = v1
                                 for i in range(64):
                                     if (v2 >= 0):
@@ -496,6 +502,47 @@ def rule5():
     for s in range(S):
         going[s] = 0
         blocked[s] = 0
+        k = body_head[s]
+        seen = 0
+        fired = 0
+        grew = 0
+        for i in range(body_size[s]):
+            if (k >= 0):
+                for d in range(W):
+                    o = across[((k * W) + d)]
+                    if (o >= 0):
+                        q = quotient(o, W)
+                        if (source[q] != s):
+                            seen = (seen + 1)
+                            if (made_at[q] == (tick + 1)):
+                                fired = (fired + 1)
+                            grew = (grew + grew_n[q])
+                k = body_next[k]
+        room_s[(s * 2)] = ((room_s[(s * 2)] - quotient(room_s[(s * 2)], 256)) + quotient((fired * 4096), max(1, seen)))
+        room_s[((s * 2) + 1)] = ((room_s[((s * 2) + 1)] - quotient(room_s[((s * 2) + 1)], 256)) + quotient((grew * 4096), max(1, seen)))
+        a0 = quotient((quotient(room_s[(s * 2)], 256) * quotient(room_s[((s * 2) + 1)], 256)), (4096 * 3))
+        for i in range(3):
+            kick = (momentum[((s * 3) + i)] - was_p[((s * 3) + i)])
+            hold_p[((s * 3) + i)] = ((hold_p[((s * 3) + i)] - quotient(hold_p[((s * 3) + i)], 256)) + (max((-64), min(64, kick)) * 4096))
+        hx = max((-26000), min(26000, quotient(hold_p[(s * 3)], 256)))
+        hy = max((-26000), min(26000, quotient(hold_p[((s * 3) + 1)], 256)))
+        hz = max((-26000), min(26000, quotient(hold_p[((s * 3) + 2)], 256)))
+        g = root((((hx * hx) + (hy * hy)) + (hz * hz)))
+        nu = 0
+        if (g > 0):
+            r = min(500000, (quotient((a0 * 4096), g) * max(1, mass[s])))
+            nu = (root((4096 * (1024 + r))) - 2048)
+        for i in range(3):
+            h = max((-26000), min(26000, quotient(hold_p[((s * 3) + i)], 256)))
+            owed_p[((s * 3) + i)] += quotient((nu * h), 4096)
+            whole = 0
+            if (owed_p[((s * 3) + i)] >= 4096):
+                whole = quotient(owed_p[((s * 3) + i)], 4096)
+            if (owed_p[((s * 3) + i)] <= (-4096)):
+                whole = (0 - quotient((0 - owed_p[((s * 3) + i)]), 4096))
+            momentum[((s * 3) + i)] += whole
+            owed_p[((s * 3) + i)] -= (whole * 4096)
+            was_p[((s * 3) + i)] = momentum[((s * 3) + i)]
         if (moves[s] > 0):
             px = momentum[(s * 3)]
             py = momentum[((s * 3) + 1)]
@@ -516,6 +563,11 @@ def rule5():
                 if ((along > most) and (along >= (1024 * (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)]))))):
                     most = along
                     going[s] = (d + 1)
+
+
+def rule5_room():
+    for n in range(P):
+        grew_n[n] = 0
 
 
 def rule5_claim():
@@ -662,6 +714,7 @@ for tick in range(ticks):
     rule4()
     rule4_done()
     rule5()
+    rule5_room()
     rule5_claim()
     rule5_ahead()
     rule5_step()

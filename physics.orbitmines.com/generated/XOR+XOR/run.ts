@@ -77,6 +77,7 @@ const density = unpacked('1 12 0 96', 108)
 const met = new Int32Array(108)
 const made = new Int32Array(108)
 const made_at = new Int32Array(108)
+const grew_n = new Int32Array(108)
 const folded_at = new Int32Array(108)
 const last = new Int32Array(108)
 const newest = new Int32Array(108)
@@ -88,6 +89,10 @@ const landing = new Int32Array(108)
 const body_next = unpacked('-1 12 0 31 47 1 0 2 48 1 50 1 0 1 62 1 0 5 -47 1 0 2 -48 1 -50 1 0 1 1 1 65 1 0 1 68 1 0 2 69 1 80 1 0 4 -63 1 -65 1 0 1 -68 1 0 2 14 1 -80 1 0 1 84 1 86 1 0 7 -83 1 0 2 -84 1 -86 1 0 12', 108)
 const body_next_new = new Int32Array(108)
 const momentum = new Int32Array(3)
+const hold_p = new Int32Array(3)
+const was_p = new Int32Array(3)
+const owed_p = new Int32Array(3)
+const room_s = new Int32Array(2)
 const advance = new Int32Array(3)
 const moved = new Int32Array(1)
 const going = new Int32Array(1)
@@ -139,6 +144,7 @@ function rule0() {
               if ((there[v1] !== 1)) {
                 there[v1] = 2
               } else {
+                grew_n[v1] += 1
                 let v2 = v1
                 for (let i = 0; i < 64; i++) {
                   if ((v2 >= 0)) {
@@ -650,6 +656,58 @@ function rule5() {
   for (let s = 0; s < S; s++) {
     going[s] = 0
     blocked[s] = 0
+    let k = body_head[s]
+    let seen = 0
+    let fired = 0
+    let grew = 0
+    for (let i = 0; i < body_size[s]; i++) {
+      if ((k >= 0)) {
+        for (let d = 0; d < W; d++) {
+          let o = across[((k * W) + d)]
+          if ((o >= 0)) {
+            let q = ((o / W) | 0)
+            if ((source[q] !== s)) {
+              seen = (seen + 1)
+              if ((made_at[q] === (tick + 1))) {
+                fired = (fired + 1)
+              }
+              grew = (grew + grew_n[q])
+            }
+          }
+        }
+        k = body_next[k]
+      }
+    }
+    room_s[(s * 2)] = ((room_s[(s * 2)] - ((room_s[(s * 2)] / 256) | 0)) + (((fired * 4096) / Math.max(1, seen)) | 0))
+    room_s[((s * 2) + 1)] = ((room_s[((s * 2) + 1)] - ((room_s[((s * 2) + 1)] / 256) | 0)) + (((grew * 4096) / Math.max(1, seen)) | 0))
+    let a0 = (((((room_s[(s * 2)] / 256) | 0) * ((room_s[((s * 2) + 1)] / 256) | 0)) / (4096 * 3)) | 0)
+    for (let i = 0; i < 3; i++) {
+      let kick = (momentum[((s * 3) + i)] - was_p[((s * 3) + i)])
+      hold_p[((s * 3) + i)] = ((hold_p[((s * 3) + i)] - ((hold_p[((s * 3) + i)] / 256) | 0)) + (Math.max((-64), Math.min(64, kick)) * 4096))
+    }
+    let hx = Math.max((-26000), Math.min(26000, ((hold_p[(s * 3)] / 256) | 0)))
+    let hy = Math.max((-26000), Math.min(26000, ((hold_p[((s * 3) + 1)] / 256) | 0)))
+    let hz = Math.max((-26000), Math.min(26000, ((hold_p[((s * 3) + 2)] / 256) | 0)))
+    let g = root((((hx * hx) + (hy * hy)) + (hz * hz)))
+    let nu = 0
+    if ((g > 0)) {
+      let r = Math.min(500000, ((((a0 * 4096) / g) | 0) * Math.max(1, mass[s])))
+      nu = (root((4096 * (1024 + r))) - 2048)
+    }
+    for (let i = 0; i < 3; i++) {
+      let h = Math.max((-26000), Math.min(26000, ((hold_p[((s * 3) + i)] / 256) | 0)))
+      owed_p[((s * 3) + i)] += (((nu * h) / 4096) | 0)
+      let whole = 0
+      if ((owed_p[((s * 3) + i)] >= 4096)) {
+        whole = ((owed_p[((s * 3) + i)] / 4096) | 0)
+      }
+      if ((owed_p[((s * 3) + i)] <= (-4096))) {
+        whole = (0 - (((0 - owed_p[((s * 3) + i)]) / 4096) | 0))
+      }
+      momentum[((s * 3) + i)] += whole
+      owed_p[((s * 3) + i)] -= (whole * 4096)
+      was_p[((s * 3) + i)] = momentum[((s * 3) + i)]
+    }
     if ((moves[s] > 0)) {
       let px = momentum[(s * 3)]
       let py = momentum[((s * 3) + 1)]
@@ -673,6 +731,12 @@ function rule5() {
         }
       }
     }
+  }
+}
+
+function rule5_room() {
+  for (let n = 0; n < P; n++) {
+    grew_n[n] = 0
   }
 }
 
@@ -860,6 +924,7 @@ for (; tick < ticks; tick++) {
   rule4()
   rule4_done()
   rule5()
+  rule5_room()
   rule5_claim()
   rule5_ahead()
   rule5_step()

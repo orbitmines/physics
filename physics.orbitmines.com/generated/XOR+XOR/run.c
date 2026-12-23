@@ -75,6 +75,7 @@ static int32_t density[108];
 static int32_t met[108];
 static int32_t made[108];
 static int32_t made_at[108];
+static int32_t grew_n[108];
 static int32_t folded_at[108];
 static int32_t last[108];
 static int32_t newest[108];
@@ -86,6 +87,10 @@ static int32_t landing[108];
 static int32_t body_next[108];
 static int32_t body_next_new[108];
 static int32_t momentum[3];
+static int32_t hold_p[3];
+static int32_t was_p[3];
+static int32_t owed_p[3];
+static int32_t room_s[2];
 static int32_t advance[3];
 static int32_t moved[1];
 static int32_t going[1];
@@ -145,6 +150,7 @@ static void rule0(void) {
               if ((there[v1] != 1)) {
                 there[v1] = 2;
               } else {
+                grew_n[v1] += 1;
                 int v2 = v1;
                 for (int i = 0; i < 64; i++) {
                   if ((v2 >= 0)) {
@@ -656,6 +662,58 @@ static void rule5(void) {
   for (int s = 0; s < S; s++) {
     going[s] = 0;
     blocked[s] = 0;
+    int k = body_head[s];
+    int seen = 0;
+    int fired = 0;
+    int grew = 0;
+    for (int i = 0; i < body_size[s]; i++) {
+      if ((k >= 0)) {
+        for (int d = 0; d < W; d++) {
+          int o = across[((k * W) + d)];
+          if ((o >= 0)) {
+            int q = (o / W);
+            if ((source[q] != s)) {
+              seen = (seen + 1);
+              if ((made_at[q] == (tick + 1))) {
+                fired = (fired + 1);
+              }
+              grew = (grew + grew_n[q]);
+            }
+          }
+        }
+        k = body_next[k];
+      }
+    }
+    room_s[(s * 2)] = ((room_s[(s * 2)] - (room_s[(s * 2)] / 256)) + ((fired * 4096) / max_(1, seen)));
+    room_s[((s * 2) + 1)] = ((room_s[((s * 2) + 1)] - (room_s[((s * 2) + 1)] / 256)) + ((grew * 4096) / max_(1, seen)));
+    int a0 = (((room_s[(s * 2)] / 256) * (room_s[((s * 2) + 1)] / 256)) / (4096 * 3));
+    for (int i = 0; i < 3; i++) {
+      int kick = (momentum[((s * 3) + i)] - was_p[((s * 3) + i)]);
+      hold_p[((s * 3) + i)] = ((hold_p[((s * 3) + i)] - (hold_p[((s * 3) + i)] / 256)) + (max_((-64), min_(64, kick)) * 4096));
+    }
+    int hx = max_((-26000), min_(26000, (hold_p[(s * 3)] / 256)));
+    int hy = max_((-26000), min_(26000, (hold_p[((s * 3) + 1)] / 256)));
+    int hz = max_((-26000), min_(26000, (hold_p[((s * 3) + 2)] / 256)));
+    int g = root((((hx * hx) + (hy * hy)) + (hz * hz)));
+    int nu = 0;
+    if ((g > 0)) {
+      int r = min_(500000, (((a0 * 4096) / g) * max_(1, mass[s])));
+      nu = (root((4096 * (1024 + r))) - 2048);
+    }
+    for (int i = 0; i < 3; i++) {
+      int h = max_((-26000), min_(26000, (hold_p[((s * 3) + i)] / 256)));
+      owed_p[((s * 3) + i)] += ((nu * h) / 4096);
+      int whole = 0;
+      if ((owed_p[((s * 3) + i)] >= 4096)) {
+        whole = (owed_p[((s * 3) + i)] / 4096);
+      }
+      if ((owed_p[((s * 3) + i)] <= (-4096))) {
+        whole = (0 - ((0 - owed_p[((s * 3) + i)]) / 4096));
+      }
+      momentum[((s * 3) + i)] += whole;
+      owed_p[((s * 3) + i)] -= (whole * 4096);
+      was_p[((s * 3) + i)] = momentum[((s * 3) + i)];
+    }
     if ((moves[s] > 0)) {
       int px = momentum[(s * 3)];
       int py = momentum[((s * 3) + 1)];
@@ -679,6 +737,12 @@ static void rule5(void) {
         }
       }
     }
+  }
+}
+
+static void rule5_room(void) {
+  for (int n = 0; n < P; n++) {
+    grew_n[n] = 0;
   }
 }
 
@@ -886,6 +950,7 @@ int main(void) {
     rule4();
     rule4_done();
     rule5();
+    rule5_room();
     rule5_claim();
     rule5_ahead();
     rule5_step();
