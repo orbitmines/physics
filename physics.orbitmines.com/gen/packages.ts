@@ -167,7 +167,10 @@ ${check('java -cp target/classes com.orbitmines.physics.<t>')}
         with: { name: java, path: out }
       - name: publish to Maven Central
         if: github.event_name == 'push' && env.MAVEN_USERNAME != ''
-        run: mvn -B -f languages/physics.java/pom.xml -P release deploy
+        run: |
+          v=\$(cat languages/VERSION)
+          if curl -sf "https://repo1.maven.org/maven2/com/orbitmines/physics/\$v/physics-\$v.pom" >/dev/null; then echo "com.orbitmines:physics:\$v is on Maven Central already"
+          else mvn -B -f languages/physics.java/pom.xml -P release deploy; fi
         env: { MAVEN_USERNAME: '\${{ secrets.MAVEN_CENTRAL_USERNAME }}', MAVEN_PASSWORD: '\${{ secrets.MAVEN_CENTRAL_PASSWORD }}', MAVEN_GPG_PASSPHRASE: '\${{ secrets.MAVEN_GPG_PASSPHRASE }}' }
   native:
     runs-on: ubuntu-latest
