@@ -562,3 +562,21 @@ Asked: the wrong-sign root needed two changes (step before meeting, a dark line 
 > "Drop them"
 
 Not re-asked, already answered above: mass is what a body emits (section 2); the root comes from creation at the boundary of a mass's field, a0 per meeting from the vacuum's potential growth (section 6).
+
+### 2026-12-23 — "at the boundary the ray is pushed onto the vacuum, so the vacuum has no dynamics there": the readings permuted (`root3/edge.ts`, `edgew.ts`)
+- What was measured: how much creation stops around a body (a ball of radius 3, closed box 28), against an empty box under the same
+  reading - on the field the creation share per point a tick (`wdark`, deterministic), on the rays the creations a point makes a tick
+  (`made`, 1200 ticks). Readings permuted: holds one / many / xor (the field is read only for one), meets across an edge / on a point
+  too, lights its points / all it holds, folds standing points / all it holds, grows yes / no. On the field only `meets` changes
+  anything; on the rays folds and grows change nothing.
+- (1) A store of stopped creation forms, in every reading: inside the body and at its edge, as the picture has it. It does not reach out:
+  per point it falls about e-fold every 1.5 steps past the edge (G as written, b .4: -.0167, -.0064, -.0024, -.0016, -.0009 at 4-8, from a
+  vacuum .065). The rays and the field agree on it: summed inside the ball 2.60 / 2.35, 4.63 / 4.22, 6.87 / 6.56, 8.39 / 8.05 creations
+  a tick for b .05, .1, .2, .4; outside at b .4 10.6 / 10.2.
+- (2) It is not the root of anything. On the field, inside: b^1.00 from .001 to .01 (.052, .155, .509), then levelling off as the body's
+  points run out of creation (powers .92, .84, .64, .29 up to .4) - a saturation, which mimics √b only on a stretch. Outside the edge it
+  grows faster than b: b^1.1 to b^2.0 (meets across an edge), and with meets on a point too it is negative (more creation) at the weak end.
+  The rays (b .05 to .4, all six holds x meets readings) give the same pattern; xor shrinks it by 20-30%; lights "all it holds" makes the
+  body reach one or two steps further (b .4: 27.9 outside) but no slower fall.
+- (3) and (4) not reached: with the store confined to the edge and linear at the weak end, no reading passes (2). The user's next answer
+  (12-23, below) says what the stopped point must also do: not hand space back. That is being run overnight.
