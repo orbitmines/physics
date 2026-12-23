@@ -9,6 +9,11 @@ import { join } from 'node:path'
 const base = `http://localhost:${process.env.PORT ?? 4180}`, here = import.meta.dirname, sleep = ms => new Promise(r => setTimeout(r, ms))
 const { presets } = await (await fetch(`${base}/sessions`)).json(), missing = process.argv.includes('--missing'), want = process.argv.slice(2).filter(x => x !== '--missing').concat(missing ? presets.filter(p => !p.thumb).map(p => p.id) : []), dir = mkdtempSync(join(tmpdir(), 'thumbs-'))
 const chrome = spawn(process.env.CHROME ?? 'google-chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--window-size=960,540', '--hide-scrollbars', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'], { stdio: ['ignore', 'ignore', 'pipe'] })
+// Chrome goes when this does, however this goes: a server restarting kills this before its finally, and the server's own end
+// leaves this an orphan, so watch for both (else every restart leaves a headless Chrome behind, holding file watchers).
+const quit = () => { try { chrome.kill('SIGKILL') } catch {} try { rmSync(dir, { recursive: true, force: true }) } catch {} process.exit(0) }
+for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, quit)
+const parent = process.ppid; setInterval(() => { if (process.ppid !== parent) quit() }, 2000).unref()
 const url = await new Promise((r, j) => { let t = ''; chrome.stderr.on('data', x => { t += x; const m = /ws:\/\/\S+/.exec(t); if (m) r(m[0]) }); setTimeout(() => j(new Error(t)), 15000) })
 const ws = new WebSocket(url); await new Promise(r => { ws.onopen = r }); let n = 0; const wait = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { wait.get(m.id)?.(m); wait.delete(m.id) } }
 const cmd = (method, params = {}, sessionId) => new Promise((r, j) => { const id = ++n; wait.set(id, r); ws.send(JSON.stringify({ id, method, params, sessionId })); setTimeout(() => { if (wait.delete(id)) j(new Error(`${method} took too long`)) }, 30000) })
