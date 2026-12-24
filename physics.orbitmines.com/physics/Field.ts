@@ -4,7 +4,7 @@
 //
 // Every place gathers what comes to it, so no two threads write to one number, and the card can run it as it runs the rest.
 import { equation, kinds, tables, type Table } from './Reading.ts'
-import { HOLD, type Kernel } from './Kernel.ts'
+import { HOLD, PAIRED, type Kernel } from './Kernel.ts'
 import { World, tradesOf, type Layout, type Setup } from './World.ts'
 import { hold } from './Calm.ts'
 import { read } from '../ray/Program.ts'
@@ -213,7 +213,7 @@ ${K1.length > 1 ? `${K1.map(i => `f${i}[r] = v * (keep * (l > 0.000001 ? f${i}[r
 made := there[n] == 1 ? max(real(0), all - none) : real(0)\nmade_at_[n] = made
 Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${L('r')}) * (1 - ${L('b')})\nt1 := q >= 0 ? 1 - ${L('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${L('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\nif q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}\n}\n})`.replace('made_at_[n]', 'wdark[n]') })
         // Where rays carry a polarity, a line lights an opposite pair: each ray it lights is + or − alike often, and nothing else.
-        const made = every.map((k, i) => ({ k, i })).filter(({ k }) => k.polarity !== undefined ? Object.entries(k).every(([f, v]) => f === 'polarity' || v === 0) : true), share = made.length ? 1 / made.length : 1
+        const paired = PAIRED.fields.filter(f => every.some(k => k[f] !== undefined)), made = every.map((k, i) => ({ k, i })).filter(({ k }) => paired.length ? Object.entries(k).every(([f, v]) => paired.includes(f) ? v !== 0 : v === 0) : true), share = made.length ? 1 / made.length : 1
         kernels.push({ name, over: 'rays', rule: t.rule, text: `if gain[r] > 0 {\nroom := max(real(0), 1 - ${L('r')})\ngot := min(room, gain[r])\n${(made.length ? made : [{ i: 0 }]).map(({ i }) => `f${i}[r] = f${i}[r] + got * ${num(share)}`).join('\n')}\ngain[r] = real(0)\n}` })
         if (t.back) kernels.push({ name: `${name}_back`, over: 'points', rule: t.rule, text: `if source[n] < 0 {\na := away[n]\nh := a / max(real(0.000001), 1 - a)\naway[n] = max(real(0), a - wdark[n] * (a + (1 - a) * (1 - exp(0 - h))))\n}` })
       }
