@@ -17,13 +17,20 @@ export class Device {
   private constructor(gpu: GPUDevice, what: World | Field, buffers: Device['buffers'], pipelines: Dispatch[], layout: GPUBindGroupLayout) { this.gpu = gpu; this.what = what; this.buffers = buffers; this.pipelines = pipelines; this.layout = layout }
   /** Null where it is too large for this device. */
   static async of(what: World | Field, gpu: GPUDevice): Promise<Device | null> {
-    const world = what instanceof Field ? what.world : what, reals = what instanceof Field ? what.reals : undefined
+    const world = what instanceof Field ? what.world : what; let reals = what instanceof Field ? what.reals : undefined
     let fixed = world.fixed; const places: Places = {}
     for (const [n, l] of Object.entries(world.layout)) places[n] = { buffer: 'S', at: l.at }
     for (const [n, l] of Object.entries(world.fixedLayout)) places[n] = { buffer: 'C', at: l.at }
     if (what instanceof Field) {
       for (const [n, l] of Object.entries(what.layout)) places[n] = { buffer: 'F', at: l.at }
-      const tap = what.extra.tap; if (tap) { places.tap = { buffer: 'C', at: fixed.length }; const more = new Int32Array(fixed.length + tap.length); more.set(fixed); more.set(tap, fixed.length); fixed = more }
+      // The field's own tables that never change (the taps, the steering's angles, refraction's keeping): whole numbers go after
+      // what the sources were told, reals after the field's own reals.
+      let tail = reals!
+      for (const [n, x] of Object.entries(what.extra)) {
+        if (x instanceof Int32Array) { places[n] = { buffer: 'C', at: fixed.length }; const more = new Int32Array(fixed.length + x.length); more.set(fixed); more.set(x, fixed.length); fixed = more }
+        else { places[n] = { buffer: 'F', at: tail.length }; const more = new Float32Array(tail.length + x.length); more.set(tail); more.set(x, tail.length); tail = more }
+      }
+      reals = tail
     }
     if (Math.max(world.state.byteLength, fixed.byteLength, reals?.byteLength ?? 0) > Math.min(gpu.limits.maxStorageBufferBindingSize, gpu.limits.maxBufferSize)) return null
     const { P, W, WAYS } = world.space, S = world.S, text = new WebGPU().text(what.kernels.map(k => k.kernel), { P, W, S, WAYS }, places)
