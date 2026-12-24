@@ -189,7 +189,7 @@ export function surveyTheorems(sv: Surveyed[], ids: string[], ruleStep: (id: str
     const want = (x: typeof rows[number]) => (x.R - 1) % 2 === 0 ? 'in' : 'out', ok = rows.every(x => x[want(x)] > .3 && Math.abs(x[want(x) === 'in' ? 'out' : 'in']) < .2), sum = rows.map(x => x.in + x.out)
     out.push({
       id: 'gravity.phase', about: R`F_{AB}`, asks: 'Two bodies sending every other tick: does it matter whether they send on the same ticks?', rules: ids, stands: ok, notes: [],
-      line: R`F_{AB} \ne 0 \iff t_{B} - t_{A} \equiv \bar{R} - 1 \pmod{2}`,
+      line: R`F_{AB} \ne 0 \aside{only when} t_{B} - t_{A} = \bar{R} - 1 \aside{give or take two}`,
       beneath: [R`F_{in} + F_{out} = \frac{1}{2}F_{on}`],
       says: ok ? 'yes: they pull only when B sends R − 1 ticks after A, give or take two: the rays A sent meet the ones B sends that tick, on B\'s edge. Bodies sending on the same ticks pull at odd distances, on opposite ticks at even ones' : 'not as the meeting says',
       steps: [

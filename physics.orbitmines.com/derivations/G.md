@@ -422,7 +422,7 @@ s\paren{1} = 32\%, \quad \text{off the line: } 8.3\%, 0.41\%
 *Two bodies sending every other tick: does it matter whether they send on the same ticks?*
 
 ```
-F_{AB} \ne 0 \iff t_{B} - t_{A} \equiv \bar{R} - 1 \pmod{2}
+F_{AB} \ne 0 \aside{only when} t_{B} - t_{A} = \bar{R} - 1 \aside{give or take two}
 F_{in} + F_{out} = \frac{1}{2}F_{on}
 ```
 
