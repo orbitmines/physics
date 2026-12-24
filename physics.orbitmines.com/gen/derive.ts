@@ -20,8 +20,11 @@ const one = (): Promise<void> => { const i = next++; if (i >= RUNS.length) retur
 const v = vacuum(theory)
 const n: Numbers = { theory: name, text: write.theory(theory), made: new Date().toISOString(), vacuum: v, closed: closedForm(v.DEG), headings: headings(theory), alone: [], pairs: [], matter: withMatter(theory, v.rho) }
 const lv = new Promise(ok => setImmediate(() => ok(levels(theory))))
+// with G, magnetism and electromagnetism too: their rules are G's with a polarity (and a charge) on every ray
+const em = name === 'G' && !own ? new Promise(ok => new Worker(new URL('./electro.worker.ts', import.meta.url)).once('message', ok)) : undefined
 await Promise.all(Array.from({ length: most }, one))
 n.dynamics = await lv as Numbers['dynamics']
+if (em) n.electro = await em as Numbers['electro']
 for (const r of results) if ('fore' in r) (n.doppler ??= []).push(r); else if ('sent' in r && 'q' in r) (n.sent ??= []).push(r); else if ('after' in r) (n.offs ??= []).push(r); else if ('outflow' in r) n.alone.push(r); else n.pairs.push(r)
 if (own) { writeFileSync(process.argv[3], JSON.stringify(n)); process.exit(0) }
 mkdirSync(new URL('derivations/', here), { recursive: true })

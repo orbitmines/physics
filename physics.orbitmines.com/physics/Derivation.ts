@@ -15,6 +15,7 @@ import { World, AS_WRITTEN, type Setup } from './World.ts'
 import { Field } from './Field.ts'
 import { equation } from './Reading.ts'
 import type { Levels } from './Dynamics.ts'
+import { electroTheorems, type Electro } from './ElectroDynamics.ts'
 import type { Theory } from '../ray/Program.ts'
 
 /** A step: what it rests on (`because`), the equation it comes to (`eq`, in the article's notation), why in words (`says`), the working. */
@@ -184,7 +185,7 @@ export const RUNS = [
   ...BRIGHT.flatMap(b => [['0', b], [b, b]].map(([x, y]) => ({ pair: [20, 6, x, y] }))),
   { off: [28, 6] }, { off: [28, 10] }, { sends: [.5] }, { sends: [1] }, { sends: [2] }, { doppler: [.5] }, { doppler: [1] },
 ] as ({ alone: [number, string] } | { pair: [number, number, string, string] } | { off: [number, number] } | { sends: [number] } | { doppler: [number] })[]
-export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** a moving body: what it sends (sends) */ sent?: Sends[], /** a moving body's rays, ahead and behind (doppler) */ doppler?: Doppler[], /** the rays against the field (Dynamics.ts) */ dynamics?: Levels, /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter> }
+export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** a moving body: what it sends (sends) */ sent?: Sends[], /** a moving body's rays, ahead and behind (doppler) */ doppler?: Doppler[], /** the rays against the field (Dynamics.ts) */ dynamics?: Levels, /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter>, /** G^XOR and G^XOR+XOR, rays against the field (ElectroDynamics.ts) */ electro?: Electro }
 /** Only the runs the law of a body rests on (law): the vacuum, one dim body alone, and the pairs its pull is read off. */
 export function lawRuns(theory: Theory, made = ''): Numbers {
   const v = vacuum(theory), n: Numbers = { theory: theory.name, made, vacuum: v, closed: closedForm(v.DEG), headings: [] as unknown as Numbers['headings'], alone: [], pairs: [], matter: withMatter(theory, v.rho) }
@@ -541,6 +542,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
     }
   }
   if (n.dynamics) out.push(...dynamicsOf(n, n.dynamics, ruleStep, ids))
+  if (n.electro) out.push(...electroTheorems(n.electro))
   return out
 }
 

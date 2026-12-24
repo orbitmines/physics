@@ -178,7 +178,8 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         // holds a ray as many ways do with one there at all - ρ_d = 1 / (1 + e^(a + b·o_d)), a and b such that the ρ add up to N and
         // their headings to P (Newton's steps from the even spread). (The rays are counted alike on every kind.) What a ray carries goes
         // with it (Kernel.ts trade): a way keeps `keep` of its own mix, the rest is the point's (trade_keep, over a ray's point: N − 1
-        // others lit as the ways are, at N/W each).
+        // others lit as the ways are, at N/W each); what that moves of a kind's count is handed back over the ways as they are lit, so
+        // every kind is kept exactly, as every trade keeps it.
         const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`, o = (d: string, i: number) => `real(offset[${d} * 3 + ${i}])`
         // Each point starts from where it ended last tick, so a few of Newton's steps are enough once it has settled.
         // Only the directions the lattice's ways span are solved for: on a plane or a line the rest have no say (and no curvature).
@@ -195,13 +196,13 @@ ${IX.map(i => `g${i} = g${i} + ${basis(i, 'd')} * rho`).join('\n')}\n${IX.flatMa
 ${['g0 = N - g0', 'g1 = px - g1', 'g2 = py - g2', 'g3 = pz - g3'].filter((_, i) => IX.includes(i)).join('\n')}\n${IX.flatMap(i => IX.filter(k => k > i).map(k => `J${k}${i} := J${i}${k}`)).join('\n')}
 ${IX.flatMap(i => IX.map(k => `J${i}${k} = 0 - J${i}${k}`)).join('\n')}\n${solve()}`
         kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
-if N > 0.001 & N < real(W) - 0.001 {\n${K1.length > 1 ? `rho := N / real(W)\npk := real(1)\nArray.range(W - 1).for(k => {\npk = pk * (1 - rho)\n})\nkeep := real(0)\nArray.range(W).for(k => {\nkeep = keep + pk * trade_keep[k + 1]\npk = pk * real(W - 1 - k) / real(k + 1) * rho / (1 - rho)\n})\n` : ''}${K1.map(i => `c${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\n${K1.map(i => `c${i} = c${i} + f${i}[r] / N`).join('\n')}\n})\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
+if N > 0.001 & N < real(W) - 0.001 {\n${K1.length > 1 ? `rho := N / real(W)\npk := real(1)\nArray.range(W - 1).for(k => {\npk = pk * (1 - rho)\n})\nkeep := real(0)\nArray.range(W).for(k => {\nkeep = keep + pk * trade_keep[k + 1]\npk = pk * real(W - 1 - k) / real(k + 1) * rho / (1 - rho)\n})\n` : ''}${K1.map(i => `c${i} := real(0)\nk${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\n${K1.map(i => `c${i} = c${i} + f${i}[r] / N`).join('\n')}\n})\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
 ${Array.from({ length: STEPS }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
 if cold == 1 {
 ${Array.from({ length: COLD }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
 }
 Array.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
-${K1.length > 1 ? `${K1.map(i => `f${i}[r] = v * (keep * (l > 0.000001 ? f${i}[r] / l : c${i}) + (1 - keep) * c${i})`).join('\n')}` : `f0[r] = v`}\n})\nfd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
+${K1.length > 1 ? `${K1.map(i => `f${i}[r] = v * (keep * (l > 0.000001 ? f${i}[r] / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + f${i}[r]`).join('\n')}` : `f0[r] = v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\n${K1.map(i => `f${i}[r] = max(real(0), f${i}[r] + (c${i} * N - k${i}) * l / N)`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
       }
       if (t.does === 'around') {
         // A point lights the rays a step on along every line dark at it, all of them or none where one of those is lit already: it does,
