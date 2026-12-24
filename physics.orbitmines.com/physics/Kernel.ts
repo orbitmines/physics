@@ -47,6 +47,8 @@ export function lists(theory: Theory): Record<string, Shape> {
   if (/"trade"/.test(says)) out.trade_of = ray
   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
+  // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
+  for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
   for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'body_next', 'body_next_new']) out[x] = point
   Object.assign(out, { momentum: { over: 'source', each: 3 }, hold_p: { over: 'source', each: 3 }, was_p: { over: 'source', each: 3 }, owed_p: { over: 'source', each: 3 }, room_s: { over: 'source', each: 2 }, advance: { over: 'source', each: 3 }, moved: source, stand: source, going: source, blocked: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
   return out
@@ -377,7 +379,7 @@ ${best} = along\n${side} = over\n${to} = ${n} * W + e2
       case 'call': {
         if (x.of.construct === 'name' && x.of.name === 'draw') return this.drawn(x.arguments)
         const of = this.expression(x.of)
-        if (of.is === 'choice') return { is: 'number', text: `(${of.s} >= 0 ? choose_${of.field}[max(${of.s}, 0) * W + ${this.value(this.expression(x.arguments[0]))}] : 0)` }
+        if (of.is === 'choice') { const at = `max(${of.s}, 0) * W + ${this.value(this.expression(x.arguments[0]))}`; return { is: 'number', text: `(${of.s} >= 0 ? choose_${of.field}[${at}] * (1 - 2 * flip_${of.field}[${at}]) : 0)` } }
         return this.no('This can\'t be called')
       }
       case 'unary': return x.operator === '!' ? { is: 'truth', text: `!${this.truth(this.expression(x.operand))}` } : x.operator === '-' ? { is: 'number', text: `(0 - ${this.value(this.expression(x.operand))})` } : this.no('A rule counts: it takes no roots')

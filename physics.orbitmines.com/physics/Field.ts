@@ -219,7 +219,7 @@ Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n]
       }
       if (t.does === 'send') {
         // The ray lit is the one a step on: seen from it, the body is a step back.
-        const is = (chosen: Record<string, number>) => theory.carried.map(f => `choose_${f}[s * W + d] == ${chosen[f]}`).join(' & ') || '1 == 1'
+        const is = (chosen: Record<string, number>) => theory.carried.map(f => `choose_${f}[s * W + d] * (1 - 2 * flip_${f}[s * W + d]) == ${chosen[f]}`).join(' & ') || '1 == 1'
         kernels.push({ name, over: 'rays', rule: t.rule, text: `b := opposite[r]\n${t.own ? `Array.range(1).for(k => {\nq := r\npart := real(1)` : T === 1 ? `Array.range(1).for(k => {\nq := across[b]\npart := real(1)` : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}
 if q >= 0 {\nm := quotient(max(q, 0), W)\ns := source[m]\nif s >= 0 {\nd := q - m * W\nif on[s] > 0 & gate[s * W + d] > 0 {\nsent := part * real(bright[s * W + d]) / 2147483647.5 * real(stand[s]) / 1024\n${K1.map(i => `x${i} := f${i}[r]`).join('\n')}\nx := max(real(0), 1 - (${K1.map(i => `x${i}`).join(' + ')}))
 ${t.by.map(({ chosen, after }) => `if ${is(chosen)} {\n${K1.map(i => `f${i}[r] = x${i} * (1 - sent) + sent * (${terms(after.map((row, x): [number, string] => [row[i + 1], x ? `x${x - 1}` : 'x']))})`).join('\n')}\n}`).join('\n')}\n}\n}\n}\n})` })

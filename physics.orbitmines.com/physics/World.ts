@@ -104,7 +104,7 @@ export class World {
     const when = this.setup.sources.map(s => s.when?.trim() ? counting(s.when) ?? (() => { throw new Error(`When "${s.name ?? 'a source'}" sends is a question about t in whole numbers: \`t % 4 < 2\``) })() : '')
     // A scripted source: its ways are made bright or dark at the start of each tick, as its plan says.
     const begins = this.setup.sources.map(s => {
-      if (!s.plan?.length) return ''; const sign = (d: number) => d < this.space.WAYS ? Math.sign(this.space.unit[d * 3]) : 0, all = 2147483647
+      if (!s.plan?.length) return this.timed(s); const sign = (d: number) => d < this.space.WAYS ? Math.sign(this.space.unit[d * 3]) : 0, all = 2147483647
       void all; return [`Array.range(W).for(d => {\ngate[s * W + d] = 0\n})`, ...s.plan.map((p, t) => { const on = [...Array(W).keys()].filter(d => (sign(d) > 0 && p.includes('+')) || (sign(d) < 0 && p.includes('-'))); return on.length ? `if tick == ${t} {\n${on.map(d => `gate[s * W + ${d}] = 1`).join('\n')}\n}` : '' })].filter(Boolean).join('\n')
     })
     this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, when, begins, trades: tradesOf(this.space) })
@@ -128,6 +128,27 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     this.begin()
     if (this.space.calm) { this.twin = new World(empty(this.setup), draws); this.perPoint = Object.entries(lists(theory)).filter(([, sh]) => sh.over === 'ray' || sh.over === 'point').map(([n, sh]) => [this.layout[n].at, this.twin!.layout[n].at, (sh.over === 'ray' ? W : 1) * sh.each]); this.calm() }
   }
+  /**
+   * A source whose sending or signs are told in t: what it is on each tick is worked out here, once, over the ticks the formulas
+   * take to come round (at most `TIMED`, after which they are read again from the start), and written at the start of each tick: a
+   * way sends (`gate`) or not, and sends the sign it was told at t = 0 or the other (`flip_`). A sign can turn round, not go to
+   * nothing: a way told 0 at the start stays 0.
+   */
+  static TIMED = [...Array(1024).keys()]
+  private timed(s: SourceSetup): string {
+    const { W, WAYS, D } = this.space, { theory } = this.setup, flat = D < 3, fields = theory.carried.filter(f => s[f as 'polarity']?.trim() && formula(s[f as 'polarity']!).names.includes('t'))
+    const lit = !!s.bright?.trim() && formula(s.bright).names.includes('t')
+    if (!fields.length && !lit) return ''
+    const at = (d: number, t: number) => d < WAYS ? place(...[0, 1, 2].map(i => this.space.unit[d * 3 + i] / 256) as [number, number, number], flat, t, d) : place(0, 0, 0, flat, t, d)
+    const row = (t: number) => [...Array(W).keys()].map(d => [lit ? +(formula(s.bright!, undefined, 0.01).of(...at(d, t)) > 0) : 1, ...fields.map(f => { const vs = theory.fields.find(x => x.name === f)!.values, none = Math.min(...vs) < 0 && !vs.includes(0) ? 1 : 0, of = (t: number) => Math.round(formula(s[f as 'polarity']!, undefined, 0.01).of(...at(d, t))) || none, v = of(t), v0 = of(0)
+      if (v && !v0) throw new Error(`"${s.name ?? 'a source'}" sends ${f} 0 at the start on a way and something else later: a sign can turn round, not come from nothing`); return +(v0 !== 0 && Math.sign(v) !== Math.sign(v0)) })].join(','))
+    const rows = World.TIMED.map(t => row(t).join(",")), n = rows.length, p = World.TIMED.slice(1, n / 2 + 1).find(q => rows.every((r, t) => t + q >= n || r === rows[t + q])) ?? n
+    const out: string[] = []
+    for (let a = 0; a < p;) { let b = a + 1; while (b < p && rows[b] === rows[a]) b++
+      const vals = rows[a].split(',').map(Number), each = 1 + fields.length
+      out.push(`if tick % ${p} >= ${a} & tick % ${p} < ${b} {\n${[...Array(W).keys()].map(d => [`gate[s * W + ${d}] = ${vals[d * each]}`, ...fields.map((f, i) => `flip_${f}[s * W + ${d}] = ${vals[d * each + 1 + i]}`)].join('\n')).join('\n')}\n}`); a = b }
+    return out.join('\n')
+  }
   /** The empty run beside the box, where an end is `vacuum`. */
   twin?: World
   private perPoint: [number, number, number][] = []
@@ -149,7 +170,7 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
       s.momentum?.forEach((p, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(p) || 0)) })
       for (let d = 0; d < W; d++) {
         const v = d < WAYS ? place(...[0, 1, 2].map(i => this.space.unit[d * 3 + i] / 256) as [number, number, number], flat, 0, d) : place(0, 0, 0, flat, 0, d)
-        of.bright[k * W + d] = s.plan?.length ? 2147483647 : chance(formula(s.bright || '0', undefined, 0.01).of(...v))
+        of.bright[k * W + d] = s.plan?.length ? 2147483647 : chance(Math.max(...(formula(s.bright || '0').names.includes('t') ? World.TIMED : [0]).map(t => formula(s.bright || '0', undefined, 0.01).of(...v.map((x, i) => i === 6 ? t : x)))))
         for (const f of theory.carried) of[`choose_${f}`][k * W + d] = Math.max(least(f), Math.min(most(f), Math.round(formula(s[f as 'polarity'] ?? (f === 'charge' ? '0' : '1'), undefined, 0.01).of(...v)) || (least(f) < 0 && !theory.fields.find(x => x.name === f)!.values.includes(0) ? 1 : 0)))
       }
     })
