@@ -16,6 +16,7 @@ import { Field } from './Field.ts'
 import { equation } from './Reading.ts'
 import type { Levels } from './Dynamics.ts'
 import { electroTheorems, type Electro } from './ElectroDynamics.ts'
+import { surveyRun, surveyTheorems, surveyDynamics, type SurveyRun, type Surveyed } from './Survey.ts'
 import type { Theory } from '../ray/Program.ts'
 
 /** A step: what it rests on (`because`), the equation it comes to (`eq`, in the article's notation), why in words (`says`), the working. */
@@ -185,14 +186,14 @@ export const RUNS = [
   ...BRIGHT.flatMap(b => [['0', b], [b, b]].map(([x, y]) => ({ pair: [20, 6, x, y] }))),
   { off: [28, 6] }, { off: [28, 10] }, { sends: [.5] }, { sends: [1] }, { sends: [2] }, { doppler: [.5] }, { doppler: [1] },
 ] as ({ alone: [number, string] } | { pair: [number, number, string, string] } | { off: [number, number] } | { sends: [number] } | { doppler: [number] })[]
-export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** a moving body: what it sends (sends) */ sent?: Sends[], /** a moving body's rays, ahead and behind (doppler) */ doppler?: Doppler[], /** the rays against the field (Dynamics.ts) */ dynamics?: Levels, /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter>, /** G^XOR and G^XOR+XOR, rays against the field (ElectroDynamics.ts) */ electro?: Electro }
+export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** a moving body: what it sends (sends) */ sent?: Sends[], /** a moving body's rays, ahead and behind (doppler) */ doppler?: Doppler[], /** the rays against the field (Dynamics.ts) */ dynamics?: Levels, /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter>, /** G^XOR and G^XOR+XOR, rays against the field (ElectroDynamics.ts) */ electro?: Electro, /** the survey's runs (Survey.ts) */ survey?: Surveyed[] }
 /** Only the runs the law of a body rests on (law): the vacuum, one dim body alone, and the pairs its pull is read off. */
 export function lawRuns(theory: Theory, made = ''): Numbers {
   const v = vacuum(theory), n: Numbers = { theory: theory.name, made, vacuum: v, closed: closedForm(v.DEG), headings: [] as unknown as Numbers['headings'], alone: [], pairs: [], matter: withMatter(theory, v.rho) }
   for (const x of RUNS) { if ('off' in x || 'sends' in x || 'doppler' in x) continue; if ('alone' in x) { if (x.alone[1] === '.01') n.alone.push(alone(theory, ...x.alone)) } else if (x.pair[3] === B || x.pair[2] === '0' && x.pair[3] === '0') n.pairs.push(pair(theory, ...x.pair)) }
   return n
 }
-export function run(theory: Theory, x: (typeof RUNS)[number]): Alone | Pair | Off | Sends | Doppler { return 'doppler' in x ? doppler(theory, ...x.doppler) : 'sends' in x ? sends(theory, ...x.sends) : 'off' in x ? off(theory, ...x.off) : 'alone' in x ? alone(theory, ...x.alone) : pair(theory, ...x.pair) }
+export function run(theory: Theory, x: (typeof RUNS)[number] | SurveyRun): Alone | Pair | Off | Sends | Doppler | Surveyed { return 'coast' in x || 'shape' in x || 'shield' in x || 'phase' in x || 'pulse' in x ? surveyRun(theory, x) : 'doppler' in x ? doppler(theory, ...x.doppler) : 'sends' in x ? sends(theory, ...x.sends) : 'off' in x ? off(theory, ...x.off) : 'alone' in x ? alone(theory, ...x.alone) : pair(theory, ...x.pair) }
 
 const f = (x: number, d = 4) => Number(x.toPrecision(d)).toString()
 /** The mixed part of a pull: what is there only because both bodies send, divided by both brightnesses. */
@@ -541,7 +542,9 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       })
     }
   }
+  if (n.survey) out.push(...surveyTheorems(n.survey, ids, ruleStep))
   if (n.dynamics) out.push(...dynamicsOf(n, n.dynamics, ruleStep, ids))
+  if (n.dynamics) out.push(...surveyDynamics(n.dynamics, n.vacuum.rho, ids))
   if (n.electro) out.push(...electroTheorems(n.electro))
   return out
 }

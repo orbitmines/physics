@@ -377,6 +377,103 @@ v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = 0.151\,\bar{c}H_{0
    `g^{2} = g_{N}·g + g_{N}·a_{0}`
 2. **computed** · going round: `\frac{v^{2}}{\bar{R}} = g \to \frac{\sqrt{\bar{G}\bar{m}a_{0}}}{\bar{R}} \Rightarrow v^{4} = \bar{G}·\bar{m}·a_{0}` - R drops out: the speed stops falling
 
+## gravity.superposition
+
+*A body of many points - a line, a sheet, a shell: does it pull as its points do, each by Newton, added up?*
+
+```
+\vec{g}\paren{\vec{x}} = \sum_{i}\frac{\bar{G}\bar{m}_{i}}{|\vec{x} - \vec{x}_{i}|^{2}}\hat{e}_{i}
+g_{sheet} = 2\pi\bar{G}\sigma, \quad g_{line} = \frac{2\bar{G}\lambda}{\bar{R}}, \quad g_{inside\ a\ shell} = 0
+```
+
+**yes: a line, a sheet and a shell pull as Newton summed over their points, the same to 8.5% as one point does; inside the shell what is left is 0.07% of the pull of the same mass at its middle**
+
+1. **theorem** · gravity.newton: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - two points
+2. **reading** · while every point is dim: `F = \ldots + \sum_{i}\gamma\paren{\bar{R}_{i}}b_{i}b' + \ldots` - every rule draws, so a pull changes smoothly with each point's brightness: what is there only because B and one of A's points send is that point's alone, and they add
+3. **computed** · in a wrapped box: `K = \frac{F_{mixed}}{b^{2}\sum_{i}\vec{e}\paren{\vec{x} - \vec{x}_{i}}·\hat{x}}` - each point's pull with the box's copies of it, and the even background the box's vacuum is (Ewald): if the pull is Newton's, K is one number for every shape at every distance
+4. **computed** · one point, box of 20, both at .04: `\text{point}, 4 \aside{out}: 0.0714, \quad \text{point}, 6 \aside{out}: 0.0738, \quad \text{point}, 8 \aside{out}: 0.0686`
+5. **computed** · a line through the box, all its points at .04: `\text{line}, 4 \aside{out}: 0.0716, \quad \text{line}, 6 \aside{out}: 0.0735, \quad \text{line}, 8 \aside{out}: 0.0722` - Newton for a line falls as 1/R, and with the box's copies as the Ewald sum has it
+6. **computed** · a sheet across the box: `\text{sheet}, 4 \aside{out}: 0.0758, \quad \text{sheet}, 6 \aside{out}: 0.0762, \quad \text{sheet}, 8 \aside{out}: 0.0758` - Newton for a sheet does not fall at all; with the box's even background it falls straight, as 1 − 2d/N - and so does this
+7. **computed** · a shell of radius 5, 350 points: `\text{shell}, 8 \aside{out}: 0.08, \quad \text{shell}, 9 \aside{out}: 0.0726` - outside, as all of it at its middle  
+   `2 \aside{in}: F = 0.0000969, \quad \frac{F}{F_{all\ at\ the\ middle}} = -0.07\%`; `3 \aside{in}: F = 0.0000229, \quad \frac{F}{F_{all\ at\ the\ middle}} = -0.037\%`
+8. **computed** · so: `K = 0.0738 \pm 8.5\%` - one number for every shape: the pull is Newton's, point by point, added up - so a sheet pulls the same however far, a line as 1/R, and inside a shell there is none (Newton's shell theorem). That is what lets a galaxy be laid as its stars
+
+## gravity.shielding
+
+*A third body on the line between two others: does it take from their pull?*
+
+```
+F_{AB}\paren{C} = F_{AB}\paren{1 - s\paren{b_{C}}}, \quad s \approx 0.52\,b_{C} \aside{while C is dim}
+s\paren{1} = 32\%, \quad \text{off the line: } 8.3\%, 0.41\%
+```
+
+**yes, and only on the line between them: a body there takes 0.52 of its brightness from their pull while dim, 32% at brightness 1; the same body beside the line changes it by 8.3% and 0.41%**
+
+1. **theorem** · gravity.newton: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - two bodies alone
+2. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - what A's rays do on their way to B is go a step a tick and meet what faces them: a body in the way sends rays that face them  
+   `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
+3. **reading** · three bodies: `F = \ldots + \gamma b_{A}b_{B} + \gamma_{3}b_{A}b_{B}b_{C} + \ldots` - the mixed part of A and B, run with C there all along, carries what is only there because all three send
+4. **computed** · A at −4, B at +4, box of 24, both at .04; C at 0: `b_{C} = 0: -0.56\%, \quad b_{C} = .04: -2\%, \quad b_{C} = .1: -5.4\%, \quad b_{C} = .25: -12\%, \quad b_{C} = 1: -32\%` - B's pull from A, over what it is with nothing between
+5. **computed** · C at brightness 1 off the line: `\paren{0, 4, 0}: 8.3\%, \quad \paren{4, 4, 0}: 0.41\%` - beside the line it takes nothing: it is the rays on their way it meets, not the vacuum round B
+6. **computed** · so: `s\paren{b_{C}} = 0.52\,b_{C} + \ldots` - gravity is screened by what is in its way, in proportion to how bright that is while it is dim (Majorana's absorption, which on Earth is bounded below 10⁻²¹ m²/kg by lunar ranging: that bound needs the step and the tick in metres and seconds before it can be held to this)
+
+## gravity.phase
+
+*Two bodies sending every other tick: does it matter whether they send on the same ticks?*
+
+```
+F_{AB} \ne 0 \iff t_{B} - t_{A} \equiv \bar{R} - 1 \pmod{2}
+F_{in} + F_{out} = \frac{1}{2}F_{on}
+```
+
+**yes: they pull only when B sends R − 1 ticks after A, give or take two: the rays A sent meet the ones B sends that tick, on B's edge. Bodies sending on the same ticks pull at odd distances, on opposite ticks at even ones**
+
+1. **rule** · /c Movement: `\rho(x, d) \leftarrow \rho(x - d, d)` - a ray goes a step a tick: what A sends at s is on the last edge before B at s + R − 1
+2. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - it is taken there only by a ray facing it on that edge in that pass: one B sent out that tick  
+   `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
+3. **computed** · so: `F_{AB} \propto \sum_{s}b_{A}\paren{s}\,b_{B}\paren{s + \bar{R} - 1}` - the mixed part of the pull is where the two sendings coincide
+4. **computed** · every other tick each, box of 20, both at .04: `\bar{R} = 4: -0.172 \aside{same ticks}, \quad 0.688 \aside{opposite}; \quad \bar{R} = 5: 0.549 \aside{same ticks}, \quad -0.0318 \aside{opposite}; \quad \bar{R} = 6: 0.029 \aside{same ticks}, \quad 0.487 \aside{opposite}; \quad \bar{R} = 7: 0.435 \aside{same ticks}, \quad 0.0792 \aside{opposite}` - over the pull of the two sending every tick  
+   `F_{in} + F_{out} = 0.516, 0.517, 0.516, 0.514 \aside{of} F_{on}`
+5. **computed** · and summed: `F_{in} + F_{out} = \frac{1}{2}F_{on}` - each of A's ticks meets B on half of B's: half of what sending always meets. This is fact (1) of the rules, the vacuum out of phase with what a source sends, read off a pair: the pull is in the beat
+
+## gravity.waves
+
+*A source whose sending swings, on and off: does its pull swing with it far away, as a wave would?*
+
+```
+\frac{|\delta F\paren{\omega, \bar{R}}|}{F\paren{\bar{R}}} = |\hat{g}\paren{\omega, \bar{R}}| < 1, \quad \propto e^{-\bar{R}/\ell\paren{P}}
+\ell\paren{64} = 16, \quad \ell\paren{32} = 7, \quad \ell\paren{16} = 4
+```
+
+**no: on average it pulls as it sends, but what swings is lost on the way, the more the further and the faster: a swing of period P keeps only within about 0.22 to 0.26 of P steps. Nothing a source does in time is sent on as a wave; only its mean is**
+
+1. **theorem** · gravity.newton: `F_{B}\paren{t} = \sum_{s}b_{A}\paren{s}·g\paren{\bar{R}, t - s}` - while both are dim the pull is linear in what A sends, tick by tick: a kernel g that starts R − 1 ticks after
+2. **computed** · at a period P: `\delta F\paren{\omega} = \hat{b}_{A}\paren{\omega}\,\hat{g}\paren{\omega, \bar{R}}, \quad \hat{g}\paren{0} = F\paren{\bar{R}}` - a swing in what A sends comes to B times the kernel's own swing at that period
+3. **computed** · a wave, for comparison: `\phi = \frac{q\paren{t - \bar{R}}}{\bar{R}} \Rightarrow \frac{|\delta F|}{F} = \sqrt{1 + \paren{\omega\bar{R}}^{2}} \ge 1` - anything that travels as a wave at c gives back at least the swing, and more the faster: that is what radiates
+4. **computed** · A on P/2 ticks of every P, B 6 and 10 away, box of 28, both at .04: `\bar{R} = 6: 0.2 \aside{at} P = 8, 0.39 \aside{at} P = 16, 0.59 \aside{at} P = 32, 0.77 \aside{at} P = 64; \quad \bar{R} = 10: 0.15 \aside{at} P = 16, 0.34 \aside{at} P = 32, 0.61 \aside{at} P = 64` - what swings, over what would if the pull followed A at once  
+   `\frac{\langle F\rangle}{F_{on}/2} = 1.01, 1.01, 1.03, 1.02, 1.02, 1.01, 1.01`
+5. **computed** · from 6 to 10: `\ell\paren{P} = \frac{4}{\ln\paren{\hat{g}_{6}/\hat{g}_{10}}}: \quad 16 \aside{at} 64, 7 \aside{at} 32, 4 \aside{at} 16` - how far a swing of period P goes before it is lost: about a quarter of a period's steps. Every ray goes at c (G/c) - only the front: the rays that carry the pull are taken and remade on the way (G/1, G/2), and what they carry is kept only as a count made up, which forgets when
+
+## dynamics.selfpush
+
+*A body going, held by nothing and with nothing else there: does it keep its momentum?*
+
+```
+\frac{dp}{dt} = h\paren{\beta}\,\hat{v}, \quad h > 0 \aside{for} \beta < \beta_{*}, \quad h < 0 \aside{above}
+0.71 < \beta_{*} < 0.89
+```
+
+**no: it pushes itself along the way it goes, on the rays (0.0584 ± 0.001 a tick, the other way when it goes the other way) as on the field (0.0847), and in the settled vacuum too: 0.152 ± 0.03 on the rays, 0.0348 on the field; faster than β* it pushes itself back, so a body left alone is driven to β***
+
+1. **theorem** · heading.kept: `\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0` - what the body gains, the rays round it lose: nothing is made, it is traded
+2. **rule** · /S.1 Emission: `\rho \leftarrow \rho + \varepsilon (1 - \rho)` - what it sends it sends every way alike, and is pushed back by each: with only movement, emission and transport on, it gains nothing at any speed
+3. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - a body is pushed toward the folds its rays take part in. Going, it sends a step a tick while it goes β of one: its rays bunch up ahead and thin out behind (the Doppler shift, gravity.metric), so more of them meet ahead  
+   `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
+4. **computed** · its own rays only, from a dark start, box of 16, brightness 1, β = 0.447: `0.0584 \pm 0.001 \aside{rays}, \quad -0.0601 \pm 0.001 \aside{rays, going the other way}, \quad 0.0847 \aside{field}` - a tick, along its way: the rays, 8 seeds of 2000 ticks, push it along as the field does, by less  
+   `0.152 \pm 0.03 \aside{rays,} 0.0348 \aside{field, every rule on, in the settled vacuum}`
+5. **computed** · every rule on, the settled vacuum, box of 32, brightness .25, on the field: `\beta = -0.45: -0.0077, \quad \beta = 0.24: 0.0065, \quad \beta = 0.45: 0.0077, \quad \beta = 0.71: 0.0026, \quad \beta = 0.89: -0.0018` - in a box of 20 it is 0.007697 against 0.007693: not its own rays come round the box. It goes the other way at the other speed to the last digit
+6. **computed** · so: `\frac{dp}{dt}\paren{\beta} = -\frac{dp}{dt}\paren{-\beta}, \quad \frac{dp}{dt}\paren{\beta_{*}} = 0` - a body at rest stays at rest, but one going is driven toward β*, from below and from above: there is a speed the rules prefer, and it is not nought. Newton's first law holds only at rest
+
 ## dynamics.mean
 
 *The rays are there or not; the field says how likely. What is the one of the other?*
@@ -491,6 +588,63 @@ v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = 0.151\,\bar{c}H_{0
 5. **theorem** · dynamics.outflow: `\Phi_{rays}\paren{\bar{R}} = \Phi_{field}\paren{\bar{R}} \aside{to the rays' scatter}` - within the rays' scatter, which is large: the vacuum's own crossings are 160% of the body's at most
 6. **theorem** · heading.kept: `\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0` - and what neither level may change, neither does: counted on the rays, every pass
 7. **computed** · so: `\text{a theorem of } F \text{ holds of the rays to } \frac{c}{F' - 1}` - every theorem the field derives is a theorem of the rays, off by what the correlations say: in the vacuum 0.5% of ρ∞
+
+## dynamics.attractor
+
+*Does the vacuum come to the same fifth from wherever it starts, on both levels?*
+
+```
+\rho\paren{0} \in \paren{0, 1} \Rightarrow \rho\paren{t} \to \rho_{\infty}
+\rho = 0 \aside{and} \rho = 1 \aside{stay: nothing to remake, and the beat}
+```
+
+**yes: from a fiftieth lit to nine tenths, the field comes to ρ∞ = 0.197869 and the rays to their own 0.1989 within a few ticks; all dark stays dark, and all lit stays all lit - every way meets, every point is remade**
+
+1. **theorem** · vacuum.occupancy: `\rho' = F\paren{\rho}, \quad F\paren{\rho_{\infty}} = \rho_{\infty}`
+2. **computed** · every start, even; the field after 40 ticks, the rays over ticks 40 to 80 (3 seeds, box 12): `0.02: 0.19787, \quad 0.1996 \pm 0.0002; \quad 0.1: 0.19787, \quad 0.1986 \pm 0.0002; \quad 0.35: 0.19787, \quad 0.1984 \pm 0.0004; \quad 0.5: 0.19787, \quad 0.1989 \pm 0.0006; \quad 0.7: 0.19787, \quad 0.1995 \pm 0.0007; \quad 0.9: 0.19787, \quad 0.1994 \pm 0.0003` - one fixed point between nought and one, and every start falls into it
+3. **exact** · all lit: `\rho = 1 \Rightarrow S^{-} = 1, \quad L_{d} = 1 \Rightarrow S^{+} = 1` - every edge has both its ways lit, so every ray meets (G/1); then every line is dark, so every point lights them all again (G/2): the beat, on both levels (1, 1)
+4. **exact** · all dark: `\rho = 0 \Rightarrow \Pi = \prod_{d}\paren{1 - L_{d}\paren{1 - T_{d}}} - \prod_{d}\paren{1 - L_{d}} = 0` - creation needs a line dark and its neighbours dark with none blocking: with everything dark every line blocks every other the same way, and nothing is ever made
+
+## dynamics.wave
+
+*A swing in how much of the vacuum is lit, from place to place: how does it go, on both levels?*
+
+```
+\delta\rho_{k}\paren{1} \approx 0.11\,\delta\rho_{k}\paren{0}, \quad \delta\rho_{k}\paren{t} \propto e^{-Dk^{2}t} \aside{after}
+D = 0.82 \aside{steps² a tick}, \quad \frac{\Gamma\paren{2k}}{\Gamma\paren{k}} = 5.1 \aside{against} 4
+```
+
+**the count is made up within a tick at every wavelength, on the rays as on the field: at most 13% of the swing is left after one, and the levels stay within 3.3% of it after (most at the shortest wavelength, where the ways a ray meets know most of each other). What is left is a slow swing the other way, dying as k², not k: it diffuses. What lasts is the heading, which no rule changes, and it only spreads**
+
+1. **computed** · the start: `\rho\paren{x, d} = \rho_{\infty}\paren{1 + 0.5\cos\frac{2\pi kx}{N}}` - box of 24, the rays 6 seeds
+2. **computed** · k = 1, λ = 24: `1 \to 0.11 \to 0.016 \to -0.0083 \to -0.014 \aside{field}`  
+   `1 \to 0.13 \pm 0.004 \to -0.011 \pm 0.01 \to -0.014 \pm 0.01 \to -0.028 \pm 0.007 \aside{rays}`
+3. **computed** · k = 2, λ = 12: `1 \to 0.082 \to -0.021 \to -0.045 \to -0.044 \aside{field}`  
+   `1 \to 0.095 \pm 0.005 \to -0.039 \pm 0.005 \to -0.057 \pm 0.008 \to -0.046 \pm 0.003 \aside{rays}`
+4. **computed** · k = 3, λ = 8: `1 \to 0.057 \to -0.073 \to -0.082 \to -0.054 \aside{field}`  
+   `1 \to 0.038 \pm 0.007 \to -0.086 \pm 0.006 \to -0.079 \pm 0.003 \to -0.044 \pm 0.004 \aside{rays}`
+5. **computed** · k = 6, λ = 4: `1 \to 0.021 \to -0.25 \to -0.09 \to 0.044 \aside{field}`  
+   `1 \to -0.0013 \pm 0.004 \to -0.22 \pm 0.006 \to -0.058 \pm 0.005 \to 0.038 \pm 0.004 \aside{rays}`
+6. **theorem** · heading.kept: `\frac{d}{dt}\sum_{rays}\hat{d} = 0` - what /1 and /2 take and make is a count; the heading only moves with the rays that carry it, and is handed on when they are taken
+7. **computed** · what is left, ticks 5 to 11: `\Gamma\paren{k} = \frac{1}{6}\ln\frac{\delta\rho_{k}\paren{5}}{\delta\rho_{k}\paren{11}}` - a mode that is kept and only moves goes as Dk² when it spreads, as ck when it travels  
+   `\Gamma\paren{1} = 0.056, \quad \Gamma\paren{2} = 0.284, \quad \text{ratio } 5.1`
+
+## dynamics.wind
+
+*A vacuum going one way as a whole: does it come to rest?*
+
+```
+P_{x}\paren{t} = P_{x}\paren{0}, \quad \rho\paren{P} > \rho_{\infty}
+```
+
+**no: a wind keeps every bit of its heading on both levels, so a vacuum going one way goes on going; and it is lit more than one at rest (0.1981 against 0.1979 at a = 0.3, 0.2014 against 0.1979 at a = 0.8; on the rays 0.1997 ± 0.0004 against 0.1999, 0.2021 ± 0.0004 against 0.1999): a vacuum at rest is the one with the least lit, and so a frame of its own**
+
+1. **theorem** · heading.kept: `\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0` - no body, so the rays' heading alone
+2. **computed** · ρ∞(1 + 0.3 ûₓ), 40 ticks: `P_{x}: 0.023883 \to 0.023883 \aside{field}, \quad 0.023912 \to 0.023912 \aside{rays}`  
+   `\rho = 0.1981 \aside{field, against} 0.1979 \aside{at rest}, \quad 0.1997 \pm 0.0004 \aside{rays, against} 0.1999 \pm 0.0005`
+3. **computed** · ρ∞(1 + 0.8 ûₓ), 40 ticks: `P_{x}: 0.063689 \to 0.063689 \aside{field}, \quad 0.062822 \to 0.062822 \aside{rays}`  
+   `\rho = 0.2014 \aside{field, against} 0.1979 \aside{at rest}, \quad 0.2021 \pm 0.0004 \aside{rays, against} 0.1999 \pm 0.0005`
+4. **computed** · so: `\rho\paren{P} - \rho_{\infty} \ge 0` - the rules tell a vacuum at rest from one going: whatever drift it starts with it keeps, and the least lit one is the one at rest
 
 ## em.pass
 

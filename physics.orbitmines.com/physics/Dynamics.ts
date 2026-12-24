@@ -124,7 +124,53 @@ export function raysOutflow(theory: Theory, N = 16, bright = '.4', seeds = 6, fr
   return { N, bright, R, outflow: per.map(v => stat(v).m), err: per.map(v => stat(v).e) }
 }
 
-export type Levels = { pass: Pass[], settled: Settled, send: RaysSend[], shuffle?: number, out?: RaysOut }
+/*
+ * THE VACUUM DISTURBED, on both levels (spec/dynamics-survey.md 1-4). A start laid way by way, each way lit on its own coin at a chance
+ * chance(x, ûₓ) - the rays seed by seed, the field given the chances - and what each level makes of it, tick by tick.
+ */
+const lay = (seed: number) => { let h = seed * 2654435761 >>> 0; return () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+const xOf = (s: World['space'], n: number) => Math.round(s.at[n * 3] / s.step * Math.SQRT2)
+const startRays = (w: World, chance: (x: number, ux: number) => number, seed: number) => { const s = w.space, c = lay(seed); for (let r = 0; r < w.of.active.length; r++) { const n = Math.floor(r / s.W), d = r % s.W; w.of.active[r] = c() < chance(xOf(s, n), s.unit[d * 3] / 256) ? 1 : 0 } }
+const startField = (f: Field, chance: (x: number, ux: number) => number) => { const s = f.world.space; for (let r = 0; r < f.of.f0.length; r++) { const n = Math.floor(r / s.W), d = r % s.W; f.of.f0[r] = chance(xOf(s, n), s.unit[d * 3] / 256) } }
+/** The lit share, its swing along x at wave number k (cos 2πkx/N), and the heading along x, a way. */
+const moments = (s: World['space'], a: ArrayLike<number>, k: number) => { let n = 0, c = 0, p = 0; const N = s.setup.size[0]
+  for (let r = 0; r < a.length; r++) { const at = Math.floor(r / s.W); n += a[r]; c += a[r] * Math.cos(2 * Math.PI * k * xOf(s, at) / N); p += a[r] * s.offset[(r % s.W) * 3] }
+  return { rho: n / a.length, amp: 2 * c / a.length, px: p / a.length } }
+const bare = (theory: Theory, N: number, seed = 1) => new World({ theory, space: EVEN(N), sources: [], events: [], readings: AS_WRITTEN, seed, start: { lit: '0' } })
+
+/** RUN: from every start, even everywhere: where each level is after 40 ticks (the field) and over ticks 40-80 (the rays). */
+export type Start = { from: number, field: number, rays: number, err: number }
+export function attractor(theory: Theory): Start[] {
+  return [.02, .1, .35, .5, .7, .9, 1].map(from => {
+    const f = new Field(bare(theory, 4)); startField(f, () => from); f.run(40); const field = f.count() / f.of.f0.length
+    const per = [1, 2, 3].map(seed => { const w = bare(theory, 12, seed); startRays(w, () => from, seed * 7); w.run(40); let r = 0; for (let t = 0; t < 40; t++) { w.run(1); r += w.count('active') / w.of.active.length / 40 } return r })
+    const { m, e } = stat(per); return { from, field, rays: m, err: e }
+  })
+}
+/** RUN: a swing of the lit share along x, ρ∞(1 + .5 cos 2πkx/N), box 24: what is left of it each tick, on the field and the rays (6 seeds). */
+export type Wave = { k: number, N: number, field: number[], rays: number[], err: number[] }
+export function wave(theory: Theory, ks = [1, 2, 3, 6], N = 24, ticks = 12, seeds = 6): Wave[] {
+  const R0 = .197869, a = .5
+  return ks.map(k => {
+    const chance = (x: number) => R0 * (1 + a * Math.cos(2 * Math.PI * k * x / N))
+    const f = new Field(bare(theory, N)); startField(f, chance); const field: number[] = []; for (let t = 0; t < ticks; t++) { field.push(moments(f.world.space, f.of.f0, k).amp / (R0 * a)); f.run(1) }
+    const runs = Array.from({ length: seeds }, (_, i) => { const w = bare(theory, N, i + 1); startRays(w, chance, (i + 1) * 13); const v: number[] = []; for (let t = 0; t < ticks; t++) { v.push(moments(w.space, w.of.active, k).amp / (R0 * a)); w.run(1) } return v })
+    return { k, N, field, rays: field.map((_, t) => stat(runs.map(v => v[t])).m), err: field.map((_, t) => stat(runs.map(v => v[t])).e) }
+  })
+}
+/** RUN: a vacuum with a wind, every way lit at ρ∞(1 + a ûₓ): the heading and the lit share, at the start and after 40 ticks, on both. */
+export type Wind = { a: number, field: { px0: number, px: number, rho: number }, rays: { px0: number, px: number, rho: number, err: number }, still: { field: number, rays: number, err: number } }
+export function wind(theory: Theory, as = [.3, .8]): Wind[] {
+  const R0 = .197869, go = (a: number) => {
+    const f = new Field(bare(theory, 8)); startField(f, (_, ux) => R0 * (1 + a * ux)); const p0 = moments(f.world.space, f.of.f0, 1).px; f.run(40); const fm = moments(f.world.space, f.of.f0, 1)
+    const per = [1, 2, 3].map(seed => { const w = bare(theory, 12, seed); startRays(w, (_, ux) => R0 * (1 + a * ux), seed * 3); const px0 = moments(w.space, w.of.active, 1).px; w.run(10); let r = 0; for (let t = 0; t < 30; t++) { w.run(1); r += w.count('active') / w.of.active.length / 30 } return { px0, px: moments(w.space, w.of.active, 1).px, rho: r } })
+    return { field: { px0: p0, px: fm.px, rho: fm.rho }, rays: { px0: stat(per.map(x => x.px0)).m, px: stat(per.map(x => x.px)).m, rho: stat(per.map(x => x.rho)).m, err: stat(per.map(x => x.rho)).e } }
+  }
+  const s0 = go(0)
+  return as.map(a => ({ a, ...go(a), still: { field: s0.field.rho, rays: s0.rays.rho, err: s0.rays.err } }))
+}
+
+export type Levels = { pass: Pass[], settled: Settled, send: RaysSend[], shuffle?: number, out?: RaysOut, starts?: Start[], waves?: Wave[], winds?: Wind[] }
 export function levels(theory: Theory): Levels {
-  return { pass: onePass(theory), settled: settled(theory), send: [.5, 1, 2].map(q => raysSend(theory, q)), shuffle: shuffle(theory), out: raysOutflow(theory) }
+  return { pass: onePass(theory), settled: settled(theory), send: [.5, 1, 2].map(q => raysSend(theory, q)), shuffle: shuffle(theory), out: raysOutflow(theory), starts: attractor(theory), waves: wave(theory), winds: wind(theory) }
 }
