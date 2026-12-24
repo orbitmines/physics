@@ -14,6 +14,7 @@
 import { World, AS_WRITTEN, type Setup } from './World.ts'
 import { Field } from './Field.ts'
 import { equation } from './Reading.ts'
+import type { Levels } from './Dynamics.ts'
 import type { Theory } from '../ray/Program.ts'
 
 /** A step: what it rests on (`because`), the equation it comes to (`eq`, in the article's notation), why in words (`says`), the working. */
@@ -163,7 +164,7 @@ export const RUNS = [
   ...BRIGHT.flatMap(b => [['0', b], [b, b]].map(([x, y]) => ({ pair: [20, 6, x, y] }))),
   { off: [28, 6] }, { off: [28, 10] }, { sends: [.5] }, { sends: [1] }, { sends: [2] },
 ] as ({ alone: [number, string] } | { pair: [number, number, string, string] } | { off: [number, number] } | { sends: [number] })[]
-export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** a moving body: what it sends (sends) */ sent?: Sends[], /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter> }
+export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** a moving body: what it sends (sends) */ sent?: Sends[], /** the rays against the field (Dynamics.ts) */ dynamics?: Levels, /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter> }
 /** Only the runs the law of a body rests on (law): the vacuum, one dim body alone, and the pairs its pull is read off. */
 export function lawRuns(theory: Theory, made = ''): Numbers {
   const v = vacuum(theory), n: Numbers = { theory: theory.name, made, vacuum: v, closed: closedForm(v.DEG), headings: [] as unknown as Numbers['headings'], alone: [], pairs: [], matter: withMatter(theory, v.rho) }
@@ -237,11 +238,11 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
   const ids = theory.rules.map(r => r.id), vac = ids.filter(id => !/^\/S/.test(id)), out: Found[] = [], W = n.vacuum.DEG
   const eq = equation(theory), lineOf = (id: string) => eq.find(e => e.rule === id), R = String.raw
   const ruleStep = (id: string, why: string, work: string[] = []): Step => { const e = lineOf(id); return { kind: 'rule', because: `${id} ${e?.name ?? ''}`.trim(), eq: e ? tex(e.lines[0] ?? '') : R`\text{not in this theory}`, says: why, work: [...(e?.lines.slice(1).map(tex) ?? []), ...work], notes: [] } }
-  const CHOOSE = R`l.choose\paren{\bar{m}_{x·l.DEG·\paren{1 - \beta}}}`
+  const CHOOSE = R`l.choose\paren{\bar{m}_{x·l.DEG·\sqrt{1 - \beta^{2}}}}`
   const VAC = R`\rho' = \rho_{1} + L_{d}T_{d}\prod_{e \ne d}\paren{1 - L_{e}\paren{1 - T_{e}}}`
   const EVEN = R`\rho' = \rho_{1} + \paren{1 - \rho_{1}}^{4}\paren{1 - L\paren{1 - L}}^{\frac{DEG}{2} - 1}`
 
-  const SM = R`S^{-} = \rho·\bar{\rho}`, SP = R`S^{+} = L_{d}T_{d}\prod_{e \ne d}\paren{1 - L_{e}\paren{1 - T_{e}}}`, MX = R`\bar{m} = \bar{m}_{x}\paren{1 - \beta}\paren{1 - \rho}`
+  const SM = R`S^{-} = \rho·\bar{\rho}`, SP = R`S^{+} = L_{d}T_{d}\prod_{e \ne d}\paren{1 - L_{e}\paren{1 - T_{e}}}`, MX = R`\bar{m} = \bar{m}_{x}\sqrt{1 - \beta^{2}}\paren{1 - \rho}`
   const LEDGER = R`\Delta\rho = S^{+} + \bar{m} - S^{-}`, MASS = R`\bar{m} = \Delta\rho + S^{-} - S^{+}`
   out.push({
     id: 'vacuum.equation', about: R`\bar{m}`, asks: 'Every rule of the theory is a term, and every rule touches the rays at a place. What are the continuous equations, counted off the rules?', stands: true, rules: ids, notes: [],
@@ -256,7 +257,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       { kind: 'computed', because: 'so (G/t)', eq: R`\tau_{d}, \quad \sum_{d}\tau_{d} = 0, \quad \sum_{d}\tau_{d}\hat{d} = 0`, says: '', work: [], notes: [] },
       ruleStep('/2', 'Creation at a way: the point lights the two rays a step on along a line that is dark at it (L), where both rays it would light are dark (T), and no other line of the point blocks it. +1 a way, on that share: S⁺'),
       { kind: 'computed', because: 'so (G/2)', eq: SP, says: 'read after (G/1), on what the meetings left', work: [R`L_{d} = \paren{1 - \rho_{1}\paren{x, d}}\paren{1 - \rho_{1}\paren{x, -d}}, \quad \rho_{1} = \rho\paren{1 - \bar{\rho}}`], notes: [] },
-      ruleStep('/S.1', 'Emission at a way: a source lights it with the chance it gives that way, on a tick it didn\'t step, and only where the way was dark', [R`\varepsilon = \bar{m}_{x}\paren{1 - \beta}`]),
+      ruleStep('/S.1', 'Emission at a way: a source lights it with the chance it gives that way, on what it stands of its step, and only where the way was dark', [R`\varepsilon = \bar{m}_{x}\sqrt{1 - \beta^{2}}`]),
       { kind: 'computed', because: 'so (G/S.1)', eq: MX, says: 'the share of the ways a source lights: what we called its mass, per way', work: [R`\sum_{d}^{l.DEG}\bar{m} = ${CHOOSE}·\paren{1 - \rho}`], notes: [] },
       { kind: 'computed', because: 'and the terms add', eq: R`\Delta\rho = S^{+} + \bar{m} - S^{-} + \tau_{d}`, says: 'the rules don\'t consult one another, each fires on its own matches once a tick, so what they do to the rays adds. A theory with a rule taken out writes one term fewer here, nothing else changing', work: [], notes: [] },
       { kind: 'computed', because: 'over a point\'s ways', eq: R`\sum_{d}\Delta\rho = \sum_{d}\paren{S^{+} - S^{-}} + ${CHOOSE}·\paren{1 - \rho}`, says: 'refraction drops out: it only trades', work: [], notes: [] },
@@ -277,7 +278,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       { kind: 'computed', because: 'every way alike', eq: R`\bar{\rho} = \rho, \quad T = L = \paren{1 - \rho_{1}}^{2}`, says: 'with nothing in space no way differs from another', work: [R`S^{-} = \rho^{2}`, R`S^{+} = \paren{1 - \rho_{1}}^{4}\paren{1 - L\paren{1 - L}}^{\frac{DEG}{2} - 1}`], notes: [] },
       { kind: 'computed', because: 'so', eq: OCC, says: '', work: [], notes: [] },
       { kind: 'computed', because: 'solved', eq: R`\rho_{\infty} = ${f(n.vacuum.rho, 6)}`, says: 'run from a fiftieth lit, it settles within a few ticks. This isn\'t a vacuum that is kept somewhere: rays meet and are gone, points light up again, and every tick it comes out at the same fifth.', work: [n.vacuum.path.map(x => f(x)).join(R` \to `)], notes: [] },
-      { kind: 'computed', because: 'and the rays themselves', eq: R`\rho_{rays} = 0.1992 \pm 0.0012`, says: 'the discrete world, run on the same rules, settles at the same fifth in three dimensions (test/field.test.ts)', work: [], notes: [] },
+      ...(n.dynamics ? [{ kind: 'theorem' as const, because: 'dynamics.correlation', eq: R`\rho_{rays} = ${f(n.dynamics.settled.rho, 5)} = \rho_{\infty} + ${f(n.dynamics.settled.rho - n.vacuum.rho, 2)}`, says: 'the rays, run on the same rules, settle at the same fifth; what they are off by is how the ways they meet on know of each other, to the measured ray', work: [], notes: [], derive: 'dynamics.correlation' }] : []),
     ],
   })
   const h = n.headings, kept = ids.every(id => (h[id]?.most ?? 0) === 0)
@@ -322,16 +323,16 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
     const near = A1.R.map((r, i) => ({ r, d: A1.outflow[i] / lit / (1 - (2 * r + 1) ** 3 / N ** 3) / kInf - 1 }))
     const KAPPA = R`\kappa = \frac{\Phi_{0}}{\bar{m}\paren{0}}`, M0 = R`\bar{m}\paren{0} = ${CHOOSE}·\paren{1 - \rho}`
     const MASSR = R`\bar{m}\paren{\bar{R}} = \Phi\paren{\bar{R}} = ${CHOOSE}·\paren{1 - \rho}·\kappa·\paren{1 + \delta\paren{\bar{R}}}`
-    const massParts = [{ part: CHOOSE, is: 'the bare mass: what it sends a tick', because: 'how often each way, over every way it has, on the ticks it didn\'t step: a body that moves sends less, which is its inertia' }, { part: R`\paren{1 - \rho}`, is: 'the room the space has for it', because: 'a way already lit gains nothing: the fuller the vacuum, the less a body adds to it' }, { part: R`\kappa`, is: 'what the vacuum lets through', because: 'of a ray more, the share that goes on as a current once the vacuum has made up its count: the vacuum\'s, the same for every body' }]
+    const massParts = [{ part: CHOOSE, is: 'the bare mass: what it sends a tick', because: 'how often each way, over every way it has, on what it stands of its step: a body that moves sends less, which is its inertia' }, { part: R`\paren{1 - \rho}`, is: 'the room the space has for it', because: 'a way already lit gains nothing: the fuller the vacuum, the less a body adds to it' }, { part: R`\kappa`, is: 'what the vacuum lets through', because: 'of a ray more, the share that goes on as a current once the vacuum has made up its count: the vacuum\'s, the same for every body' }]
     out.push({
       id: 'gravity.mass', about: R`\bar{m}\paren{\bar{R}}`, asks: 'A source only says how often it sends a ray, and which ways. Mass is what a body does to the space round it: how much of it crosses a shell at R?', rules: ids, stands: near.filter(x => x.r >= 3).every(x => Math.abs(x.d) < .03), notes: [],
       line: MASSR, beneath: [R`\delta\paren{\bar{R}} \to 0 \aside{within a few} \ell, \quad \kappa = ${f(kInf, 3)}`],
       says: 'mass is what crosses the shell: what it chooses to send, on the ways the space has room for, as much as the vacuum lets through; up close, a little more or less, gone within a few steps',
       steps: [
         { kind: 'theorem', because: 'vacuum.equation', eq: MASS, says: 'what a source puts in is what the vacuum leaves over, per way', work: [MX], notes: [], derive: 'vacuum.equation' },
-        ruleStep('/S.1', 'a source lights a way with the chance it gives that way, \\bar{m}_{x}, on a tick it didn\'t step, and only where the way was dark', [R`\varepsilon = \bar{m}_{x}·\paren{1 - \text{stepped}}`]),
+        ruleStep('/S.1', 'a source lights a way with the chance it gives that way, \\bar{m}_{x}, on what it stands of its step, and only where the way was dark', [R`\varepsilon = \bar{m}_{x}·\frac{m}{\sqrt{m^{2} + p^{2}}}`]),
         ruleStep('/S.v', 'it steps at β a tick: on those ticks it sends nothing', [R`\beta = v`]),
-        { kind: 'computed', because: 'over every way it has', eq: R`l.\bar{m} = ${CHOOSE} = \sum_{d}^{l.DEG}\bar{m}_{x,d}\paren{1 - \beta}`, says: 'which ways and how often each is the free parameter a source is given; the (1 − β) is the mass/velocity tradeoff', work: [], notes: [] },
+        { kind: 'computed', because: 'over every way it has', eq: R`l.\bar{m} = ${CHOOSE} = \sum_{d}^{l.DEG}\bar{m}_{x,d}\sqrt{1 - \beta^{2}}`, says: 'which ways and how often each is the free parameter a source is given; the √(1 − β²) is the mass/velocity tradeoff (gravity.clock)', work: [], notes: [] },
         { kind: 'computed', because: 'what it lights', eq: M0, says: 'of every ray it sends, only one on a dark way is a ray more: that is all of it, at the body itself', work: [R`\rho \leftarrow \rho + \varepsilon\paren{1 - \rho}`], notes: [] },
         { kind: 'computed', because: 'a ray more, the tick after', eq: R`\Delta n = -2\rho - \paren{1 - \frac{\partial\rho'}{\partial\rho} - 2\rho} = -\paren{1 - ${f(slope, 4)}}`, says: 'it meets the ray facing it with the chance that one is lit, and both are gone (G/1): 2ρ; and where it lights a line, creation lights nothing (G/2): the rest. What is left is the vacuum\'s own slope', work: [R`2\rho = ${f(2 * rho, 4)}, \quad \frac{\partial\rho'}{\partial\rho}|_{\rho_{\infty}} = ${f(slope, 4)}`], notes: [] },
         { kind: 'theorem', because: 'heading.kept', eq: R`\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0`, says: 'but no rule changes the heading: a meeting takes a ray going out and one coming in, so what is taken from the count is not taken from the current. Once the count is made up, the current goes on', work: [], notes: [], derive: 'heading.kept' },
@@ -409,6 +410,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
             ruleStep('/S.1', 'a body sends on what it stands of its step: what goes along is not left for standing'),
             { kind: 'computed', because: 'what it stands of the step', eq: R`\frac{d\tau}{dt} = \frac{m}{\sqrt{m^{2} + p^{2}}} = \sqrt{1 - v^{2}}`, says: 'going and standing are the two parts of one step, at right angles', work: [R`\paren{\frac{m}{\sqrt{m^{2} + p^{2}}}}^{2} + \paren{\frac{p}{\sqrt{m^{2} + p^{2}}}}^{2} = 1`], notes: [] },
             ...(n.sent?.length ? [{ kind: 'computed' as const, because: 'a body going, on the field, only movement, emission and transport on', eq: n.sent.map(x => R`${f(x.sent, 3)} \aside{at} \beta = ${f(x.v, 3)}`).join(R`, \quad `), says: 'what it sends over what it sends held, beside √(1 − β²)', work: n.sent.map(x => R`\sqrt{1 - ${f(x.v, 3)}^{2}} = ${f(Math.sqrt(1 - x.v * x.v), 3)}`), notes: [] }] : []),
+            ...(n.dynamics ? [{ kind: 'theorem' as const, because: 'dynamics.clock', eq: n.dynamics.send.map(x => R`${f(x.sent, 3)} \pm ${f(x.err, 1)}`).join(R`, \quad `), says: 'and on the rays: the same', work: [], notes: [], derive: 'dynamics.clock' }] : []),
             { kind: 'computed', because: 'with β = v', eq: CLOCK, says: '', work: [], notes: [] },
           ],
         })
@@ -487,7 +489,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           { kind: 'reading', because: 'while both are dim', eq: R`F = F_{0} + F_{A}b_{A} + F_{B}b_{B} + \gamma\paren{\bar{R}}b_{A}b_{B} + \ldots`, says: 'every rule draws, so a pull changes smoothly with each brightness; the part that\'s only there because both send is γ: their rays meeting each other', work: [], notes: [] },
           ...(n.offs?.length ? [
             { kind: 'computed' as const, because: `A goes dark at t₀, both held, box of ${n.offs[0].N}`, eq: R`F_{B}\paren{t} = F_{B}\paren{t_{0}} \aside{for} t - t_{0} < \bar{R} - 1`, says: 'the pull doesn\'t hear it until the rays A no longer sends would have reached B\'s edge, a step a tick: it travels', work: n.offs.map(o => { const h = heard(o); return R`\bar{R} = ${o.dx}: \quad \text{heard after } ${h.front}, \quad \text{kept } ${f(h.kept, 3)} = ${f(h.kept / o.dx, 2)}\bar{R} \aside{ticks}` }), notes: [] },
-            { kind: 'computed' as const, because: 'while both are dim, it is linear in what A sends, tick by tick', eq: R`F_{B}\paren{t} = \sum_{s} b_{A}\paren{s}·g\paren{\bar{R}_{s}, t - s}, \quad g = 0 \aside{for} t - s < \bar{R}_{s} - 1`, says: 'a moving body pulls from where it was when it sent. Its sendings bunch up ahead of it as it goes - that is the Doppler shift - and it is all in this sum, with no factor of its own; how often it sends, 1 − β, is in l.choose', work: [], notes: [] },
+            { kind: 'computed' as const, because: 'while both are dim, it is linear in what A sends, tick by tick', eq: R`F_{B}\paren{t} = \sum_{s} b_{A}\paren{s}·g\paren{\bar{R}_{s}, t - s}, \quad g = 0 \aside{for} t - s < \bar{R}_{s} - 1`, says: 'a moving body pulls from where it was when it sent. Its sendings bunch up ahead of it as it goes - that is the Doppler shift - and it is all in this sum, with no factor of its own; how often it sends, √(1 − β²), is in l.choose', work: [], notes: [] },
           ] : []),
           { kind: 'computed', because: `both at ${B}, box of 20, the parts with one or neither sending taken away`, eq: rows.map(r => R`\gamma\paren{${r.dx}} = ${f(r.g)}`).join(R`, \quad `), says: 'equal on both, and toward each other', work: n.pairs.filter(p => p.A === B && p.B === B).map(p => R`F_{A} = ${f(p.onA)}, \quad F_{B} = ${f(p.onB)} \aside{at ${p.dx}}`), notes: [] },
           { kind: 'computed', because: 'the box\'s copies of each body taken out (Ewald); what B gains a tick over what it weighs (DEG·b), with A\'s mass read on the shells (DEG·b·(1 − ρ)·κ)', eq: R`\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·DEG^{2}·\paren{1 - \rho}·\kappa} = ${f(Gm, 3)}`, says: `the same at 6 and 8 to ${f(Math.abs(r6.G / r8.G - 1) * 100, 2)}%: the pull falls as 1/R²`, work: rows.map(r => R`${f(r.G / shell, 3)} \aside{at ${r.dx}, images ${f(r.e, 3)}}`), notes: [] },
@@ -515,6 +517,100 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       })
     }
   }
+  if (n.dynamics) out.push(...dynamicsOf(n, n.dynamics, ruleStep, ids))
+  return out
+}
+
+/*
+ * THE DYNAMICS, PROVED LEVEL AGAINST LEVEL (runs: Dynamics.ts). The theorems above are derived on the field; these say what the
+ * field is of the rays, and by how much a theorem of the one holds of the other.
+ */
+function dynamicsOf(n: Numbers, lv: Levels, ruleStep: (id: string, why: string, work?: string[]) => Step, ids: string[]): Found[] {
+  const R = String.raw, out: Found[] = [], W = n.vacuum.DEG
+  const exact = (x: { rays: number, err: number, field: number }) => Math.abs(x.rays) < 1e-8 && Math.abs(x.field) < 1e-8
+  const sigma = (x: { rays: number, err: number, field: number }) => exact(x) ? 0 : x.err > 0 ? Math.abs(x.rays - x.field) / x.err : Math.abs(x.rays - x.field) < 1e-8 ? 0 : Infinity
+  const MEAN = R`\rho\paren{x, d, t} = \langle n\paren{x, d, t}\rangle`
+  out.push({
+    id: 'dynamics.mean', about: R`\rho`, asks: 'The rays are there or not; the field says how likely. What is the one of the other?', rules: ids, stands: true, notes: [],
+    line: MEAN, beneath: [R`\langle n'\rangle = F\paren{\rho} + \sum_{i < j}c_{ij}C_{ij} + \ldots`],
+    says: 'the field is the mean of the rays: exactly, wherever the ways know nothing of each other, and off by their correlations where they do',
+    steps: [
+      { kind: 'exact', because: 'a way holds a ray or none', eq: R`n\paren{x, d} \in \{0, 1\}, \quad n^{2} = n`, says: 'so nothing a rule does to a way can be more than a sum of products of ways, each way at most once', work: [], notes: [] },
+      { kind: 'rule', because: 'every rule', eq: R`n'_{a} = n_{a} + \sum_{S}c_{S}\prod_{i \in S}n_{i}`, says: 'a rule reads the few ways round where it fires, and its draws: the c_S are the shares it does each thing with, read off by letting it happen on every neighbourhood with every draw (Reading.ts)', work: [], notes: [] },
+      { kind: 'computed', because: 'over the draws and over the rays', eq: R`\langle n'_{a}\rangle = \langle n_{a}\rangle + \sum_{S}c_{S}\langle\prod_{i \in S}n_{i}\rangle`, says: 'the mean is linear: it goes through the sum', work: [], notes: [] },
+      { kind: 'computed', because: 'where the ways know nothing of each other', eq: R`\langle\prod_{i \in S}n_{i}\rangle = \prod_{i \in S}\rho_{i} \Rightarrow \langle n'\rangle = F\paren{\rho}`, says: 'that is the field: the same sum, every way read as how likely it is', work: [], notes: [] },
+      { kind: 'computed', because: 'and where they do', eq: R`\langle n_{i}n_{j}\rangle = \rho_{i}\rho_{j} + C_{ij} \Rightarrow \langle n'\rangle = F\paren{\rho} + \sum_{i < j}c_{ij}C_{ij} + \ldots`, says: 'what the field leaves out is only the connected part: how often two ways are lit together beyond what each alone says', work: [], notes: [] },
+    ],
+  })
+  const names: Record<string, string> = { N: 'rays a way', 'P_{x}': 'heading', 'Q_{xx}': 'how the headings spread', 'n_{S}': 'at the body', 'p_{x}': 'the body\'s momentum' }
+  const shown = (p: Levels['pass'][number]) => p.seen.filter(x => !exact(x))
+  // where the rays part from the field's product, what they part by must be a correlation counted: for /t, the exact shuffle
+  const tq = lv.pass.find(p => p.id === '/t')?.seen.find(x => x.name === 'Q_{xx}'), byShuffle = tq && lv.shuffle !== undefined ? Math.abs(tq.rays - lv.shuffle) / tq.err : undefined
+  const explained = (p: Levels['pass'][number]) => p.id === '/t' && byShuffle !== undefined && byShuffle < 3 && shown(p).every(x => x.name === 'Q_{xx}' || sigma(x) <= 3)
+  const off = lv.pass.filter(p => shown(p).some(x => sigma(x) > 3)), bad = off.filter(p => !explained(p))
+  out.push({
+    id: 'dynamics.pass', about: R`\Delta\langle n\rangle`, asks: 'From a start where no way knows of another, does one pass of each rule do on the rays what the field says?', rules: ids, stands: !bad.length, notes: [],
+    line: R`\Delta\langle n\rangle_{rays} = \Delta F\paren{\rho} \aside{for every rule, one pass}`,
+    says: bad.length ? `every rule but ${bad.map(p => p.id).join(', ')}: ${bad.map(p => { const x = shown(p).find(y => sigma(y) > 3)!; return `on the rays it does ${f(x.rays / x.field * 100, 2)} ± ${f(x.err / Math.abs(x.field) * 100, 1)}% of what the field says to ${names[x.name] ?? x.name}` }).join('; ')}` : 'every rule, on every count: the rays\' mean is the field, to their own scatter' + (off.length ? `, but for ${off.map(p => p.id).join(', ')}: what the rays\' trades do to the spread of the headings is ${f(tq!.rays / tq!.field * 100, 2)}% of the field\'s, and it is the exact shuffle\'s (${f(byShuffle!, 1)}σ) - the field leaves out the correlation within a point` : ''),
+    steps: [
+      { kind: 'computed', because: 'the start', eq: R`\rho\paren{x, d} = 0.2 + 0.08\sin\frac{2\pi x}{N} + 0.12\,\hat{d}_{x}`, says: 'every way lit on its own coin, at a chance that changes from place to place and from heading to heading, so nothing a rule could do is hidden by an even start: the rays drawn 48 times, the field given the chances', work: [R`N = \sum n, \quad P_{x} = \sum n\,d_{x}, \quad Q_{xx} = \sum n\paren{d_{x}^{2} - \frac{|d|^{2}}{3}}, \quad n_{S} \aside{at the body}, \quad p_{x} \aside{its momentum}`], notes: [] },
+      ...lv.pass.map(p => ({ ...ruleStep(p.id, shown(p).length ? `one pass alone, rays against the field` : 'one pass alone: it changes none of the counts, on either level'),
+        work: [...shown(p).map(x => R`\Delta ${x.name}: ${f(x.rays, 3)} \pm ${f(x.err, 1)} \aside{rays}, \quad ${f(x.field, 3)} \aside{field} \quad \paren{${f(sigma(x), 2)}\sigma}`),
+          ...(p.id === '/t' && lv.shuffle !== undefined ? [R`\Delta Q_{xx} = ${f(lv.shuffle, 3)} \aside{every way of lighting a point with N and P kept exactly, all 2^{${W}} of them, counted}`] : [])] })),
+      ...(lv.shuffle !== undefined ? [{ kind: 'computed' as const, because: 'what /t is on the rays', eq: R`\langle n_{d}\rangle = \frac{\sum_{N, P \text{ kept}}n_{d}}{\#\{N, P \text{ kept}\}} \ne \frac{1}{1 + e^{a + b·d}}`, says: 'the rays\' trades keep a point\'s count and heading exactly, and so does the full shuffle counted over every way of lighting it: the two agree. The field\'s form keeps them only on average, each way read on its own - which leaves out that a point with one more ray here has one fewer there. That is a correlation within a point, and it is what /t is off by', work: [], notes: [] }] : []),
+    ],
+  })
+  const st = lv.settled, F = (r: number) => { const r1 = r * (1 - r), D = (1 - r1) ** 2; return r1 + (1 - r1) ** 4 * (1 - D * (1 - D)) ** (W / 2 - 1) }, rf = n.vacuum.rho
+  const Sm = st.rho ** 2, Sp = F(st.rho) - st.rho * (1 - st.rho), cm = st.lost - Sm, cp = st.made - Sp, dF = (F(rf + 1e-6) - F(rf - 1e-6)) / 2e-6, pred = (cm - cp) / (dF - 1), meas = st.rho - rf
+  out.push({
+    id: 'dynamics.correlation', about: R`\rho_{rays} - \rho_{\infty}`, asks: 'Then the rays settle: where, and why not exactly where the field does?', rules: ids, stands: Math.abs(pred / meas - 1) < .1, notes: [],
+    line: R`\rho_{rays} - \rho_{\infty} = \frac{c^{-} - c^{+}}{F'\paren{\rho_{\infty}} - 1}`, beneath: [R`${f(pred, 3)} \aside{said}, \quad ${f(meas, 3)} \aside{counted}`],
+    says: `the rays settle ${f(meas, 2)} above the field's ρ∞, and that is what their correlations say, to ${f(Math.abs(pred / meas - 1) * 100, 1)}%`,
+    steps: [
+      { kind: 'theorem', because: 'vacuum.occupancy', eq: R`\rho' = F\paren{\rho} = \rho_{1} + \paren{1 - \rho_{1}}^{4}\paren{1 - L\paren{1 - L}}^{\frac{DEG}{2} - 1}`, says: 'the field settles where F(ρ) = ρ', work: [R`\rho_{\infty} = ${f(rf, 6)}`], notes: [], derive: 'vacuum.occupancy' },
+      { kind: 'exact', because: '/1, on the rays', eq: R`S^{-}_{rays} = \langle n_{a}n_{\bar{a}}\rangle`, says: 'what annihilation takes a tick is every edge with both its ways lit, no more and no less: counted, the two are the same number', work: [R`${f(st.lost, 6)} \aside{taken a way}, \quad ${f(st.both, 6)} \aside{both lit}`], notes: [] },
+      { kind: 'computed', because: 'against the field\'s product, at the rays\' own ρ', eq: R`c^{-} = \langle n_{a}n_{\bar{a}}\rangle - \rho^{2} = ${f(cm, 3)}`, says: cm > 0 ? 'ways facing each other are lit together a little more often than each alone says' : 'ways facing each other are lit together a little less often than each alone says', work: [R`\rho_{rays} = ${f(st.rho, 6)}, \quad \rho^{2} = ${f(Sm, 6)}`], notes: [] },
+      { kind: 'computed', because: '/2, the same way', eq: R`c^{+} = S^{+}_{rays} - S^{+}\paren{\rho} = ${f(cp, 3)}`, says: 'what creation lights on the rays, less what the field says it lights at that ρ', work: [R`${f(st.made, 6)} \aside{lit}, \quad ${f(Sp, 6)} \aside{said}`], notes: [] },
+      { kind: 'computed', because: 'settled on the rays', eq: R`0 = S^{+} + c^{+} - S^{-} - c^{-} \Rightarrow F\paren{\rho_{rays}} - \rho_{rays} = c^{-} - c^{+}`, says: 'what is lit pays for what is taken, correlations and all', work: [], notes: [] },
+      { kind: 'computed', because: 'to first order round ρ∞', eq: R`\paren{F' - 1}\paren{\rho_{rays} - \rho_{\infty}} = c^{-} - c^{+}`, says: 'so the drift is the correlations over how hard the field pulls back to ρ∞', work: [R`F'\paren{\rho_{\infty}} = ${f(dF, 4)}`, R`\frac{${f(cm, 3)} - ${f(cp, 3)}}{${f(dF, 4)} - 1} = ${f(pred, 3)} \aside{said}, \quad \rho_{rays} - \rho_{\infty} = ${f(meas, 3)} \aside{counted}`], notes: [] },
+    ],
+  })
+  const ok = lv.send.every(x => Math.abs(x.sent - Math.sqrt(1 - x.v * x.v)) < Math.max(3 * x.err, .05))
+  out.push({
+    id: 'dynamics.clock', about: R`\frac{d\tau}{dt}`, asks: 'Does a body going send less on the rays too?', rules: ids, stands: ok, notes: [],
+    line: R`\frac{\text{sent going}}{\text{sent held}} = \sqrt{1 - \beta^{2}} \aside{on the rays}`,
+    says: ok ? 'yes: the rays send what the field does, at every speed run' : 'not as the field does',
+    steps: [
+      { kind: 'theorem', because: 'gravity.clock', eq: R`\frac{d\tau}{dt} = \frac{m}{\sqrt{m^{2} + p^{2}}}`, says: '', work: [], notes: [], derive: 'gravity.clock' },
+      ...lv.send.map(x => ({ kind: 'computed' as const, because: `β = ${f(x.v, 3)}, on the rays, 16 seeds`, eq: R`${f(x.sent, 3)} \pm ${f(x.err, 1)}`, says: '', work: [R`\sqrt{1 - ${f(x.v, 3)}^{2}} = ${f(Math.sqrt(1 - x.v * x.v), 3)}`, ...(n.sent?.find(y => y.q === x.q) ? [R`${f(n.sent.find(y => y.q === x.q)!.sent, 3)} \aside{field}`] : [])], notes: [] })),
+    ],
+  })
+  const ro = lv.out, fa = n.alone.find(a => a.bright === ro?.bright && a.N === ro?.N)
+  if (ro && fa) {
+    const rows = ro.R.map((r, k) => ({ r, rays: ro.outflow[k], err: ro.err[k], field: fa.outflow[fa.R.indexOf(r)] })).filter(x => x.field !== undefined), within = rows.every(x => Math.abs(x.rays - x.field) < 3 * x.err)
+    out.push({
+      id: 'dynamics.outflow', about: R`\Phi\paren{\bar{R}}`, asks: 'Does what a held body sends cross the shells round it on the rays as on the field?', rules: ids, stands: within, notes: [],
+      line: R`\Phi_{rays}\paren{\bar{R}} = \Phi_{field}\paren{\bar{R}} \aside{to the rays' scatter}`,
+      says: within ? `within the rays' scatter, which is large: the vacuum's own crossings are ${f(Math.max(...rows.map(x => x.err / x.field)) * 100, 2)}% of the body's at most` : 'not within the rays\' scatter',
+      steps: [
+        { kind: 'theorem', because: 'outflow.kept', eq: R`\Phi\paren{\bar{R}} = \sum_{\text{out}}\rho - \sum_{\text{in}}\rho`, says: 'on the field', work: [], notes: [], derive: 'outflow.kept' },
+        { kind: 'exact', because: 'on the rays', eq: R`\Phi_{rays} = \langle\#\text{out} - \#\text{in}\rangle_{ticks, seeds}`, says: `every lit way in a cube that steps out of it, less every one that steps in: ${ro.N}³ wrapped, bright ${ro.bright}, 6 seeds of 120 ticks`, work: rows.map(x => R`\bar{R} = ${x.r}: ${f(x.rays, 3)} \pm ${f(x.err, 2)} \aside{rays}, \quad ${f(x.field, 3)} \aside{field}`), notes: [] },
+      ],
+    })
+  }
+  const parts = ['dynamics.mean', 'dynamics.pass', 'dynamics.correlation', 'dynamics.clock'], all = out.every(x => x.stands)
+  const kept = ids.every(id => (n.headings[id]?.most ?? 0) === 0)
+  out.push({
+    id: 'dynamics.equivalent', about: R`n, \rho`, asks: 'Are the rays and the field one dynamics?', rules: ids, stands: all && kept, notes: [],
+    line: R`\langle n\rangle = \rho + O\paren{C}`,
+    says: all && kept ? 'yes: rule by rule the field is the mean of the rays, and what they differ by is their correlations, counted' : `not yet: ${out.filter(x => !x.stands).map(x => x.id).join(', ')} ${out.some(x => !x.stands) ? 'does not stand' : ''}`.trim(),
+    steps: [
+      ...out.map(x => ({ kind: 'theorem' as const, because: x.id, eq: x.line, says: x.says, work: [], notes: [], derive: x.id })),
+      { kind: 'theorem', because: 'heading.kept', eq: R`\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0`, says: kept ? 'and what neither level may change, neither does: counted on the rays, every pass' : 'but a rule changes the heading', work: [], notes: [], derive: 'heading.kept' },
+      { kind: 'computed', because: 'so', eq: R`\text{a theorem of } F \text{ holds of the rays to } \frac{c}{F' - 1}`, says: `every theorem the field derives is a theorem of the rays, off by what the correlations say: in the vacuum ${f(Math.abs(meas / rf) * 100, 2)}% of ρ∞`, work: [], notes: [] },
+    ],
+  })
+  void parts
   return out
 }
 

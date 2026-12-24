@@ -128,7 +128,8 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         // Each point starts from where it ended last tick, so a few of Newton's steps are enough once it has settled.
         // Only the directions the lattice's ways span are solved for: on a plane or a line the rest have no say (and no curvature).
         const spans = [0, 1, 2].filter(i => { for (let k = 0; k < s.offset.length; k += 3) if (s.offset[k + i]) return true; return false })
-        const STEPS = 2, v = ['a', 'bx', 'by', 'bz'], IX = [0, ...spans.map(i => i + 1)], basis = (i: number, d: string) => i === 0 ? 'real(1)' : o(d, i - 1)
+        // a point solved for the first time starts from the even spread, far off: it is given more steps, once (COLD)
+        const STEPS = 2, COLD = 6, v = ['a', 'bx', 'by', 'bz'], IX = [0, ...spans.map(i => i + 1)], basis = (i: number, d: string) => i === 0 ? 'real(1)' : o(d, i - 1)
         const solve = (): string => { // J x = g by elimination, J symmetric negative definite: no pivots needed
           let out = ''; for (const [ci, c] of IX.entries()) for (const r of IX.slice(ci + 1)) { out += `q${r}${c} := J${r}${c} / J${c}${c}\n`; for (const k of IX.slice(ci)) out += `J${r}${k} = J${r}${k} - q${r}${c} * J${c}${k}\n`; out += `g${r} = g${r} - q${r}${c} * g${c}\n` }
           for (const r of [...IX].reverse()) out += `x${r} := (g${r}${IX.filter(k => k > r).map(k => ` - J${r}${k} * x${k}`).join('')}) / J${r}${r}\n`
@@ -139,8 +140,11 @@ ${IX.map(i => `g${i} = g${i} + ${basis(i, 'd')} * rho`).join('\n')}\n${IX.flatMa
 ${['g0 = N - g0', 'g1 = px - g1', 'g2 = py - g2', 'g3 = pz - g3'].filter((_, i) => IX.includes(i)).join('\n')}\n${IX.flatMap(i => IX.filter(k => k > i).map(k => `J${k}${i} := J${i}${k}`)).join('\n')}
 ${IX.flatMap(i => IX.map(k => `J${i}${k} = 0 - J${i}${k}`)).join('\n')}\n${solve()}`
         kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
-if N > 0.001 & N < real(W) - 0.001 {\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]
+if N > 0.001 & N < real(W) - 0.001 {\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
 ${Array.from({ length: STEPS }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
+if cold == 1 {
+${Array.from({ length: COLD }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
+}
 Array.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
 ${K1.map(i => `f${i}[r] = l > 0.000001 ? f${i}[r] * v / l : v / real(${K1.length})`).join('\n')}\n})\nfd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
       }
