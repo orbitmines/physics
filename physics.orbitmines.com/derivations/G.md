@@ -252,9 +252,13 @@ r_{s} = 2\bar{G}\bar{m} = 0.00594 \aside{steps, for} \bar{m} = 6.65 \aside{every
 
 1. **theorem** · gravity.clock: `\frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}`
 2. **theorem** · gravity.fall: `\beta^{2} = 2\Phi = \frac{2\bar{G}\bar{m}}{\bar{R}}`
-3. **computed** · a clock held where a body falls: `A = \paren{\frac{d\tau}{dt}}^{2}|_{\beta^{2} = 2\Phi} = 1 - \frac{2\bar{G}\bar{m}}{r} = 1 - \frac{r_{s}}{r}` - it is passed by the falling one at β, and nothing tells the two apart but that speed: what everything there does is fall, so the held one is moving against it
-4. **computed** · a ruler held there: `B = \paren{\frac{d\tau}{dt}}^{-2} = \frac{1}{A}` - laid along the fall, it moves against the falling body at the same speed: a step it spans holds one over the beat as much as it would far off  
-   `A·B = 1`
+3. **theorem** · gravity.equivalence: `m_{g} \propto m_{i}` - every body falls alike, so a body falling freely is pushed by nothing it could tell from its surroundings: falling is what standing still is there, and a clock held is one moving against the fall at β
+4. **computed** · what a held clock sends, read by the falling one passing it: `\nu_{fore} = \frac{\sqrt{1 - \beta^{2}}}{1 - \beta}\nu, \quad \nu_{aft} = \frac{\sqrt{1 - \beta^{2}}}{1 + \beta}\nu, \quad \nu_{side} = \sqrt{1 - \beta^{2}}\,\nu` - every ray goes a step a tick for everyone (G/c): what one sends bunches up ahead of the way it goes and spreads out behind it - the Doppler shift - on top of its own clock. Ahead and behind multiply to one, so neither is at rest; at right angles only the clock is left  
+   `\nu_{fore}·\nu_{aft} = \nu^{2}`; `\beta = 0.447: 1.57 \aside{ahead, against} 1.62, \quad 0.622 \aside{behind, against} 0.618 \aside{on the field, rays through a plane 14 off}`; `\beta = 0.707: 2.11 \aside{ahead, against} 2.41, \quad 0.393 \aside{behind, against} 0.414 \aside{on the field, rays through a plane 14 off}`
+5. **computed** · a clock held where a body falls: `A = \paren{\frac{\nu_{side}}{\nu}}^{2}|_{\beta^{2} = 2\Phi} = 1 - \frac{2\bar{G}\bar{m}}{r} = 1 - \frac{r_{s}}{r}` - so a held clock beats slow by the fall it stands against  
+   `z = \frac{1}{\sqrt{A}} - 1 \approx \Phi \aside{what the rays of a held clock are shifted by, seen from far: the Doppler shift of the fall}`
+6. **computed** · a ruler held there: `B = \frac{1}{A}` - a ray goes a step a tick by every clock and every ruler that measures it (G/c), held or not: where the clock is slow the ruler is as long  
+   `\frac{\sqrt{B}\,dr}{\sqrt{A}\,dt} = 1 \aside{light, measured where it is} \Rightarrow A·B = 1 \aside{along the fall}`
 
 ## gravity.deflection
 
@@ -267,8 +271,7 @@ r_{s} = 2\bar{G}\bar{m} = 0.00594 \aside{steps, for} \bar{m} = 6.65 \aside{every
 **twice what Newton gives, as measured in 1919**
 
 1. **theorem** · gravity.metric: `A = 1 - \frac{r_{s}}{r}, \quad B = \frac{1}{A}`
-2. **rule** · /t Refraction: `N = \sum_{d}  \rho(x, d), P = \sum_{d}  \rho(x, d) d \aside{kept by every trade}` - a ray always goes a step a tick and has no clock of its own: it reads both the slow clock and the long ruler, and is refracted toward where it is slower  
-   `\rho(x, d) \leftarrow 1 / (1 + e^{a + b · d}), a and b such that \sum_{d}  \rho = N and \sum_{d}  \rho d = P \aside{every way of holding N rays heading P alike}`
+2. **rule** · /c Movement: `\rho(x, d) \leftarrow \rho(x - d, d)` - a ray goes a step a tick as every held clock and ruler measures it, and has no clock of its own: seen from far it reads both the slow clock and the long ruler, and turns toward where it is slower
 3. **computed** · its index: `n = \sqrt{\frac{B}{A}} = \frac{1}{A} = 1 + \frac{r_{s}}{r} + \ldots`
 4. **computed** · the index's slope across the path, summed along it: `\alpha = -\int\partial_{b}\,n\,dz = 2\frac{r_{s}}{b}` - a stone going past at c reads only A: half that  
    `2.00063 \aside{at} r_{s} = .0002, \quad 2.00031 \aside{at} r_{s} = .0001, \quad r_{s} \to 0: 2`
@@ -302,9 +305,10 @@ A\paren{r_{s}} = 0, \quad b_{c} = \frac{3\sqrt{3}}{2}r_{s}
 1. **rule** · /2 Creation: `L_{d} = (1 - \rho(x, d)) (1 - \rho(x, -d)) \aside{the line dark here} \quad T_{d} = (1 - \rho(x + d, d)) (1 - \rho(x - d, -d)) \aside{both rays it would light dark}` - creation is tried at every point; where a line is lit it is blocked, and where it fires a point is handed back  
    `\Pi = \prod_{d}  (1 - L_{d} (1 - T_{d})) - \prod_{d}  (1 - L_{d}) \aside{no line blocks it, and one is dark}`; `\rho(x \pm  d, \pm d) \leftarrow \rho + \Pi L_{d} T_{d} / (1 - L_{d} (1 - T_{d}))`; `\text{space} \leftarrow \text{space} + \Pi \aside{a point handed back}`
 2. **computed** · the settled vacuum: `\chi = 0.938, \quad g_{+} = 0.7537, \quad g_{net} = 0.2839` - χ the share of creation it blocks itself; g₊ the room it makes a point a tick; g_net what is left once the folds of (G/1) take theirs
-3. **computed** · what a body can keep from growing: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}` - only what the vacuum would make of itself, 1 − χ (the χ it blocks it blocks with or without the body), at the rate it makes room before folds take any back, over D directions
-4. **computed** · and the world as a whole: `H = \frac{g_{net}}{D}` - grows at what is left
-5. **computed** · so: `\frac{a_{0}}{\bar{c}H} = \paren{1 - 0.938}·\frac{0.7537}{0.2839} = 0.165`
+3. **computed** · room is made in D directions at once: `\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}` - a growth of points is a growth of volume, V ∝ L^D: as a length, a D-th of it
+4. **computed** · what a body can keep from growing: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}` - what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes before folds take any back, as a length
+5. **computed** · and the world as a whole: `H = \frac{g_{net}}{D}` - grows at what is left after the folds, as a length
+6. **computed** · so: `\frac{a_{0}}{\bar{c}H} = \paren{1 - 0.938}·\frac{0.7537}{0.2839} = 0.165`
 
 ## a0.measured
 

@@ -140,6 +140,26 @@ export function sends(theory: Theory, q: number, T = 10): Sends {
   return { q, v: q / Math.sqrt(1 + q * q), sent: go(q) / go(0) }
 }
 
+/**
+ * RUN: a body going at p/m = q along x, only movement, emission and transport on: what of its rays crosses a plane 14 ahead and
+ * one 14 behind a tick, while what it sent from its 4th to its 20th tick arrives, over what a held body's rays cross them.
+ */
+export type Doppler = { q: number, v: number, fore: number, aft: number }
+export function doppler(theory: Theory, q: number): Doppler {
+  const only = { ...theory, rules: theory.rules.filter(r => ['/c', '/S.1', '/S.v'].includes(r.id)) }, M = 2000, X = 14, T = 60, v = q / Math.sqrt(1 + q * q)
+  const go = (p: number) => {
+    const w = new World({ theory: only, space: { geometry: 'EVEN24', size: [64, 8, 8], ends: ['open', 'closed', 'closed'] }, events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '0' }, sources: [{ name: 'A', points: point(0), bright: '.5', moves: p !== 0, mass: M, momentum: [Math.round(p * M), 0, 0] }] })
+    const f = new Field(w, true), s = w.space, W = s.W, fore: number[] = [], aft: number[] = []
+    for (let t = 0; t < T; t++) { f.run(1); let a = 0, b = 0
+      for (let n = 0; n < s.P; n++) { const x = Math.round(s.at[n * 3] / s.step * Math.SQRT2); for (let d = 0; d < W; d++) { const ox = s.offset[d * 3]; if (x === X && ox > 0) a += f.of.f0[n * W + d]; if (x === -X && ox < 0) b += f.of.f0[n * W + d] } }
+      fore.push(a); aft.push(b) }
+    return { fore, aft }
+  }
+  const H = go(0), G = go(q), mean = (a: number[], i: number, j: number) => a.slice(i, j).reduce((x, y) => x + y, 0) / (j - i)
+  const fa = (s: number) => Math.round(s + X - v * s), ba = (s: number) => Math.round(s + X + v * s)
+  return { q, v, fore: mean(G.fore, fa(4), fa(20)) / mean(H.fore, 30, 50), aft: mean(G.aft, ba(4), ba(20)) / mean(H.aft, 30, 50) }
+}
+
 /** Newton's pull in a wrapped box of side L, beside the pull in open space: the box's images (Ewald, with the even background the box's vacuum is). */
 export function images(R: number, L: number) {
   const a = 5.6 / L, r = [R, 0, 0], F = [0, 0, 0], n = [-3, -2, -1, 0, 1, 2, 3]
@@ -162,16 +182,16 @@ export const RUNS = [
   { alone: [16, '.01'] }, { alone: [16, '.02'] }, { alone: [16, '.1'] }, { alone: [16, '.4'] },
   ...[6, 8].flatMap(dx => [['0', '0'], ['0', B], [B, B]].map(([a, b]) => ({ pair: [20, dx, a, b] }))),
   ...BRIGHT.flatMap(b => [['0', b], [b, b]].map(([x, y]) => ({ pair: [20, 6, x, y] }))),
-  { off: [28, 6] }, { off: [28, 10] }, { sends: [.5] }, { sends: [1] }, { sends: [2] },
-] as ({ alone: [number, string] } | { pair: [number, number, string, string] } | { off: [number, number] } | { sends: [number] })[]
-export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** a moving body: what it sends (sends) */ sent?: Sends[], /** the rays against the field (Dynamics.ts) */ dynamics?: Levels, /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter> }
+  { off: [28, 6] }, { off: [28, 10] }, { sends: [.5] }, { sends: [1] }, { sends: [2] }, { doppler: [.5] }, { doppler: [1] },
+] as ({ alone: [number, string] } | { pair: [number, number, string, string] } | { off: [number, number] } | { sends: [number] } | { doppler: [number] })[]
+export type Numbers = { theory: string, /** the rules as written, to know them again */ text?: string, made: string, vacuum: ReturnType<typeof vacuum>, closed: number, headings: ReturnType<typeof headings>, alone: Alone[], pairs: Pair[], /** a source going dark: how long its pull takes to hear (off) */ offs?: Off[], /** a moving body: what it sends (sends) */ sent?: Sends[], /** a moving body's rays, ahead and behind (doppler) */ doppler?: Doppler[], /** the rays against the field (Dynamics.ts) */ dynamics?: Levels, /** the vacuum with matter in it (withMatter) */ matter?: ReturnType<typeof withMatter> }
 /** Only the runs the law of a body rests on (law): the vacuum, one dim body alone, and the pairs its pull is read off. */
 export function lawRuns(theory: Theory, made = ''): Numbers {
   const v = vacuum(theory), n: Numbers = { theory: theory.name, made, vacuum: v, closed: closedForm(v.DEG), headings: [] as unknown as Numbers['headings'], alone: [], pairs: [], matter: withMatter(theory, v.rho) }
-  for (const x of RUNS) { if ('off' in x || 'sends' in x) continue; if ('alone' in x) { if (x.alone[1] === '.01') n.alone.push(alone(theory, ...x.alone)) } else if (x.pair[3] === B || x.pair[2] === '0' && x.pair[3] === '0') n.pairs.push(pair(theory, ...x.pair)) }
+  for (const x of RUNS) { if ('off' in x || 'sends' in x || 'doppler' in x) continue; if ('alone' in x) { if (x.alone[1] === '.01') n.alone.push(alone(theory, ...x.alone)) } else if (x.pair[3] === B || x.pair[2] === '0' && x.pair[3] === '0') n.pairs.push(pair(theory, ...x.pair)) }
   return n
 }
-export function run(theory: Theory, x: (typeof RUNS)[number]): Alone | Pair | Off | Sends { return 'sends' in x ? sends(theory, ...x.sends) : 'off' in x ? off(theory, ...x.off) : 'alone' in x ? alone(theory, ...x.alone) : pair(theory, ...x.pair) }
+export function run(theory: Theory, x: (typeof RUNS)[number]): Alone | Pair | Off | Sends | Doppler { return 'doppler' in x ? doppler(theory, ...x.doppler) : 'sends' in x ? sends(theory, ...x.sends) : 'off' in x ? off(theory, ...x.off) : 'alone' in x ? alone(theory, ...x.alone) : pair(theory, ...x.pair) }
 
 const f = (x: number, d = 4) => Number(x.toPrecision(d)).toString()
 /** The mixed part of a pull: what is there only because both bodies send, divided by both brightnesses. */
@@ -430,8 +450,10 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           steps: [
             { kind: 'theorem', because: 'gravity.clock', eq: CLOCK, says: '', work: [], notes: [], derive: 'gravity.clock' },
             { kind: 'theorem', because: 'gravity.fall', eq: FALL, says: '', work: [], notes: [], derive: 'gravity.fall' },
-            { kind: 'computed', because: 'a clock held where a body falls', eq: R`A = \paren{\frac{d\tau}{dt}}^{2}|_{\beta^{2} = 2\Phi} = 1 - \frac{2\bar{G}\bar{m}}{r} = 1 - \frac{r_{s}}{r}`, says: 'it is passed by the falling one at β, and nothing tells the two apart but that speed: what everything there does is fall, so the held one is moving against it', work: [], notes: [] },
-            { kind: 'computed', because: 'a ruler held there', eq: R`B = \paren{\frac{d\tau}{dt}}^{-2} = \frac{1}{A}`, says: 'laid along the fall, it moves against the falling body at the same speed: a step it spans holds one over the beat as much as it would far off', work: [R`A·B = 1`], notes: [] },
+            { kind: 'theorem', because: 'gravity.equivalence', eq: R`m_{g} \propto m_{i}`, says: 'every body falls alike, so a body falling freely is pushed by nothing it could tell from its surroundings: falling is what standing still is there, and a clock held is one moving against the fall at β', work: [], notes: [], derive: 'gravity.equivalence' },
+            { kind: 'computed', because: 'what a held clock sends, read by the falling one passing it', eq: R`\nu_{fore} = \frac{\sqrt{1 - \beta^{2}}}{1 - \beta}\nu, \quad \nu_{aft} = \frac{\sqrt{1 - \beta^{2}}}{1 + \beta}\nu, \quad \nu_{side} = \sqrt{1 - \beta^{2}}\,\nu`, says: 'every ray goes a step a tick for everyone (G/c): what one sends bunches up ahead of the way it goes and spreads out behind it - the Doppler shift - on top of its own clock. Ahead and behind multiply to one, so neither is at rest; at right angles only the clock is left', work: [R`\nu_{fore}·\nu_{aft} = \nu^{2}`, ...(n.doppler ?? []).map(x => R`\beta = ${f(x.v, 3)}: ${f(x.fore, 3)} \aside{ahead, against} ${f(Math.sqrt(1 - x.v * x.v) / (1 - x.v), 3)}, \quad ${f(x.aft, 3)} \aside{behind, against} ${f(Math.sqrt(1 - x.v * x.v) / (1 + x.v), 3)} \aside{on the field, rays through a plane 14 off}`)], notes: [] },
+            { kind: 'computed', because: 'a clock held where a body falls', eq: R`A = \paren{\frac{\nu_{side}}{\nu}}^{2}|_{\beta^{2} = 2\Phi} = 1 - \frac{2\bar{G}\bar{m}}{r} = 1 - \frac{r_{s}}{r}`, says: 'so a held clock beats slow by the fall it stands against', work: [R`z = \frac{1}{\sqrt{A}} - 1 \approx \Phi \aside{what the rays of a held clock are shifted by, seen from far: the Doppler shift of the fall}`], notes: [] },
+            { kind: 'computed', because: 'a ruler held there', eq: R`B = \frac{1}{A}`, says: 'a ray goes a step a tick by every clock and every ruler that measures it (G/c), held or not: where the clock is slow the ruler is as long', work: [R`\frac{\sqrt{B}\,dr}{\sqrt{A}\,dt} = 1 \aside{light, measured where it is} \Rightarrow A·B = 1 \aside{along the fall}`], notes: [] },
           ],
         })
         out.push({
@@ -439,7 +461,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           line: R`\alpha = \frac{2r_{s}}{b}`, says: 'twice what Newton gives, as measured in 1919',
           steps: [
             { kind: 'theorem', because: 'gravity.metric', eq: METRIC, says: '', work: [], notes: [], derive: 'gravity.metric' },
-            ruleStep('/t', 'a ray always goes a step a tick and has no clock of its own: it reads both the slow clock and the long ruler, and is refracted toward where it is slower'),
+            ruleStep('/c', 'a ray goes a step a tick as every held clock and ruler measures it, and has no clock of its own: seen from far it reads both the slow clock and the long ruler, and turns toward where it is slower'),
             { kind: 'computed', because: 'its index', eq: R`n = \sqrt{\frac{B}{A}} = \frac{1}{A} = 1 + \frac{r_{s}}{r} + \ldots`, says: '', work: [], notes: [] },
             { kind: 'computed', because: 'the index\'s slope across the path, summed along it', eq: R`\alpha = -\int\partial_{b}\,n\,dz = ${f(bend, 4)}\frac{r_{s}}{b}`, says: 'a stone going past at c reads only A: half that', work: [R`${f(one, 6)} \aside{at} r_{s} = .0002, \quad ${f(two, 6)} \aside{at} r_{s} = .0001, \quad r_{s} \to 0: ${f(bend, 6)}`], notes: [] },
           ],
@@ -463,8 +485,9 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
         steps: [
           ruleStep('/2', 'creation is tried at every point; where a line is lit it is blocked, and where it fires a point is handed back'),
           { kind: 'computed', because: 'the settled vacuum', eq: R`\chi = ${f(v.blocked)}, \quad g_{+} = ${f(v.grown ?? NaN)}, \quad g_{net} = ${f(v.grows)}`, says: 'χ the share of creation it blocks itself; g₊ the room it makes a point a tick; g_net what is left once the folds of (G/1) take theirs', work: [], notes: [] },
-          { kind: 'computed', because: 'what a body can keep from growing', eq: A0, says: 'only what the vacuum would make of itself, 1 − χ (the χ it blocks it blocks with or without the body), at the rate it makes room before folds take any back, over D directions', work: [], notes: [] },
-          { kind: 'computed', because: 'and the world as a whole', eq: R`H = \frac{g_{net}}{D}`, says: 'grows at what is left', work: [], notes: [] },
+          { kind: 'computed', because: 'room is made in D directions at once', eq: R`\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}`, says: 'a growth of points is a growth of volume, V ∝ L^D: as a length, a D-th of it', work: [], notes: [] },
+          { kind: 'computed', because: 'what a body can keep from growing', eq: A0, says: 'what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes before folds take any back, as a length', work: [], notes: [] },
+          { kind: 'computed', because: 'and the world as a whole', eq: R`H = \frac{g_{net}}{D}`, says: 'grows at what is left after the folds, as a length', work: [], notes: [] },
           { kind: 'computed', because: 'so', eq: R`\frac{a_{0}}{\bar{c}H} = \paren{1 - ${f(v.blocked)}}·\frac{${f(v.grown ?? NaN)}}{${f(v.grows)}} = ${f(e0, 3)}`, says: '', work: [], notes: [] },
         ],
       })
