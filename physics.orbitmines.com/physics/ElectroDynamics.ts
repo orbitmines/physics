@@ -4,7 +4,6 @@
  * start where no way knows of another, how a charge is steered by the polarities beside it, what a ray keeps of its heading
  * through the trades, and the polarity the vacuum takes round a nucleus. Every number is run, none is put in.
  */
-import { readFileSync } from 'node:fs'
 import { World, AS_WRITTEN, type Setup } from './World.ts'
 import { Field } from './Field.ts'
 import { equation } from './Reading.ts'
@@ -15,7 +14,8 @@ const EVEN = (N: number): Setup['space'] => ({ geometry: 'EVEN24', size: [N, N, 
 const stat = (v: number[]) => { const m = v.reduce((a, b) => a + b, 0) / v.length, e = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / Math.max(1, v.length - 1) / v.length); return { m, e } }
 const hash = (seed: number) => { let h = seed >>> 0; return () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
 const begin = (x: { kernels: { rule: number, run: () => void }[] }) => { for (const k of x.kernels) if (k.rule < 0) k.run() }
-export const theoryOf = (name: 'XOR' | 'XOR+XOR'): Theory => read.theory(readFileSync(new URL(`./theories/${name}.ray`, import.meta.url), 'utf8'))
+/** The two theories, from their text: the runs are made off the files (gen/electro.worker.ts), the theorems off the text kept with them. */
+export const theoryOf = (text: string): Theory => read.theory(text)
 
 export type Seen = { name: string, rays: number, err: number, field: number }
 export type Pass = { id: string, name: string, seen: Seen[] }
@@ -135,10 +135,10 @@ export function cloud(theory: Theory, N = 20, T = 80, seeds = 4): Cloud {
   return { R, empty, rho: { rays: ra, field: shells(s, n => fsum(n, () => 1)) }, polarity: { rays: rp, field: shells(s, n => fsum(n, k => k.polarity ?? 0)) }, ...(hasQ ? { charge: { rays: rq, field: shells(s, n => fsum(n, k => k.charge ?? 0)) } } : {}) }
 }
 
-export type Electro = { XOR: { pass: Pass[], keep: Keep[], cloud: Cloud }, EM: { pass: Pass[], shared: Shared, steer: Steer, cloud: Cloud } }
-export function electro(): Electro {
-  const x = theoryOf('XOR'), em = theoryOf('XOR+XOR')
-  return { XOR: { pass: onePass(x), keep: keeping(x), cloud: cloud(x) }, EM: { pass: onePass(em), shared: sharedField(em), steer: steering(em), cloud: cloud(em) } }
+export type Electro = { text: { XOR: string, EM: string }, XOR: { pass: Pass[], keep: Keep[], cloud: Cloud }, EM: { pass: Pass[], shared: Shared, steer: Steer, cloud: Cloud } }
+export function electro(text: { XOR: string, EM: string }): Electro {
+  const x = theoryOf(text.XOR), em = theoryOf(text.EM)
+  return { text, XOR: { pass: onePass(x), keep: keeping(x), cloud: cloud(x) }, EM: { pass: onePass(em), shared: sharedField(em), steer: steering(em), cloud: cloud(em) } }
 }
 
 // ---- The theorems ----
@@ -154,7 +154,7 @@ const sig = (x: Seen) => Math.abs(x.rays - x.field) < 1e-7 ? 0 : x.err > 0 ? Mat
 const rows = (p: Pass) => p.seen.filter(x => Math.abs(x.rays) > 1e-7 || Math.abs(x.field) > 1e-7).map(x => R`\Delta ${x.name}: ${f(x.rays, 3)} \pm ${f(x.err, 1)} \aside{rays}, \quad ${f(x.field, 3)} \aside{field} \quad \paren{${f(sig(x), 2)}\sigma}`)
 
 export function electroTheorems(lv: Electro): Found[] {
-  const x = theoryOf('XOR'), em = theoryOf('XOR+XOR'), sx = stepOf(x), se = stepOf(em), out: Found[] = []
+  const x = theoryOf(lv.text.XOR), em = theoryOf(lv.text.EM), sx = stepOf(x), se = stepOf(em), out: Found[] = []
   const idsX = x.rules.map(r => r.id), idsE = em.rules.map(r => r.id)
   // one pass, rule by rule
   const sh = lv.EM.shared, ratio = sh.shared / sh.own
