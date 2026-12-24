@@ -40,28 +40,12 @@ export class Field {
     // it reads what the steering does over every way they can stand, each way on its own (the one closure) - `noisy`.
     const noisy = ts.some(t => t.does === 'move' && t.steered) && s.D === 3 && !s.extra
     this.tables = ts; this.species = every.map((kind, i) => ({ name: `f${i}`, kind }))
-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(noisy ? [['towp', P * W * W], ['towm', P * W * W], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
-    let at = 0; for (const [n, length] of lists) { this.layout[n] = { at, length }; at += length }
-    this.reals = new Float32Array(at); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
-    if (s.weight) this.of.tap_weight.set(s.weight)
-
-    const kernels: { name: string, over: Kernel['over'], text: string, rule: number }[] = [], K1 = [...every.keys()], T = s.spread, flat = s.D < 3
-    const unit = (r: string, d: string, i: number) => `real(unit[${s.extra ? r : `(${d})`} * 3 + ${i}]) / 256.0001`
-    /** What faces ray r over its edge, of each kind, as `b0`, `b1`, …: spread over a few places where a step ends between them. */
-    const facing = (names: string[]) => T === 1 ? `o := across[r]\n${names.map((n, i) => `b${i} := o >= 0 ? ${n}[max(o, 0)] : real(0)`).join('\n')}`
-      : `${names.map((_, i) => `b${i} := real(0)`).join('\n')}\nArray.range(${T}).for(k => {\no := tap[r * ${T} + k]\nif o >= 0 {\n${names.map((n, i) => `b${i} = b${i} + tap_weight[(r - quotient(r, W) * W) * ${T} + k] * ${n}[max(o, 0)]`).join('\n')}\n}\n})`
     // THE STEERING OVER THE NOISE. B = Σ_e p_e u_e over the lit ways beside a ray (not its own), each way lit and signed on its own:
     // mean μ = Σ m_e u_e, spread σ² = Σ (o_e − m_e²)/3 a direction (m the mean polarity, o how likely lit). It turns with chance
     // min(1, |B|): over B ~ N(μ, σ²), E[min(1, |B|)] = ∫₀¹ P(|B| > t) dt (Maxwell's, off centre). Where to: c = q d̂ × B, and the
     // rule takes the way most along d̂ with c on its side; over the angle of B round d̂ (the projected normal) into STEER angles,
     // each angle's way written once for the lattice (steer_to). Both charges at once: towp, towm, and `stp`/`stm` their sums.
-    // WHAT A RAY KEEPS OF ITS HEADING THROUGH THE TRADES. A trade keeps the sum of the two headings, and what a ray carries goes
-    // with it: so a point's mix is not spread evenly over its ways in a pass. One point alone, N of its ways lit, one pass of the
-    // trades as Kernel.ts makes them (a start, a stride prime to their number, a direction, a coin each): λ_N is the heading a ray
-    // keeps, Σ o_after·o_before / Σ o_before²; and of what it does not keep, 1/N is its own share of the point's heading, which no
-    // trade takes from the point. keep_N = λ_N + (1 − λ_N)/N, written once for the lattice.
-    const mixes = ts.some(t => t.does === 'trade') && K1.length > 1
-    if (mixes) this.extra.trade_keep = keeps(s)
+    let WT = 1, FROM = 1
     const STEER = 36
     if (noisy) {
       const W3 = s.W, to = new Int32Array(W3 * STEER * 2), basis = new Float32Array(W3 * 6), cs = new Float32Array(STEER * 2), u = (d: number) => [0, 1, 2].map(i => s.unit[d * 3 + i] / 256.0001)
@@ -80,7 +64,43 @@ export class Field {
         }
       }
       Object.assign(this.extra, { steer_to: to, steer_basis: basis, steer_cs: cs })
+      // Each way is steered onto a few ways only, the same at every point: `steer_slot` numbers them for the way steered
+      // from (one of WT, in the order of the way they go to, -1 where it stays), and `steer_from` lists, for each way steered
+      // onto, the ways it comes from in their order with the slot it is in (FROM of them, -1 past the last). Every other
+      // way's share is nought, so only these are kept (`tow`): WT of towp a ray, then WT of towm.
+      const into: number[][] = [...Array(W3)].map(() => []), slot = new Int32Array(W3 * STEER * 2).fill(-1)
+      for (let d = 0; d < W3; d++) into[d] = [...new Set(to.subarray(d * 2 * STEER, (d * 2 + 2) * STEER))].filter(e => e !== d).sort((a, b) => a - b)
+      WT = Math.max(1, ...into.map(x => x.length))
+      for (let d = 0; d < W3; d++) for (let k = 0; k < STEER * 2; k++) { const e = to[d * 2 * STEER + k]; if (e !== d) slot[d * 2 * STEER + k] = into[d].indexOf(e) }
+      const from: [number, number][][] = [...Array(W3)].map(() => [])
+      for (let e = 0; e < W3; e++) into[e].forEach((d, j) => from[d].push([e, j]))
+      FROM = Math.max(1, ...from.map(x => x.length)); const list = new Int32Array(W3 * FROM * 2).fill(-1)
+      for (let d = 0; d < W3; d++) from[d].sort((a, b) => a[0] - b[0]).forEach(([e, j], k) => { list[(d * FROM + k) * 2] = e; list[(d * FROM + k) * 2 + 1] = j })
+      const back = new Int32Array(W3 * W3).fill(-1); into.forEach((ds, e) => ds.forEach((d, j) => { back[e * W3 + d] = j }))
+      Object.assign(this.extra, { steer_slot: slot, steer_from: list, steer_into: back })
     }
+    // What a ray steps over is read off each ray beside in one piece, so the card fetches it at once: `pack` is a copy of a ray's
+    // kinds (the charged first), then stp and stm, written just before it is read in the same pass.
+    const slotOf = [...every.keys()].sort((a, b) => +!(every[a].charge ?? 0) - +!(every[b].charge ?? 0)), PK = Math.ceil((K + 2) / 8) * 8, TW = 2 * WT
+    const pk = (r: string, i: number | 'p' | 'm') => `pack[${r} * ${PK} + ${i === 'p' ? K : i === 'm' ? K + 1 : slotOf.indexOf(i)}]`
+    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
+    // Each list starts where a binding of the card may (256 bytes), so a card can hold them in more than one (Device.ts).
+    let at = 0; for (const [n, length] of lists) { at = Math.ceil(at / 64) * 64; this.layout[n] = { at, length }; at += length }
+    this.reals = new Float32Array(Math.ceil(at / 64) * 64); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
+    if (s.weight) this.of.tap_weight.set(s.weight)
+
+    const kernels: { name: string, over: Kernel['over'], text: string, rule: number }[] = [], K1 = [...every.keys()], T = s.spread, flat = s.D < 3
+    const unit = (r: string, d: string, i: number) => `real(unit[${s.extra ? r : `(${d})`} * 3 + ${i}]) / 256.0001`
+    /** What faces ray r over its edge, of each kind, as `b0`, `b1`, …: spread over a few places where a step ends between them. */
+    const facing = (names: string[], at = (i: number) => `${names[i]}[max(o, 0)]`) => T === 1 ? `o := across[r]\n${names.map((n, i) => `b${i} := o >= 0 ? ${n}[max(o, 0)] : real(0)`).join('\n')}`
+      : `${names.map((_, i) => `b${i} := real(0)`).join('\n')}\nArray.range(${T}).for(k => {\no := tap[r * ${T} + k]\nif o >= 0 {\n${names.map((_, i) => `b${i} = b${i} + tap_weight[(r - quotient(r, W) * W) * ${T} + k] * ${at(i)}`).join('\n')}\n}\n})`
+    // WHAT A RAY KEEPS OF ITS HEADING THROUGH THE TRADES. A trade keeps the sum of the two headings, and what a ray carries goes
+    // with it: so a point's mix is not spread evenly over its ways in a pass. One point alone, N of its ways lit, one pass of the
+    // trades as Kernel.ts makes them (a start, a stride prime to their number, a direction, a coin each): λ_N is the heading a ray
+    // keeps, Σ o_after·o_before / Σ o_before²; and of what it does not keep, 1/N is its own share of the point's heading, which no
+    // trade takes from the point. keep_N = λ_N + (1 − λ_N)/N, written once for the lattice.
+    const mixes = ts.some(t => t.does === 'trade') && K1.length > 1
+    if (mixes) this.extra.trade_keep = keeps(s)
     // Φ and φ, as a kernel counts them (Zelen and Severo, to 1e-7): written into a variable, `out`
     const pdf = (z: string) => `(0.3989422804 * exp(0 - (${z}) * (${z}) / 2))`
     const phi = (out: string, z: string) => `zz_ = ${z}\nza_ = max(zz_, 0 - zz_)\ntt_ = 1 / (1 + 0.2316419 * za_)\npp_ = ${pdf('za_')} * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))\n${out} = zz_ >= 0 ? 1 - pp_ : pp_`
@@ -95,11 +115,11 @@ ${[[.0337652429, .0856622462], [.1693953068, .1803807865], [.3806904070, .233956
 pl := mx * vx + my * vy + mz * vz\nqx := mx - pl * vx\nqy := my - pl * vy\nqz := mz - pl * vz
 b1 := qx * steer_basis[d * 6] + qy * steer_basis[d * 6 + 1] + qz * steer_basis[d * 6 + 2]\nb2 := qx * steer_basis[d * 6 + 3] + qy * steer_basis[d * 6 + 4] + qz * steer_basis[d * 6 + 5]
 sp := sqrt(max(real(0.000001), px / 2))\nk2 := sqrt(b1 * b1 + b2 * b2) / sp\nc1 := k2 > 0.000001 ? b1 / (k2 * sp) : real(1)\nc2 := k2 > 0.000001 ? b2 / (k2 * sp) : real(0)
-Array.range(W).for(e => {\ntowp[r * W + e] = real(0)\ntowm[r * W + e] = real(0)\n})
+${[...Array(WT).keys()].map(j => `tp${j} := real(0)\ntm${j} := real(0)`).join('\n')}
 sum := real(0)\nArray.range(${STEER}).for(k => {\nct := steer_cs[k * 2] * c1 + steer_cs[k * 2 + 1] * c2\nst2 := max(real(0), 1 - ct * ct)\nkc := k2 * ct\n${phi('zd', 'kc')}
 g := exp(0 - k2 * k2 / 2) + kc * 2.5066283 * zd * exp(0 - k2 * k2 * st2 / 2)\nsum = sum + g
-ep := steer_to[(d * 2) * ${STEER} + k]\nem := steer_to[(d * 2 + 1) * ${STEER} + k]\nif ep != d {\ntowp[r * W + ep] = towp[r * W + ep] + g\n}\nif em != d {\ntowm[r * W + em] = towm[r * W + em] + g\n}\n})
-stp[r] = real(0)\nstm[r] = real(0)\nArray.range(W).for(e => {\nw := r * W + e\ntowp[w] = sum > 0 ? turn * towp[w] / sum : real(0)\ntowm[w] = sum > 0 ? turn * towm[w] / sum : real(0)\nstp[r] = stp[r] + towp[w]\nstm[r] = stm[r] + towm[w]\n})`
+ep := steer_slot[(d * 2) * ${STEER} + k]\nem := steer_slot[(d * 2 + 1) * ${STEER} + k]\n${[...Array(WT).keys()].map(j => `if ep == ${j} {\ntp${j} = tp${j} + g\n}\nif em == ${j} {\ntm${j} = tm${j} + g\n}`).join('\n')}\n})
+sp_ := real(0)\nsm_ := real(0)\n${[...Array(WT).keys()].map(j => `tp${j} = sum > 0 ? turn * tp${j} / sum : real(0)\ntm${j} = sum > 0 ? turn * tm${j} / sum : real(0)\nsp_ = sp_ + tp${j}\nsm_ = sm_ + tm${j}\ntow[r * ${TW} + ${j}] = tp${j}\ntow[r * ${TW} + ${WT + j}] = tm${j}`).join('\n')}\nstp[r] = sp_\nstm[r] = sm_\n${K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n')}\n${pk('r', 'p')} = sp_\n${pk('r', 'm')} = sm_`
     const copy = (name: string, rule: number, more = '') => kernels.push({ name: `${name}_done`, over: 'rays', rule, text: K1.map(i => `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') + more })
     const sum = (n: string) => K1.map(i => `${n}${i}[r]`).join(' + ')
     // The same outcomes for every chosen kind are said once: `terms` collects what is not nought.
@@ -134,7 +154,9 @@ taken[r] = s\n}` })
         }
         const X = ['da', ...K1.map(i => `a${i}`)], Y = ['db', ...K1.map(i => `b${i}`)]
         const table = (f: (x: number, y: number) => number) => terms(X.flatMap((x, i) => Y.map((y, j): [number, string] => [f(i, j), `${x} * ${y}`])))
-        kernels.push({ name, over: 'rays', rule: t.rule, text: `${K1.map(i => `a${i} := f${i}[r]`).join('\n')}\n${facing(K1.map(i => `f${i}`))}
+        // Over a few places a step each, what faces a ray is read off each in one piece (`pack`), copied out just before.
+        if (T > 1) kernels.push({ name: `${name}_pack`, over: 'rays', rule: t.rule, text: K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n') })
+        kernels.push({ name, over: 'rays', rule: t.rule, text: `${K1.map(i => `a${i} := f${i}[r]`).join('\n')}\n${T > 1 ? facing(K1.map(i => `f${i}`), i => pk('max(o, 0)', i)) : facing(K1.map(i => `f${i}`))}
 da := max(real(0), 1 - (${K1.map(i => `a${i}`).join(' + ')}))\ndb := max(real(0), 1 - (${K1.map(i => `b${i}`).join(' + ')}))
 ${K1.map(i => `g${i}[r] = ${table((x, y) => t.after[x][y][i + 1])}`).join('\n')}
 held[r] = held[r] + ${table((x, y) => t.fold[x][y])}
@@ -195,23 +217,29 @@ Array.range(W).for(d => {\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0
 ${IX.map(i => `g${i} = g${i} + ${basis(i, 'd')} * rho`).join('\n')}\n${IX.flatMap(i => IX.filter(k => k >= i).map(k => `J${i}${k} = J${i}${k} + w * ${basis(i, 'd')} * ${basis(k, 'd')}`)).join('\n')}\n})
 ${['g0 = N - g0', 'g1 = px - g1', 'g2 = py - g2', 'g3 = pz - g3'].filter((_, i) => IX.includes(i)).join('\n')}\n${IX.flatMap(i => IX.filter(k => k > i).map(k => `J${k}${i} := J${i}${k}`)).join('\n')}
 ${IX.flatMap(i => IX.map(k => `J${i}${k} = 0 - J${i}${k}`)).join('\n')}\n${solve()}`
-        kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
-if N > 0.001 & N < real(W) - 0.001 {\n${K1.length > 1 ? `rho := N / real(W)\npk := real(1)\nArray.range(W - 1).for(k => {\npk = pk * (1 - rho)\n})\nkeep := real(0)\nArray.range(W).for(k => {\nkeep = keep + pk * trade_keep[k + 1]\npk = pk * real(W - 1 - k) / real(k + 1) * rho / (1 - rho)\n})\n` : ''}${K1.map(i => `c${i} := real(0)\nk${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\n${K1.map(i => `c${i} = c${i} + f${i}[r] / N`).join('\n')}\n})\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
+        // A point reads each of its rays whole (`pack`, copied out just before), one piece a ray, and works its new mix out there
+        // before it is written back.
+        const Lp = (x: string) => `(${K1.map(i => pk(x, i)).join(' + ')})`
+        kernels.push({ name: `${name}_pack`, over: 'rays', rule: t.rule, text: K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n') })
+        kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
+if N > 0.001 & N < real(W) - 0.001 {\n${K1.length > 1 ? `rho := N / real(W)\npk := real(1)\nArray.range(W - 1).for(k => {\npk = pk * (1 - rho)\n})\nkeep := real(0)\nArray.range(W).for(k => {\nkeep = keep + pk * trade_keep[k + 1]\npk = pk * real(W - 1 - k) / real(k + 1) * rho / (1 - rho)\n})\n` : ''}${K1.map(i => `c${i} := real(0)\nk${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\n${K1.map(i => `c${i} = c${i} + ${pk('r', i)} / N`).join('\n')}\n})\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
 ${Array.from({ length: STEPS }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
 if cold == 1 {
 ${Array.from({ length: COLD }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
 }
-Array.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
-${K1.length > 1 ? `${K1.map(i => `f${i}[r] = v * (keep * (l > 0.000001 ? f${i}[r] / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + f${i}[r]`).join('\n')}` : `f0[r] = v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${L('r')}\n${K1.map(i => `f${i}[r] = max(real(0), f${i}[r] + (c${i} * N - k${i}) * l / N)`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
+Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
+${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}` : `f0[r] = v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / N)`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
       }
       if (t.does === 'around') {
         // A point lights the rays a step on along every line dark at it, all of them or none where one of those is lit already: it does,
         // and line d is dark, at D_d T_d times, for every other line, (1 - D_l (1 - T_l)) - D the line dark here, T both rays it would
         // light dark. What lands on a ray comes from the one point behind it.
-        const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`
-        kernels.push({ name: `${name}_gain`, over: 'points', rule: t.rule, text: `all := real(1)\nnone := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b {\nq := across[r]\no := across[b]\ndl := (1 - ${L('r')}) * (1 - ${L('b')})\nt1 := q >= 0 ? 1 - ${L('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${L('opposite[o]')} : real(1)\nall = all * (1 - dl * (1 - t1 * t2))\nnone = none * (1 - dl)\n}\n})
+        const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`, G = (x: string) => `lsum[${x}]`
+        // How lit each ray is, added once for the gain to read (a point reads its neighbours' twice over).
+        kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `lsum[r] = ${L('r')}` })
+        kernels.push({ name: `${name}_gain`, over: 'points', rule: t.rule, text: `all := real(1)\nnone := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nall = all * (1 - dl * (1 - t1 * t2))\nnone = none * (1 - dl)\n}\n})
 made := there[n] == 1 ? max(real(0), all - none) : real(0)\nmade_at_[n] = made
-Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${L('r')}) * (1 - ${L('b')})\nt1 := q >= 0 ? 1 - ${L('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${L('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\nif q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}\n}\n})`.replace('made_at_[n]', 'wdark[n]') })
+Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\nif q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}\n}\n})`.replace('made_at_[n]', 'wdark[n]') })
         // Where rays carry a polarity, a line lights an opposite pair: each ray it lights is + or − alike often, and nothing else.
         const paired = PAIRED.fields.filter(f => every.some(k => k[f] !== undefined)), made = every.map((k, i) => ({ k, i })).filter(({ k }) => paired.length ? Object.entries(k).every(([f, v]) => paired.includes(f) ? v !== 0 : v === 0) : true), share = made.length ? 1 / made.length : 1
         kernels.push({ name, over: 'rays', rule: t.rule, text: `if gain[r] > 0 {\nroom := max(real(0), 1 - ${L('r')})\ngot := min(room, gain[r])\n${(made.length ? made : [{ i: 0 }]).map(({ i }) => `f${i}[r] = f${i}[r] + got * ${num(share)}`).join('\n')}\ngain[r] = real(0)\n}` })
@@ -281,16 +309,22 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
         const from = (back: boolean, j: number) => K1.filter(i => t.back[i + 1] === back && arrive(i) === j), charge = (i: number) => t.steered ? every[i].charge ?? 0 : 0, rest = K1.filter(j => K1.some(i => arrive(i) === j)), turned = K1.some(i => t.back[i + 1]), bends = K1.some(i => charge(i))
         const groups = ['u', ...(turned ? ['v'] : []), ...(bends ? ['w'] : [])], aims = (q: number, of: string) => `${q > 0 ? 'aim' : 'grew'}[${of}] == real(d)`
         // Over the noise many rays beside can be steered onto one way: each its own arrival, added one by one as landing adds them.
+        // Where meeting nothing leaves an arrival as it is (`both` with nought), the ways that are never steered onto this one add
+        // nothing and are passed over: only the few `steer_from` lists are gone through, in the same order.
+        const still = rest.every(j => [0, ...rest.map(i => i + 1)].every(a => Math.abs(t.both[a][0][j + 1] - (a === j + 1 ? 1 : 0)) < 1e-12))
         const folded = !noisy || !bends ? '' : (() => { const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]
-          return `Array.range(W).for(e => {\ny := m * W + e\nif e != d {\n${rest.map(j => `c${j} := ${from(false, j).filter(i => charge(i)).map(i => `part * f${i}[y] * tow${charge(i) > 0 ? 'p' : 'm'}[y * W + d]`).join(' + ') || 'real(0)'}`).join('\n')}\nc_ := max(real(0), 1 - (${rest.map(j => `c${j}`).join(' + ')}))\nw_ := max(real(0), 1 - (${rest.map(j => `w${j}`).join(' + ')}))\n${rest.map(j => `n${j} := ${terms(side('w').flatMap(([a, x]) => side('c').map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n')}\n${rest.map(j => `w${j} = n${j}`).join('\n')}\n}\n})` })()
-        const gathered = rest.map(j => [...from(false, j).map(i => charge(i) ? (noisy ? `u${j} = u${j} + part * f${i}[q] * (1 - ${charge(i) > 0 ? 'stp' : 'stm'}[q])` : `if ${aims(charge(i), 'q')} {\nu${j} = u${j} + part * f${i}[q]\n} else {\nu${j} = u${j} + part * f${i}[q] * (1 - much[q])\n}\nArray.range(W).for(e => {\ny := m * W + e\nif ${aims(charge(i), 'y')} & e != d {\nw${j} = w${j} + part * f${i}[y] * much[y]\n}\n})`) : `u${j} = u${j} + part * f${i}[q]`), ...from(true, j).map(i => `v${j} = v${j} + part * f${i}[opposite[q]]`)].join('\n')).filter(Boolean).join('\n')
+          const head = still ? `Array.range(${FROM}).for(k2 => {\ne := steer_from[(d * ${FROM} + k2) * 2]\nif e >= 0 {\ny := m * W + e\ntw_ := y * ${TW} + steer_from[(d * ${FROM} + k2) * 2 + 1]`
+            : `Array.range(W).for(e => {\ny := m * W + e\nsl_ := steer_into[e * W + d]\nif e != d {\ntw_ := y * ${TW} + max(sl_, 0)`
+          const tow = (i: number) => `tow[tw_${charge(i) > 0 ? '' : ` + ${WT}`}]${still ? '' : ' * real(sl_ >= 0 ? 1 : 0)'}`
+          return `${head}\n${rest.map(j => `c${j} := ${from(false, j).filter(i => charge(i)).map(i => `part * ${pk('y', i)} * ${tow(i)}`).join(' + ') || 'real(0)'}`).join('\n')}\nc_ := max(real(0), 1 - (${rest.map(j => `c${j}`).join(' + ')}))\nw_ := max(real(0), 1 - (${rest.map(j => `w${j}`).join(' + ')}))\n${rest.map(j => `n${j} := ${terms(side('w').flatMap(([a, x]) => side('c').map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n')}\n${rest.map(j => `w${j} = n${j}`).join('\n')}\n}\n})` })()
+        const gathered = rest.map(j => [...from(false, j).map(i => charge(i) ? (noisy ? `u${j} = u${j} + part * ${pk('q', i)} * (1 - ${pk('q', charge(i) > 0 ? 'p' : 'm')})` : `if ${aims(charge(i), 'q')} {\nu${j} = u${j} + part * f${i}[q]\n} else {\nu${j} = u${j} + part * f${i}[q] * (1 - much[q])\n}\nArray.range(W).for(e => {\ny := m * W + e\nif ${aims(charge(i), 'y')} & e != d {\nw${j} = w${j} + part * f${i}[y] * much[y]\n}\n})`) : `u${j} = u${j} + part * ${noisy ? pk('q', i) : `f${i}[q]`}`), ...from(true, j).map(i => noisy ? `v${j} = v${j} + part * ${pk('o_', i)}` : `v${j} = v${j} + part * f${i}[opposite[q]]`)].join('\n')).filter(Boolean).join('\n')
         let left = 'u', joined = ''
         for (const [n, g] of groups.slice(1).entries()) {
           joined += `${left}_ := max(real(0), 1 - (${rest.map(j => `${left}${j}`).join(' + ')}))\n${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${rest.map(j => `${g}${j} = ${g}${j} / ${g}all`).join('\n')}\n${g}_ := 1 - (${rest.map(j => `${g}${j}`).join(' + ')})\n`
           const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]
           joined += rest.map(j => `m${n}${j} := ${terms(side(left).flatMap(([a, x]) => side(g).map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n') + '\n'; left = `m${n}`
         }
-        kernels.push({ name: `${name}_step`, over: 'rays', rule: t.rule, text: `${groups.flatMap(g => rest.map(j => `${g}${j} := real(0)`)).join('\n')}\nb := opposite[r]\n${T === 1 ? 'Array.range(1).for(k => {\nq := across[b]\npart := real(1)' : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}\nif q >= 0 {\nm := quotient(max(q, 0), W)\nd := q - m * W\n${gathered}\n${folded}\n}\n})\n${joined}${K1.map(j => `g${j}[r] = ${rest.includes(j) ? `${left}${j}` : 'real(0)'}`).join('\n')}` })
+        kernels.push({ name: `${name}_step`, over: 'rays', rule: t.rule, text: `${groups.flatMap(g => rest.map(j => `${g}${j} := real(0)`)).join('\n')}\nb := opposite[r]\n${T === 1 ? 'Array.range(1).for(k => {\nq := across[b]\npart := real(1)' : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}\nif q >= 0 {\nm := quotient(max(q, 0), W)\nd := q - m * W\n${noisy ? 'o_ := opposite[q]\n' : ''}${gathered}\n${folded}\n}\n})\n${joined}${K1.map(j => `g${j}[r] = ${rest.includes(j) ? `${left}${j}` : 'real(0)'}`).join('\n')}` })
         if (readings.meets === 'on a point too') {
           // Two rays that land on one point from opposite sides meet there (Kernel.ts, `meets`): each arrival stays only where the
           // opposite one does not come, and what met is counted as lost, as across an edge (half a meeting at each of its two rays).
