@@ -140,12 +140,18 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     const lit = !!s.bright?.trim() && formula(s.bright).names.includes('t')
     if (!fields.length && !lit) return ''
     const at = (d: number, t: number) => d < WAYS ? place(...[0, 1, 2].map(i => this.space.unit[d * 3 + i] / 256) as [number, number, number], flat, t, d) : place(0, 0, 0, flat, t, d)
-    const row = (t: number) => [...Array(W).keys()].map(d => [lit ? +(formula(s.bright!, undefined, 0.01).of(...at(d, t)) > 0) : 1, ...fields.map(f => { const vs = theory.fields.find(x => x.name === f)!.values, none = Math.min(...vs) < 0 && !vs.includes(0) ? 1 : 0, of = (t: number) => Math.round(formula(s[f as 'polarity']!, undefined, 0.01).of(...at(d, t))) || none, v = of(t), v0 = of(0)
+    const row = (t: number) => [...Array(W).keys()].map(d => [lit ? Math.round(Math.max(0, formula(s.bright!, undefined, 0.01).of(...at(d, t))) * 1e4) / 1e4 : 1, ...fields.map(f => { const vs = theory.fields.find(x => x.name === f)!.values, none = Math.min(...vs) < 0 && !vs.includes(0) ? 1 : 0, of = (t: number) => Math.round(formula(s[f as 'polarity']!, undefined, 0.01).of(...at(d, t))) || none, v = of(t), v0 = of(0)
       if (v && !v0) throw new Error(`"${s.name ?? 'a source'}" sends ${f} 0 at the start on a way and something else later: a sign can turn round, not come from nothing`); return +(v0 !== 0 && Math.sign(v) !== Math.sign(v0)) })].join(','))
-    const rows = World.TIMED.map(t => row(t).join(",")), n = rows.length, p = World.TIMED.slice(1, n / 2 + 1).find(q => rows.every((r, t) => t + q >= n || r === rows[t + q])) ?? n
+    const raw = World.TIMED.map(t => row(t).join(",")), n = raw.length, p = World.TIMED.slice(1, n / 2 + 1).find(q => raw.every((r, t) => t + q >= n || r === raw[t + q])) ?? n
+    // How much a way sends, told in t, is how often it sends: over the ticks the formula takes to come round, on as often as the
+    // most it ever sends allows (its \`bright\`), each tick's shortfall carried to the next.
+    const each = 1 + fields.length, cells = raw.slice(0, p).map(r => r.split(',').map(Number))
+    if (lit) for (let d = 0; d < W; d++) { const most = Math.max(...cells.map(c => c[d * each])); let owed = 0
+      for (let k = 0; k < 2 * p; k++) { const c = cells[k % p], want = most > 0 ? c[d * each] / most : 0; owed += want; const on = owed >= .5 ? 1 : 0; owed -= on; if (k >= p) c[d * each] = on } }
+    const rows = cells.map(c => c.join(','))
     const out: string[] = []
     for (let a = 0; a < p;) { let b = a + 1; while (b < p && rows[b] === rows[a]) b++
-      const vals = rows[a].split(',').map(Number), each = 1 + fields.length
+      const vals = rows[a].split(',').map(Number)
       out.push(`if tick % ${p} >= ${a} & tick % ${p} < ${b} {\n${[...Array(W).keys()].map(d => [`gate[s * W + ${d}] = ${vals[d * each]}`, ...fields.map((f, i) => `flip_${f}[s * W + ${d}] = ${vals[d * each + 1 + i]}`)].join('\n')).join('\n')}\n}`); a = b }
     return out.join('\n')
   }
