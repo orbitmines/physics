@@ -1,6 +1,6 @@
 /*
- * G^XOR+XOR: a polarity and a charge on the same ray. Polarity decides what happens when two rays meet, charge which way a
- * ray turns in the field of the polarities around it. The vacuum's own rays have no charge.
+ * G^XOR+XOR: G^XOR, and a charge on the same ray. Polarity decides what happens when two rays meet, charge which way a ray turns
+ * in the field of the polarities around it. What the vacuum makes has no charge.
  */
 Boundary += {
   polarity: -1 | 1
@@ -22,25 +22,28 @@ G_XOR_XOR: Theory = class {
     } else {
       a.deactivate
       b.deactivate
+      a.behind.leaving.grow if !(a.behind.active)
+      b.behind.leaving.grow if !(b.behind.active)
       a.vertex.fold(b.vertex)
     }
   }
 
+  /* straight on, back if it turned, or the next way round the field of the polarities beside it, by its charge */
   rule /c "Movement, steered" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steered.steps)
 
-  rule /4 "Arrival" (x: Ray) => x.settle
+  rule /t "Refraction" | ν (x: Vertex) => x.trade
 
-  rule /M.2 "Creation" | ν (x: Vertex{neutral}) => {
-    sign := draw([1, 1], [1, -1])
-    x.unfold
-    x.rays.each.activate
-    x.rays.each.polarity = sign
-  }
+  rule /M.2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
 
-  rule /S.1 "Emission" (x: 1 Boundary{emits}) => {
-    x.ray.steps.activate
-    x.ray.steps.polarity = x.vertex.source.choose("polarity")(x.ray.exit)
-    x.ray.steps.charge = x.vertex.source.choose("charge")(x.ray.exit)
+  rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+    s := x.vertex.source
+    out := x.ray
+    if out != None {
+      out.activate
+      out.polarity = s.choose("polarity")(x.ray.exit)
+      out.charge = s.choose("charge")(x.ray.exit)
+      s.momentum = s.momentum - x.ray.along
+    }
   }
 
   rule /S.v "Transport" (x: Source{moves}) => x.move
