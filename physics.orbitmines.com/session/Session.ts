@@ -40,7 +40,7 @@ export type Look = {
   blend?: 'glow' | 'add'
 }
 export const LOOK: Look = { points: 'lit', rays: 'yes', exposure: false, where: '', size: 1, strength: 1, links: false, folded: true, dark: true, beside: '' }
-export type Clock = { playing: boolean, speed: number, /** Somewhere to go to; `n` so that the same tick can be asked for twice. */ to?: { tick: number, n: string }, until?: number, /** From the start again once it is there, after so many ticks' time. */ loop?: number, /** One rule further, each time this is another. */ rule?: string }
+export type Clock = { playing: boolean, speed: number, /** Somewhere to go to; `n` so that the same tick can be asked for twice. */ to?: { tick: number, n: string }, until?: number, /** From the start again once it is there, after so many ticks' time. */ loop?: number, /** One rule further, each time this is another. */ rule?: string, /** Never run past a multiple of this without showing it (a strobe: Orbital.ts). */ every?: number }
 export type Talk = { who: string, name: string, text: string, when: number, kind?: 'said' | 'did' | 'failed', about?: About }
 /** What something said is about: the part of the session it was said at, and the points that were chosen. */
 export const ABOUTS = ['rule', 'newrule', 'space', 'body', 'newbody', 'start', 'look', 'points', 'setup', 'hand', 'run', 'measure', 'theorem', 'picture', 'data'] as const

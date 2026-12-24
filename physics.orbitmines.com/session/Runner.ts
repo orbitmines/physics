@@ -21,6 +21,8 @@ export type Moment = {
   mean?: Float32Array, over?: number
   /** For a field, unrounded: how lit each point is, of one, and how much met at it this tick. */
   lit?: Float32Array, meets?: Float32Array
+  /** For a field, unrounded: each point's net polarity, the mean over its ways (what an orbital is drawn from: Orbital.ts). */
+  polar?: Float32Array
   /**
    * Whose is whose (Setup.parts), from the world run with the first body alone, the rest alone and none: how much more each
    * point is lit with the first alone (`one`) and with the rest alone (`two`) than with none, and how much more meets there for
@@ -93,7 +95,8 @@ export class Runner {
     const now = performance.now(); let ran = 0; this.due = Math.min(this.due || now, now)
     try {
       const want = this.clock.speed >= 1000 ? Infinity : Math.floor((now - this.due) * this.clock.speed / 1000), end = Math.max(0, Math.min(want, (this.clock.until ?? Infinity) - this.tick))
-      while (ran < end && performance.now() - now < 30) { const n = this.runs.every(r => r.card) ? Math.min(end - ran, 16) : 1; await this.advance(n); ran += n }
+      const E = Math.max(0, Math.round(this.clock.every ?? 0))
+      while (ran < end && performance.now() - now < 30) { const n = Math.min(this.runs.every(r => r.card) ? Math.min(end - ran, 16) : 1, E ? E - this.tick % E : Infinity); await this.advance(n); ran += n; if (E && this.tick % E === 0) break }
       if (ran) { this.due = want === Infinity || ran < want ? performance.now() : this.due + ran * 1000 / this.clock.speed; this.rate = this.rate * .8 + .2 * ran * 1000 / Math.max(1, performance.now() - now); await this.get(); this.average(); this.look(this.tick >= (this.clock.until ?? Infinity)) }
     } catch (e) { this.clock = { ...this.clock, playing: false }; this.fail(e instanceof Error ? e.message : String(e)) }
     this.busy = false; clearTimeout(this.timer)
@@ -186,7 +189,8 @@ export function momentOf(what: World | Field): Moment {
     for (let r = 0; r < P * W; r++) { let lit = 0, sign = 0, q = 0; for (const s of what.species) { const v = what.of[s.name][r]; lit += v; sign += v * (s.kind.polarity ?? 0); q += v * (s.kind.charge ?? 0) } rays[r] = byte(lit * 255); signs[r] = Math.round(sign * 127); charges[r] = Math.round(q * 127); folds[r] = byte(what.of.held[r] * 32) }
     const lit = new Float32Array(P), meets = new Float32Array(P), aim = what.of.aim
     for (let n = 0; n < P; n++) { let l = 0, m = 0; for (let d = 0; d < W; d++) { const r = n * W + d; for (const s of what.species) l += what.of[s.name][r]; if (aim) m += aim[r] / 2 } lit[n] = l / W; meets[n] = m }
-    return { ...shared, level: 'field', rays, signs, charges, folds, density: what.of.space.slice(), met: what.of.lost.slice(), made: dark, lit, meets }
+    const polar = new Float32Array(P); for (let r = 0; r < P * W; r++) { let q = 0; for (const s of what.species) q += what.of[s.name][r] * (s.kind.polarity ?? 0); polar[Math.floor(r / W)] += q / W }
+    return { ...shared, level: 'field', rays, signs, charges, folds, density: what.of.space.slice(), met: what.of.lost.slice(), made: dark, lit, meets, polar }
   }
   const list = kinds(world.setup.theory, true), fields = world.setup.theory.fields
   const which = (r: number) => 1 + Math.max(0, list.findIndex(k => fields.every(f => k[f.name] === of[f.name][r])))

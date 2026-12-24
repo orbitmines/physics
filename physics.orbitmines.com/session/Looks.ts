@@ -22,6 +22,7 @@ import type { Theory } from '../ray/Program.ts'
 import { formedPanel, mediumPanel, orbitsPanel } from './Discs.ts'
 import { toSolar, toSource } from './Lattice.ts'
 import { paintStars, type StarsLook } from './Stars.ts'
+import { paintOrbital, type OrbitalLook } from './Orbital.ts'
 
 /** A panel's own numbers: K cells to its unit, a frame every `ticks`, `frames` of them after `burn`, the view (in units) opening from view[0] to view[1] a unit a frame; the colours of each body's field and of its ring. */
 export type FilmLook = { kind: 'panel', K: number, ticks: number, frames: number, burn: number, view: [number, number], colours?: string[], rings?: string[] }
@@ -41,8 +42,10 @@ export type FilmLook = { kind: 'panel', K: number, ticks: number, frames: number
   | { kind: 'to-source' } | { kind: 'to-solar' } | { kind: 'video', parts: FilmLook[], frames: number[] }
   /** A world of stars (crowds of one-point bodies), drawn as it runs (Stars.ts). */
   | StarsLook
+  /** An orbital as the old renders drew it: the field's polarity round the nucleus, about its axis, r² × it, strobed (Orbital.ts). */
+  | OrbitalLook
 /** How big the film was: what a painter draws into, before the stage fits it. */
-export const FILM_SIZE: Record<FilmLook['kind'], [number, number]> = { stars: [1280, 720], panel: [900, 460], ball: [540, 540], card: [2560, 1440], curves: [960, 720], rar: [960, 720], space: [960, 720], shadow: [900, 420], sky: [2560, 1440], orbits: [960, 720], formed: [960, 720], medium: [960, 900], 'to-source': [2560, 1440], 'to-solar': [2560, 1440], video: [2560, 1440] }
+export const FILM_SIZE: Record<FilmLook['kind'], [number, number]> = { orbital: [1440, 720], stars: [1280, 720], panel: [900, 460], ball: [540, 540], card: [2560, 1440], curves: [960, 720], rar: [960, 720], space: [960, 720], shadow: [900, 420], sky: [2560, 1440], orbits: [960, 720], formed: [960, 720], medium: [960, 900], 'to-source': [2560, 1440], 'to-solar': [2560, 1440], video: [2560, 1440] }
 /** What a painter draws on: as much of a 2D canvas as the films use. */
 export type Ink2D = {
   fillStyle: string | CanvasGradient | CanvasPattern, strokeStyle: string | CanvasGradient | CanvasPattern, lineWidth: number, globalAlpha: number, font: string, textAlign: CanvasTextAlign, textBaseline: CanvasTextBaseline
@@ -84,6 +87,7 @@ function lit(m: Moment, n: number) { if (m.lit) return m.lit[n]; let v = 0; for 
 
 const lawWaiting = (s: Ink2D, W: number, H: number, say: string) => { s.globalAlpha = 1; s.fillStyle = '#08090d'; s.fillRect(0, 0, W, H); s.fillStyle = '#8a90a0'; s.font = '22px ui-sans-serif, system-ui, sans-serif'; s.textAlign = 'center'; s.fillText(say, W / 2, H / 2); s.textAlign = 'left' }
 export function paintFilm(look: FilmLook, s: Ink2D, width: number, height: number, input: FilmInput) {
+  if (look.kind === 'orbital') return paintOrbital(look, s as unknown as CanvasRenderingContext2D, width, height, input.space, input.moment, input.sources, input.memory)
   if (look.kind === 'panel') return panel(look, s, width, height, input)
   if (look.kind === 'stars') return paintStars(look, s, width, height, input)
   if (look.kind === 'ball') return ball(look, s, width, height, input.moment.tick)
