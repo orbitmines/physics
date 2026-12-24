@@ -51,6 +51,10 @@ export abstract class Language {
       case 'either': { const k = this.kind(x); return this.either(this.expression(x.test), this.as(x.yes, k), this.as(x.no, k)) }
       case 'binary': {
         const o = x.operator, k: Kind = o === '&' || o === '|' ? 'truth' : [x.left, x.right].some(y => this.kind(y) === 'real') ? 'real' : 'whole'
+        // A long sum (a field's meeting table adds K² terms) is written as a balanced tree, not a chain: a chain nests as deep as
+        // it is long, and a graphics card's compiler stops at a depth.
+        if (o === '+') { const terms: Node[] = []; let y: Node = x; while (y.construct === 'binary' && y.operator === '+') { terms.unshift(y.right); y = y.left } terms.unshift(y)
+          if (terms.length > 16) { const kk: Kind = terms.some(t => this.kind(t) === 'real') ? 'real' : 'whole', tree = (a: number, b: number): string => b - a === 1 ? this.as(terms[a], kk) : `(${tree(a, (a + b) >> 1)} + ${tree((a + b) >> 1, b)})`; return tree(0, terms.length) } }
         return `(${this.as(x.left, k)} ${this.operator(o)} ${this.as(x.right, k)})`
       }
       case 'call': {
