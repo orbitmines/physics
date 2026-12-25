@@ -212,3 +212,87 @@ The question (2026-12-25): keep the rules, but make the space where the nucleus 
 - The S³ is not glued to the 3D lattice. The graph geometry holds at most 4000 points and takes its directions from a 3D layout, and a grid cannot carry the 600-cell's extra points. So "what it sends out" is not measured directly. From the above it would send the uniform decaying part (a plain isotropic sending, section 5's 1s-like cloud), plus lap-period bursts from the even n that die within ~10 ticks, inside the screening length.
 - Refraction on the graph uses the 3D layout's directions, not S³'s.
 - The ring S¹ is not run on its own (NaN on 2 ways).
+
+## 10. A nucleus under the cloud's pressure
+
+The user's picture (spec/answers.md, 2026-12-25, "Hydrogen, a nucleus with structure"): sending an electron to an atom changes its state. An electron is a − region pressing on an atom that is already polarized, and the nucleus must be built so that it gives way to that pressure, for example by collapsing into another state. The setup asked for:
+- **Nucleus:** a small region of non-trivial space, with no source and no source rules: space plus the rays it holds, under the same rules everywhere. The alternatives were (a) a + region of plain space and (b) a told source, as a baseline.
+- **Electron:** one electron's worth of −, added once.
+- **Pressure:** only what the rules already do.
+
+### 10.1 What was built
+js/nuc.mjs, field level, CPU, 17³ box, 48 ways fine 2, G^XOR+XOR, start lit .2, no sources at all.
+- **The glued 3-sphere.** The 120 lattice points nearest the middle (r ≤ 1.5) lose every lattice way between them: 1465 `part` edits. They are then joined as the 600-cell (720 `join` edits), with each 600-cell vertex placed by its (x, y, z) direction. Straight on along the joined ways is set by the 4D geometry, so rays go round its great circles (decagons of 10 steps). The 120 points keep their lattice ways to the outside, so S³ and the 3D lattice meet at every point whose lattice neighbours lie outside the ball (gluing "at every S³ point that touches the outside"). The joins make every point 60 ways wide, and they remove the fine-2 spread (spread 8 → 1). That changes how the outer vacuum spreads.
+- **Control (a):** the same 120 points as plain space, with one join far away so the transport is the same (spread 1).
+- **Nucleus:** at tick 20 every way of its points is lit + (event `light`), or only one way in five (`FRAC=5`, a dim nucleus), or only the hemisphere w > 0, or only one great circle.
+- **Electron:** at tick 22 or 40, every way of the 120 points on the shell r = 2.7 is lit −. That is the same number of rays as the nucleus, so one electron's worth. Sometimes it was lit again later.
+- Every run has an unlit twin, and all numbers are the difference. Pictures: pics/ (below).
+
+### 10.2 Findings, in the order asked
+
+**1. Stable arrangements: none. The only settled state is the vacuum.**
+
+Net + held by the nucleus, ticks 20 → 30:
+
+| nucleus | t 20 | 21 | 22 | 23 | 25 | 30 | 40 |
+|---|---|---|---|---|---|---|---|
+| S³, all lit | 7200 | 1239 | 517 | 183 | 45 | 2.3 | .01 |
+| plain, all lit | 5880 | 995 | 295 | 213 | 93 | 30 | 3.3 |
+| S³, dim (1 way in 5) | 1440 | 227 | 98 | 37 | 9.7 | 0.56 | – |
+| plain, dim | 1200 | 537 | 233 | 90 | 34 | 13.5 | – |
+
+- Whatever is lit, it is gone in 10–20 ticks. The S³ loses it faster than plain space: by t 30, 300 times less held (all lit) and 24 times less (dim). On closed great circles the alike rays come back head on and are lost faster to alike landings merging (++ → +).
+- The S³'s internal pattern does not settle into a few states. "All" and "hemisphere" go to the uniform family (n = 1: 92% by t 26). "One great circle" keeps more n = 3 and n = 5 (24% and 18% at t 26) but decays all the same. There is no plateau and no second state.
+
+**2. Does an electron make it jump? No. There is no state to jump from, and the electron does nothing a bare vacuum doesn't.**
+- With the electron at t 40, after the nucleus has gone, the response is the same to 3–4 digits whether the S³ held a nucleus (all, hemisphere or circle) or never held one: −288.24 in the nucleus at t 42, −13.66 at t 45, −13.75 outside at t 50 in every run.
+- A second electron at t 70 gives exactly the first one's numbers again. Nothing is remembered between the two.
+- With the electron at t 22, while the nucleus still holds 517, the − annihilates the + where they meet. In the counted film this is a dark ring between them, the node where + meets −. The nucleus is driven to −178 at t 24, comes back to +12.6 at t 26, then decays at about 0.7 a tick to 0.25 by t 35. Without the electron it was 29 → 1.4 over the same ticks.
+- On plain space the electron leaves a nucleus residue of about +1–2.5 for t 29–35. Without it the residue was 40 → 30 → 8 over the same ticks. So the electron removes the nucleus, and does not reshape it.
+
+**3. Do the settled clouds look like hydrogen's?** There are no settled clouds. The counted film (pics/s3e22_form.webm, every tick from the first tick with a picture) shows:
+- the lit ball;
+- the electron's shell arriving, with the annihilation ring between them;
+- the leftovers spreading through the box;
+- a small + core inside a − remainder, with a node ring between, fading.
+
+That ring is one node of an annihilation front, not a standing shell. Each frame is scaled to its own maximum (the counted look), so the late frames are 10³–10⁴ times fainter than the first.
+
+**4. Does a settled nucleus send what sendings.json says, with nothing told?** There is no settled nucleus to send anything.
+
+### 10.3 Why: what the rules' "pressure" is
+The rules give two kinds of contact (G^XOR+XOR.ray, M.1 and /c):
+- **Opposite rays that meet annihilate.** Between the + nucleus and a − electron this is the only interaction, and it subtracts. Each side is destroyed in proportion to what meets it. It is a sink, not a pressure, so it cannot push a structure into another arrangement. It can only remove it.
+- **Alike rays that face each other turn back (bounce), and alike rays landing on one way merge (++ → +).** The bounce is the one elastic thing in the rules, a real pressure, but it acts only between the same sign: + on +, − on −. The merge destroys polarity wherever one sign is crowded, and that is what empties a lit nucleus in a few ticks (section 6 found it is 100% of the polarity loss).
+
+So under the current rules a polarized region cannot be held. Polarity is not conserved locally (merges), opposite regions only cancel, and closed space (S³) makes the losses faster, because the closed lines bring alike rays back onto themselves. Something must hold polarity before a nucleus can exist without a source. For the nucleus to "give way" to an electron rather than be erased by it, the electron has to push without annihilating.
+
+### 10.4 What it seems to need (not added; for the user)
+Two things the rules don't do, written as plain wording rather than .ray, since the .ray language reference has not been checked for it:
+1. **A held polarity.** Alike rays landing on one way keep both (the reading `holds: 'many'`, which the engine silently treats as 'one' for carried fields; hydrogen-scale-is-screening). Or a region whose closed lines carry rays without meeting themselves. Either would let a nucleus keep its + without being told to.
+2. **A push between opposites that is not annihilation.** For example, the electron acts through its *charge* (which steers turning, the qv × B of /c) rather than its polarity. Then a − region would turn the nucleus's rays, and could move it between arrangements, instead of erasing them.
+
+**Questions for the user:**
+- (a) Should a nucleus's polarity be conserved by the rules (alike landings keep both, at least in a nucleus), or should a nucleus be something continually remade?
+- (b) Is the electron's effect on the atom meant to go through polarity, so through meeting and annihilating, or through charge, so through steering?
+
+### 10.5 Visuals (pics/)
+- `s3e22_t020…045.png` and `s3e22_form.webm`: the glued S³ nucleus with an electron at t 22, counted (white-blue), every tick from the first tick with a picture, no blank frames.
+- `ple22_*`: the same on plain space.
+- `s3d_*`, `pld_*`: dim nuclei without an electron.
+- `*_strip.png`: ticks 21, 22, 23, 25, 28 and 33 side by side.
+- These are drawn by a port of session/Orbital.ts (planeOf, counted, RAMP) in py/counted.py, from the y = 0 plane dumped by js/nuc.mjs. ψ is the net polarity minus the twin, not divided by a fall-off, and the nucleus is not cut out.
+- An editor preset `hydrogen.pressure` (plain-space nucleus plus electron, orbital view 'cloud', panel 'counted', every 1, from 20) is in my scratch worktree's session/Presets.ts only. It is not type-checked or run in the editor. The S³ version can't be a preset, because straight on along its joins has to come from its 4D geometry.
+
+## References (what each says, and what we used it for)
+- **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
+- **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).
+- **Couder & Fort (2006)**, PRL 97, 154101; **Fort et al. (2010)**, PNAS 107, 17515; **Bush (2015)**, Annu. Rev. Fluid Mech. 47, 269: walking droplets get quantized orbits from the memory of their own waves. Used for the requirement that the medium keep a memory long enough to quantize. Here the cloud forgets within ~10 ticks (the second electron repeats the first exactly), so no wave memory builds up.
+- **Bjerknes forces** (V. Bjerknes, Fields of Force, 1906): pulsating bubbles attract in phase and repel out of phase. Used as the pattern for a pressure between regions that depends on phase or sign without destroying them. The rules have it only between alike signs (bounce).
+- **Boyer (1975)**, Phys. Rev. D 11, 790; **Puthoff (1987)**, Phys. Rev. D 35, 3266: stochastic electrodynamics, where the ground state is a balance between radiating and absorbing from the vacuum. Used for the "nucleus is continually remade" option in question (a), and for reading the settled vacuum as the only balance the rules reach.
+- **Kelvin (1867)**, Phil. Mag. 34, 15, "On vortex atoms", and **Skyrme (1961)**, Proc. R. Soc. A 260, 127: atoms and particles as topologically stable knots. Used for the idea that a nucleus needs a conserved, topological reason to persist. Closed S³ lines were the candidate, and they lose polarity faster (10.2).
+- **Bohr–Sommerfeld quantization** (Bohr 1913; Sommerfeld 1916) and **de Broglie's double solution** (de Broglie 1927, J. Phys. Radium 8, 225): orbits allowed where a whole number of waves closes. Used for the "n laps of a closed ring" ladder (8.4, 9) and the lap period of S³.
+- **Barut's self-field QED** (Barut & Kraus 1983, Found. Phys. 13, 189; Barut & Van Huele 1985, Phys. Rev. A 32, 3187): the electron acting on its own field gives Lamb shift and spontaneous emission without quantized fields. Used for the feedback loop of section 8.1 (the nucleus sends what returns).
+- **Wheeler (1955)**, Phys. Rev. 97, 511, "Geons": a lump held together by its own field's energy in curved space. Used for the "nucleus of space holding its own rays" setup of 9–10. Under these rules the geon leaks in a few ticks.
+- **Snap-through and buckling multistability** (e.g. Thompson & Hunt, Elastic Instability Phenomena, 1984): a structure under load with a few stable shapes jumps between them past a threshold. Used as the target behaviour for "the nucleus gives way to the electron by collapsing to another state". It needs elastic pressure and a held structure, and neither is present (10.3).
+- **Faraday waves and pattern selection** (Faraday 1831; Edwards & Fauve 1994, J. Fluid Mech. 278, 123): a driven medium picks a few discrete patterns. Used as the analogue for a driven nucleus (section 8, the told source) picking modes. The rules' response has no resonance (8.1), so nothing is picked.

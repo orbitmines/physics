@@ -41,3 +41,13 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] The rules keep the space's counting, but they don't hold any of it. Every ray there goes round a closed circle of ten steps and comes back. So the only clock the nucleus has is that lap, and it's the same lap for every n. Half the families die within one lap, the other half fall with the plain cloud. Nothing stays, and nothing gets the energy ladder: the lap is the same for 1s and 4f, so their clouds would come out the same size.
 
 [TODO] <span className="bp5-text-muted">That's also why the 3-sphere works for hydrogen and not here. Hydrogen's 3-sphere isn't in space. It's in momentum, and its size is set by each state's energy, which is where the 1/n² comes from. A nucleus of fixed size in space gives the counting, the 1, 4, 9, 16, but not the sizes or the energies. And the counting is what we put in by choosing the space, as with the sending.</span>
+
+---
+
+# [TODO] paragraphs: a nucleus under the cloud (follow the ones above)
+
+[TODO] So far the nucleus has been told what to send. Take that away. No source at all, only space and the rays in it, and the same rules everywhere. Make the middle a little 3-sphere of its own, light it +, then light an electron's worth of − on a shell round it, and let the rules do the rest. If an atom is a nucleus that gives way to the cloud's pressure, this is where it should show.
+
+[TODO] It doesn't hold. A + region loses its rays in a few ticks: alike rays landing on one way keep only one, and that empties anything crowded with one sign. The closed 3-sphere loses it faster than plain space, since its closed circles bring the rays back onto themselves. Then the electron. Where it meets the nucleus the two simply cancel, opposite rays meeting, and the dark ring in the film is where they do. Send a second electron later, and it does exactly what the first did, to four digits. Nothing was left to remember the first.
+
+[TODO] That's what the rules' pressure is. The one push they have, alike rays turning back, only acts between the same sign. Between + and − there's only cancelling. So a − region can't push a nucleus into another shape. It can only take it away. A nucleus without a source needs two things the rules don't have yet: something that keeps its polarity, and a push between opposites that isn't annihilation. The charge, which turns rays rather than meeting them, is the obvious place to look.
