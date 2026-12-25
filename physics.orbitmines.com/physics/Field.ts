@@ -8,7 +8,7 @@ import { HOLD, MASS, PAIRED, type Kernel } from './Kernel.ts'
 import { World, tradesOf, type Layout, type Setup } from './World.ts'
 import { hold } from './Calm.ts'
 import { read } from '../ray/Program.ts'
-import { JavaScript } from '../languages/JavaScript.ts'
+import { JavaScript, COUNTING } from '../languages/JavaScript.ts'
 import { formula, place } from './Formula.ts'
 import { selected, structural, type Edit } from './Space.ts'
 
@@ -345,9 +345,9 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
     const made = kernels.map(k => { try { return { rule: k.rule, kernel: { name: k.name, over: k.over, body: read.program(k.text) } as Kernel } } catch (e) { throw new Error(`${k.name}: ${(e as Error).message}\n${k.text}`) } })
     const order = [...of.begin.map(kernel => ({ rule: -1, kernel })), ...made, ...(carry ? of.passes[carry.rule].kernels.map(kernel => ({ rule: carry.rule, kernel })) : [])].sort((a, b) => a.rule - b.rule)
     const names = [...Object.keys(world.of), ...Object.keys(this.of), ...Object.keys(this.extra)].filter((n, i, all) => all.indexOf(n) === i)
-    const code = `'use strict'; const P = ${P}, W = ${W}, S = ${world.S}, WAYS = ${s.WAYS}, seed = 0; let tick = 0
+    const code = `'use strict'; const P = ${P}, W = ${W}, S = ${world.S}, WAYS = ${s.WAYS}, seed = ${world.setup.seed | 0}; let tick = 0
 ${names.map(n => `const ${n} = lists.${n}`).join('\n')}
-function root(x) { return Math.floor(Math.sqrt(x)) }\nfunction sqrt(x) { return Math.sqrt(x) }\nfunction rnd() { return 0 }
+function sqrt(x) { return Math.sqrt(x) }\n${COUNTING('').replace(/function root\(.*\n?/, 'function root(x) { return Math.floor(Math.sqrt(x)) }\n')}
 ${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t }, runs: [${order.map(x => x.kernel.name).join(', ')}] }`
     const run = new Function('lists', code)({ ...world.of, ...this.of, ...this.extra }) as { set: (t: number) => void, runs: (() => void)[] }
     this.setTick = run.set; this.kernels = order.map((x, i) => ({ ...x, run: run.runs[i] })); this.begin(); void K

@@ -37,3 +37,21 @@ test('the settled vacuum of G: the rays are what the field says', () => {
   for (let k = 0; k < T; k++) { f.run(); w.run(); rays += w.count('active') / w.of.active.length / T; field += f.count() / w.of.active.length / T }
   assert(Math.abs(field - .198) < .004 && Math.abs(rays - field) < .006, `rays ${rays}, field ${field}`)
 })
+test('space grows alike on the rays and the field: the room made, the folds, the creations, and nothing taken back', () => {
+  // A fold moves a point's space into its holder and a meeting takes rays, not points: Σ density over the standing points only
+  // rises, by the room made. The field's space counter must rise by the same, with the same folds and creations under it.
+  const s = setup('G', { space: { geometry: 'EVEN24', size: [10, 10, 10], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' } })
+  const f = new Field(new World(s)), w = new World(s), P = w.space.P, T = 30, mean = (a: ArrayLike<number>) => { let x = 0; for (let i = 0; i < a.length; i++) x += a[i]; return x / P }
+  const space = () => { let x = 0; for (let n = 0; n < P; n++) if (w.of.there[n] === 1 && w.of.into[n] < 0) x += w.of.density[n]; return x / P }
+  f.run(40); w.run(40)
+  const g0 = mean(f.of.space), d0 = space(), m0 = mean(w.of.made); let folds = 0, taken = 0, wdark = 0, fell = 0
+  for (let t = 0; t < T; t++) {
+    f.run(); taken += mean(f.of.taken) / 2 / T; wdark += mean(f.of.wdark) / T
+    const was = space(), k = w.tick; w.run(); for (let n = 0; n < P; n++) if (w.of.folded_at[n] === k) folds++; if (space() < was) fell++
+  }
+  const grew = { field: (mean(f.of.space) - g0) / T, rays: (space() - d0) / T }, made = (mean(w.of.made) - m0) / T
+  assert.equal(fell, 0, 'space went down on the rays')
+  assert(Math.abs(grew.rays / grew.field - 1) < .1, `room made: rays ${grew.rays}, field ${grew.field}`)
+  assert(Math.abs(folds / P / T / taken - 1) < .15, `folds: rays ${folds / P / T}, field ${taken}`)
+  assert(Math.abs(made / wdark - 1) < .1, `creations: rays ${made}, field ${wdark}`)
+})

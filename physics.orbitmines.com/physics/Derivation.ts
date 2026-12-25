@@ -33,12 +33,13 @@ export function vacuum(theory: Theory) {
   const f = new Field(new World({ theory, space: EVEN(4), sources: [], events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '.02' } })), L = f.of.f0.length, path: number[] = []
   let was = -1, now = 0
   for (let t = 0; t < 400; t++) { f.run(); now = f.count() / L; if (t < 8) path.push(now); if (Math.abs(now - was) < 1e-9) break; was = now }
-  // Once settled: how much of the creation tried is blocked (A), and how much room the vacuum would make a point a tick, net of
-  // what it folds away (grows) - which it cannot use where every point is there already.
-  const P = f.world.space.P, sum = (a: Float32Array) => a.reduce((x, y) => x + y, 0) / P, T = 40, s0 = sum(f.of.space) - sum(f.of.lost), g0 = sum(f.of.space)
+  // Once settled: how much of the creation tried is blocked (A), and how much room the vacuum makes a point a tick. Nothing takes
+  // room away again: a fold moves the swallowed point's space into the point that holds it (G/1 `fold`, World `density` of the
+  // holder), and a meeting takes two rays, not a point. So what space gains (grows) is the room made (grown), on the rays and on
+  // the field alike - the field's `lost` counts meetings, which have nothing of space to take.
+  const P = f.world.space.P, sum = (a: Float32Array) => a.reduce((x, y) => x + y, 0) / P, T = 40, l0 = sum(f.of.lost), g0 = sum(f.of.space)
   let made = 0; for (let t = 0; t < T; t++) { f.run(); made += sum(f.of.wdark) / T }
-  // grown: the room it would make a point a tick before any of it is folded away again (gross); grows: what is left of it (net)
-  return { rho: now, path, DEG: f.world.space.W, blocked: 1 - made, grown: (sum(f.of.space) - g0) / T, grows: (sum(f.of.space) - sum(f.of.lost) - s0) / T }
+  return { rho: now, path, DEG: f.world.space.W, blocked: 1 - made, grown: (sum(f.of.space) - g0) / T, grows: (sum(f.of.space) - g0) / T, meets: (sum(f.of.lost) - l0) / T }
 }
 /**
  * The vacuum with matter in it: every other point of every other row a body (an eighth of the points), at a brightness, run from
@@ -51,9 +52,9 @@ export function withMatter(theory: Theory, rho = .197869) {
     const at = [-2, 0].flatMap(x => [-2, 0].flatMap(y => [-2, 0].map(z => `(x - ${x}) * (x - ${x}) + (y - ${y}) * (y - ${y}) + (z - ${z}) * (z - ${z}) < .5`)))
     const w = new World({ theory, space: EVEN(4), sources: at.map((where, k) => ({ name: `B${k}`, points: { where }, bright: String(b) })), events: [], readings: AS_WRITTEN, seed: 1, start: { lit: String(rho) } })
     const f = new Field(w, true); f.run(60)
-    const P = w.space.P, sum = (a: Float32Array) => a.reduce((x, y) => x + y, 0) / P, T = 40, s0 = sum(f.of.space) - sum(f.of.lost), g0 = sum(f.of.space)
+    const P = w.space.P, sum = (a: Float32Array) => a.reduce((x, y) => x + y, 0) / P, T = 40, l0 = sum(f.of.lost), g0 = sum(f.of.space)
     let made = 0; for (let t = 0; t < T; t++) { f.run(); made += sum(f.of.wdark) / T }
-    return { b, rays: at.length / P * b * w.space.W, blocked: 1 - made, grown: (sum(f.of.space) - g0) / T, grows: (sum(f.of.space) - sum(f.of.lost) - s0) / T }
+    return { b, rays: at.length / P * b * w.space.W, blocked: 1 - made, grown: (sum(f.of.space) - g0) / T, grows: (sum(f.of.space) - g0) / T, meets: (sum(f.of.lost) - l0) / T }
   })
 }
 /** Ω_Λ as measured (Planck 2018): how much of the world's growth is the vacuum's own, H_Λ / H0 = √Ω_Λ. Measured, not the rules'. */
@@ -230,8 +231,9 @@ export function law(n: Numbers): { G: number, kept: boolean, reach: number, phi:
   // What a body holds of what it meets (S), let go in pairs at the vacuum's growth there: g² = g_N g + g_N a0 (spec/answers.md,
   // 2026-12-23). What a body can keep from growing is only what the vacuum would make of itself - the share of creation it does
   // not block itself (1 - A); the A it blocks is blocked with or without the body. And it is kept from growing at the vacuum's
-  // gross growth, the room it would make had no fold taken any back ("per meeting, gross, not net"): a0 = (1 - A) c H_gross.
-  // The world as a whole grows at what is left after the folds, H_net, which is the H0 measured: a0 / c H0 = (1 - A) grown/grows.
+  // gross growth, the room it makes ("per meeting, gross, not net"): a0 = (1 - A) c H. No fold takes room back (vacuum()), so the
+  // world grows at that same room, a point a tick, and a0 / c H = 1 - A. (An H of what is left once the meetings are taken off has
+  // no count on the rays: there a meeting takes two rays and no space.)
   const v = n.vacuum, empty = v.blocked !== undefined && (v.grows ?? 0) > 0 && (v.grown ?? 0) > 0 ? (1 - v.blocked) * v.grown! / v.grows! : undefined
   // That is the empty vacuum's. The world measured has matter in it, and matter changes both: the world grows faster, and what a
   // body is kept from growing by changes with it (withMatter). Read where the world grows 1/√Ω_Λ faster than empty, as measured.
@@ -482,15 +484,16 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       const A0 = R`a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}`
       if (e0 !== undefined) out.push({
         id: 'a0.empty', about: R`a_{0}`, asks: 'By how much does a body keep the vacuum it meets from growing, in a world with nothing else in it?', rules: vac, stands: true, notes: [],
-        line: R`\frac{a_{0}}{\bar{c}H} = \paren{1 - \chi}·\frac{g_{+}}{g_{net}}`, beneath: [R`\frac{a_{0}}{\bar{c}H} = ${f(e0, 3)}`],
+        line: R`\frac{a_{0}}{\bar{c}H} = 1 - \chi`, beneath: [R`\frac{a_{0}}{\bar{c}H} = ${f(e0, 3)}`],
         says: `a₀ = ${f(e0, 3)} c H, H the empty vacuum's own growth`,
         steps: [
           ruleStep('/2', 'creation is tried at every point; where a line is lit it is blocked, and where it fires a point is handed back'),
-          { kind: 'computed', because: 'the settled vacuum', eq: R`\chi = ${f(v.blocked)}, \quad g_{+} = ${f(v.grown ?? NaN)}, \quad g_{net} = ${f(v.grows)}`, says: 'χ the share of creation it blocks itself; g₊ the room it makes a point a tick; g_net what is left once the folds of (G/1) take theirs', work: [], notes: [] },
+          { kind: 'computed', because: 'the settled vacuum', eq: R`\chi = ${f(v.blocked)}, \quad g_{+} = ${f(v.grown ?? NaN)}`, says: 'χ the share of creation it blocks itself; g₊ the room it makes a point a tick', work: [], notes: [] },
+          ruleStep('/1', 'a fold moves the swallowed point\'s space into the point that holds it, and a meeting takes two rays, not a point: nothing takes room back, so space gains g₊ a point a tick (the rays count the same, to a few percent)'),
           { kind: 'computed', because: 'room is made in D directions at once', eq: R`\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}`, says: 'a growth of points is a growth of volume, V ∝ L^D: as a length, a D-th of it', work: [], notes: [] },
           { kind: 'computed', because: 'what a body can keep from growing', eq: A0, says: 'what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes before folds take any back, as a length', work: [], notes: [] },
-          { kind: 'computed', because: 'and the world as a whole', eq: R`H = \frac{g_{net}}{D}`, says: 'grows at what is left after the folds, as a length', work: [], notes: [] },
-          { kind: 'computed', because: 'so', eq: R`\frac{a_{0}}{\bar{c}H} = \paren{1 - ${f(v.blocked)}}·\frac{${f(v.grown ?? NaN)}}{${f(v.grows)}} = ${f(e0, 3)}`, says: '', work: [], notes: [] },
+          { kind: 'computed', because: 'and the world as a whole', eq: R`H = \frac{g_{+}}{D}`, says: 'grows at the same room, as a length: a point a tick, read per point (a point that holds more makes no more: G/2 fires once on a point)', work: [], notes: [] },
+          { kind: 'computed', because: 'so', eq: R`\frac{a_{0}}{\bar{c}H} = 1 - ${f(v.blocked)} = ${f(e0, 3)}`, says: 'per point, at any time. As a share of the space already there H is not constant: every point gains g₊ a tick whatever it holds, so space grows as 1 + g₊t and H falls as 1/(Dt) - the rules give a coasting world, not a constant H', work: [], notes: [] },
         ],
       })
       if (now?.rows.length) out.push({

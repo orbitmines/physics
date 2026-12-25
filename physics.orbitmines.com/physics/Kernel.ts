@@ -302,7 +302,7 @@ class Lowering {
   land(r: string, to: string) {
     this.makes = true; this.touched.lands = true
     this.when(`${to} >= 0`, () => {
-      this.out.push(`arriving[${to}] = arriving[${to}] + active[${r}]`, `came[${to}] = ${r} + 1`)
+      this.out.push(`arriving[${to}] = arriving[${to}] + active[${r}]`, `came[${to}] = max(came[${to}], ${r} + 1)`)
       for (const f of this.theory.carried) this.out.push(`arriving_${f}[${to}] = arriving_${f}[${to}] + ${f}[${r}]`)
       const m = this.point(to); this.out.push(`if there[${m}] != 1 {\nthere[${m}] = 2\n}`)
     })
@@ -536,6 +536,7 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
   // Two rays that step onto one point from opposite sides in the same tick meet there, as two facing across an edge do (the user,
   // 2026-12-08, and the Physics page: "when two rays meet, they annihilate"). The point they meet on is the one neutral point a meeting
   // leaves, so nothing folds. Read off one point's own ways, and only rays that came over an edge, never a pair a point made itself.
+  // Where steering lands two rays on one way, `came` keeps the largest of them (a largest, as everything put aside is), read here and cleared.
   if (readings.meets === 'on a point too' && rule.over === 'Ray' && l.touched.lands) out.push(K(`${name}_meet`, 'points', `Array.range(W).for(d => {
 r := n * W + d
 o := opposite[r]
@@ -546,6 +547,9 @@ arriving[o] = 0
 met[n] = met[n] + 2
 }
 }
+})
+Array.range(W).for(d => {
+came[n * W + d] = 0
 })`))
   // The pass is over: what it put aside is made so.
   if (l.makes) out.push(K(`${name}_there`, 'points', 'if there[n] == 2 {\nthere[n] = 1\n}'))
@@ -852,11 +856,14 @@ going[s] = d + 1
 }
 })
 }`),
-    // Where two bodies would step onto one point, the one counted last has it and the other waits: each point looks round at who
-    // would land on it (so nothing is written twice, and every machine gives the same), and a body steps only where it has all its landings.
+    // Where two bodies would step onto one point, one has it by a draw and the other waits (as G/S.v's room ahead has it: no other
+    // body's space): each point looks round at who would land on it and gives it to the highest coin, drawn for the way it comes in by,
+    // so neither the list of bodies nor the order of the ways decides it (nothing is written twice, every machine gives the
+    // same), and a body steps only where it has all its landings.
     // the room made this tick is read; the next tick counts anew
     K(`${name}_room`, 'points', 'grew_n[n] = 0'),
     K(`${name}_claim`, 'points', `best := 0
+top := -1
 Array.range(W).for(e => {
 q := across[n * W + e]
 if q >= 0 {
@@ -867,7 +874,15 @@ if going[s] > 0 {
 a := across[o * W + going[s] - 1]
 if a >= 0 {
 if quotient(a, W) == n {
+c := rnd(65519, n * W + e)
+if c > top {
+top = c
+best = s + 1
+} else {
+if c == top {
 best = max(best, s + 1)
+}
+}
 }
 }
 }
@@ -929,8 +944,10 @@ landing[n] = 0
     K(`${name}_newest`, 'points', 'k := into[n]\nif k >= 0 {\nnewest[k] = max(newest[k], folded_at[n] + 1)\n}'),
     K(`${name}_last`, 'points', 'k := into[n]\nif k >= 0 {\nif newest[k] == folded_at[n] + 1 {\nlast[k] = max(last[k], n + 1)\n}\n}'),
     // A body held up does not save the steps it could not take: it waits with no more than a step's worth of each way's advance
-    // (else, held long enough, it would have earned a longer way than its heading and step aside onto it).
+    // (else, held long enough, it would have earned a longer way than its heading and step aside onto it). And a tick it waits is a
+    // tick it stands: it sends on all of it, as a body that did not step does (Source.spare: not stepped), not on m/√(m² + p²).
     K(`${name}_moved`, 'sources', `if blocked[s] == 1 {
+stand[s] = 1024
 reach := 1
 Array.range(WAYS).for(d => {
 Array.range(3).for(i => {

@@ -296,36 +296,38 @@ A\paren{r_{s}} = 0, \quad b_{c} = \frac{3\sqrt{3}}{2}r_{s}
 *By how much does a body keep the vacuum it meets from growing, in a world with nothing else in it?*
 
 ```
-\frac{a_{0}}{\bar{c}H} = \paren{1 - \chi}·\frac{g_{+}}{g_{net}}
-\frac{a_{0}}{\bar{c}H} = 0.165
+\frac{a_{0}}{\bar{c}H} = 1 - \chi
+\frac{a_{0}}{\bar{c}H} = 0.062
 ```
 
-**a₀ = 0.165 c H, H the empty vacuum's own growth**
+**a₀ = 0.062 c H, H the empty vacuum's own growth**
 
 1. **rule** · /2 Creation: `L_{d} = (1 - \rho(x, d)) (1 - \rho(x, -d)) \aside{the line dark here} \quad T_{d} = (1 - \rho(x + d, d)) (1 - \rho(x - d, -d)) \aside{both rays it would light dark}` - creation is tried at every point; where a line is lit it is blocked, and where it fires a point is handed back  
    `\Pi = \prod_{d}  (1 - L_{d} (1 - T_{d})) - \prod_{d}  (1 - L_{d}) \aside{no line blocks it, and one is dark}`; `\rho(x \pm  d, \pm d) \leftarrow \rho + \Pi L_{d} T_{d} / (1 - L_{d} (1 - T_{d}))`; `\text{space} \leftarrow \text{space} + \Pi \aside{a point handed back}`
-2. **computed** · the settled vacuum: `\chi = 0.938, \quad g_{+} = 0.7537, \quad g_{net} = 0.2839` - χ the share of creation it blocks itself; g₊ the room it makes a point a tick; g_net what is left once the folds of (G/1) take theirs
-3. **computed** · room is made in D directions at once: `\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}` - a growth of points is a growth of volume, V ∝ L^D: as a length, a D-th of it
-4. **computed** · what a body can keep from growing: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}` - what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes before folds take any back, as a length
-5. **computed** · and the world as a whole: `H = \frac{g_{net}}{D}` - grows at what is left after the folds, as a length
-6. **computed** · so: `\frac{a_{0}}{\bar{c}H} = \paren{1 - 0.938}·\frac{0.7537}{0.2839} = 0.165`
+2. **computed** · the settled vacuum: `\chi = 0.938, \quad g_{+} = 0.7537` - χ the share of creation it blocks itself; g₊ the room it makes a point a tick
+3. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - a fold moves the swallowed point's space into the point that holds it, and a meeting takes two rays, not a point: nothing takes room back, so space gains g₊ a point a tick (the rays count the same, to a few percent)  
+   `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
+4. **computed** · room is made in D directions at once: `\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}` - a growth of points is a growth of volume, V ∝ L^D: as a length, a D-th of it
+5. **computed** · what a body can keep from growing: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}` - what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes before folds take any back, as a length
+6. **computed** · and the world as a whole: `H = \frac{g_{+}}{D}` - grows at the same room, as a length: a point a tick, read per point (a point that holds more makes no more: G/2 fires once on a point)
+7. **computed** · so: `\frac{a_{0}}{\bar{c}H} = 1 - 0.938 = 0.062` - per point, at any time. As a share of the space already there H is not constant: every point gains g₊ a tick whatever it holds, so space grows as 1 + g₊t and H falls as 1/(Dt) - the rules give a coasting world, not a constant H
 
 ## a0.measured
 
 *And in the world we measure, with matter in it?*
 
 ```
-a_{0}|_{H = H_{empty}/\sqrt{\Omega_{\Lambda}}} = 0.151\,\bar{c}H_{0}
-a_{0} = 1.03e-10 \aside{m/s² at} H_{0} = 70
+a_{0}|_{H = H_{empty}/\sqrt{\Omega_{\Lambda}}} = 0.0543\,\bar{c}H_{0}
+a_{0} = 3.69e-11 \aside{m/s² at} H_{0} = 70
 ```
 
 **matter makes the world grow faster, and a₀ grows with it, but more slowly: a₀ is dynamic**
 
-1. **theorem** · a0.empty: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}` - a₀ = 0.165 c H with nothing else there
+1. **theorem** · a0.empty: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}` - a₀ = 0.062 c H with nothing else there
 2. **computed** · an eighth of the points a body: `\frac{H}{H_{empty}}, \quad \frac{a_{0}}{a_{0,empty}}, \quad \frac{a_{0}}{\bar{c}H} \aside{by how many rays a point}` - matter sends rays the vacuum makes room from: the world grows faster, and the vacuum a body meets changes too  
-   `0.075: \quad 1.023, \quad 1.008, \quad 0.162`; `0.15: \quad 1.045, \quad 1.017, \quad 0.16`; `0.3: \quad 1.088, \quad 1.034, \quad 0.157`; `0.45: \quad 1.128, \quad 1.053, \quad 0.154`; `0.6: \quad 1.163, \quad 1.074, \quad 0.152`; `0.75: \quad 1.195, \quad 1.096, \quad 0.151`; `0.9: \quad 1.22, \quad 1.121, \quad 0.151`
-3. **computed** · our world grows 1/√Ω_Λ faster than its vacuum alone would (Ω_Λ 0.685, measured): `\frac{H}{H_{empty}} = \frac{1}{\sqrt{\Omega_{\Lambda}}} = 1.208 \Rightarrow \frac{a_{0}}{\bar{c}H_{0}} = 0.151` - how much matter there is, is the one thing taken from measurement  
-   `0.83 \aside{rays a point}, \quad \frac{a_{0}}{a_{0,empty}} = 1.11`
+   `0.075: \quad 1.03, \quad 1.008, \quad 0.0607`; `0.15: \quad 1.061, \quad 1.017, \quad 0.0594`; `0.3: \quad 1.125, \quad 1.034, \quad 0.057`; `0.45: \quad 1.191, \quad 1.053, \quad 0.0548`; `0.6: \quad 1.259, \quad 1.074, \quad 0.0529`; `0.75: \quad 1.33, \quad 1.096, \quad 0.0511`; `0.9: \quad 1.401, \quad 1.121, \quad 0.0496`
+3. **computed** · our world grows 1/√Ω_Λ faster than its vacuum alone would (Ω_Λ 0.685, measured): `\frac{H}{H_{empty}} = \frac{1}{\sqrt{\Omega_{\Lambda}}} = 1.208 \Rightarrow \frac{a_{0}}{\bar{c}H_{0}} = 0.0543` - how much matter there is, is the one thing taken from measurement  
+   `0.49 \aside{rays a point}, \quad \frac{a_{0}}{a_{0,empty}} = 1.058`
 
 ## gravity.newton
 
@@ -334,7 +336,7 @@ a_{0} = 1.03e-10 \aside{m/s² at} H_{0} = 70
 ```
 F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}
 F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}
-\bar{G} = 0.000446 \aside{a tick}, \quad a_{0} = 0.151\,\bar{c}H_{0}
+\bar{G} = 0.000446 \aside{a tick}, \quad a_{0} = 0.0543\,\bar{c}H_{0}
 \bar{m}, \bar{R} \aside{as each was when it sent, at least} \bar{R} \aside{ticks back}
 ```
 
@@ -354,7 +356,7 @@ F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\b
 9. **computed** · so, as sent: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - g_N = Ḡ m̄ / R², what it is sent
 10. **rule** · /S.v Transport: `v = p / \sqrt{m^{2} + p^{2}}` - a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets  
    `h \leftarrow h - \frac{h}{HOLD} + \Delta p`; `p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`
-11. **theorem** · a0.measured: `a_{0} = 0.151\,\bar{c}H_{0}` - the room the vacuum it meets would make
+11. **theorem** · a0.measured: `a_{0} = 0.0543\,\bar{c}H_{0}` - the room the vacuum it meets would make
 12. **computed** · held, with |h| = m̄ g_N: `g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}` - what it is pushed by, and on top what it holds let go
 13. **computed** · ν over ν + 1: `\nu = \frac{a_{0}}{g_{N}\paren{1 + \nu}} = \frac{a_{0}}{g} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}` - what it holds is what it is pulled by: the whole pull sits again in its own place
 14. **computed** · put in again, and again: `g = g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \ldots}}}}} = g_{N}\paren{1 + \frac{a_{0}}{recur}}` - acceleration driving more acceleration: each held pull adds to the next
@@ -368,7 +370,7 @@ F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\b
 
 ```
 g^{2} = g_{N}·g + g_{N}·a_{0}
-v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = 0.151\,\bar{c}H_{0}
+v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = 0.0543\,\bar{c}H_{0}
 ```
 
 **Newton where the pull is strong, and flat where it is weak**
@@ -463,14 +465,14 @@ F_{in} + F_{out} = \frac{1}{2}F_{on}
 0.71 < \beta_{*} < 0.89
 ```
 
-**no: it pushes itself along the way it goes, on the rays (0.0584 ± 0.001 a tick, the other way when it goes the other way) as on the field (0.0847), and in the settled vacuum too: 0.152 ± 0.03 on the rays, 0.0348 on the field; faster than β* it pushes itself back, so a body left alone is driven to β***
+**no: it pushes itself along the way it goes, on the rays (0.0596 ± 0.0009 a tick, the other way when it goes the other way) as on the field (0.0847), and in the settled vacuum too: 0.146 ± 0.03 on the rays, 0.0348 on the field; faster than β* it pushes itself back, so a body left alone is driven to β***
 
 1. **theorem** · heading.kept: `\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0` - what the body gains, the rays round it lose: nothing is made, it is traded
 2. **rule** · /S.1 Emission: `\rho \leftarrow \rho + \varepsilon (1 - \rho)` - what it sends it sends every way alike, and is pushed back by each: with only movement, emission and transport on, it gains nothing at any speed
 3. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - a body is pushed toward the folds its rays take part in. Going, it sends a step a tick while it goes β of one: its rays bunch up ahead and thin out behind (the Doppler shift, gravity.metric), so more of them meet ahead  
    `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
-4. **computed** · its own rays only, from a dark start, box of 16, brightness 1, β = 0.447: `0.0584 \pm 0.001 \aside{rays}, \quad -0.0601 \pm 0.001 \aside{rays, going the other way}, \quad 0.0847 \aside{field}` - a tick, along its way: the rays, 8 seeds of 2000 ticks, push it along as the field does, by less  
-   `0.152 \pm 0.03 \aside{rays,} 0.0348 \aside{field, every rule on, in the settled vacuum}`
+4. **computed** · its own rays only, from a dark start, box of 16, brightness 1, β = 0.447: `0.0596 \pm 0.0009 \aside{rays}, \quad -0.0593 \pm 0.001 \aside{rays, going the other way}, \quad 0.0847 \aside{field}` - a tick, along its way: the rays, 8 seeds of 2000 ticks, push it along as the field does, by less  
+   `0.146 \pm 0.03 \aside{rays,} 0.0348 \aside{field, every rule on, in the settled vacuum}`
 5. **computed** · every rule on, the settled vacuum, box of 32, brightness .25, on the field: `\beta = -0.45: -0.0077, \quad \beta = 0.24: 0.0065, \quad \beta = 0.45: 0.0077, \quad \beta = 0.71: 0.0026, \quad \beta = 0.89: -0.0018` - in a box of 20 it is 0.007697 against 0.007693: not its own rays come round the box. It goes the other way at the other speed to the last digit
 6. **computed** · so: `\frac{dp}{dt}\paren{\beta} = -\frac{dp}{dt}\paren{-\beta}, \quad \frac{dp}{dt}\paren{\beta_{*}} = 0` - a body at rest stays at rest, but one going is driven toward β*, from below and from above: there is a speed the rules prefer, and it is not nought. Newton's first law holds only at rest
 
@@ -646,7 +648,7 @@ P_{x}\paren{t} = P_{x}\paren{0}, \quad \rho\paren{P} > \rho_{\infty}
    `\rho = 0.2014 \aside{field, against} 0.1979 \aside{at rest}, \quad 0.2021 \pm 0.0004 \aside{rays, against} 0.1999 \pm 0.0005`
 4. **computed** · so: `\rho\paren{P} - \rho_{\infty} \ge 0` - the rules tell a vacuum at rest from one going: whatever drift it starts with it keeps, and the least lit one is the one at rest
 
-## em.pass
+## em.pass (does not stand)
 
 *With a polarity and a charge on every ray, does one pass of each rule do on the rays what the field says?*
 
@@ -654,7 +656,7 @@ P_{x}\paren{t} = P_{x}\paren{0}, \quad \rho\paren{P} > \rho_{\infty}
 \Delta\langle n\rangle_{rays} = \Delta F\paren{\rho} \aside{every rule of G^{XOR} and G^{XOR+XOR}, one pass}
 ```
 
-**every rule, on N, on Σ polarity, on Σ charge and on the polarity's flux, to within the rays' scatter - but the steering, which loses 1.9% more on the rays, and that is the one correlation the field leaves out: the rays at a point all read one B**
+**not yet: /c part**
 
 1. **computed** · the start: `\rho\paren{x, d} = 0.25 + 0.08\sin\frac{2\pi x}{N} + 0.1\,\hat{d}_{x}, \quad P\paren{p = +} = 0.5 + 0.2\sin\frac{2\pi x}{N} + 0.2\,\hat{d}_{x}` - every way lit on its own coin, its polarity on another, its charge on a third (−, 0, + at ¼, ½, ¼): nothing a rule reads is correlated yet
 2. **rule** · G^XOR /M.1 Annihilation and turning: `\rho [-] \leftarrow  \rho [-] (1 - \sum \rho ̄)` - one pass alone, rays against the field  
@@ -664,23 +666,23 @@ P_{x}\paren{t} = P_{x}\paren{0}, \quad \rho\paren{P} > \rho_{\infty}
 4. **rule** · G^XOR /t Refraction: `N = \sum _d \rho (x, d), P = \sum _d \rho (x, d) d \aside{kept by every trade}` - one pass alone, rays against the field  
    `\rho (x, d) \leftarrow  1 / (1 + e^(a + b \cdot  d)), a and b such that \sum _d \rho  = N and \sum _d \rho  d = P \aside{every way of holding N rays heading P alike}`; `\Delta J_{x}: -0.0247 \pm 0.0004 \aside{rays}, \quad -0.0238 \aside{field} \quad \paren{2.1\sigma}`
 5. **rule** · G^XOR /M.2 Creation: `D_d = (1 - \rho (x, d)) (1 - \rho (x, -d)) \aside{the line dark here; T_d = (1 − ρ(x + d, d)) (1 − ρ(x − d, −d)): both rays it would light dark}` - one pass alone, rays against the field  
-   `\prod  = \prod _d (1 - D_d (1 - T_d)) - \prod _d (1 - D_d) \aside{no line blocks it, and one is dark}`; `\rho (x ± d, ±d) \leftarrow  \rho  + \prod  D_d T_d / (1 - D_d (1 - T_d))`; `space \leftarrow  space + \prod  \aside{a point handed back}`; `\Delta N: 0.0167 \pm 0.0005 \aside{rays}, \quad 0.0165 \aside{field} \quad \paren{0.33\sigma}`; `\Delta J_{x}: 0.00000402 \pm 0.0001 \aside{rays}, \quad -3.19e-10 \aside{field} \quad \paren{0.03\sigma}`
+   `\prod  = \prod _d (1 - D_d (1 - T_d)) - \prod _d (1 - D_d) \aside{no line blocks it, and one is dark}`; `\rho (x ± d, ±d) \leftarrow  \rho  + \prod  D_d T_d / (1 - D_d (1 - T_d))`; `space \leftarrow  space + \prod  \aside{a point handed back}`; `\Delta N: 0.0167 \pm 0.0005 \aside{rays}, \quad 0.0165 \aside{field} \quad \paren{0.33\sigma}`; `\Delta J_{x}: 0.00000402 \pm 0.0001 \aside{rays}, \quad -1.4e-10 \aside{field} \quad \paren{0.03\sigma}`
 6. **rule** · G^XOR /S.1 Emission: `\rho [-] \leftarrow  \rho [-] (1 - \sum \varepsilon ) + \varepsilon [-]` - one pass alone, rays against the field  
    `\rho [+] \leftarrow  \rho [+] (1 - \sum \varepsilon ) + \varepsilon [+]`; `\Delta N: 0.000278 \pm 0.00001 \aside{rays}, \quad 0.000289 \aside{field} \quad \paren{0.84\sigma}`; `\Delta \Sigma p: 0.000278 \pm 0.00001 \aside{rays}, \quad 0.000289 \aside{field} \quad \paren{0.84\sigma}`; `\Delta J_{x}: -0.0000121 \pm 0.000009 \aside{rays}, \quad 0 \aside{field} \quad \paren{1.3\sigma}`
 7. **rule** · G^XOR /S.v Transport: `v = p / \sqrt (m² + p²)` - one pass alone, rays against the field
 8. **rule** · G^XOR+XOR /M.1 Annihilation and turning: `\rho [--] \leftarrow  \rho [--] (1 - \sum \rho ̄)` - one pass alone, rays against the field  
    `\rho [-0] \leftarrow  \rho [-0] (1 - \sum \rho ̄)`; `\rho [-+] \leftarrow  \rho [-+] (1 - \sum \rho ̄)`; `\rho [+-] \leftarrow  \rho [+-] (1 - \sum \rho ̄)`; `\rho [+0] \leftarrow  \rho [+0] (1 - \sum \rho ̄)`; `\rho [++] \leftarrow  \rho [++] (1 - \sum \rho ̄)`; `\rho [--\circlearrowleft] \leftarrow  \rho [--] \rho ̄[--] + \rho [--] \rho ̄[-0] + \rho [--] \rho ̄[-+]`; `\rho [-0\circlearrowleft] \leftarrow  \rho [-0] \rho ̄[--] + \rho [-0] \rho ̄[-0] + \rho [-0] \rho ̄[-+]`; `\rho [-+\circlearrowleft] \leftarrow  \rho [-+] \rho ̄[--] + \rho [-+] \rho ̄[-0] + \rho [-+] \rho ̄[-+]`; `\rho [+-\circlearrowleft] \leftarrow  \rho [+-] \rho ̄[+-] + \rho [+-] \rho ̄[+0] + \rho [+-] \rho ̄[++]`; `\rho [+0\circlearrowleft] \leftarrow  \rho [+0] \rho ̄[+-] + \rho [+0] \rho ̄[+0] + \rho [+0] \rho ̄[++]`; `\rho [++\circlearrowleft] \leftarrow  \rho [++] \rho ̄[+-] + \rho [++] \rho ̄[+0] + \rho [++] \rho ̄[++]`; `p \leftarrow  p + \tfrac{1}{2} \sum _d ΔF(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow  F + 1/2 \rho [--] \rho ̄[+-] + 1/2 \rho [--] \rho ̄[+0] + 1/2 \rho [--] \rho ̄[++] + 1/2 \rho [-0] \rho ̄[+-] + 1/2 \rho [-0] \rho ̄[+0] + 1/2 \rho [-0] \rho ̄[++] + 1/2 \rho [-+] \rho ̄[+-] + 1/2 \rho [-+] \rho ̄[+0] + 1/2 \rho [-+] \rho ̄[++] + 1/2 \rho [+-] \rho ̄[--] + 1/2 \rho [+-] \rho ̄[-0] + 1/2 \rho [+-] \rho ̄[-+] + 1/2 \rho [+0] \rho ̄[--] + 1/2 \rho [+0] \rho ̄[-0] + 1/2 \rho [+0] \rho ̄[-+] + 1/2 \rho [++] \rho ̄[--] + 1/2 \rho [++] \rho ̄[-0] + 1/2 \rho [++] \rho ̄[-+]`; `space \leftarrow  space + \rho [--] \rho ̄[--] + \rho [--] \rho ̄[-0] + \rho [--] \rho ̄[-+] + \rho [-0] \rho ̄[--] + \rho [-0] \rho ̄[-0] + \rho [-0] \rho ̄[-+] + \rho [-+] \rho ̄[--] + \rho [-+] \rho ̄[-0] + \rho [-+] \rho ̄[-+] + \rho [+-] \rho ̄[+-] + \rho [+-] \rho ̄[+0] + \rho [+-] \rho ̄[++] + \rho [+0] \rho ̄[+-] + \rho [+0] \rho ̄[+0] + \rho [+0] \rho ̄[++] + \rho [++] \rho ̄[+-] + \rho [++] \rho ̄[+0] + \rho [++] \rho ̄[++], at either point`; `space behind \leftarrow  space + (\rho [--] \rho ̄[+-] + \rho [--] \rho ̄[+0] + \rho [--] \rho ̄[++] + \rho [-0] \rho ̄[+-] + \rho [-0] \rho ̄[+0] + \rho [-0] \rho ̄[++] + \rho [-+] \rho ̄[+-] + \rho [-+] \rho ̄[+0] + \rho [-+] \rho ̄[++] + \rho [+-] \rho ̄[--] + \rho [+-] \rho ̄[-0] + \rho [+-] \rho ̄[-+] + \rho [+0] \rho ̄[--] + \rho [+0] \rho ̄[-0] + \rho [+0] \rho ̄[-+] + \rho [++] \rho ̄[--] + \rho [++] \rho ̄[-0] + \rho [++] \rho ̄[-+]) (1 - \sum \rho  behind)`; `\Delta N: -0.0303 \pm 0.0003 \aside{rays}, \quad -0.0302 \aside{field} \quad \paren{0.54\sigma}`; `\Delta \Sigma q: -0.000219 \pm 0.0001 \aside{rays}, \quad 0 \aside{field} \quad \paren{1.7\sigma}`; `\Delta J_{x}: -0.00934 \pm 0.0002 \aside{rays}, \quad -0.00927 \aside{field} \quad \paren{0.35\sigma}`
 9. **rule** · G^XOR+XOR /c Movement, steered: `B = \sum  polarity \rho  \hat{d}` - one pass alone, rays against the field  
-   `one way round (q \hat{d} \times  B), as often as |B|`; `\rho [--](x, d) \leftarrow  \rho [--](x - d, d) + \rho [--\circlearrowleft](x - d, -d)`; `\rho [-0](x, d) \leftarrow  \rho [-0](x - d, d) + \rho [-0\circlearrowleft](x - d, -d)`; `\rho [-+](x, d) \leftarrow  \rho [-+](x - d, d) + \rho [-+\circlearrowleft](x - d, -d)`; `\rho [+-](x, d) \leftarrow  \rho [+-](x - d, d) + \rho [+-\circlearrowleft](x - d, -d)`; `\rho [+0](x, d) \leftarrow  \rho [+0](x - d, d) + \rho [+0\circlearrowleft](x - d, -d)`; `\rho [++](x, d) \leftarrow  \rho [++](x - d, d) + \rho [++\circlearrowleft](x - d, -d)`; `\Delta N: -0.0346 \pm 0.0002 \aside{rays}, \quad -0.0339 \aside{field} \quad \paren{3.1\sigma}`; `\Delta \Sigma p: -0.00488 \pm 0.0001 \aside{rays}, \quad -0.00462 \aside{field} \quad \paren{2.1\sigma}`; `\Delta \Sigma q: -0.0000904 \pm 0.0001 \aside{rays}, \quad -0.0000177 \aside{field} \quad \paren{0.5\sigma}`; `\Delta J_{x}: -0.00895 \pm 0.0002 \aside{rays}, \quad -0.00918 \aside{field} \quad \paren{1.1\sigma}`
+   `one way round (q \hat{d} \times  B), as often as |B|`; `\rho [--](x, d) \leftarrow  \rho [--](x - d, d) + \rho [--\circlearrowleft](x - d, -d)`; `\rho [-0](x, d) \leftarrow  \rho [-0](x - d, d) + \rho [-0\circlearrowleft](x - d, -d)`; `\rho [-+](x, d) \leftarrow  \rho [-+](x - d, d) + \rho [-+\circlearrowleft](x - d, -d)`; `\rho [+-](x, d) \leftarrow  \rho [+-](x - d, d) + \rho [+-\circlearrowleft](x - d, -d)`; `\rho [+0](x, d) \leftarrow  \rho [+0](x - d, d) + \rho [+0\circlearrowleft](x - d, -d)`; `\rho [++](x, d) \leftarrow  \rho [++](x - d, d) + \rho [++\circlearrowleft](x - d, -d)`; `\Delta N: -0.0316 \pm 0.0002 \aside{rays}, \quad -0.0341 \aside{field} \quad \paren{13\sigma}`; `\Delta \Sigma p: -0.00433 \pm 0.0001 \aside{rays}, \quad -0.00466 \aside{field} \quad \paren{2.4\sigma}`; `\Delta \Sigma q: -0.000186 \pm 0.0001 \aside{rays}, \quad 0 \aside{field} \quad \paren{1.6\sigma}`; `\Delta J_{x}: -0.00878 \pm 0.0002 \aside{rays}, \quad -0.00928 \aside{field} \quad \paren{2.6\sigma}`
 10. **rule** · G^XOR+XOR /t Refraction: `N = \sum _d \rho (x, d), P = \sum _d \rho (x, d) d \aside{kept by every trade}` - one pass alone, rays against the field  
    `\rho (x, d) \leftarrow  1 / (1 + e^(a + b \cdot  d)), a and b such that \sum _d \rho  = N and \sum _d \rho  d = P \aside{every way of holding N rays heading P alike}`; `\Delta J_{x}: -0.0239 \pm 0.0004 \aside{rays}, \quad -0.0238 \aside{field} \quad \paren{0.26\sigma}`
 11. **rule** · G^XOR+XOR /M.2 Creation: `D_d = (1 - \rho (x, d)) (1 - \rho (x, -d)) \aside{the line dark here; T_d = (1 − ρ(x + d, d)) (1 − ρ(x − d, −d)): both rays it would light dark}` - one pass alone, rays against the field  
-   `\prod  = \prod _d (1 - D_d (1 - T_d)) - \prod _d (1 - D_d) \aside{no line blocks it, and one is dark}`; `\rho (x ± d, ±d) \leftarrow  \rho  + \prod  D_d T_d / (1 - D_d (1 - T_d))`; `space \leftarrow  space + \prod  \aside{a point handed back}`; `\Delta N: 0.0159 \pm 0.0004 \aside{rays}, \quad 0.0165 \aside{field} \quad \paren{1.7\sigma}`; `\Delta J_{x}: 0.0000342 \pm 0.0001 \aside{rays}, \quad 8.13e-12 \aside{field} \quad \paren{0.26\sigma}`
+   `\prod  = \prod _d (1 - D_d (1 - T_d)) - \prod _d (1 - D_d) \aside{no line blocks it, and one is dark}`; `\rho (x ± d, ±d) \leftarrow  \rho  + \prod  D_d T_d / (1 - D_d (1 - T_d))`; `space \leftarrow  space + \prod  \aside{a point handed back}`; `\Delta N: 0.0159 \pm 0.0004 \aside{rays}, \quad 0.0165 \aside{field} \quad \paren{1.7\sigma}`; `\Delta J_{x}: 0.0000342 \pm 0.0001 \aside{rays}, \quad -2.36e-11 \aside{field} \quad \paren{0.26\sigma}`
 12. **rule** · G^XOR+XOR /S.1 Emission: `\rho [--] \leftarrow  \rho [--] (1 - \sum \varepsilon ) + \varepsilon [--]` - one pass alone, rays against the field  
    `\rho [-0] \leftarrow  \rho [-0] (1 - \sum \varepsilon ) + \varepsilon [-0]`; `\rho [-+] \leftarrow  \rho [-+] (1 - \sum \varepsilon ) + \varepsilon [-+]`; `\rho [+-] \leftarrow  \rho [+-] (1 - \sum \varepsilon ) + \varepsilon [+-]`; `\rho [+0] \leftarrow  \rho [+0] (1 - \sum \varepsilon ) + \varepsilon [+0]`; `\rho [++] \leftarrow  \rho [++] (1 - \sum \varepsilon ) + \varepsilon [++]`; `\Delta N: 0.000278 \pm 0.00001 \aside{rays}, \quad 0.000289 \aside{field} \quad \paren{0.84\sigma}`; `\Delta \Sigma p: 0.000278 \pm 0.00001 \aside{rays}, \quad 0.000289 \aside{field} \quad \paren{0.84\sigma}`; `\Delta \Sigma q: 0.000278 \pm 0.00001 \aside{rays}, \quad 0.000289 \aside{field} \quad \paren{0.84\sigma}`; `\Delta J_{x}: -0.0000121 \pm 0.000009 \aside{rays}, \quad 0 \aside{field} \quad \paren{1.3\sigma}`
 13. **rule** · G^XOR+XOR /S.v Transport: `v = p / \sqrt (m² + p²)` - one pass alone, rays against the field
 14. **computed** · what the steering shares: `\langle\text{lost}\rangle_{B \text{ one a point}} / \langle\text{lost}\rangle_{B \text{ one a ray}} = 0.09136 / 0.08916 = 1.025` - one point, every way lit, signed and charged on its own coins at ρ = 0.25, sampled: two charges steered onto one way land as one, and that happens more where they read the same B than where each reads its own - the field reads each its own  
-   `\Delta N_{rays} / \Delta N_{field} = 1.019 \pm 0.006`
+   `\Delta N_{rays} / \Delta N_{field} = 0.9268 \pm 0.006`
 
 ## em.steer
 
@@ -688,10 +690,10 @@ P_{x}\paren{t} = P_{x}\paren{0}, \quad \rho\paren{P} > \rho_{\infty}
 
 ```
 \langle\min\paren{1, |B|}\rangle = \int_{0}^{1}P\paren{|B| > t}\,dt, \quad B \sim \mathcal{N}\paren{\mu, \sigma^{2}}
-0.977 \aside{rays}, \quad 0.975 \aside{field}
+0.972 \aside{rays}, \quad 0.975 \aside{field}
 ```
 
-**no: the vacuum's polarities never add up to nothing on one point, so a charge is turned 98% of passes on the rays and 97% on the field, near the nucleus and far from it alike. A charge does not go straight through the vacuum: it is scattered by it every tick, and only where the nucleus's polarity outweighs the vacuum's noise is the turning one way round**
+**no: the vacuum's polarities never add up to nothing on one point, so a charge is turned 97% of passes on the rays and 97% on the field, near the nucleus and far from it alike. A charge does not go straight through the vacuum: it is scattered by it every tick, and only where the nucleus's polarity outweighs the vacuum's noise is the turning one way round**
 
 1. **rule** · G^XOR+XOR /c Movement, steered: `B = \sum  polarity \rho  \hat{d}` - a charge turns one way round q d̂ × B, as often as |B|, B the sum over the lit ways beside it of their polarity  
    `one way round (q \hat{d} \times  B), as often as |B|`; `\rho [--](x, d) \leftarrow  \rho [--](x - d, d) + \rho [--\circlearrowleft](x - d, -d)`; `\rho [-0](x, d) \leftarrow  \rho [-0](x - d, d) + \rho [-0\circlearrowleft](x - d, -d)`; `\rho [-+](x, d) \leftarrow  \rho [-+](x - d, d) + \rho [-+\circlearrowleft](x - d, -d)`; `\rho [+-](x, d) \leftarrow  \rho [+-](x - d, d) + \rho [+-\circlearrowleft](x - d, -d)`; `\rho [+0](x, d) \leftarrow  \rho [+0](x - d, d) + \rho [+0\circlearrowleft](x - d, -d)`; `\rho [++](x, d) \leftarrow  \rho [++](x - d, d) + \rho [++\circlearrowleft](x - d, -d)`
@@ -700,7 +702,7 @@ P_{x}\paren{t} = P_{x}\paren{0}, \quad \rho\paren{P} > \rho_{\infty}
 4. **computed** · how often it turns: `\langle\min\paren{1, |B|}\rangle = \int_{0}^{1}\paren{1 - F_{|B|}\paren{t}}dt, \quad F_{|B|}\paren{t} = \Phi\paren{\tfrac{t}{\sigma} - a} - \Phi\paren{-\tfrac{t}{\sigma} - a} - \frac{\phi\paren{\frac{t}{\sigma} - a} - \phi\paren{\frac{t}{\sigma} + a}}{a}, \quad a = \frac{|\mu|}{\sigma}` - the length of a spread-out vector about a mean (Maxwell's, off centre), over six points of Gauss
 5. **computed** · where to: `P\paren{\theta} \propto e^{-k^{2}/2} + k\cos\theta\,\sqrt{2\pi}\,\Phi\paren{k\cos\theta}\,e^{-k^{2}\sin^{2}\theta/2}, \quad k = \frac{|\mu_{\perp}|}{\sigma_{\perp}}` - which way round B stands about the ray (the part of B across it, a normal projected onto the circle): each angle sends it to the way the rule picks for it, written once for the lattice
 6. **computed** · rays against the field, shell by shell round a nucleus: `\text{turned a pass}` - by distance from it  
-   `R = 0: \quad 0.965 \aside{rays}, \quad 0.978 \aside{field}`; `R = 1: \quad 0.987 \aside{rays}, \quad 0.981 \aside{field}`; `R = 2: \quad 0.976 \aside{rays}, \quad 0.978 \aside{field}`; `R = 3: \quad 0.971 \aside{rays}, \quad 0.973 \aside{field}`; `R = 4: \quad 0.97 \aside{rays}, \quad 0.972 \aside{field}`; `R = 5: \quad 0.97 \aside{rays}, \quad 0.972 \aside{field}`; `R = 6: \quad 0.968 \aside{rays}, \quad 0.971 \aside{field}`; `R = 7: \quad 0.977 \aside{rays}, \quad 0.971 \aside{field}`
+   `R = 0: \quad 0.987 \aside{rays}, \quad 0.978 \aside{field}`; `R = 1: \quad 0.98 \aside{rays}, \quad 0.981 \aside{field}`; `R = 2: \quad 0.978 \aside{rays}, \quad 0.977 \aside{field}`; `R = 3: \quad 0.956 \aside{rays}, \quad 0.973 \aside{field}`; `R = 4: \quad 0.966 \aside{rays}, \quad 0.972 \aside{field}`; `R = 5: \quad 0.966 \aside{rays}, \quad 0.972 \aside{field}`; `R = 6: \quad 0.971 \aside{rays}, \quad 0.971 \aside{field}`; `R = 7: \quad 0.977 \aside{rays}, \quad 0.971 \aside{field}`
 
 ## em.keep
 
@@ -727,11 +729,11 @@ P_{x}\paren{t} = P_{x}\paren{0}, \quad \rho\paren{P} > \rho_{\infty}
 *A nucleus sends one polarity into the vacuum. Where does the vacuum take it, and do the rays and the field agree?*
 
 ```
-\langle p\rangle\paren{R} \propto \frac{e^{-R/\ell}}{R}, \quad \ell_{XOR} = 8.7, \quad \ell_{XOR+XOR} = 4.22 \aside{steps, on the rays}
-\text{off a straight line in } \ln\paren{R^{k}\langle p\rangle}: \quad 0.041, 0.058 \aside{k = 1}, \quad 0.076, 0.14 \aside{k = 0}
+\langle p\rangle\paren{R} \propto \frac{e^{-R/\ell}}{R}, \quad \ell_{XOR} = 8.7, \quad \ell_{XOR+XOR} = 4.25 \aside{steps, on the rays}
+\text{off a straight line in } \ln\paren{R^{k}\langle p\rangle}: \quad 0.041, 0.067 \aside{k = 1}, \quad 0.076, 0.15 \aside{k = 0}
 ```
 
-**the vacuum takes on the nucleus's polarity in a cloud that falls off as a screened field does, the nucleus's 1/R cut off over a few steps by the vacuum turning it away, and each level agrees on it within 10% (G^XOR) and 6.2% (G^XOR+XOR) from R = 2 to 8. With a charge on the rays the cloud is tighter: the charges the nucleus sends are turned round it, and the vacuum's noise turns them every pass**
+**the vacuum takes on the nucleus's polarity in a cloud that falls off as a screened field does, the nucleus's 1/R cut off over a few steps by the vacuum turning it away, and each level agrees on it within 10% (G^XOR) and 15% (G^XOR+XOR) from R = 2 to 8. With a charge on the rays the cloud is tighter: the charges the nucleus sends are turned round it, and the vacuum's noise turns them every pass**
 
 1. **rule** · G^XOR /S.1 Emission: `\rho [-] \leftarrow  \rho [-] (1 - \sum \varepsilon ) + \varepsilon [-]` - the nucleus sends its own polarity out of every way  
    `\rho [+] \leftarrow  \rho [+] (1 - \sum \varepsilon ) + \varepsilon [+]`
@@ -740,4 +742,4 @@ P_{x}\paren{t} = P_{x}\paren{0}, \quad \rho\paren{P} > \rho_{\infty}
 3. **rule** · G^XOR /M.2 Creation: `D_d = (1 - \rho (x, d)) (1 - \rho (x, -d)) \aside{the line dark here; T_d = (1 − ρ(x + d, d)) (1 − ρ(x − d, −d)): both rays it would light dark}` - the vacuum makes rays in opposite pairs: it adds no polarity of its own  
    `\prod  = \prod _d (1 - D_d (1 - T_d)) - \prod _d (1 - D_d) \aside{no line blocks it, and one is dark}`; `\rho (x ± d, ±d) \leftarrow  \rho  + \prod  D_d T_d / (1 - D_d (1 - T_d))`; `space \leftarrow  space + \prod  \aside{a point handed back}`
 4. **computed** · held still, the vacuum settled round it: `\langle p\rangle\paren{R} = \frac{1}{W}\sum_{d}\langle p\,n\rangle\paren{R, d}` - shell by shell; the empty vacuum is ρ = 0.2116 on the field  
-   `G^{XOR},\ R = 2: \quad 0.177 \aside{rays}, \quad 0.174 \aside{field}`; `G^{XOR},\ R = 3: \quad 0.112 \aside{rays}, \quad 0.11 \aside{field}`; `G^{XOR},\ R = 4: \quad 0.0811 \aside{rays}, \quad 0.0785 \aside{field}`; `G^{XOR},\ R = 5: \quad 0.0556 \aside{rays}, \quad 0.0547 \aside{field}`; `G^{XOR},\ R = 6: \quad 0.0403 \aside{rays}, \quad 0.0404 \aside{field}`; `G^{XOR},\ R = 7: \quad 0.0296 \aside{rays}, \quad 0.0313 \aside{field}`; `G^{XOR},\ R = 8: \quad 0.023 \aside{rays}, \quad 0.0253 \aside{field}`; `G^{XOR},\ R = 9: \quad 0.0188 \aside{rays}, \quad 0.0211 \aside{field}`; `G^{XOR+XOR},\ R = 2: \quad 0.147 \aside{rays}, \quad 0.143 \aside{field}, \quad q: 0.135, 0.133`; `G^{XOR+XOR},\ R = 3: \quad 0.0765 \aside{rays}, \quad 0.0743 \aside{field}, \quad q: 0.0588, 0.0576`; `G^{XOR+XOR},\ R = 4: \quad 0.0456 \aside{rays}, \quad 0.0427 \aside{field}, \quad q: 0.0262, 0.0249`; `G^{XOR+XOR},\ R = 5: \quad 0.0267 \aside{rays}, \quad 0.0252 \aside{field}, \quad q: 0.0105, 0.00969`; `G^{XOR+XOR},\ R = 6: \quad 0.0169 \aside{rays}, \quad 0.0166 \aside{field}, \quad q: 0.00407, 0.00391`; `G^{XOR+XOR},\ R = 7: \quad 0.0114 \aside{rays}, \quad 0.012 \aside{field}, \quad q: 0.00174, 0.00172`; `G^{XOR+XOR},\ R = 8: \quad 0.009 \aside{rays}, \quad 0.00923 \aside{field}, \quad q: 0.000759, 0.000771`; `G^{XOR+XOR},\ R = 9: \quad 0.00646 \aside{rays}, \quad 0.00742 \aside{field}, \quad q: 0.000333, 0.00034`
+   `G^{XOR},\ R = 2: \quad 0.177 \aside{rays}, \quad 0.174 \aside{field}`; `G^{XOR},\ R = 3: \quad 0.112 \aside{rays}, \quad 0.11 \aside{field}`; `G^{XOR},\ R = 4: \quad 0.0811 \aside{rays}, \quad 0.0785 \aside{field}`; `G^{XOR},\ R = 5: \quad 0.0556 \aside{rays}, \quad 0.0547 \aside{field}`; `G^{XOR},\ R = 6: \quad 0.0403 \aside{rays}, \quad 0.0404 \aside{field}`; `G^{XOR},\ R = 7: \quad 0.0296 \aside{rays}, \quad 0.0313 \aside{field}`; `G^{XOR},\ R = 8: \quad 0.023 \aside{rays}, \quad 0.0253 \aside{field}`; `G^{XOR},\ R = 9: \quad 0.0188 \aside{rays}, \quad 0.0211 \aside{field}`; `G^{XOR+XOR},\ R = 2: \quad 0.154 \aside{rays}, \quad 0.143 \aside{field}, \quad q: 0.142, 0.132`; `G^{XOR+XOR},\ R = 3: \quad 0.0814 \aside{rays}, \quad 0.0739 \aside{field}, \quad q: 0.063, 0.0572`; `G^{XOR+XOR},\ R = 4: \quad 0.049 \aside{rays}, \quad 0.0424 \aside{field}, \quad q: 0.0283, 0.0246`; `G^{XOR+XOR},\ R = 5: \quad 0.0294 \aside{rays}, \quad 0.025 \aside{field}, \quad q: 0.0114, 0.00952`; `G^{XOR+XOR},\ R = 6: \quad 0.0175 \aside{rays}, \quad 0.0164 \aside{field}, \quad q: 0.00451, 0.00382`; `G^{XOR+XOR},\ R = 7: \quad 0.0121 \aside{rays}, \quad 0.0119 \aside{field}, \quad q: 0.00188, 0.00168`; `G^{XOR+XOR},\ R = 8: \quad 0.0092 \aside{rays}, \quad 0.00914 \aside{field}, \quad q: 0.000801, 0.000751`; `G^{XOR+XOR},\ R = 9: \quad 0.00719 \aside{rays}, \quad 0.00735 \aside{field}, \quad q: 0.000356, 0.00033`
