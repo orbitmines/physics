@@ -50,7 +50,7 @@ export class Swarm {
   }
   /** What a point's body is lit by: as bright on every way. */
   private light(n: number, b: number) { const k = this.bodyOf[n], v = Math.round(Math.max(0, Math.min(1, b)) * ONE), br = this.world.of.bright; for (let d = 0; d < this.W; d++) br[k * this.W + d] = v; this.world.of.source[n] = b > 0 ? k : -1 }
-  private async put() { if (this.device) this.device.putSome(['source', 'momentum'], ['bright'], ['push']) }
+  private async put() { if (this.device) this.device.putSome(['source', 'momentum'], ['bright'], ['push', 'pushl']) }
   private async run(ticks: number) { if (this.device) { this.device.run(ticks); await this.device.getSome(['pushp']) } else this.field.run(ticks) }
   /** The lone body's law in this box: a body at the middle, a faint one some steps off, the faint one's push over its mass. */
   private async measure() {
@@ -76,7 +76,7 @@ export class Swarm {
     if (!this.per) { let top = 0; for (const m of M) top = Math.max(top, m); this.per = top ? (this.most - this.least) / top : 0 }
     for (const p of this.lit) this.light(p, 0); this.lit = []
     for (let i = 0; i < n; i++) { const p = at[i]; if (p >= 0 && this.world.of.source[p] < 0) { this.light(p, this.least + this.per * M[p]); this.lit.push(p) } }
-    this.world.of.momentum.fill(0); this.field.of.push.fill(0)
+    this.world.of.momentum.fill(0); this.field.of.push.fill(0); this.field.of.pushl.fill(0)
     await this.put(); await this.run(ticks)
     const out = new Float32Array(3 * n), pp = this.field.of.pushp
     for (let i = 0; i < n; i++) { const p = at[i]; if (p < 0) continue; const m = this.massOf(this.least + this.per * M[p]); for (let c = 0; c < 3; c++) out[3 * i + c] = pp[p * 3 + c] / m }

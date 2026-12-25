@@ -10,7 +10,7 @@ import { read } from '../ray/Program.ts'
 import { theorems, type Found, type Numbers } from '../physics/Derivation.ts'
 
 const here = new URL('..', import.meta.url).pathname
-type Proved = Record<string, unknown> & { theorem: string, steps: unknown[], cites: string[] }
+type Proved = Record<string, unknown> & { theorem: string, steps: unknown[], cites: string[], standing?: boolean, restsOnFalse?: string[] }
 
 /** A theorem as the article's registry has it. */
 const proved = (theory: string, x: Found): Proved => ({
@@ -26,6 +26,10 @@ export function site(put: (path: string, text: string) => void, d: string) {
     const name = f.slice(0, -5), ray = join(here, 'physics/theories', `${name}.ray`); if (!existsSync(ray)) continue
     const n = JSON.parse(readFileSync(join(here, 'derivations', f), 'utf8')) as Numbers
     registry[name] = Object.fromEntries(theorems(read.theory(readFileSync(ray, 'utf8')), n).map(x => [x.id, proved(name, x)]))
+    // What a theorem rests on that stands false, however far down (`restsOnFalse`): standing on a theorem that doesn't, it is no
+    // more proved than that one, and the article is to say so beside it.
+    const own = registry[name], under = (id: string, seen = new Set<string>()): string[] => (own[id]?.cites ?? []).flatMap(c => seen.has(c) ? [] : (seen.add(c), [...(own[c] && !own[c].standing ? [c] : []), ...under(c, seen)]))
+    for (const [id, x] of Object.entries(own)) x.restsOnFalse = [...new Set(under(id))]
   }
   const old = JSON.parse(readFileSync(join(here, 'gen/notation/old.json'), 'utf8')) as Record<string, Proved>
   for (const [id, x] of Object.entries(old)) if (!registry.G?.[id]) (registry.G ??= {})[id] = { ...x, about: `the old setup's, not derived again by the editor yet${x.about ? ` - ${x.about}` : ''}`, old: true }

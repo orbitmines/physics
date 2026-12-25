@@ -1,4 +1,4 @@
-/* G, the gravity theory, in the words the editor knows: these are the rules (the physics repository's implementation/physics.ray/theories/G/G.ray, where they began, is gone from its main). */
+/* G, the gravity theory, in the words the editor knows. This gives the rules' names and their wording; what a rule does is its lowering, readings AS_WRITTEN: Kernel.ts on the rays, Field.ts on the field. /S.v is `x.move`, which no Ray here defines: the push per fold (`carried: 'is pushed'`), the S hold and its ν (`keeps: 'what it meets'`), the mass a body weighs (World.ts), FINE, stand and contact are that lowering's, not words of this file. (The physics repository's implementation/physics.ray/theories/G/G.ray is an older theory, BCC8 with /4 and no /t: not these rules.) */
 G: Theory = class {
   name = "G"
 

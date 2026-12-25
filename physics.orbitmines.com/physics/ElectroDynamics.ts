@@ -113,14 +113,15 @@ export function keeping(theory: Theory, rhos = [.05, .2, .4], seeds = 12, N = 10
 }
 
 /** A nucleus that sends one polarity (and charge) into the vacuum, held still: shell by shell, the vacuum's mean polarity per way
- * (and charge), on the field and on the rays (seeds, the last 30 ticks). */
-export type Cloud = { R: number[], rho: { rays: number[], field: number[] }, polarity: { rays: number[], field: number[] }, charge?: { rays: number[], field: number[] }, empty: number }
+ * (and charge), on the field and on the rays (seeds, the last 30 ticks), in a closed box of `box`. R is in places, the numbers of
+ * `at`: on EVEN24 a step along an axis is one, along a diagonal √2. */
+export type Cloud = { box?: number, R: number[], rho: { rays: number[], field: number[] }, polarity: { rays: number[], field: number[] }, charge?: { rays: number[], field: number[] }, empty: number }
 export function cloud(theory: Theory, N = 20, T = 80, seeds = 4): Cloud {
   const hasQ = theory.carried.includes('charge')
   const setup = (nuc: boolean, seed = 1): Setup => ({ theory, space: EVEN(N), events: [], readings: { ...AS_WRITTEN, carried: 'goes along' }, seed, start: { lit: '.2' },
     sources: nuc ? [{ name: 'p', points: { where: 'x * x + y * y + z * z < 2.1' }, bright: '.5', polarity: '1', charge: hasQ ? '1' : undefined }] : [] } as Setup)
   const shells = (s: World['space'], val: (n: number) => number) => { const c = s.index('0,0,0'), sums: number[] = [], cnt: number[] = []
-    for (let n = 0; n < s.P; n++) { const r = Math.round(Math.hypot(...[0, 1, 2].map(i => (s.at[n * 3 + i] - s.at[c * 3 + i]) / s.step * Math.SQRT2))); sums[r] = (sums[r] ?? 0) + val(n); cnt[r] = (cnt[r] ?? 0) + 1 }
+    for (let n = 0; n < s.P; n++) { const r = Math.round(Math.hypot(...[0, 1, 2].map(i => s.at[n * 3 + i] - s.at[c * 3 + i]))); sums[r] = (sums[r] ?? 0) + val(n); cnt[r] = (cnt[r] ?? 0) + 1 }
     return sums.map((v, r) => v / cnt[r]).slice(0, N / 2) }
   const f = new Field(new World(setup(true))); f.run(T); const s = f.world.space, W = s.W
   const fsum = (n: number, k: (x: Record<string, number>) => number) => { let a = 0; for (const sp of f.species) { const c = k(sp.kind); if (c) for (let d = 0; d < W; d++) a += c * f.of[sp.name][n * W + d] } return a / W }
@@ -134,13 +135,14 @@ export function cloud(theory: Theory, N = 20, T = 80, seeds = 4): Cloud {
       add(rp, shells(s, n => { let a = 0; for (let d = 0; d < W; d++) a += w.of.active[n * W + d] * w.of.polarity[n * W + d]; return a / W }))
       if (hasQ) add(rq, shells(s, n => { let a = 0; for (let d = 0; d < W; d++) a += w.of.active[n * W + d] * w.of.charge[n * W + d]; return a / W })) } }
   const R = ra.map((_, r) => r)
-  return { R, empty, rho: { rays: ra, field: shells(s, n => fsum(n, () => 1)) }, polarity: { rays: rp, field: shells(s, n => fsum(n, k => k.polarity ?? 0)) }, ...(hasQ ? { charge: { rays: rq, field: shells(s, n => fsum(n, k => k.charge ?? 0)) } } : {}) }
+  return { box: N, R, empty, rho: { rays: ra, field: shells(s, n => fsum(n, () => 1)) }, polarity: { rays: rp, field: shells(s, n => fsum(n, k => k.polarity ?? 0)) }, ...(hasQ ? { charge: { rays: rq, field: shells(s, n => fsum(n, k => k.charge ?? 0)) } } : {}) }
 }
 
-export type Electro = { text: { XOR: string, EM: string }, XOR: { pass: Pass[], keep: Keep[], cloud: Cloud }, EM: { pass: Pass[], shared: Shared, steer: Steer, cloud: Cloud } }
+/** `cloud` is read in a box whose walls are twice as far as it is fitted (to a third of the box), `small` in a box of 20, to say how much the walls move it. */
+export type Electro = { text: { XOR: string, EM: string }, XOR: { pass: Pass[], keep: Keep[], cloud: Cloud, small?: Cloud }, EM: { pass: Pass[], shared: Shared, steer: Steer, cloud: Cloud, small?: Cloud } }
 export function electro(text: { XOR: string, EM: string }): Electro {
   const x = theoryOf(text.XOR), em = theoryOf(text.EM)
-  return { text, XOR: { pass: onePass(x), keep: keeping(x), cloud: cloud(x) }, EM: { pass: onePass(em), shared: sharedField(em), steer: steering(em), cloud: cloud(em) } }
+  return { text, XOR: { pass: onePass(x), keep: keeping(x), cloud: cloud(x, 36), small: cloud(x, 20) }, EM: { pass: onePass(em), shared: sharedField(em), steer: steering(em), cloud: cloud(em, 36), small: cloud(em, 20) } }
 }
 
 // ---- The theorems ----
@@ -212,26 +214,30 @@ export function electroTheorems(lv: Electro): Found[] {
     ],
   })
   // the cloud round a nucleus
-  const cl = (c: Cloud, upto = 8) => c.R.filter(r => r >= 2 && r <= upto)
-  const worst = (c: Cloud) => Math.max(...cl(c).map(r => Math.abs(c.polarity.field[r] / c.polarity.rays[r] - 1)))
+  // fitted from R = 2 to a third of the box (the walls at half of it), R in places
+  const upto = (c: Cloud) => Math.floor((c.box ?? 20) / 3), cl = (c: Cloud, most = upto(c)) => c.R.filter(r => r >= 2 && r <= most && c.polarity.rays[r] > 0)
+  const worst = (c: Cloud) => Math.max(...cl(c, 8).map(r => Math.abs(c.polarity.field[r] / c.polarity.rays[r] - 1)))
   const cX = lv.XOR.cloud, cE = lv.EM.cloud, wX = worst(cX), wE = worst(cE)
-  // the shape: a straight line in ln(R^k p) against R, k = 0 (e^{-R/ℓ}) or 1 (e^{-R/ℓ}/R, screened), whichever lies closer to one
-  const fit = (c: Cloud, k: number) => { const R = cl(c, 9), y = R.map(r => Math.log(r ** k * c.polarity.rays[r])), mx = R.reduce((a, b) => a + b, 0) / R.length, my = y.reduce((a, b) => a + b, 0) / R.length
+  // the shape: ln p = a − k ln R − R/ℓ, k and ℓ both fitted (least squares); and with k held at 1 (e^{-R/ℓ}/R, screened) and 0 (e^{-R/ℓ})
+  const solve3 = (A: number[][], b: number[]) => { const M = A.map((r, i) => [...r, b[i]]); for (let i = 0; i < 3; i++) { let p = i; for (let j = i + 1; j < 3; j++) if (Math.abs(M[j][i]) > Math.abs(M[p][i])) p = j; [M[i], M[p]] = [M[p], M[i]]; for (let j = 0; j < 3; j++) if (j !== i) { const q = M[j][i] / M[i][i]; for (let k = i; k < 4; k++) M[j][k] -= q * M[i][k] } } return M.map((r, i) => r[3] / r[i]) }
+  const free = (c: Cloud, lv: 'rays' | 'field' = 'rays') => { const R = cl(c), y = R.map(r => Math.log(c.polarity[lv][r])), X = R.map(r => [1, Math.log(r), r])
+    const q = solve3([0, 1, 2].map(i => [0, 1, 2].map(j => X.reduce((t, x) => t + x[i] * x[j], 0))), [0, 1, 2].map(i => X.reduce((t, x, n) => t + x[i] * y[n], 0)))
+    return { k: -q[1], l: -1 / q[2], off: Math.sqrt(R.reduce((t, r, n) => t + (y[n] - q[0] - q[1] * Math.log(r) - q[2] * r) ** 2, 0) / R.length) } }
+  const fit = (c: Cloud, k: number) => { const R = cl(c), y = R.map(r => Math.log(r ** k * c.polarity.rays[r])), mx = R.reduce((a, b) => a + b, 0) / R.length, my = y.reduce((a, b) => a + b, 0) / R.length
     let sxy = 0, sxx = 0; R.forEach((r, i) => { sxy += (r - mx) * (y[i] - my); sxx += (r - mx) ** 2 }); const b = sxy / sxx, a = my - b * mx
     return { l: -1 / b, off: Math.sqrt(R.reduce((x, r, i) => x + (y[i] - a - b * r) ** 2, 0) / R.length) } }
-  const shape = (c: Cloud) => { const e = fit(c, 0), y = fit(c, 1); return y.off < e.off ? { k: 1, ...y, other: e } : { k: 0, ...e, other: y } }
-  const hX = shape(cX), hE = shape(cE), form = (h: ReturnType<typeof shape>) => h.k ? R`\frac{e^{-R/\ell}}{R}` : R`e^{-R/\ell}`
+  const hX = free(cX), hE = free(cE), fX = free(cX, 'field'), fE = free(cE, 'field'), sX = lv.XOR.small, sE = lv.EM.small
   out.push({
     id: 'em.cloud', about: R`\langle p\rangle\paren{R}`, rules: idsE, notes: [], stands: wX < .2 && wE < .25,
     asks: 'A nucleus sends one polarity into the vacuum. Where does the vacuum take it, and do the rays and the field agree?',
-    line: R`\langle p\rangle\paren{R} \propto ${form(hX)}, \quad \ell_{XOR} = ${f(hX.l, 3)}, \quad \ell_{XOR+XOR} = ${f(hE.l, 3)} \aside{steps, on the rays}`,
-    beneath: [R`\text{off a straight line in } \ln\paren{R^{k}\langle p\rangle}: \quad ${f(hX.off, 2)}, ${f(hE.off, 2)} \aside{k = ${hX.k}}, \quad ${f(hX.other.off, 2)}, ${f(hE.other.off, 2)} \aside{k = ${1 - hX.k}}`],
-    says: `the vacuum takes on the nucleus's polarity in a cloud that falls off ${hX.k && hE.k ? 'as a screened field does, the nucleus\'s 1/R cut off over a few steps by the vacuum turning it away' : 'over a few steps'}, and each level agrees on it within ${f(wX * 100, 2)}% (G^XOR) and ${f(wE * 100, 2)}% (G^XOR+XOR) from R = 2 to 8. With a charge on the rays the cloud is tighter: the charges the nucleus sends are turned round it, and the vacuum's noise turns them every pass`,
+    line: R`\langle p\rangle\paren{R} \propto \frac{e^{-R/\ell}}{R^{k}}, \quad k_{XOR} = ${f(hX.k, 2)}, \ \ell_{XOR} = ${f(hX.l, 3)}, \quad k_{XOR+XOR} = ${f(hE.k, 2)}, \ \ell_{XOR+XOR} = ${f(hE.l, 3)} \aside{places, on the rays, box ${cX.box ?? 20}}`,
+    beneath: [R`\text{held at } k = 1: \ \ell = ${f(fit(cX, 1).l, 3)}, ${f(fit(cE, 1).l, 3)}, \quad k = 0: \ \ell = ${f(fit(cX, 0).l, 3)}, ${f(fit(cE, 0).l, 3)} \aside{off a line: k free ${f(hX.off, 2)}, ${f(hE.off, 2)}; k = 1 ${f(fit(cX, 1).off, 2)}, ${f(fit(cE, 1).off, 2)}; k = 0 ${f(fit(cX, 0).off, 2)}, ${f(fit(cE, 0).off, 2)}}`],
+    says: `the vacuum takes on the nucleus's polarity in a cloud that falls off over a few places, as 1/R^k cut off past ℓ${[hX, hE].every(h => h.k > 0 && h.k < 1) ? ', k between a plain e^{-R/ℓ} (0) and a screened field\'s e^{-R/ℓ}/R (1)' : ''}, and each level agrees on it within ${f(wX * 100, 2)}% (G^XOR) and ${f(wE * 100, 2)}% (G^XOR+XOR) from R = 2 to 8. The range is not one number: with k held at 1 it is ${f(fit(cX, 1).l, 3)} and ${f(fit(cE, 1).l, 3)} places${sX && sE ? `, and in a box of ${sX.box ?? 20}, its walls at ${(sX.box ?? 20) / 2} and fitted to R = ${upto(sX)}, ${f(fit(sX, 1).l, 3)} and ${f(fit(sE, 1).l, 3)}: the box sets it as much as the rules do` : ''}. With a charge on the rays the cloud is tighter: the charges the nucleus sends are turned round it, and the vacuum's noise turns them every pass`,
     steps: [
       sx('/S.1', 'the nucleus sends its own polarity out of every way'),
       sx('/M.1', 'opposite ones meeting are gone; alike ones turn back'),
       sx('/M.2', 'the vacuum makes rays in opposite pairs: it adds no polarity of its own'),
-      { kind: 'computed', because: 'held still, the vacuum settled round it', eq: R`\langle p\rangle\paren{R} = \frac{1}{W}\sum_{d}\langle p\,n\rangle\paren{R, d}`, says: `shell by shell; the empty vacuum is ρ = ${f(cX.empty, 4)} on the field`, work: [
+      { kind: 'computed', because: `held still, the vacuum settled round it, in a closed box of ${cX.box ?? 20} (R in places: an axis step is one, a diagonal one √2)`, eq: R`\langle p\rangle\paren{R} = \frac{1}{W}\sum_{d}\langle p\,n\rangle\paren{R, d}`, says: `shell by shell; the empty vacuum is ρ = ${f(cX.empty, 4)} on the field. Fitted with k free on the field: k = ${f(fX.k, 2)}, ℓ = ${f(fX.l, 3)} (G^XOR), k = ${f(fE.k, 2)}, ℓ = ${f(fE.l, 3)} (G^XOR+XOR)`, work: [
         ...cl(cX, 9).map(r => R`G^{XOR},\ R = ${r}: \quad ${f(cX.polarity.rays[r], 3)} \aside{rays}, \quad ${f(cX.polarity.field[r], 3)} \aside{field}`),
         ...cl(cE, 9).map(r => R`G^{XOR+XOR},\ R = ${r}: \quad ${f(cE.polarity.rays[r], 3)} \aside{rays}, \quad ${f(cE.polarity.field[r], 3)} \aside{field}${cE.charge ? R`, \quad q: ${f(cE.charge.rays[r], 3)}, ${f(cE.charge.field[r], 3)}` : ''}`)], notes: [] },
     ],

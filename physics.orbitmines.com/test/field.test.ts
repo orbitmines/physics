@@ -103,6 +103,30 @@ test('a body of many points weighs what it sends: what crosses a far shell is as
   const none = shell('r < .5', '0').o, per = ['r < .5', 'r * r < 2.5', 'r * r < 6.5'].map(where => { const x = shell(where, '.02'); return (x.o - none) / x.m })
   for (const p of per) assert(Math.abs(p / per[0] - 1) < .04, `a unit of mass sends ${per.map(x => x.toFixed(4)).join(', ')} through the shell`)
 })
+test('a body\'s push keeps every pull it is given, however near a whole step what it is owed already is', () => {
+  // 32-bit reals near 1 hold no less than 6e-8: a pull added to them alone rounds each tick, so a far body's could be lost outright (round 8, hole 3)
+  for (const owed of [0, .9, -.7]) {
+    const w = new World(setup('G', { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' }, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.0001' }, { name: 'B', points: { at: ['3,0,0'] }, bright: '.002' }] })), f = new Field(w, true); f.run(10)
+    let n = -1; for (let k = 0; k < w.space.P; k++) if (w.of.source[k] === 1) n = k
+    f.of.push[3] = owed; f.of.pushl[3] = 0
+    const p = () => w.of.momentum[3] + f.of.push[3] + f.of.pushl[3], was = p(); let given = 0
+    for (let t = 0; t < 60; t++) { f.run(1); given += f.of.pushp[n * 3] }
+    assert(Math.abs((p() - was) / given - 1) < 1e-6, `owed ${owed}: given ${given}, kept ${p() - was}`)
+  }
+})
+// EQUIVALENCE (round 8, hole 2): the same at every brightness, .1 to 1, is the acceptance test for a rule that counts a body's own lit
+// ways alike in what pulls and what resists; the rules as written don't (gravity.equivalence: 1.34× at b .4 for one point, and with
+// size ±20% at b .1 to 1). Skipped, run with EQUIVALENCE=1 (as todo, so it reports without failing the suite).
+const EQUIVALENCE = process.env.EQUIVALENCE === '1', unequal = 'what a bright body pulls with per unit of mass is a rule choice (round 8 hole 2; gravity.equivalence)'
+test('a body pulls with what it weighs at every brightness and size: what crosses a far shell per unit of mass is one number', EQUIVALENCE ? { todo: unequal } : { skip: unequal }, () => {
+  const T = 80, shell = (where: string, bright: string) => {
+    const w = new World(setup('G', { space: { geometry: 'EVEN24', size: [24, 24, 24], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' }, sources: [{ name: 'A', points: { where }, bright }] })), f = new Field(w, true); f.run(T)
+    const s = w.space; let o = 0
+    for (let n = 0; n < s.P; n++) { const R = Math.hypot(s.at[n * 3], s.at[n * 3 + 1], s.at[n * 3 + 2]); if (R >= 8 && R < 10) for (let d = 0; d < s.W; d++) for (const sp of f.species) o += f.of[sp.name][n * s.W + d] }
+    return { o, m: w.of.mass[0] / 256 }
+  }, none = shell('r < .5', '0').o, per = (where: string, b: string) => { const x = shell(where, b); return (x.o - none) / x.m }, dim = per('r < .5', '.02')
+  for (const b of ['.1', '.25', '.5', '1']) for (const where of ['r < .5', 'r * r < 2.5', 'r * r < 6.5']) { const p = per(where, b); assert(Math.abs(p / dim - 1) < .04, `b ${b}, ${where}: ${(p / dim).toFixed(3)}× the dim point's`) }
+})
 test('the S hold holds what a body meets, not what it is pushed back by for what it sends', () => {
   const s = setup('G', { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] }, start: { lit: '0' }, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.5 + .5 * x' }] })
   const w = new World({ ...s, theory: { ...s.theory, rules: s.theory.rules.filter(r => r.id === '/S.1') } }); w.run(3)
