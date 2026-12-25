@@ -24,6 +24,15 @@ What is the least that has to be said, per element, about that space?
   - It stays at the radius it was put at, and does the same with no nucleus at all.
   - So in the rules as they stand, the nucleus's space, whatever it is, cannot set the shape of the cloud: the cloud never feels it.
 
+**Second round (§6–11, the user's answers permuted):**
+- **Element-specific spaces** (lens spaces, Z written into the twin space, a space grown with Z): none fixes the 20 exceptions
+  without breaking more. The one that helps is the field the cloud makes itself, from Z alone (Kohn–Sham–Slater). It brings the
+  sizes to HF's (inner 1.00, outer 0.95) and IE1 to 15%, but it is ordinary atomic physics, not the rules (§7).
+- **Spin:** the only source that gives two at one energy and doesn't clash is the ray's charge ±1, measured equal to 1–2%.
+  "At most two" is untested. The link-carried two-component state counts right, but splits far apart (§8).
+- **The pole cost:** the rules make poles and equator differ only through how the sphere is glued in. The sign depends on
+  reading cost as the loss rate (costlier, 8 of 8) or as what is held (cheaper, 7 of 8). Not found, so not implemented (§9).
+
 So the minimal parameterization for the counting has **zero free numbers**: one space for every element, and Z only counts what
 is put in. It is not a different space per element. For the shapes, the rules supply nothing yet to constrain.
 
@@ -252,17 +261,175 @@ scaled to its own maximum. There is no text in the pictures; the layout is descr
   - They show: the lit nucleus, the electrons' shell arriving, the annihilation ring, the − fading, the nucleus left.
   - Frames: ~/Desktop/orbitmines/scratch-elements-pics/b2_film_*/.
 
-## 6. Open / for the user
-- **The starting hypothesis does not hold in the form "each element has its own space".** The counting comes out best with one
-  space for all elements and Z as a count. Is the intended reading instead "the space fixes the order, and Z fixes how much is
-  in it"? If an element-specific space is required (for example Z points of the 600-cell or Z glued copies), it would only
-  change how much room there is. Nothing found says why it should.
-- **Spin.** The factor 2 per state is put in. Should it come from the space? For example, the two directions of each way, or
-  the two polarities. The twin sheets cannot be it, since they are the n + l doubling.
-- **The pole cost (§2.3) is a sign, not a number. What in the rules would make the poles of the nucleus space costlier?** In
-  the Demkov–Ostrovsky reading, the poles are r → 0 and r → ∞ and the equator is the atom's radius R.
-- Not done: a self-consistent Z-only field (Hartree-Fock-Slater) for the valence sizes; the rays level (Kernel.ts); the twin
-  space's own spectrum read off a run of the rules (it would need transport on the nucleus space to be diffusive, §4.3).
+## 6. The user's answers, permuted (2026-12-25)
+The user answered the four questions of the first round (spec/answers.md, "Elements (2026-12-25)"):
+- one space or one per element: "Permute both";
+- spin: "Permute";
+- the pole cost: "Find it in the rules";
+- `data "..."`: "Not yet". So the catalogues stay as proposals, and implementation/README.md is not touched.
+
+Scripts: py/perelement.py, py/ks.py with c/ks.c, py/ks_report.py, py/spin.py, py/poles.py, py/poles_order.py, js/atom.mjs
+(PERV, FRAC), js/batch3.sh to js/batch5.sh. Numbers: derived/perelement.json, ks_*.json, spin.json, poles.json, poles_order.json.
+
+## 7. One space or one per element
+What one twin space misses: the 20 exceptions, and any size. Each candidate below was asked whether it fixes either, and what
+it costs in free numbers.
+
+| space | free numbers | configurations right (of 108) | exceptions fixed (of 20) | sizes |
+|---|---|---|---|---|
+| **one twin 600-cell, Z a count (§2)** | 0 (a sign) | **88** | 0 | none (no length) |
+| lens spaces L(p,1) = 600-cell / cyclic group of order p | p, per element | – (the (k+1)² levels break) | – | none |
+| the twin 600-cell with element Z's nucleus written in (Z cap points get ε more) | ε | 88 at ε = 0 and −.3; 85 at +.3; ≤ 57 for \|ε\| ≥ 1 | 0 (1, Np, at ε = +3, losing 31 others) | none |
+| **the space the cloud makes itself** (self-consistent field, Kohn–Sham with Slater exchange, Z only) | 0 | 57 | 8 (Cr, Cu, Nb, Mo, Ru, Pd, Ag, Au) | **inner ⟨r⟩ 1.00, outer 0.95 of HF**; IE1 15% off |
+| Thomas-Fermi-Latter (§3, for comparison) | 0 | 57 | 0 | inner 1.02, outer 1.27; IE1 41% off |
+
+**Lens spaces** (py/perelement.py). The 600-cell is the group 2I, so its cyclic subgroups of order 2, 3, 4, 5, 6 and 10 act
+freely and give L(p,1) graphs of 60, 40, 30, 24, 20 and 12 points. Their level multiplicities:
+- L(2,1) (RP³): 1, 9, 25, … only the even degrees survive. No p shell at all.
+- L(3,1): 1, 3, 8, 5, 12, …; L(10,1): 1, 3, 5, 3. The (k+1)² structure is broken.
+- So no lens space keeps the periodic table's counting, and none can be an element's space. Out.
+
+**Z-dependent writing on the twin 600-cell** (the "600-cell with Z-dependent gluing"). Element Z's nucleus occupies the Z
+points nearest the pole, and those points cost ε more. Each state is named by the plain space's subshell it overlaps most.
+- At small ε it changes nothing (88). At large ε it breaks the order for many elements.
+- It never moves an electron the way the exceptions do: 0 of 20 at every ε, except Np at ε = +3, where 31 others go wrong.
+- So writing the element into the space only costs a number. Out.
+
+**A space grown with Z: the field the cloud makes itself** (c/ks.c, py/ks.py). This is the Herman–Skillman step named as
+"not done" in the first round.
+- The method: a spherical, spin-polarized Kohn–Sham atom with Slater's exchange (α = 2/3, Kohn & Sham's value), no
+  correlation, Numerov on a log grid, self-consistent. Hund's rule inside each open subshell.
+- Z is the only input. It is not the rules: it imports Coulomb, Schrödinger and exchange, exactly as Thomas-Fermi did.
+- **Sizes** (103 atoms, every occupied orbital at NIST's configuration, against Koga's Hartree-Fock): inner orbitals' ⟨r⟩
+  median 1.002 (10–90%: 0.99–1.01); outer orbitals median 0.95 (0.94–1.03).
+- **Energies:** first ionization energies (the cation's energy minus the atom's, 107 atoms) are 15% off NIST (median), the same
+  as Hartree-Fock's Koopmans value, and against Thomas-Fermi-Latter's 41%.
+- **Configurations:** for each element, the Madelung configuration and every move of one or two electrons between the four
+  subshells round the last one were compared by total energy.
+  - 57 of 108 are right, including 8 of the 20 exceptions (Cr, Cu, Nb, Mo, Ru, Pd, Ag, Au).
+  - But 39 regular elements go wrong: Ti, V, Mn, Co, Ni, Zr, Tc, most lanthanides and actinides, Hf–Ir. The spherical
+    spin-polarized field favours half-filled and filled d and f too much, which is the same bias that gets Cr and Cu right.
+  - The same without spin polarisation: also 57 (§7.1).
+- So the self-made field fixes the sizes and the energies, but not the configurations. It is the survivor for sizes, at zero
+  free numbers.
+- Picture: pics/shells_hf_vs_ks.jpg. The top row is Hartree-Fock (the actual) for H, He, Li, C, Ne, Na, Ar, Fe, on one scale;
+  the bottom row is the self-made field. Compare pics/shells_hf_vs_tfl.jpg, where Li's and Na's outer shells come out too large.
+
+**Survivor: both, for different things.**
+- One fixed space with Z as a count gives the order (88 of 108, zero numbers).
+- The field the cloud makes, with Z alone, gives the sizes and energies (zero numbers).
+- Neither, nor any element-specific space tried, gives the 20 exceptions without breaking more than it fixes. That agrees with
+  Schwarz (2010) and Meek & Allen (2002): which configuration wins is decided by small total-energy differences between
+  configurations (exchange and correlation among the d and f electrons), at a scale the spectrum of a space does not carry.
+- In the terms of the user's sentence "only the space determines the rest": the space determines the order. The rest (the
+  sizes, and the configuration fine print) needs the cloud's own field, which in this theory has to come from the rules'
+  dynamics. On the rules it does not settle yet (§4).
+
+### 7.1 The self-made field without spin polarisation (POL=0, derived/ks_report_pol0.json)
+- Each subshell is half up, half down, so Hund's rule is not put in.
+- Again 57 of 108. 5 of the exceptions are right (Cu, Mo, Pd, Ag, Au), and 36 regular elements are wrong (Sc–Ni except V and
+  Cr, Tc, Cs, Ba, most of the f block, W–Ir).
+- So whether or not spin is polarised, the spherical self-made field decides configurations worse than the fixed space's order
+  (88). The two choices only trade which elements go wrong.
+
+## 8. Spin: where two per state could come from
+Requirement: every state takes exactly two, at one energy, and the source must not be the twin sheets (they are the n + l
+doubling). py/spin.py; runs js/batch5.sh.
+
+| candidate | two per state? | clash? | verdict |
+|---|---|---|---|
+| the two directions of a way (the rays' own space, non-backtracking) | splits | – | out |
+| the two orientations of a great circle | that is ±m | clashes with m | out |
+| the 600-cell as SU(2) (the double cover 2I → I) | splits even and odd degrees | clashes with k | out |
+| a two-component state carried along each link by the link's own SU(2) element | 2(k+1)² in total, but split far apart | – | out as it stands |
+| the ray's polarity ± | – | annihilation | out |
+| **the ray's charge ±1** (what steers it; the vacuum's rays have 0) | **two, measured equal** | none | **survivor, for the "two kinds"** |
+
+- **Directions of a way.** By Ihara–Bass, each level a of the space gives two levels of the directed (non-backtracking) walk,
+  the roots of μ² − aμ + q = 0 with q = 12. For the low levels, the bound ones (a > 2√q = 6.93), the two roots differ: 12 and 1
+  for the lowest, 9.77 and 1.23 for the next. So the directions split each state into two different ones. They don't double it.
+- **Great-circle orientations.** On the 600-cell a great circle is a closed line of 10 ways; its two orientations are a state's
+  ±m. They are already counted.
+- **The double cover.** The 600-cell's 120 points are the group 2I, the double cover of the icosahedral rotations. Dividing by
+  −1 gives RP³ (§7: 1, 9, 25 …). So the double cover sorts the levels into even and odd degree, rather than doubling each.
+- **Spinor on the links.** A two-component state, carried along each link by U(a⁻¹b), the link's own SU(2) element, is the
+  discrete Dirac operator on S³. Its levels hold 2, 6, 12, 20, 30 and then 2, 6, …: the 2(k+1)² states of degree k come as
+  j = l ± ½ halves of (k+1)(k+2) and k(k+1). That is exactly spin with its spin-orbit splitting (Camporesi & Higuchi 1996).
+  But on the graph the two halves are far apart (9.71 against 3.71 for the 2p pair), more than the gap between levels. So it
+  reorders the table. Making the split small needs a transport closer to the identity, which would be a chosen number. Out as it
+  stands; recorded as the one candidate that gives the right count with a reason.
+- **Polarity.** The electron is − polarity. A + partner at the same state would meet it and annihilate under /M.1. Out.
+- **Charge** (XOR+XOR.ray: `charge: -1 | 0 | 1`, "what the vacuum makes has no charge", so a lit ray has ±1). Measured
+  (derived/dyn_b5_*.json): an electron cloud lit with charge +1 against −1, Z = 10 on the 3-sphere nucleus, bounce:
+  - the cloud: −427.3 against −426.4 at t 7, −154.5 against −152.8 at t 10, 0.19 against 0.18 at t 30;
+  - the nucleus: 85.7 against 84.2 at t 14, 79.0 against 77.7 at t 30;
+  - with no nucleus: −181.0 against −179.1 at t 10.
+  - So the two charges are equal to 1–2%, and they are a label on the ray, not on the space, so there is no clash with the twin
+    sheets. In a field of polarities they turn opposite ways (the charge's job), just as spin only shows in a magnetic field.
+  - **What it does not give: "at most two".** The exclusion would have to come from the one-ray-per-way landing (merge or
+    bounce: one ray of each kind per way), and no run here holds a cloud long enough to test it (§4).
+- **Survivor: the charge ±1 as the two kinds of electron**, with the twin sheets left as the n + l doubling. It adds no rule.
+  It is a reading, and the "at most two per state" half is untested.
+
+## 9. The pole cost, looked for in the rules
+§2.3 needs the 3-sphere's poles (|w| → 1) costlier than its equator (w → 0); only the sign matters. The user: "Find it in
+the rules". So it was measured, not set.
+
+**Setup** (js/atom.mjs, PERV=1; js/batch3.sh and batch4.sh). Every point of the nucleus space lit + (Z = 120), no electron,
+no trade on the edited space.
+- Per 600-cell point, on its own ways, every tick: net +, the vacuum's lit share and the vacuum's folds (unlit twin).
+- 16 runs: one 3-sphere and two (S3x2) × merge and bounce × charge 1 and 0, with every way lit (b3) and one way in four (b4).
+
+**What the gluing does.** The S³ is glued into the lattice by direction (xyz), so both poles (xyz → 0) are placed at its centre.
+- They meet the lattice on 2.5 ways (one sphere) or 0 (two), against 30 or 18 at the equator.
+- **So the rules' only built-in pole/equator difference is the gluing itself.** In every run the vacuum's activity follows it:
+  on one sphere, more lit and more folds at the poles (correlation with w² +0.8 and +0.3); on two spheres, slightly less (−0.3).
+
+**Every way lit (b3):** nothing moves on the sphere's own ways (a lit way takes nothing more). There is no cost to read.
+
+**One way in four (b4):** + moves along the sphere. Two readings of "cost" give opposite signs:
+
+| reading of cost | runs where the poles are costlier | Madelung order through 7p, with the measured profile put in |
+|---|---|---|
+| **loss rate** from t 10 to t 30 (a costly point loses faster) | 8 of 8 | 3 of 8 (S3 merge q1, S3x2 merge q1, S3x2 bounce q1); the q0 runs fail at 4f or earlier, and S3 bounce q0 at 3d |
+| **what is held** at t 40 against what was lit, read as the ground state of −A + V (a costly point holds less) | 1 of 8 (S3 merge q0) | 1 of 8; the other 7 give 1s 2s 3s 2p … (the wrong order of §2.3) |
+
+What happens (per shell of |w|, S3x2 bounce charge 1, share held against what was lit):
+- t 5–20: the equator loses first and the poles gain (2.2× at t 10, against 1.2× at the equator). The + flows towards the poles.
+- t 20–40: the poles give some back, faster than the equator loses (loss rate 0.037 against 0.018 a tick), but at t 40 they still
+  hold more (1.00 against 0.84).
+- So the poles end up holding more and losing faster. Whether that is "costlier" depends on which you call cost.
+- Lattice ways and w² are 93% correlated here, so the run cannot say whether it is the axis or the gluing that does it.
+
+Picture: pics/poles_b4_S3x2_bounce_q1.webm and pics/poles_b4_S3x2_bounce_q1_strip.jpg (t 6, 20, 40).
+- The nucleus sphere is seen side-on, axis upright: poles top and bottom, equator across the middle.
+- Each point is drawn by the share of its + it has lost (the deficit). Counted look, every tick from the first that has a
+  picture, no blank frames.
+- Early, a bright band across the equator is the equator emptying first. Late, the deficit is nearly even, and slightly
+  stronger at the poles, as they give back what flowed in.
+
+**Result: not found.** The rules do make the poles differ from the equator, through the gluing. But the sign depends on the
+reading: the loss rate says costlier, what is held says cheaper, and only three of the 16 runs give the full order under even
+the favourable reading. Nothing is to be implemented. What is needed is a reading of "the cost of a point of the nucleus space"
+from the rules: is it how fast a point loses, or how much it holds once settled? This is a question for the user.
+
+## 10. What is put in now, counted again
+- **Order:** one space (twin 600-cell), Z as a count, the pole sign. That sign is still put in (§9), and the factor 2 is a
+  reading (charge ±1, §8) whose "at most two" half is untested.
+- **Sizes and energies:** the field the cloud makes, from Z alone. It is not from the rules, and imports Coulomb and exchange.
+- **Exceptions:** nothing tried fixes them without breaking more.
+- **Per element:** still only Z. No element-specific space survived.
+
+## 11. Questions only the user can answer
+1. **The pole cost.** For the nucleus space, is a point's cost how fast it loses polarity (the loss rate: poles costlier, the
+   right sign in 8 of 8 runs) or how much it holds once settled (what is held: poles cheaper, wrong sign in 7 of 8)? And should
+   the nucleus sphere be glued with its axis along the lattice's radius (poles at the centre, as now), or some other way? Both
+   change the sign.
+2. **Spin as the charge.** Is "an electron's two kinds are its charge ±1 (which way it turns in a field), and at most one of
+   each lands on a state" an acceptable reading? Or must the two come from the space, where the only candidate that counts right
+   (the link-carried two-component state) needs a chosen size for its spin-orbit split?
+3. **Sizes from a field the rules don't yet make.** The self-made field gets sizes right with Z alone, but it is ordinary
+   atomic physics, not the rules. Should it stand in the notes as the target that the rules' own cloud must reproduce?
 
 ## References (what each says, and what it was used for)
 - **Fock (1935)**, Z. Phys. 98, 145: hydrogen's bound states are the harmonics on S³ (momentum space), n² per level. Used as
@@ -307,3 +474,22 @@ scaled to its own maximum. There is no text in the pictures; the layout is descr
 - **Bertrand (1873)** / the near-circular-orbit ratio ω_φ/ω_r: the oscillator orders by 2n_r + l, Coulomb by n_r + l, Madelung by
   n_r + 2l. One family, with the angular cost ½, 1 or 2 of a radial node. Used as a check on reading §2.3 as "an angular node
   costs two radial ones".
+- **Kohn & Sham (1965)**, Phys. Rev. 140, A1133: the self-consistent one-electron field of the density, with exchange
+  α = 2/3. **Slater (1951)**, Phys. Rev. 81, 385: the ρ^(1/3) exchange (α = 1). **Herman & Skillman (1963)**, cited above.
+  Used to build the "space the cloud makes itself" (§7, c/ks.c).
+- **Meek & Allen (2002)**, Chem. Phys. Lett. 362, 362, "Configuration irregularities: redefining the Madelung rule": which
+  configuration is lowest is a total-energy question, and orbital order alone cannot decide it. Used with Schwarz (2010) for §7.
+- **Gunnarsson & Lundqvist (1976)**, Phys. Rev. B 13, 4274: spin-density functionals and their bias towards high-spin
+  configurations in atoms. Used to read the 39 regular elements the spherical spin-polarized field gets wrong (§7).
+- **Ihara (1966)**, J. Math. Soc. Japan 18, 219; **Bass (1992)**, Int. J. Math. 3, 717; **Hashimoto (1989)**, Adv. Stud. Pure
+  Math. 15, 211: the non-backtracking (directed) walk on a regular graph has two eigenvalues per graph eigenvalue a, the roots
+  of μ² − aμ + q. Used for "the two directions of a way split a state" (§8).
+- **Coxeter (1973)**, Regular Polytopes (Dover), and **Du Val (1964)**, Homographies, Quaternions and Rotations (Oxford): the
+  600-cell's 120 points as the binary icosahedral group 2I in SU(2), and its cyclic subgroups. Used for the lens spaces (§7) and
+  the double cover (§8).
+- **Camporesi & Higuchi (1996)**, J. Geom. Phys. 20, 1: the Dirac operator on spheres. On S³ its levels hold (k+1)(k+2), the
+  j = l ± ½ halves of 2(k+1)². Used to recognise the link-carried two-component state (§8).
+- **Pauli (1925)**, Z. Phys. 31, 765; **Uhlenbeck & Goudsmit (1925)**, Naturwiss. 13, 953: the two-valued label and the
+  exclusion. Used for the requirement "exactly two per state".
+- **Feynman–Kac / imaginary time** (Kac 1949, Trans. AMS 65, 1): in ∂ψ/∂τ = (A − V)ψ, a costly point loses amplitude faster,
+  and the settled shape is the ground state, smaller where V is larger. Used for the two readings of the pole cost (§9).

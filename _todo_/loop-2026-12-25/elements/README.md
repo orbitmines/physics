@@ -11,3 +11,8 @@
 - js/atom.mjs: an atom of element Z on the rules (field level, CPU), batch1.sh / batch2.sh. It runs against the editor
   worktree /tmp/claude-1000/s/682900924797/scratchpad/elem-wt, which has only hyd/Field.s12.diff applied.
 - pics/: the counted pictures and films. Big frame sets: ~/Desktop/orbitmines/scratch-elements-pics/.
+- Second round (why.md §6–11): c/ks.c (the self-consistent Kohn–Sham–Slater atom, `gcc -O2 -o ks ks.c -lm`), py/ks.py
+  (+ POL=0 for no spin polarisation), py/ks_report.py, py/pics_shells_ks.py, py/perelement.py (lens spaces, Z written into
+  the twin space), py/spin.py, py/poles.py, py/poles_order.py, py/pics_poles.py; js/atom.mjs now takes PERV=1 (per-vertex
+  record) and FRAC=k (light one way in k); js/batch3.sh (poles, all ways), batch4.sh (poles, one way in four), batch5.sh
+  (the electron's charge ±1).

@@ -41,7 +41,7 @@ const golden = (n) => { const x = s0.at[n * 3] / R(n), y = s0.at[n * 3 + 1] / R(
 const nE = Math.round(Z * 60 / 48), ePts = [], freeS = new Set(shellAll)
 for (let i = 0; i < nE && freeS.size; i++) { const zc = 1 - 2 * (i + .5) / nE, ph = i * Math.PI * (3 - Math.sqrt(5)), rr = Math.sqrt(1 - zc * zc), u = [rr * Math.cos(ph), rr * Math.sin(ph), zc]
   let best = -1, bd = -9; for (const p of freeS) { const d = (s0.at[p * 3] * u[0] + s0.at[p * 3 + 1] * u[1] + s0.at[p * 3 + 2] * u[2]) / R(p); if (d > bd) { bd = d; best = p } } ePts.push(best); freeS.delete(best) }
-const ev = process.env.NONUC === '1' ? [] : [{ tick: TL, edit: { do: 'light', points: { at: nucPts.map(n => s0.key(n)) }, polarity: 1, charge: +(process.env.QN ?? 1) } }]
+const ev = process.env.NONUC === '1' ? [] : [{ tick: TL, edit: { do: 'light', points: { at: nucPts.map(n => s0.key(n)) }, polarity: 1, charge: +(process.env.QN ?? 1), ...(process.env.FRAC ? { ways: `i - ${process.env.FRAC} * floor(i / ${process.env.FRAC}) == 0` } : {}) } }]
 if (TE > 0) ev.push({ tick: TE, edit: { do: 'light', points: { at: ePts.map(n => s0.key(n)) }, polarity: -1, charge: +(process.env.QE ?? 1) } })
 const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: 1, start: { lit: '.2' }, sources: [] })
   const s = w.space
@@ -62,6 +62,10 @@ for (let q = 0; q < P; q++) { const r = Math.hypot(s.at[q * 3], s.at[q * 3 + 1],
 const plane = [...Array(P).keys()].filter(q => Math.abs(s.at[q * 3 + 1]) < .3), dump = { at: plane.map(q => [s.at[q * 3], s.at[q * 3 + 2]]), ticks: {} }
 const THETA = +(process.env.THETA ?? 0), lastH = {}, lastHO = {}
 let links = G.E.length * sheets
+const PERV = process.env.PERV === '1', perv = {}
+// per 600-cell vertex (sheet 0): net polarity on its own S3 ways (A - O), the vacuum's lit share on them (O), the folds the vacuum made there this tick (O)
+const s3ways = (q) => { const out = []; for (let d = s0.W; d < W; d++) if (s.across[q * W + d] >= 0) out.push(q * W + d); return out }
+const vq = assign[0].map(p => s.index(s0.key(p))), vw = vq.map(s3ways), lastHv = new Float64Array(P * W)
 const rows = {}, t0 = performance.now()
 for (let t = 1; t <= +until; t++) { A.f.run(1); O.f.run(1)
   if (THETA > 0 && kind !== 'plain') { // the cut prototype (hyd 11.5/12.2): a tick's folds on a nucleus link past THETA part it; rays on cut ways dropped
@@ -76,8 +80,12 @@ for (let t = 1; t <= +until; t++) { A.f.run(1); O.f.run(1)
   for (let q = 0; q < P; q++) { const d = netAt(A.f, q) - netAt(O.f, q); if (inNuc[q]) nuc += d; else { outside += d; if (bin[q] >= 0) { prof[bin[q]] += d; cnt[bin[q]]++ } } }
   if (process.env.DUMPALL === '1' || t % 10 === 0 || t === +until) dump.ticks[t] = plane.map(q => +(netAt(A.f, q) - netAt(O.f, q)).toPrecision(5))
   rows[t] = { nuc, outside, links, prof: Array.from(prof) }
+  if (PERV) { const heldO = O.f.of.held; perv[t] = vq.map((q, v) => { let net = 0, lit = 0, fold = 0, latt = 0
+      for (const r of vw[v]) { for (let i = 0; i < names.length; i++) { const a = A.f.of[names[i]][r], o = O.f.of[names[i]][r]; if (pol[i]) net += (a - o) * pol[i]; lit += o }; fold += heldO[r] - lastHv[r]; lastHv[r] = heldO[r] }
+      for (let d = 0; d < s0.W; d++) if (s.across[q * W + d] >= 0) latt++
+      return [+net.toPrecision(5), +(lit / Math.max(1, vw[v].length)).toPrecision(5), +fold.toPrecision(5), latt] }) }
   if (t % 10 === 0) console.error(tag, t, ((performance.now() - t0) / 1000).toFixed(0) + 's', 'nucleus', nuc.toFixed(2), 'outside', outside.toFixed(2), 'links', links) }
 mkdirSync(PICS + 'planes', { recursive: true })
 writeFileSync(PICS + `planes/plane_${tag}.json`, JSON.stringify(dump))
-writeFileSync(ELEM + `derived/dyn_${tag}.json`, JSON.stringify({ Z, kind, N: +N, NB, RM, nNuc: nucPts.length, nE: ePts.length, nShell: shellAll.length, rows, env: { THETA, LAND: process.env.LAND ?? 'merge', HOLDS: process.env.HOLDS ?? 'one', RULESOFF: process.env.RULESOFF ?? '', QN: process.env.QN ?? 1, QE: process.env.QE ?? 1, TE, RS } }))
+writeFileSync(ELEM + `derived/dyn_${tag}.json`, JSON.stringify({ Z, kind, N: +N, NB, RM, nNuc: nucPts.length, nE: ePts.length, nShell: shellAll.length, rows, perv: PERV ? perv : undefined, w: PERV ? X4.map(v => v[3]) : undefined, env: { THETA, LAND: process.env.LAND ?? 'merge', HOLDS: process.env.HOLDS ?? 'one', RULESOFF: process.env.RULESOFF ?? '', QN: process.env.QN ?? 1, QE: process.env.QE ?? 1, TE, RS } }))
 console.error(tag, 'done; W', W, 'edits', edits.length, 'nucleus points', nucPts.length, 'electron points', ePts.length, 'of', shellAll.length)
