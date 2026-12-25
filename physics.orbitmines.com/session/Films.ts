@@ -500,3 +500,19 @@ export const FILMS: Preset[] = [
   }
  }
 ]
+
+/** G^XOR's own rules, filmed as G's are: the same two strips, each ray now + or −. Opposite ones meet as G's do; alike ones turn
+ * back; a dark point lights an opposite pair. */
+const base = (id: string) => JSON.parse(JSON.stringify(FILMS.find(f => f.id === id)!)) as Preset
+const signed = (from: string, id: string, name: string, about: string, rules: string[], signs: number[], until?: number): Preset => {
+  const f = base(from); f.id = id; f.name = name; f.about = about; (f as Preset & { theory: string }).theory = 'XOR'; f.readings = { ...(f.readings ?? {}), carried: 'goes along' }; f.rules = rules
+  f.events?.forEach((e, i) => { if (e.edit.do === 'light') (e.edit as { polarity?: number }).polarity = signs[i] ?? 1 })
+  f.look?.strip?.reads?.forEach(r => { r.after = r.after === '/2' ? '/M.2' : r.after })
+  if (until && f.clock) f.clock.until = until
+  return f
+}
+FILMS.push(
+  signed('film.annihilation', 'film.xor.opposite', 'Two opposite rays meet', 'A + and a − meet across an edge: both are gone, and the two points fold into one', ['/M.1', '/c'], [1, -1]),
+  signed('film.annihilation', 'film.xor.alike', 'Two alike rays meet', 'Two + meet across an edge: both turn back the way they came', ['/M.1', '/c'], [1, 1], 11),
+  signed('film.creation', 'film.xor.creation', 'A dark point lights, signed', 'Along every line dark at a point, the rays a step on light, one + and one −: what is made from nothing adds up to nothing', ['/M.1', '/c', '/M.2'], []),
+)
