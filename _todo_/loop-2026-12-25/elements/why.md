@@ -64,6 +64,23 @@ What is the least that has to be said, per element, about that space?
 - **Factor 2:** stays put in.
 - **Agreement, judged on the rays:** no space agrees with its shape. RP³'s agreement was the field's.
 
+**Round six (§27–30):**
+- **Spin, other pictures:** none gives exactly two from the rules.
+  - A twisted gluing (4π) cannot be built: the editor's `twisted` mirrors space and leaves polarity alone, and S³ has no twisted
+    quotient. Its stand-in, the 600-cell lit antisymmetric, keeps pairs only inside levels, and on the rays it mixes into the
+    rest within three ticks.
+  - Left and right Hopf fibres are the same circles (every decagon is both), so they give no second kind.
+  - The cloud's turning sense is its charge, by the steering rule (q v × B).
+  - Kramers, π₁, the checkerboard, fermion doubling and S³'s flat parallelism each reduce to a candidate already out.
+  - The factor 2 stays put in.
+- **Order:** the 600-cell's group 2I cuts its states into blocks of 1, 4, 4, 9, 9, 16, 16, 25, 36, the first seven being the
+  periods halved.
+  - No unweighted join along other great circles orders them right (best 5 of 7 noble gases). Eight chosen weights would.
+  - On the rays, over all 255 joins, the lens spaces, the quaternion space and the twins: at most 2 of 7 (slowest first) or 4
+    of 7 (fastest first, not robust).
+  - The rays always lose the uniform state first.
+  - The order still comes from the twin's shape plus the pole sign.
+
 So the minimal parameterization for the counting has **zero free numbers**: one space for every element, and Z only counts what
 is put in. It is not a different space per element. For the shapes, the rules supply nothing yet to constrain.
 
@@ -933,6 +950,216 @@ field to fix):
    needs the shape's order. Is "the order comes from the shape, the dynamics doesn't reproduce it" an acceptable place to leave
    the counting? Or should the search for a space whose rays give the counting continue?
 
+## 27. Round six: spin, other pictures of the electron's two kinds
+The user (spec/answers.md, "Elements round five"): for the factor 2, "Another picture"; for the order, "Keep searching" for a
+space whose rays give it. The rules as before: no new rule, judged on the rays, each picture cited. Scripts: py/classes.py,
+py/order6.py, py/hopf_ok.py, py/graphs6.py, js/modes6.mjs, js/batch12.sh, py/modes6.py. Numbers: derived/classes.json,
+order6.json, hopf_ok.json, modes6.json. Raw runs: ~/Desktop/orbitmines/scratch-elements-pics/derived/modes/6*.
+
+The 600-cell's 120 points are the group 2I (the binary icosahedral group, unit quaternions). Every space below is read through
+it: its nine irreducible representations ρ, of sizes 1, 2, 2′, 3, 3′, 4, 4′, 5, 6, cut the 120 states into blocks of size
+dim(ρ)²: 1, 4, 4, 9, 9, 16, 16, 25, 36. The spinorial ones (on which −1 acts as −1) are 2, 2′, 4′ and 6.
+
+### 27.1 A twisted gluing (the 4π of spinors)
+The picture (Dirac's belt or plate trick; the Möbius double cover): a nucleus space where going once round a closed line flips
+the polarity, so a state comes back only after two laps.
+- **What the editor's `twisted` is.** Space.ts joins a box end `twisted` by mirroring the position across it (Möbius, Klein).
+  The polarity is carried unchanged. A link that flips polarity is not in the rules; it would be a new rule.
+- **No twisted quotient of S³ either.** A direction-reversing (Möbius-like) identification of S³ would need an
+  orientation-reversing map without fixed points. Every orientation-reversing map of S³ has a fixed point (Lefschetz: its
+  number is 2). So the 600-cell cannot be glued into a twisted nucleus by identifying its points.
+- **The twisted reading without a new rule: the double cover's odd sector.** The states with f(−x) = −f(x) on the 600-cell
+  are exactly the twisted states on RP³ (60 points). A closed line of RP³ is half a great circle (5 steps), and such a state
+  flips sign on each lap: 4π.
+- **Counting (py/classes.py).**
+  - The odd sector is the spinorial blocks 2, 2′, 4′, 6, levels of 4, 4, 16, 36 states.
+  - Every multiplet in it is even (2, 2, 4, 6): it does come in pairs, as Kramers' theorem says of a spinorial sector.
+  - But the pairs sit inside levels that are already degenerate: (k + 1)² for odd k. The sizes 4, 16, 36 are twice 2, 8, 18,
+    and the even sector (1, 9, 25) has no pairs at all.
+  - So the twist does not double each state. It is the double cover of §8 again, which sorts states by even and odd degree.
+- **On the rays (js/batch12.sh, SYMM=anti against sym).** The 600-cell nucleus (one sheet) is lit on whole points, with a coin
+  per pair of opposite points.
+  - anti puts + on one point and − on its opposite (exactly the twisted sector). sym puts the same sign on both.
+  - 16 starts, radial and shuffled gluing, with and without hand-back.
+
+| lit | odd share t 4 | t 5 | t 6 | t 7 | t 20 | t 40 |
+|---|---|---|---|---|---|---|
+| anti, radial | 0.99 | 0.83 | 0.77 | 0.54 | 0.47 | 0.45 |
+| anti, shuffled | 0.99 | 0.81 | 0.75 | 0.55 | 0.46 | 0.51 |
+| anti + hand-back, radial | 0.93 | 0.57 | 0.57 | 0.43 | 0.47 | 0.48 |
+| sym, radial | 0.01 | 0.19 | 0.24 | 0.49 | 0.45 | 0.43 |
+| sym + hand-back, radial | 0.04 | 0.31 | 0.23 | 0.39 | 0.49 | 0.49 |
+
+  - Lit exactly in the twisted sector, the nucleus is half in it three ticks later, which is just that sector's share of the
+    states (60 of 120).
+  - The rays do not keep the twisted sector apart. A ray from x reaches −x after five steps. There, in the twisted sector, it
+    meets the opposite polarity (annihilation, /M.1); in the untwisted sector it meets the same one (merge). The meeting is not
+    linear, so the two sectors mix.
+  - Film: pics/twist_sector.webm (37 frames, every tick from the first with a picture) and pics/twist_sector_strip.jpg (t 4, 7,
+    20). One start, the sheet seen side-on.
+    - Left: the + held at each point. Right: what the twisted reading says is there, i.e. the − held at the opposite point.
+    - At t 4 the two are the same picture; by t 7 they are not.
+- **Out:** pairs inside levels at the counting level, not a doubling; and on the rays the twisted sector does not hold.
+
+### 27.2 The Hopf fibration (left and right fibres)
+- **Every great circle is both (py/order6.py).** Each of the 600-cell's 72 great decagons is a fibre of exactly one of the six
+  left Hopf fibrations, and of exactly one of the six right ones (72 of 72 both).
+  - A decagon through 1 is a cyclic subgroup C. Its left translates xC are the right translates (xCx⁻¹)x.
+  - So a ray going straight runs a left fibre and a right fibre at once. "A ray on a left fibre" and "a ray on a right fibre"
+    are not two kinds of ray.
+- **The fibres refactor n², they don't double it.**
+  - A level k (size (k + 1)²) carries a charge under one left-fibre rotation, m_L = −k/2 … k/2, and one under a right-fibre
+    rotation, m_R.
+  - Each value of m_L comes (k + 1) times: the level is (k + 1) × (k + 1).
+  - Measured: level 9.708 has charges ±1 (in steps of 2π/10), twice each; level 6.472 has 0, ±2, three times each.
+- **Can the rays tell left from right?** Only by a handedness.
+  - The rules have exactly one: steering. Kernel.ts `steered` computes c = charge · (u × B), with u the ray's way and B the
+    polarities beside it, and turns onto a way e with e · c > 0 ("q v × B").
+  - Under a mirror, u and B flip while u × B does not, so e · c flips. A mirror image of a world is therefore the same world with
+    every charge reversed.
+  - So on the rays, left against right is the sign of the charge. That is the §8 and §13 candidate: two equal kinds, but one ray
+    per way, with no room for one of each.
+- **Spaces built from fibres (py/hopf_ok.py).** Of the 4095 unions of left and right fibrations, the only ones with no wrong
+  shell end are those that contain all six fibrations of one side. Every such union is the 600-cell itself (127 unions, one
+  graph). No union of fewer fibres counts better.
+- **Out:** the same circles under two names; the rays' only left and right is the charge.
+
+### 27.3 The cloud's turning sense
+- The picture: spin as an inner circulation of the electron, the cloud turning one way or the other.
+  - Zitterbewegung (Hestenes 1990); Bohm & Vigier's rotating fluid (1954, 1958); Barut & Zanghi (1984).
+  - In each, the "two" is carried by a spinor variable that the model puts in (the Dirac algebra, or a classical spinor z).
+- In the rules, the only turning is steering, and every steered turn has det(e, u, B) of the charge's sign. A ray of charge 0
+  does not turn at all.
+- So a cloud's turning sense is its charge, by the rule text. That is the §8 candidate (the two charges measured equal to
+  1–2%), with the §13 objection (one ray per way; the landing and the room never read the charge). No new run says more.
+- **Out** as a separate picture: it is the charge.
+
+### 27.4 Other pictures that give "exactly two"
+| picture | gives | here |
+|---|---|---|
+| Kramers (1930), Wigner (1932): time reversal with T² = −1 forces pairs | two, no number | Rays carry real numbers (polarity, charge), so T² = +1. Only a spinorial sector of the space has even multiplets (27.1). Out |
+| π₁(SO(3)) = Z₂: Schulman (1968), Laidlaw & DeWitt (1971), Finkelstein & Rubinstein (1968) | two sectors (single- or double-valued), a choice per body | a choice, not two states per state. Out |
+| Feynman's checkerboard (Feynman & Hibbs 1965; Jacobson & Schulman 1984) | two components = the two directions on a line | on the rays' ways these are the way directions (§8), which split. Out |
+| Fermion doubling (Nielsen & Ninomiya 1981) | 2^d species from a lattice derivative | 8 in three dimensions, not 2. Out |
+| S³'s flat parallelism (Cartan & Schouten 1926): spinor fields as two copies of functions | 2(k + 1)² exactly; the 2 is the size of a spinor in three dimensions | the rays carry nothing with two components. In the rules this is §13's link-carried state at s = 0, two copies with nothing telling them apart, i.e. the factor put in. Out |
+
+**Result: no picture gives exactly two from the rules.**
+- Every one reduces to a candidate already out:
+  - the double cover (pairs inside levels);
+  - the charge (the only handedness; one ray per way);
+  - the way directions (split);
+  - or two copies with nothing telling them apart (put in).
+- The factor 2 stays put in.
+
+## 28. Order: looking for a space whose rays give the counting
+How it is judged: a space's families (eigenspaces) are fixed by the space; the rays can only order them. A reading of the rays'
+order passes if the running totals of its families' sizes, up to 60, land on Madelung's subshell ends / 2 (1, 2, 5, 6, 9, 10,
+15, 18, 19, 24, … 60). Counted are the ends hit (`mad`, of 20) and the totals that are not ends (`wrong`); on one sheet also
+the noble gases / 2 (1, 5, 9, 18, 27, 43, 59; `noble`, of 7). The twin 600-cell's shape gets mad 8, wrong 0. With the pole term
+splitting its levels, it gets all 20, which is the 88-of-108 table.
+
+Two readings of the rays' order, permuted: slowest decay first (as in rounds 2–5), and fastest first.
+
+### 28.1 One 3-sphere joined by whole classes (great circles that close after 10, 6, 5, 4, 3 or 2 steps)
+- **What they all share (py/classes.py).** Joining x to x·c for every c in a conjugacy class of 2I is a "weighted 600-cell
+  join": the 600-cell is the class of real part .809 (order 10).
+  - The other classes join along great circles that close after 6, 5, 4, 10, 3, 5 or 2 steps.
+  - Every union of classes is one number on each block (Peter–Weyl for a finite group, with Schur's lemma). So all 255 unions
+    have the same nine blocks; only their order changes.
+- **The blocks are the periods.**
+  - 1, 4, 4, 9, 9, 16, 16 are the period lengths / 2 (2, 8, 8, 18, 18, 32, 32).
+  - Inside a block (j, j) the diagonal rotation group gives l = 0 … 2j once each: 1 → s; 4 → s, p; 9 → s, p, d;
+    16 → s, p, d, f. Those are exactly a period's subshells.
+  - Ordered 1 | 2, 2′ | 3, 3′ | 4, 4′ | 5, 6, one sheet would close at all seven noble gases. I know no reference for this
+    reading of 2I's representations.
+- **Which unions do it.**
+  - **Unweighted (255 unions):** best 5 of 7 (He, Ar, Xe, Rn, Og: 1 | 2,2′ | 3,3′ | 4′ | 4 | 5,6), from the classes of real
+    part .809, .5 and −.309 (degree 44).
+    - The Galois pairs 2, 2′ and 3, 3′ come out at one value whenever the union treats the Galois-conjugate classes alike
+      (cos 36° ↔ cos 108°), and in the wrong order when it doesn't.
+    - The 600-cell itself gets 2 of 7.
+  - **Number-free weightings** (13 forms of the class: 1, 1/size, real part, angle, chord, 1/chord, …, over the nearest 3, 4, 5
+    or all classes; py/classes_w.py): best 6 of 7 (1/angle over the nearest five). None gets 7.
+  - **Any weighting (linear programme, py/classes_lp.py):** 7 of 7 is possible in all 8 within-pair orders. But it needs eight
+    chosen weights, and a weight cannot be built with one way per link.
+- **Even with 7 of 7 it would not give the configurations.**
+  - Inside a period the order is ns, then (n−2)f, (n−1)d, np: s first, then l falling.
+  - A term that grows or falls with l gives either s, p, d, f (Sc–Zn come out 4p) or f, d, p, s (Li comes out 2p).
+  - The twin's n + l picture gets 88 because its levels end after each s.
+- **On the rays** (cls44, the 5-of-7 union, one sheet; 16 starts; js/batch12.sh):
+  - slowest first: τ −0.60 / −0.33 (radial / shuffled), −0.47 / −0.07 with hand-back; noble 0–1 of 7;
+  - fastest first: noble 3 (radial), 1 (shuffled).
+  - On the twin of it: τ −0.38 to −0.49.
+- **Direct search on the rays over all 255 unions** (js/batch13.sh, one sheet, 8 starts, radial; py/modes6.py 7u →
+  derived/modes7u.json; py/search7u.py): all 2040 runs done, none failed.
+  - **Slowest first:** no union gets more than 2 of 7 noble gases. The best is the classes .309, 0, −.309, −1, with no wrong end
+    and halves at 3 and 2.
+    - The uniform family is the fastest to go in 254 of 255 unions. The exception is the antipode-only join, which falls apart
+      into 60 separate pairs and has no uniform family.
+    - So He is never first.
+  - **Fastest first:** at most 4 of 7, and none robust. The best is .309, −.309, −.5, −.809 (no wrong end), but its halves give
+    2 and 5.
+  - Rank agreement with the shape over the 255: median τ −0.22. The highest (+0.44) is a union whose shape gets 0 noble gases.
+  - The unions whose shape gets 5 of 7 lose it on the rays: τ −0.33, −0.43 and −0.14.
+
+### 28.2 Lens spaces and the quaternion space, on the rays
+- **Which can be built (py/order6.py).** 2I divided by a subgroup H (H acting by left multiplication, freely), with links
+  Hx ~ Hxs. Only those with no loop and no double link can be built (one way per link): H of order 2 (RP³, 60 points), 3 (the
+  lens space L(3,1), 40), 4 (L(4,1), 30) and 8 (the quaternion space S³/Q₈, 15).
+  - Orders 5, 6, 10, 12, 20 and 24 give double links or loops.
+- **Their own counting** (shape, sizes from the top): RP³ 1, 9, 25 …; L(3,1) 1, 3, 8, 5, 12 …; L(4,1) 1, 3, 15 …; S³/Q₈ 1,
+  10, 4. None counts the table (mad 2–5, and wrong 0–6).
+- **On the rays** (py/graphs6.py gives each its own straight-on pairs, coset by coset; 16 starts):
+
+| space | sheets | τ radial / shuffled | rays slowest first: mad / wrong (radial; shuffled) | fastest first |
+|---|---|---|---|---|
+| RP³ | 1 | −0.20 / 0.00 | 3/2; 3/2 | 5/0; 4/1 |
+| RP³ | 2 | −0.20 / −0.16 | 2/2; 4/0 | 4/1; 2/3 |
+| L(3,1) | 1 | −0.62 / −0.05 | 2/5; 2/5 | 4/3; 4/3 |
+| L(3,1) | 2 | −0.26 / −0.54 | 2/5; 3/6 | 3/5; 3/5 |
+| L(4,1) | 1 | −0.40 / −0.40 | 0/5; 0/5 | 2/3; 3/2 |
+| L(4,1) | 2 | +0.07 / −0.02 | 4/6; 3/7 | 4/6; 3/7 |
+| S³/Q₈ | 1 | −1.00 / −0.33 | 1/2; 2/1 | 2/1; 3/0 |
+| S³/Q₈ | 2 | −1.00 / −0.07 | 2/4; 2/4 | 2/4; 4/2 |
+
+- None comes near: at most 5 of 20 ends, and only for RP³, whose own counting is wrong (2, 18, 50).
+
+### 28.3 Twisted gluings and Hopf-fibre spaces
+- The twisted twins of §21 have the twin's spectrum exactly; their rays: τ −0.25 to −0.09 (§24.2).
+- The twisted sector of the 600-cell does not hold on the rays (27.1).
+- The Hopf-fibre spaces count no better than the 600-cell (27.2).
+
+### 28.4 What the rays do on every space
+- **The uniform family goes first.** In 38 of the 40 settings of batch12 and 254 of the 255 unions of batch13, the family where the whole nucleus is at one sign (the
+  lowest state of every space) decays fastest. Its net + drains into the lattice. So under "slowest first" the lowest state comes
+  last on every space, and He is never first.
+- **Fastest first (the permuted reading).** The twin with hand-back, radial gluing, then gets exactly the shape's 8 of 8 ends
+  (τ +0.75 reversed). But the two halves of its starts give 6/2 and 8/0, and the shuffled gluing gives 5/3. So it depends on
+  the gluing. Out.
+
+**Result: no space's rays give the counting, read either way.** The order still comes from the twin 600-cell's shape plus the
+pole sign.
+
+## 29. What is put in now, after round six
+- **Order:** the twin 600-cell's shape plus the pole sign. No space tried (class joins, quotients, Hopf-fibre spaces, twisted
+  sectors) has rays that give it.
+- **Factor 2:** put in. The new pictures (twist, Hopf fibres, turning sense, Kramers, π₁, checkerboard, doubling, flat
+  parallelism) each reduce to a candidate already out.
+- **Per element:** Z only. **Comparison:** NIST and Koga's HF tables only.
+- **Free numbers added since round one:** none.
+
+## 30. Questions only the user can answer
+1. **One 3-sphere joined by whole classes counts the periods from 2I's own representations** (1, 4, 4, 9, 9, 16, 16), but no
+   unweighted join puts them in order (best 5 of 7 noble gases; 6 of 7 with a number-free weight). Eight weights per class
+   would give 7 of 7, and a weight is not buildable with one way per link. Are weighted joins allowed (a link that counts more
+   than one way), or must joins stay one way per link? Note: even 7 of 7 would not give the configurations (the twin does).
+2. **The rays always lose the uniform state first** (the whole nucleus at one sign drains fastest, on every space). So
+   "slowest first" can never put 1s first. Should the rays' level order be read some other way, e.g. what a nucleus holds
+   once hand-back has refilled it? That was −0.32 to −0.60 in §21. Or is the search over spaces enough as it stands?
+3. **Spin:** with every picture reduced to the charge, the double cover, the way directions or two copies, the factor 2 has
+   no source in the rules as written. A source would need a ray property with two values that the meeting rules don't compare,
+   which is a new rule. Should that be considered, or should the factor 2 stay put in?
+
 ## References (what each says, and what it was used for)
 - **Fock (1935)**, Z. Phys. 98, 145: hydrogen's bound states are the harmonics on S³ (momentum space), n² per level. Used as
   the one-sphere model (§2, 27 of 108).
@@ -1005,3 +1232,32 @@ field to fix):
   (§21).
 - **Kendall (1938)**, Biometrika 30, 81: the rank correlation τ used to compare the dynamics' order with the shape's
   (§16, §21).
+
+- **Peter & Weyl (1927)**, Math. Ann. 97, 737; for a finite group, e.g. **Serre (1977)**, Linear Representations of Finite
+  Groups (Springer), §2.4: the functions on a group split into blocks of size dim(ρ)², one per irreducible representation ρ.
+  Used in §27–28.1 for "every class join has the same blocks". **Schur's lemma** (same book, §2.2): a class sum is one number on
+  each block.
+- **Conway & Smith (2003)**, On Quaternions and Octonions (A K Peters): the binary icosahedral group 2I as the 600-cell's
+  120 unit quaternions, its conjugacy classes and subgroups. Used for the classes, the quotients and the Hopf fibres (§27–28).
+- **Lefschetz fixed-point theorem**, e.g. **Hatcher (2002)**, Algebraic Topology (Cambridge UP), §2.C: a map with nonzero
+  Lefschetz number has a fixed point. An orientation-reversing map of S³ has number 2. Used in §27.1 for "no twisted quotient
+  of S³".
+- **Hopf (1931)**, Math. Ann. 104, 637: the fibration of S³ by great circles; **Banchoff (1990)**, Beyond the Third Dimension
+  (Scientific American Library), and **Sadoc & Mosseri (1999)**, Geometrical Frustration (Cambridge UP): the 600-cell's
+  decagonal Hopf fibrations. Used in §27.2.
+- **Dirac's belt (plate) trick**, as in **Misner, Thorne & Wheeler (1973)**, Gravitation (Freeman), ch. 41: a 2π turn is not the
+  identity for a spinor, 4π is. Used in §27.1 as the twisted picture.
+- **Kramers (1930)**, Proc. Amsterdam Acad. 33, 959; **Wigner (1932)**, Nachr. Ges. Wiss. Göttingen, 546: time reversal with
+  T² = −1 forces every level to be even. Used in §27.1 and 27.4.
+- **Schulman (1968)**, Phys. Rev. 176, 1558; **Laidlaw & DeWitt (1971)**, Phys. Rev. D 3, 1375; **Finkelstein & Rubinstein
+  (1968)**, J. Math. Phys. 9, 1762: π₁ of the configuration space (Z₂ for rotations) allows single- or double-valued
+  quantization. Used in §27.4.
+- **Feynman & Hibbs (1965)**, Quantum Mechanics and Path Integrals (McGraw-Hill), problem 2-6; **Jacobson & Schulman
+  (1984)**, J. Phys. A 17, 375: the checkerboard, Dirac in 1+1 from the two directions of motion. Used in §27.4.
+- **Nielsen & Ninomiya (1981)**, Nucl. Phys. B 185, 20: lattice fermions come doubled (2^d species for the naive
+  derivative). Used in §27.4.
+- **Cartan & Schouten (1926)**, Proc. Amsterdam Acad. 29, 803: the flat connections with torsion on a group manifold (S³
+  parallelized). Used in §27.4.
+- **Hestenes (1990)**, Found. Phys. 20, 1213, "The zitterbewegung interpretation of quantum mechanics"; **Bohm & Vigier
+  (1954)**, Phys. Rev. 96, 208, and **(1958)**, Phys. Rev. 109, 1882 (relativistic rotating fluid masses); **Barut & Zanghi (1984)**, Phys. Rev. Lett. 52, 2009, "Classical model of the Dirac electron": spin as
+  an inner circulation, carried by a spinor variable. Used in §27.3.

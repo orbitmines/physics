@@ -34,3 +34,10 @@ derived/modes/ (9.5 MB of per-run JSON) is kept outside git in ~/Desktop/orbitmi
   copy-sheet vertex), js/batch11.sh → raw c_*, cH_*, cF_* in ~/Desktop/orbitmines/scratch-elements-pics/derived/modes/;
   py/copies.py (now takes tags) → derived/copies.json; py/pics_copies.py → pics/copies_mirror.*. The SLOT edit is reverted in
   elem-wt.
+- Round six (why.md §27–30): py/classes.py (2I's blocks and every union of its classes) → derived/classes.json; py/classes_lp.py
+  (twin unions; weights by linear programme), py/classes_w.py (number-free weights); py/order6.py (Hopf fibres, quotients) →
+  derived/order6.json, q*.json; py/hopf_ok.py → derived/hopf_ok.json; py/classgraph.py, py/graphs6.py (nucleus graphs with their
+  own straight-on pairs: cls12, cls44, q2, q3, q4, q8); py/graphs6_all.py (all 255 class unions, into
+  ~/Desktop/orbitmines/scratch-elements-pics/derived/graphs/); js/modes6.mjs (modes.mjs + G.pair, SYMM=anti|sym, GRAPHDIR);
+  js/batch12.sh → raw 6r_*, 6h_*, 6s_*, 6sh_*; js/batch13.sh → raw 7u_*; py/modes6.py → derived/modes6.json, modes7u.json;
+  py/pics_twist.py → pics/twist_sector.*.

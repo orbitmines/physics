@@ -83,3 +83,19 @@ apart in a run: the lowest pair of states splits as soon as both are glued into 
 into it and so feels the other. Two electrons per state therefore still has to be put in by hand.
 
 Pictures (round five): pics/copies_mirror.webm, pics/copies_mirror_strip.jpg.
+
+[TODO] **The twist does not hold.** A nucleus space where a state comes back only after going round twice, the way a spinor
+does, would give states in pairs. But the rules cannot glue a space that way, so it was tried in the only form they allow: the
+nucleus lit with a + at every chosen point and a − at its opposite point. Within three ticks the pattern has lost that form. A
+ray that crosses to the opposite point meets the other sign there and cancels, so the paired states mix with the rest. The
+other pictures of the electron's two kinds (left and right circles of the 3-sphere, the cloud turning one way or the other)
+turn out to be the charge again, which shares one place per way. So the two electrons per state are still put in by hand.
+
+[TODO] **The periods sit in the 3-sphere's symmetry, out of order.** The 600-cell's 120 points form a group, and its nine
+representations cut its states into blocks of 1, 4, 4, 9, 9, 16, 16, 25 and 36. The first seven are the lengths of the
+periods, halved (2, 8, 8, 18, 18, 32, 32), and each holds just the subshells of its period. Joining the points along other
+families of great circles keeps these blocks and changes only their order. No join that gives each link one way puts them in
+the order of the table; the best closes at five of the seven noble gases. In runs, the rays order them differently again: on
+every space tried, the state where the whole nucleus has one sign is the first to go.
+
+Pictures (round six): pics/twist_sector.webm, pics/twist_sector_strip.jpg.
