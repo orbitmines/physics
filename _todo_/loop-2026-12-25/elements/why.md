@@ -49,6 +49,14 @@ What is the least that has to be said, per element, about that space?
   "one ray per way". Two unjoined copies of the space count exactly two per state, but only at the counting level. Both stand;
   none adopted.
 
+**Round four (§20–23):**
+- **Slot per charge:** it cannot run on the rays without an engine change of every kernel (one ray per way is built into
+  Kernel.ts), so rays and field can't be compared.
+- **Two copies:** glued into one lattice, the lowest pairs (1s, 2s) split beyond noise on both levels.
+- **Filling with hand-back:** smooth states fill least, rough most. No state fills up, so exclusion has nothing to test.
+- **Agreement:** no join (twists keep the shape exactly), quotient or reading makes the dynamics give the counting. The rays
+  even keep the reverse order (τ to −0.75), unlike the field.
+
 So the minimal parameterization for the counting has **zero free numbers**: one space for every element, and Z only counts what
 is put in. It is not a different space per element. For the shapes, the rules supply nothing yet to constrain.
 
@@ -689,6 +697,142 @@ the odd ones (§12). The shape orders by k; the dynamics sorts by parity first.
    table, but its dynamics disagree. Should the level order be allowed to come from the shape alone (as now), or is
    agreement required, which no space tried gives?
 
+## 20. Round four: the factor 2, both candidates built further
+The user, round four (spec/answers.md, "Elements round four"): the factor 2 "Both", agreement "Permute further". Raw runs are
+in ~/Desktop/orbitmines/scratch-elements-pics/derived/modes/ (r_*, rH_*, rC_*, rCH_*, rP_*, fH_*, fC_*, hF_*). Summaries are in
+derived/modes3.json and copies.json.
+
+Two engine states were used. Both are worktrees, not committed:
+- **elem-wt:** editor fd835af8 + hyd's Field.s12 diff + my SLOT reading.
+- **elem-wt16:** fd835af8 + hyd/main16.diff: hand-back, plus the noisy steering on joined ways.
+
+js/modes.mjs now takes:
+- LEVEL=rays: runs the World itself, reading each way's ray as ±1;
+- EDITOR_WT: which engine;
+- kind S3x4: two unjoined copies of the twin space;
+- TWIST: other joins between the sheets;
+- WSEED: the world seed;
+- ABS: the world's own net, not lit minus unlit.
+
+### 20.1 (a) A slot per charge, on the rays: not built
+- **The rays engine has one ray per way, structurally.** Kernel.ts compiles the rules into kernels over per-way lists
+  (`active`, `polarity`, `charge`, `arriving`, `arriving_charge`), each one number per way. Landing writes
+  `active[r] = min(arriving[r], 1)` and each carried field from the summed arrivals (Kernel.ts line 247).
+  - A slot per charge needs three of each of those lists per way.
+  - It also needs every rule's kernels (meeting, steering, creation, hand-back) to say which slot they read and write.
+  - And Reading.ts would need a landing table that allows two results, since the field's tables are read off the rays.
+  - That is an engine change of every kernel, not a reading.
+- **Emulating the slots with the space was considered and rejected.** The idea: three parallel ways per link, one layer per
+  charge. It fails on the rules themselves:
+  - creation lights every dark way round a point, so it would light all three layers with charge 0;
+  - steering picks the next way round by direction, and parallel ways have the same direction, so a ray would hop layers;
+  - meeting would then never cross charges, which is not the field reading.
+- **So rays and field cannot be compared for (a).** It stays field only (§17). Its cost against one ray per way stands as
+  measured there:
+  - up to three rays per way;
+  - charge conserved on landing where the rules cancel it;
+  - charged rays no longer merge with the vacuum's;
+  - vacuum unchanged;
+  - rays ≠ field until the engine change is made.
+
+### 20.2 (b) Two unjoined copies of the twin space, glued into one lattice
+- Both copies (4 sheets, 480 points) are glued into the same lattice. Each twin pair is joined within itself, and nothing joins
+  the copies except the lattice.
+- Copy A takes the inner two shells of the ball and B the outer two, under both gluings (radial; shuffled within each shell).
+  **So A and B are never placed alike.**
+- Coin-lit, 40 ticks. Rays: 16 starts, without and with hand-back. Field: 8 starts.
+- For each of the twin's lowest families, compare the decay rate of the copies' sum (A+B) and difference (A−B). The noise is
+  read from two halves of the starts (py/copies.py).
+
+| run | family 0 (1 state): split / noise | family 1 (1): split / noise | family 2 (4) | family 3 (4) |
+|---|---|---|---|---|
+| rays, radial | −0.045 / 0.003 | +0.077 / 0.028 | +0.019 / 0.014 | −0.019 / 0.013 |
+| rays, shuffled | −0.053 / 0.007 | +0.135 / 0.016 | +0.009 / 0.006 | +0.015 / 0.005 |
+| rays + hand-back, radial | +0.127 / 0.005 | +0.041 / 0.029 | −0.001 / 0.010 | −0.002 / 0.009 |
+| rays + hand-back, shuffled | +0.046 / 0.022 | +0.001 / 0.013 | +0.015 / 0.007 | −0.010 / 0.008 |
+| field, radial | −0.022 / 0.002 | +0.071 / 0.002 | +0.014 / 0.203 | +0.002 / 0.021 |
+| field, shuffled | −0.033 / 0.002 | +0.078 / 0.006 | −0.027 / 0.017 | −0.039 / 0.026 |
+
+- **The lowest pairs do not survive being joined through the lattice.** Families 0 and 1 (1s, 2s) split by at least twice the
+  noise in 10 of 12 cases: family 0 in all 6, family 1 in 4 of 6. Family 1 stays within noise only with hand-back on the rays.
+- The four-state families (2p/3s, 3p/4s) split by about one to two times the noise. That is not resolved either way.
+- So the count per level under the rules is not 2, 2, 8, 8 at the bottom: the first two levels come apart.
+- Part of the split may be placement (A inner, B outer). A gluing that places the copies alike was not found within the
+  lattice's ball: one copy is always nearer the middle.
+
+### 20.3 "At most one of each per state", with something that holds
+- **Setup:** hand-back (elem-wt16), nothing lit, the rays, 120 ticks, 8 world seeds. On the twin space (plain and antipodal
+  twist) and on the two copies, the closed spaces build their own + from the vacuum (mean 4.4 of 13 ways a point from t ≈ 20,
+  steady).
+- **What fills** (derived/modes3.json, "fill"; per state, t 80–120):
+  - the even fill (family 0) dominates;
+  - beyond it, **the smooth states fill least and the rough states most.** On the twin: 2p/3s-like and 3p/4s-like families
+    about 1.5 a state, the roughest 9–18 a state.
+  - Filling order against the shape: τ −0.49 to −0.56, so roughly reversed.
+- **Copies:** A and B fill differently. A carries a large sheet imbalance (family 1: 239 against 1.4); the families above it are
+  equal within a factor ~1.5.
+- **So no state fills up to a capacity.** The + spreads over every family, most on the roughest. "At most one of each per state"
+  has nothing to act on: there is no state that is full, for one copy or charge or the other.
+- Film: pics/fill_handback_twin.webm and pics/fill_handback_twin_strip.jpg (t 10, 40, 120). Sheet 0 of the twin is seen
+  side-on, drawn by the + built beyond the sheet's mean, counted look, every tick from the first with a picture (120 frames).
+  The pattern is a few broad patches that move. No shell-like shape forms.
+
+**Survivor for the factor 2: none.**
+- (a) cannot run on the rays without an engine change of every kernel.
+- (b) loses its lowest pairs once glued into the lattice.
+- Neither has a state that fills, so exclusion cannot yet be tested.
+
+## 21. Round four: agreement, permuted further
+Families are the eigenspaces of each nucleus graph. τ is the agreement between the dynamics' order and the shape's
+(py/modes3.py), on all 17 levels of the twin.
+
+| space / reading | τ (decay order against shape) |
+|---|---|
+| twin, rays, no hand-back (radial / shuffled) | −0.32 / +0.10 |
+| twin, rays, hand-back | −0.75 |
+| twin, field, hand-back + noisy steering (radial / shuffled) | +0.15 / +0.16 |
+| twin with the antipodal join (x to −x), rays | −0.24 / −0.25 |
+| twin with the join x to g·x, g a smallest rotation (order 10), rays | −0.15 / −0.09 |
+| twin, rays + hand-back, antipodal join | −0.53 |
+| RP³, rays (one sheet / two) | 0.00 / −0.56 (field, §16: +0.40 to +0.80) |
+| filling with hand-back (unlit; twin, antipodal twin, copies) | −0.32 to −0.60 |
+
+- **Other joins between the sheets** (py/twist.py): x of one sheet to g·x of the other, for g of every order in the 600-cell.
+  - Their shape is the same as the plain twin's for every g: the levels are a_k ± 1 with the same multiplicities, since
+    multiplying by g commutes with the graph.
+  - So the counting is kept, and only the dynamics could differ. It doesn't help: τ −0.25 to +0.10.
+- **The rays and the field order the families differently.**
+  - The field keeps the four-state families first (hand-back + noisy) or the even k (§12).
+  - The rays keep the roughest patterns longest, more so with hand-back (τ −0.75), and the filling is reversed too.
+  - In terms of H = −A, the rays favour the costliest states. The space read from the bottom (600-cell: 4, 16, 9, 36, 25)
+    is not the table either.
+- **Quotients other than RP³** (lens spaces, §7): their shapes already break the (k+1)² counting, so they cannot give the table
+  whatever their dynamics. They were not run.
+- **Hand-back changes what is kept,** most on the rays (τ from −0.32 to −0.75). It moves the order away from the shape, not
+  towards it.
+- **Free numbers added:** none.
+
+**Result: no space, join or reading tried gives the counting from the dynamics.** The best agreement is still RP³ on the field
+(+0.8), which counts wrong. The twin S³ (the one that counts the table) gets −0.75 to +0.16 across rays, field and hand-back.
+
+## 22. What is put in now, after round four
+- **Order:** the twin 600-cell's shape plus the pole sign, as before. The dynamics of the rules (rays or field, with or without
+  hand-back, any join tried) do not order its states that way.
+- **Factor 2:** put in.
+  - The slot per charge needs an engine change to run on the rays.
+  - The two copies split at the lowest levels once glued in.
+- **Comparison:** only with NIST and Koga's HF tables.
+
+## 23. Questions only the user can answer
+1. **The slot per charge on the rays needs every kernel to keep up to three rays per way** (Kernel.ts lists, landing, Reading.ts
+   tables). Should that engine change be made, knowing it ends "one ray per way"? Or is (a) dropped?
+2. **The copies split at the lowest levels when both are glued into the lattice.** Part of that may be that one copy always sits
+   nearer the middle. Is there a gluing you intend for two copies (for example, both onto the same lattice points, one per
+   sheet of ways)? Or is (b) dropped?
+3. **The rays and the field keep different states** (rays: the roughest; field: the four-state families or even k). Which level
+   should the agreement be judged on? The standing rule says they must agree, and here they don't, even before the shape is
+   compared.
+
 ## References (what each says, and what it was used for)
 - **Fock (1935)**, Z. Phys. 98, 145: hydrogen's bound states are the harmonics on S³ (momentum space), n² per level. Used as
   the one-sphere model (§2, 27 of 108).
@@ -756,3 +900,8 @@ the odd ones (§12). The shape orders by k; the dynamics sorts by parity first.
   each harmonic family, and its departure from the graph spectrum.
 - **Dynamic mode decomposition** (Schmid 2010, J. Fluid Mech. 656, 5; Rowley et al. 2009, J. Fluid Mech. 641, 115): a linear step fitted to snapshots of a
   dynamics, whose eigenmodes are the dynamics' own. Used in the spirit of §12's local fit (v′ = a v + b A v + g T v − V∘v).
+- **Ihara/Hashimoto**, cited above, and **Godsil & Royle (2001)**, Algebraic Graph Theory (Springer): a permutation that commutes
+  with a graph's adjacency leaves the twisted double's spectrum a ± 1. Used for "every twisted twin has the plain twin's shape"
+  (§21).
+- **Kendall (1938)**, Biometrika 30, 81: the rank correlation τ used to compare the dynamics' order with the shape's
+  (§16, §21).

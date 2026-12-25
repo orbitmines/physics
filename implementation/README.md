@@ -1131,6 +1131,12 @@ be ticked is skipped where its refinement does not hold.
 in the definable choices: `Source += { choose "emit?" (exit: N): boolean => true; choose "mass" (): Real => ... }`,
 plus a fixture and requirements under its `tests/`. Run it with `npx ray test implementation/examples/hydrogen.ray`.
 
+### Confirmed spellings (2026-12-25, for hand-back; not yet implemented in the language)
+
+- Ray: `joined` — a way that exists because space was joined (a `join` edit), past the geometry's own exits.
+- Array: `drawn(k)` — k of the list on the World's stream, in their order round the point from a start drawn there (one draw per point).
+- Number: `min(b)` — the smaller of the two, as `floor` and `sqrt` are methods.
+
 ## 7. Still to confirm (ask before use)
 
 - `data "..."` declaration form (phase 4).

@@ -1047,6 +1047,67 @@ Questions only the user can answer:
 2. On edited spaces, the expected-B steering is exact from whole rays and the noisy one is not. Should the noisy kernel stay off there after all, keeping the old behaviour, and section 16.1's diff be dropped?
 3. "Up" exists only below hand-back's own level (~530–640). Is a nucleus that is held at each rung, steps down by electrons and climbs only from below that level the picture? Or must something lift it above?
 
+## 18. The pairing state, the steering kept as it was, and a nucleus below hand-back's level
+
+Asked: (1) give the field a per-point pairing state ("− on a lattice way" alongside "an empty closed way"), updated every pass, and check whether it then follows the rays' EK 3 ladder; (2) drop the noisy-kernel steering from the main diff and keep the old expected-B kernel; (3) push a nucleus below hand-back's own level (about 530–640), give its room back, and see whether it rises.
+
+### 18.1 Where the field and the rays part, pass by pass
+
+The field is started from the mean of 8 ray runs at t25 (the 600-cell nucleus, EK 3, no cut, hand-back "own ways", old kernel). Then both take the same passes in lockstep (js/frommean.mjs, per-pass mode). Here are the changes per pass in the nucleus's closed-way + (J+) and lattice-way − (L−), t30–t37:
+
+| pass | rays dJ+ | field dJ+ | rays dL− | field dL− |
+|---|---|---|---|---|
+| /M.1 | 0 to −0.4 | 0 to −0.4 | −0.6 to −1.8 | −1.3 to −2.8 |
+| /c | −15 to −19 | −21 to −24 | −10 to −25 | −12 to −20 |
+| /M.2 (with hand-back) | +14 to +16 | +15 to +19 | +16 to +18 | +17 to +21 |
+
+Across the whole box, the field's /M.2 makes 5–8% more pairs than the rays (2530–2700 against 2390–2520 a tick). That is the creation residual already known from the plain vacuum (§§ in the discrete-agrees-with-continuum notes). On the nucleus the gap comes from /c: per tick the field moves 4–8 more + off the closed ways than the rays do. /M.2 makes up only part of that. So from the same start the field's J+ slides (1437 to 1358 by t37) while the rays' stays flat (1437 to 1392).
+
+### 18.2 The pairing state: built, and inert
+
+The coordinator's instruction is the one at the top of this section. The measured correlation (§17: E[Jdark·L−]/(E[Jdark]·E[L−]) = 0.62–0.83) was put into the field's steering at /c. The form is a conditional-B term: at a closed way, B gets the pair-covariance lift from the other closed ways of the same point, √(o_e(1−o_e)(1−o_d)/o_d)·(their mean sign), times a strength CORRB. This is scratch only, env CORRB.
+
+From the rays' mean the per-pass numbers are unchanged to 0.1 at strength 0.17 (the measured size), at 1, and at 4. The pairing barely enters the /c steering, because the closed ways' B is ruled by the lattice ways around them. The same goes for the hand-back share: hand-back sits in /M.2, and that is not where the gap is.
+
+So **the field does not follow the rays' ladder**. With the old kernel the §17 ladders still stand:
+- no cut: the field holds near 1370 until t110, then falls to about 640;
+- with the cut: flat at about 1333.
+
+Against that, the rays step from 1440 to about 630 (with the cut) and from 1400 to about 890 (no cut). The gap is in how /c moves + off a closed way, and a pair term at the point doesn't change that. I did not find a measured correlation that closes it. The next thing to measure would be the rays' /c loss of J+ given what lies on the receiving lattice ways one hop away. That is a correlation between neighbours, not within a point.
+
+### 18.3 Steering: noisy part dropped
+
+The noisy XS tables and the `steer_of` remap are removed from the main diff, which keeps the old expected-B kernel on edited spaces. Nothing else used the joined-ways tables, so they are gone too. The first §16 test ("joined ways are steered over the noise") is removed. The hand-back test stays, now written against the old kernel: on a six-point ring with no rays lit, the closed ways gather + (rays 3.5 and field 5.8 of 18, both above 1.5). It fails on main fd835af8 and passes with the diff.
+
+What was checked on the clean worktree (main fd835af8 + hand-back only):
+- Unedited spaces are bit-identical to main (hash of every list after 12 ticks). XOR+XOR: rays 9202e880…, field 73f94ccd…. G: rays 6ac67048…, field 7a6b5c3b….
+- field.test.ts + world.test.ts: 41 tests, 40 pass, 0 fail, 1 skipped.
+- G.json: not re-derived for this diff. The only change from main16, whose derive changed nothing but the timestamp, is removed code that only ran on edited spaces.
+
+The diff is saved as hyd/main18.diff (3 files, +33 −3). It is a candidate only. The condition for it was "if the field passes", and the field does not follow the ladder (§18.2). It holds hand-back on both levels, and on the ring test the two agree in sign and order.
+
+### 18.4 A nucleus below hand-back's level, room given back
+
+Rays, hand-back "own ways", CUT=one, EK 1 electrons at 24, 60 and 100 (strong enough to cut deep), 2 seeds, to t320. The table gives closed-way + (jw) / links left.
+
+| rejoin | t99 | t110 | t160 | t240 | t320 |
+|---|---|---|---|---|---|
+| none | 280–348 / 408–469 | 283–357 / 363–422 | 238–301 / 314–378 | 256–306 / 286–337 | 254 / 277–312 |
+| made1 | 484 / 690 | 375–383 / 670–674 | 458–474 / 684–691 | 557–565 / 711–715 | 556–602 / 716 |
+| linkdark | 505–525 / 713 | 400–468 / 697–702 | 496–576 / 711–717 | 540–602 / 720 | 588–645 / 720 |
+
+**Yes, it rises, but only up to hand-back's own level.**
+- Without room back it stays on the floor (about 250–300) while its links keep being cut.
+- With room back the links return to 716–720. From the floor after the last electron (about 380–470), the nucleus climbs over about 200 ticks to 556–645. That is the self-made level of an empty closed space (rays about 530, §16).
+- It never goes past that toward the 1440 top.
+
+So the picture has two parts. Hand-back fills a closed space up to its own level, from below. Above that level an electron's step holds, because nothing refills past it. "Room back" is what lets the bottom rungs come back up.
+
+### 18.5 Open
+- The field/rays gap on a hit nucleus sits in /c's move off closed ways. The pair-at-a-point state does not touch it. The next correlation to measure is between neighbours (18.2).
+- main18.diff is waiting for that, or for the coordinator's call.
+- Ray words for hand-back: with the user (ray-words.md).
+
 ## References (what each says, and what we used it for)
 - **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
 - **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).

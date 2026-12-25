@@ -26,3 +26,7 @@ derived/modes/ (9.5 MB of per-run JSON) is kept outside git in ~/Desktop/orbitmi
   (second electron shell) and vac/minus rows; js/batch7.sh → derived/dyn_s7_*.json; py/spin_space.py → derived/spin_space.json;
   py/film_slot.py → pics/slot_same_vs_opposite.*. The SLOT=charge reading is a scratch edit of the editor worktree's
   physics/Field.ts (elem-wt), not in any repo.
+- Round four (why.md §20–23): js/modes.mjs (LEVEL=rays, EDITOR_WT, S3x4, TWIST, WSEED, ABS); js/batch9.sh, batch10.sh; raw runs
+  in ~/Desktop/orbitmines/scratch-elements-pics/derived/modes/; py/twist.py → derived/twist_*.json, twist_levels.json;
+  py/modes3.py → derived/modes3.json; py/copies.py → derived/copies.json; py/pics_fill.py → pics/fill_handback_twin.*.
+  Engine worktree with hyd/main16.diff: /tmp/claude-1000/s/682900924797/scratchpad/elem-wt16.

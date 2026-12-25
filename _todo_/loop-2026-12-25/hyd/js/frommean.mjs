@@ -54,7 +54,8 @@ const sp = ws[0].space, W = sp.W, idx = assign.map(p => sp.index(s0.key(p)))
 process.env.LAND = process.env.FLAND ?? 'dark'
 globalThis.__seed = 1; const F = new Field(mk([]).w); for (const x of F.species) F.of[x.name].fill(0)
 for (const w of ws) for (let r = 0; r < w.of.active.length; r++) if (w.of.active[r]) { const i = F.species.findIndex(x => (x.kind.polarity ?? 0) === w.of.polarity[r] && (x.kind.charge ?? 0) === w.of.charge[r] && (x.kind.bounced ?? 0) === w.of.bounced[r]); F.of[F.species[i].name][r] += 1 / S }
-const cls = (get) => { const J = [0, 0, 0, 0]; for (const q of idx) for (let e = 0; e < W; e++) { const [p, m] = get(q * W + e); J[e >= s0.W ? 0 : 2] += p; J[e >= s0.W ? 1 : 3] += m } return J.map(x => +x.toFixed(1)) }
+const cls = (get) => { const J = [0, 0, 0, 0, 0, 0]; for (const q of idx) for (let e = 0; e < W; e++) { const [p, m] = get(q * W + e); J[e >= s0.W ? 0 : 2] += p; J[e >= s0.W ? 1 : 3] += m } for (let r = 0; r < sp.P * W; r++) { const [p, m] = get(r); J[4] += p; J[5] += m } return J.map(x => +x.toFixed(1)) }
 const fget = r => { let p = 0, m = 0; for (const x of F.species) { const v = F.of[x.name][r]; if ((x.kind.polarity ?? 0) > 0) p += v; else if ((x.kind.polarity ?? 0) < 0) m += v } return [p, m] }
 const rmean = () => { const all = ws.map(w => cls(r => w.of.active[r] ? (w.of.polarity[r] > 0 ? [1, 0] : [0, 1]) : [0, 0])); return all[0].map((_, k) => +(all.reduce((a, x) => a + x[k], 0) / S).toFixed(1)) }
-for (let k = 0; k <= T1; k++) { if (k) { F.run(1); for (const w of ws) w.run(1) } console.log(JSON.stringify({ t: T0 + k, rays: rmean(), field: cls(fget) })) }
+const rn = theory.rules.map(x => x.id ?? x.name)
+for (let k = 1; k <= T1; k++) { for (let p = 0; p < rn.length; p++) { const fa = cls(fget), ra = rmean(); F.step(); for (const w of ws) w.step(); const fb = cls(fget), rb = rmean(); if (['/c', '/M.1', '/M.2'].includes(rn[p])) console.log(JSON.stringify({ t: T0 + k, pass: rn[p], dRays: rb.map((x, i) => +(x - ra[i]).toFixed(1)), dField: fb.map((x, i) => +(x - fa[i]).toFixed(1)), rays: rb, field: fb })) } }

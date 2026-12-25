@@ -121,3 +121,7 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] The averaged version still can't follow a nucleus that has been hit. Two things go wrong. Its smoothed-out steering misses the moment an electron lands. And it lets an electron's charge sit right next to empty room on the nucleus, where a real ray would be pulled in at once. On the rays those two never sit together. That pairing is what the averaged version would have to remember, and right now it can't.
 
 [TODO] Giving the nucleus its room back doesn't lift it either. With the cut circles rejoined, an electron still takes it down a step, and it stays there. What giving back does is stop it from leaking away between electrons. It only climbs when it starts empty: a closed space with nothing on it fills itself to a fixed level and holds.
+
+[TODO] Giving the averaged version a memory of which empty room sits beside an electron's charge doesn't help. The real difference is in how charge leaves the nucleus's own circles each step: the averaged version lets a little more slip out every tick than the rays do. What decides that isn't at one point but between neighbours, and that still has to be found.
+
+[TODO] A nucleus knocked down below its own resting level does climb back, once its cut circles are given back. But it only climbs to the level an empty closed space fills itself to, about two-fifths of full. Anything above that, once lost, stays lost.

@@ -67,3 +67,13 @@ twice as much once their paths cross. It also keeps charge from cancelling when 
 rule that a way holds a single ray, and so far it runs only in the averaged (field) version of the rules.
 
 Pictures (round three): pics/slot_same_vs_opposite.webm, pics/slot_same_vs_opposite_strip.jpg.
+
+[TODO] **Two copies come apart.** Two separate copies of the nucleus space would give every state exactly two places with no
+number chosen. But glued into the same surrounding space, the copies are joined through it. In runs, their lowest pair of
+states (the 1s and 2s) splits clearly, while the next ones stay together only within the noise.
+
+[TODO] **What the nucleus fills by itself.** With hand-back, an unlit nucleus space builds its own positive charge from the
+vacuum. It does not fill the smooth, low states first, as an atom fills its shells. It spreads over every pattern, with the
+roughest ones fullest. So there is no full state yet on which "two to a state" could be tested.
+
+Pictures (round four): pics/fill_handback_twin.webm, pics/fill_handback_twin_strip.jpg.

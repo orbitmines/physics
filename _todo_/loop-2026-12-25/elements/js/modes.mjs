@@ -12,7 +12,8 @@
 // env: NONUC=1 (no nucleus lit), THETA (a tick's folds on a link that cut it; 0 = no cut), LAND (bounce), HOLDS, RULESOFF (/t on edited spaces), QN QE, TE, RS, DUMPALL
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-const here = '/tmp/claude-1000/s/682900924797/scratchpad/elem-wt/physics.orbitmines.com/'
+const here = (process.env.EDITOR_WT ?? '/tmp/claude-1000/s/682900924797/scratchpad/elem-wt') + '/physics.orbitmines.com/'   // EDITOR_WT=…/elem-wt16: hyd main16 (hand-back, noisy steering on joined ways)
+const LEVEL = process.env.LEVEL ?? 'field'   // rays: run the World itself (§21)
 const ELEM = '/home/fadi/Desktop/orbitmines/physics/_todo_/loop-2026-12-25/elements/', PICS = '/home/fadi/Desktop/orbitmines/scratch-elements-pics/'
 const { read } = await import(join(here, 'ray/Program.ts')), { AS_WRITTEN, World } = await import(join(here, 'physics/World.ts')), { Field } = await import(join(here, 'physics/Field.ts'))
 const theory0 = read.theory(readFileSync(join(here, 'physics/theories/XOR+XOR.ray'), 'utf8')), off = (process.env.RULESOFF ?? '').split(',').filter(Boolean), theory = off.length ? { ...theory0, rules: theory0.rules.filter(r => !off.includes(r.id ?? r.name)) } : theory0
@@ -28,7 +29,7 @@ const spaceSetup = { geometry: 'ways', ways: 48, fine: 2, dimension: 3, size: [+
 const plain = new World({ theory, space: spaceSetup, events: [], readings: { ...AS_WRITTEN, carried: 'goes along' }, seed: 1, start: { lit: '.2' }, sources: [] }), s0 = plain.space
 const R = (n) => Math.hypot(s0.at[n * 3], s0.at[n * 3 + 1], s0.at[n * 3 + 2])
 const order = [...Array(s0.P).keys()].sort((a, b) => R(a) - R(b) || a - b)
-const sheets = kind === 'S3x2' ? 2 : 1
+const sheets = kind === 'S3x4' ? 4 : kind === 'S3x2' ? 2 : 1   // S3x4: two unjoined copies of the twin space (§20)
 const RSH = +(process.env.RSH ?? 3.2), shellOrder = [...Array(s0.P).keys()].sort((a, b) => Math.abs(R(a) - RSH) - Math.abs(R(b) - RSH) || a - b)
 const ballAll = GLUE === 'shell' ? [...shellOrder.slice(0, NV * sheets)].sort((a, b) => R(a) - R(b) || a - b) : order.slice(0, NV * sheets), inBall = new Set(ballAll)
 // 600-cell vertex -> lattice point, sheet by sheet (sheet 0 the inner 120, sheet 1 the next 120): by |xyz| of the vertex, then direction
@@ -46,7 +47,9 @@ const edits = []
 if (kind !== 'plain') {
   const W0 = s0.W; for (const a of ballAll) for (let d = 0; d < W0; d++) { const o = s0.across[a * W0 + d]; if (o >= 0) { const b = Math.floor(o / W0); if (inBall.has(b) && a < b) edits.push({ do: 'part', from: s0.key(a), to: s0.key(b) }) } }
   for (let sh = 0; sh < sheets; sh++) for (const [a, b] of G.E) edits.push({ do: 'join', from: s0.key(assign[sh][a]), to: s0.key(assign[sh][b]) })
-  if (sheets === 2) for (let v = 0; v < NV; v++) edits.push({ do: 'join', from: s0.key(assign[0][v]), to: s0.key(assign[1][v]) })
+  // TWIST=k (§21): point v of the first sheet joined to g·v of the second (derived/twist_k.json, g of order k; 1 = the plain twin)
+  const tw = process.env.TWIST ? JSON.parse(readFileSync(ELEM + `derived/twist_${process.env.TWIST}.json`, 'utf8')) : null
+  for (let c = 0; c + 1 < sheets; c += 2) for (let v = 0; v < NV; v++) edits.push({ do: 'join', from: s0.key(assign[c][v]), to: s0.key(assign[c + 1][tw ? tw[v] : v]) })
 } else { const far = order[order.length - 1], far2 = order[order.length - 2]; edits.push({ do: 'join', from: s0.key(far), to: s0.key(far2) }) }
 // the nucleus of element Z: a cap of Z vertices from the pole w = 1 (on sheet 0); on plain space the Z points nearest the middle
 const lrng = rng(+(process.env.LS ?? 1)), nucPts = ballAll.filter(() => lrng() < .5)
@@ -58,7 +61,7 @@ for (let i = 0; i < nE && freeS.size; i++) { const zc = 1 - 2 * (i + .5) / nE, p
   let best = -1, bd = -9; for (const p of freeS) { const d = (s0.at[p * 3] * u[0] + s0.at[p * 3 + 1] * u[1] + s0.at[p * 3 + 2] * u[2]) / R(p); if (d > bd) { bd = d; best = p } } ePts.push(best); freeS.delete(best) }
 const ev = process.env.NONUC === '1' ? [] : [{ tick: TL, edit: { do: 'light', points: { at: nucPts.map(n => s0.key(n)) }, polarity: 1, charge: +(process.env.QN ?? 1), ...(process.env.FRAC ? { ways: `i - ${process.env.FRAC} * floor(i / ${process.env.FRAC}) == 0` } : {}) } }]
 if (TE > 0) ev.push({ tick: TE, edit: { do: 'light', points: { at: ePts.map(n => s0.key(n)) }, polarity: -1, charge: +(process.env.QE ?? 1) } })
-const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: 1, start: { lit: '.2' }, sources: [] })
+const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: +(process.env.WSEED ?? 1), start: { lit: '.2' }, sources: [] })
   const s = w.space
   if (kind !== 'plain') { const W = s.W, WAYS = s0.W
     for (const p of ballAll) { const [sh, v] = vertexAt.get(p), ways = [...Array(W - WAYS).keys()].map(k => WAYS + k).filter(d => s.across[p * W + d] >= 0)
@@ -67,7 +70,11 @@ const mk = (events) => { const w = new World({ theory, space: spaceSetup, events
       for (const a of inS) for (const b of inS) if (a < b) pairs.push([dir(a).reduce((x, c, i) => x + c * dir(b)[i], 0), a, b])
       pairs.sort((x, y) => x[0] - y[0]); for (const [, a, b] of pairs) if (free.has(a) && free.has(b)) { s.opposite[p * W + a] = p * W + b; s.opposite[p * W + b] = p * W + a; free.delete(a); free.delete(b) } }
     w.of.opposite.set(s.opposite) }
-  return { w, f: new Field(w) } }
+  if (LEVEL !== 'rays') return { w, f: new Field(w) }
+  // the rays as a one-kind 'field': net polarity per way, refreshed after every tick of the World
+  const net = new Float64Array(w.space.P * w.space.W), f = { species: [{ name: 'net', kind: { polarity: 1 } }], of: { net, held: new Float64Array(net.length) },
+    refresh() { const a = w.of.active, p = w.of.polarity; for (let r = 0; r < net.length; r++) net[r] = a[r] ? (p[r] < 0 ? -1 : p[r] > 0 ? 1 : 0) : 0 }, run(n) { w.run(n); this.refresh() } }
+  f.refresh(); return { w, f } }
 const A = mk(ev), O = mk([]), s = A.w.space, W = s.W, names = A.f.species.map(x => x.name), pol = A.f.species.map(x => x.kind.polarity ?? 0), P = s.P
 const idx = ballAll.map(p => s.index(s0.key(p)))
 const NB = 24, RM = (+N - 1) / 4
@@ -77,7 +84,7 @@ for (let q = 0; q < P; q++) { const r = Math.hypot(s.at[q * 3], s.at[q * 3 + 1],
 const plane = [...Array(P).keys()].filter(q => Math.abs(s.at[q * 3 + 1]) < .3), dump = { at: plane.map(q => [s.at[q * 3], s.at[q * 3 + 2]]), ticks: {} }
 const THETA = +(process.env.THETA ?? 0), lastH = {}, lastHO = {}
 let links = G.E.length * sheets
-const PERV = process.env.PERV === '1', perv = {}
+const PERV = process.env.PERV === '1', perv = {}, ABS = process.env.ABS === '1'   // ABS: the lit world's own net, no unlit twin taken off (§21 filling)
 // per 600-cell vertex (sheet 0): net polarity on its own S3 ways (A - O), the vacuum's lit share on them (O), the folds the vacuum made there this tick (O)
 const s3ways = (q) => { const out = []; for (let d = s0.W; d < W; d++) if (s.across[q * W + d] >= 0) out.push(q * W + d); return out }
 const vq = assign.flat().map(p => s.index(s0.key(p))), vw = vq.map(s3ways), lastHv = new Float64Array(P * W)
@@ -96,10 +103,10 @@ for (let t = 1; t <= +until; t++) { A.f.run(1); O.f.run(1)
   if (process.env.DUMPALL === '1' || t % 10 === 0 || t === +until) dump.ticks[t] = plane.map(q => +(netAt(A.f, q) - netAt(O.f, q)).toPrecision(5))
   rows[t] = { nuc, outside, links, prof: Array.from(prof) }
   if (PERV) { const heldO = O.f.of.held; perv[t] = vq.map((q, v) => { let net = 0
-      for (const r of vw[v]) for (let i = 0; i < names.length; i++) if (pol[i]) net += (A.f.of[names[i]][r] - O.f.of[names[i]][r]) * pol[i]
+      for (const r of vw[v]) for (let i = 0; i < names.length; i++) if (pol[i]) net += (A.f.of[names[i]][r] - (ABS ? 0 : O.f.of[names[i]][r])) * pol[i]
       return +net.toPrecision(6) }) }
   if (t % 10 === 0) console.error(tag, t, ((performance.now() - t0) / 1000).toFixed(0) + 's', 'nucleus', nuc.toFixed(2), 'outside', outside.toFixed(2), 'links', links) }
 mkdirSync(PICS + 'planes', { recursive: true })
 
-writeFileSync(ELEM + `derived/modes/${tag}.json`, JSON.stringify({ Z, kind, N: +N, NB, RM, nNuc: nucPts.length, nE: ePts.length, nShell: shellAll.length, rows, perv: PERV ? perv : undefined, glue: GLUE, GS: +(process.env.GS ?? 7), LS: +(process.env.LS ?? 1), lit: nucPts.length, env: { THETA, LAND: process.env.LAND ?? 'merge', HOLDS: process.env.HOLDS ?? 'one', RULESOFF: process.env.RULESOFF ?? '', QN: process.env.QN ?? 1, QE: process.env.QE ?? 1, TE, RS } }))
+writeFileSync(PICS + `derived/modes/${tag}.json`, JSON.stringify({ Z, kind, N: +N, NB, RM, nNuc: nucPts.length, nE: ePts.length, nShell: shellAll.length, rows, perv: PERV ? perv : undefined, glue: GLUE, twist: process.env.TWIST ?? '1', level: LEVEL, editor: here, GS: +(process.env.GS ?? 7), LS: +(process.env.LS ?? 1), lit: nucPts.length, env: { THETA, LAND: process.env.LAND ?? 'merge', HOLDS: process.env.HOLDS ?? 'one', RULESOFF: process.env.RULESOFF ?? '', QN: process.env.QN ?? 1, QE: process.env.QE ?? 1, TE, RS } }))
 console.error(tag, 'done; W', W, 'edits', edits.length, 'nucleus points', nucPts.length, 'electron points', ePts.length, 'of', shellAll.length)
