@@ -1,8 +1,8 @@
 diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
-index d463d7ed..66cb4c0b 100644
+index d463d7ed..b232ec0a 100644
 --- a/physics.orbitmines.com/physics/Kernel.ts
 +++ b/physics.orbitmines.com/physics/Kernel.ts
-@@ -617,5 +704,5 @@ r := pick[n] - 1
+@@ -617,5 +705,5 @@ r := pick[n] - 1
  d := r - quotient(r, W) * W
 -momentum[body * 3] = momentum[body * 3] - quotient(offset[UNIT(r, d) * 3] * mass[body], ${MASS})
 -momentum[body * 3 + 1] = momentum[body * 3 + 1] - quotient(offset[UNIT(r, d) * 3 + 1] * mass[body], ${MASS})
@@ -11,7 +11,7 @@ index d463d7ed..66cb4c0b 100644
 +momentum[body * 3 + 1] = momentum[body * 3 + 1] - quotient(offset[UNIT(r, d) * 3 + 1] * quotient(mass[body], 256), ${MASS / 256})
 +momentum[body * 3 + 2] = momentum[body * 3 + 2] - quotient(offset[UNIT(r, d) * 3 + 2] * quotient(mass[body], 256), ${MASS / 256})
  ` : ''}source[v] = -1
-@@ -805,8 +892,10 @@ g := root(hx * hx + hy * hy + hz * hz)
+@@ -805,8 +893,10 @@ g := root(hx * hx + hy * hy + hz * hz)
  nu := 0
 -if g > 0 & weighs[s] > 0 {
 +if g > 0 & mass[s] > 0 {
@@ -26,7 +26,7 @@ index d463d7ed..66cb4c0b 100644
 +if (wh == 0 | t < quotient(${HELD_MOST}, max(1, wh))) & (wl == 0 | t8 < quotient(${HELD_MOST}, max(1, wl))) {
 +r = min(${HELD_MOST}, t * wh + quotient(t8 * wl, quotient(${MASS}, 256)) + quotient((t - t8 * 256) * quotient(wl, 256), quotient(${MASS}, 256)))
  }
-@@ -873,10 +965,16 @@ pace = min(pace, reach)
+@@ -873,10 +966,16 @@ pace = min(pace, reach)
  })
 +il := root(ix * ix + iy * iy + iz * iz)
 +if il > pace {

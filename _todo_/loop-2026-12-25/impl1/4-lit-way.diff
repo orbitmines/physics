@@ -16,7 +16,7 @@ index 8dcfb1b6..fb09024d 100644
 +        by.push({ chosen, after, kick })
        }
 diff --git a/physics.orbitmines.com/physics/theories/G.ray b/physics.orbitmines.com/physics/theories/G.ray
-index ca4f0a3c..ef029709 100644
+index ca4f0a3c..5f9dca0a 100644
 --- a/physics.orbitmines.com/physics/theories/G.ray
 +++ b/physics.orbitmines.com/physics/theories/G.ray
 @@ -29,3 +29,5 @@ G: Theory = class {
@@ -27,7 +27,7 @@ index ca4f0a3c..ef029709 100644
 +      }
        s.momentum = s.momentum - x.ray.along
 diff --git a/physics.orbitmines.com/physics/theories/XOR+XOR.ray b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
-index 0e2dab22..a47c20e4 100644
+index 0e2dab22..d5be3ddf 100644
 --- a/physics.orbitmines.com/physics/theories/XOR+XOR.ray
 +++ b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
 @@ -37,2 +37,3 @@ G_XOR_XOR: Theory = class {
@@ -46,7 +46,7 @@ index 0e2dab22..a47c20e4 100644
 +      }
        s.momentum = s.momentum - x.ray.along
 diff --git a/physics.orbitmines.com/physics/theories/XOR.ray b/physics.orbitmines.com/physics/theories/XOR.ray
-index 94da2904..79809ed0 100644
+index 94da2904..4a767ae5 100644
 --- a/physics.orbitmines.com/physics/theories/XOR.ray
 +++ b/physics.orbitmines.com/physics/theories/XOR.ray
 @@ -42,4 +42,6 @@ G_XOR: Theory = class {

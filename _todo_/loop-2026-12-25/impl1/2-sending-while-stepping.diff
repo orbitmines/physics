@@ -31,17 +31,17 @@ index 9bb21729..e7d67bb8 100644
 +    const order = [...of.begin.map(kernel => ({ rule: -1, kernel })), ...aims, ...made, ...(carry ? of.passes[carry.rule].kernels.map(kernel => ({ rule: carry.rule, kernel })) : [])].sort((a, b) => a.rule - b.rule)
      const names = [...Object.keys(world.of), ...Object.keys(this.of), ...Object.keys(this.extra)].filter((n, i, all) => all.indexOf(n) === i)
 diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
-index d463d7ed..66cb4c0b 100644
+index d463d7ed..b232ec0a 100644
 --- a/physics.orbitmines.com/physics/Kernel.ts
 +++ b/physics.orbitmines.com/physics/Kernel.ts
-@@ -56,4 +64,4 @@ export function lists(theory: Theory): Record<string, Shape> {
+@@ -56,4 +65,4 @@ export function lists(theory: Theory): Record<string, Shape> {
  /** What never changes in a run: the space, and what the sources were told. */
 -// `weighs` is what a body sends a tick, in 1/MASS of a ray, even where a mass is given by hand (`mass`): the rules have one mass, and a
 -// hand mass is a picture's way to slow a body down, so only stepping reads it; the hold reads what it sends (g_N = |h| / m, gravity.newton).
 +// `weighs` is what a body sends a tick, in 1/MASS of a ray, kept beside `mass`, which is the same unless a picture gives a mass by hand. The
 +// hold reads `mass` (Kernel.ts holding): g_N = |h| / m is what the body falls by, so m is what it steps by (gravity.newton's law for it).
  export const FIXED: Record<string, 'ray' | 'way' | 'source' | 'source way'> = { across: 'ray', opposite: 'ray', unit: 'way', offset: 'way', bright: 'source way', mass: 'source', weighs: 'source', moves: 'source' }
-@@ -208,6 +216,17 @@ class Lowering {
+@@ -208,6 +217,17 @@ class Lowering {
        if (name === 'move') { this.moving = x.s; return { is: 'none' } }
 -      // what it stands of its step (/S.v sets it, of 1024): a tick spent going is one not spent standing, and only standing does it send.
 -      // Read as Source.standing, m/√(m² + p²), a coin a tick - not as Source.spare's `!stepped` taken tick by tick, which would make it
@@ -63,12 +63,12 @@ index d463d7ed..66cb4c0b 100644
 +        return { is: 'truth', text: `${sp} == 1` }
 +      }
      }
-@@ -217,2 +236,4 @@ class Lowering {
+@@ -217,2 +237,4 @@ class Lowering {
    moving?: string
 +  /** Whether a rule asks which way a body steps this tick (`spare`): then that is worked out before it (`_aim`). */
 +  aims = false
    private last?: { r: string, item: Thing }
-@@ -763,8 +850,8 @@ keep_dest[r] = 0`),
+@@ -763,8 +851,8 @@ keep_dest[r] = 0`),
   * What it meets is what it is pushed by, not what it is pushed back by for what it sends (/S.1's recoil: the field's store has
 - * only the folds' push), and m is what it sends a tick, in 1/MASS of a ray (`weighs`; g_N = |h| / m, gravity.newton): the same as what it
 - * weighs as it steps (`mass`), unless a picture gives that by hand.
@@ -81,7 +81,7 @@ index d463d7ed..66cb4c0b 100644
 +/** A mass in whole numbers: how often a body sends a ray a tick, in 1/MASS of a ray (World.ts), so a body that sends less than one a tick weighs what it sends: to 1/65536 of a ray, so a dim body is not rounded to nothing (round 9 hole 1: at 1/256 everything under 1/512 a tick weighed 0). */
 +export const MASS = 65536
  /** The most a0 m / g the hold reads, ×4096: as far as whole numbers of 32 bits go (ν ≤ 698). It is no rule's: both levels stop there, so they agree. */
-@@ -833,12 +922,13 @@ was_p[s * 3 + i] = momentum[s * 3 + i]
+@@ -833,12 +923,13 @@ was_p[s * 3 + i] = momentum[s * 3 + i]
  `
 -/** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. Its speed is counted in steps a tick, as a ray's (G/c): a step is FINE places where space has places finer than a step (`ways`), so at β = 1 it would go as far a tick as a ray does. There a way, once rounded to places, may be shorter than a step, and a ray goes one way a tick (G/c), so along the way nearest its heading a body goes no farther a tick than a ray on that way does (`pace`): it never outruns light along its way. On a lattice every way is a step or longer, and `pace` is a step. */
 -function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel, readings?: Readings, dims = 3): Kernel[] {
@@ -105,7 +105,7 @@ index d463d7ed..66cb4c0b 100644
 + */
 +const deciding = (write: boolean, out: string) => `px := momentum[s * 3] * ${MASS}
  py := momentum[s * 3 + 1] * ${MASS}
-@@ -853,5 +943,7 @@ pz = quotient(pz * fine, cut)
+@@ -853,5 +944,7 @@ pz = quotient(pz * fine, cut)
  size := max(1, root(m * m + px * px + py * py + pz * pz))
 -stand[s] = quotient(m * 1024, size)
 -pace := 1024 * FINE
@@ -115,14 +115,14 @@ index d463d7ed..66cb4c0b 100644
  if FINE > 1 {
 +pace := 1024 * FINE
  closest := 0
-@@ -891,4 +989,4 @@ if fit == most {
+@@ -891,4 +990,4 @@ if fit == most {
  ties = ties + 1
 -if rnd(65521, s * WAYS + d) % ties == 0 {
 -going[s] = d + 1
 +if rnd(65521, body_head[s] * WAYS + d) % ties == 0 {
 +${out} = d + 1
  }
-@@ -987,4 +1287,3 @@ landing[n] = 0
+@@ -987,4 +1288,3 @@ landing[n] = 0
      // A body held up does not save the steps it could not take: it waits with no more than a step's worth of each way's advance
 -    // (else, held long enough, it would have earned a longer way than its heading and step aside onto it). And a tick it waits is a
 -    // tick it stands: it sends on all of it, as Source.standing has it for a body that goes nowhere (β = 0), not on m/√(m² + p²) of what it carries.
@@ -138,20 +138,20 @@ index 58814518..5f7ac171 100644
 +    // it steps (`mass`), and is what the hold reads too (Kernel.ts holding); what it sends (`weighs`) is kept beside it.
      // Each body's points as a list, first to last, which it carries along as it steps (Kernel.ts move): what is gathered over a body goes over its own points only.
 diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
-index d463d7ed..66cb4c0b 100644
+index d463d7ed..b232ec0a 100644
 --- a/physics.orbitmines.com/physics/Kernel.ts
 +++ b/physics.orbitmines.com/physics/Kernel.ts
-@@ -70,3 +78,3 @@ type Thing =
+@@ -70,3 +79,3 @@ type Thing =
    | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean, then?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean, then?: boolean }
 -  | { is: 'rays', n: string, each?: boolean, where?: Node[], map?: Node, env?: Env, then?: boolean } | { is: 'source', s: string } | { is: 'world' } | { is: 'none' } | { is: 'turns', r: string } | { is: 'keeps', r: string }
 +  | { is: 'rays', n: string, each?: boolean, where?: Node[], map?: Node, env?: Env, then?: boolean } | { is: 'source', s: string, via?: string } | { is: 'world' } | { is: 'none' } | { is: 'turns', r: string } | { is: 'keeps', r: string }
    | { is: 'number', text: string } | { is: 'truth', text: string } | { is: 'along', r: string } | { is: 'momentum', s: string } | { is: 'choice', s: string, field: string }
-@@ -188,3 +196,3 @@ class Lowering {
+@@ -188,3 +197,3 @@ class Lowering {
        if (name === 'rays') return { is: 'rays', n, then: x.then }
 -      if (name === 'source') return { is: 'source', s: this.sourceAt(n) }
 +      if (name === 'source') return { is: 'source', s: this.sourceAt(n), via: x.via }
        if (name === 'vacuum') return { is: 'truth', text: `source[${n}] < 0` }
-@@ -886,3 +984,3 @@ if fit > most {
+@@ -886,3 +985,3 @@ if fit > most {
  most = fit
 -going[s] = d + 1
 +${out} = d + 1

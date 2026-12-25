@@ -1,0 +1,1209 @@
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -31,9 +31,9 @@
+    * way but those along its step, on the ticks it steps (the user, 2026-12-25; a rocket: it is pushed along its step, β/12 a tick on EVEN24). */
+   sends: 'what it stands of its step' | 'every way but its step'
+ }
+-export const AS_WRITTEN: Readings = { holds: 'one', carried: 'is pushed', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge', keeps: 'what it meets', sends: 'what it stands of its step' }
++export const AS_WRITTEN: Readings = { holds: 'one', carried: 'is pushed by what it sends', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge', keeps: 'what it meets', sends: 'what it stands of its step' }
+ export const READINGS: { [K in keyof Readings]: Readings[K][] } = {
+-  holds: ['one', 'many', 'xor'], carried: ['is pushed', 'goes along', 'stays', 'goes along and keeps going', 'is pushed by what it sends'], lights: ['its points', 'all it holds'],
++  holds: ['one', 'many', 'xor'], carried: ['is pushed by what it sends', 'goes along', 'stays', 'goes along and keeps going', 'is pushed'], lights: ['its points', 'all it holds'],
+   folds: ['standing points', 'all it holds'], grows: ['yes', 'no'], meets: ['across an edge', 'on a point too'], keeps: ['what it meets', 'nothing'], sends: ['what it stands of its step', 'every way but its step'],
+ }
+ 
+--- a/physics.orbitmines.com/physics/theories/XOR+XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+@@ -49,6 +49,7 @@
+     }
+   }
+ 
+-  /* where a body's step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */
++  /* a body is pushed toward where what it sends is swallowed - each fold its own ray takes part in, a step off its points, pushes it half a step that way; its own rays are those it lit, and those its points behind lit that came through it (it is transparent) - and goes a step once it has earned one: what pushes it is what it sends, which is its mass */
++  /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */
+   rule /S.v "Transport" (x: Source{moves}) => x.move
+ }
+--- a/physics.orbitmines.com/physics/theories/XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR.ray
+@@ -48,7 +48,7 @@
+     }
+   }
+ 
+-  /* a body is pushed toward what would swallow its points, and goes a step once it has earned one */
++  /* a body is pushed toward where what it sends is swallowed - each fold its own ray takes part in, a step off its points, pushes it half a step that way; its own rays are those it lit, and those its points behind lit that came through it (it is transparent) - and goes a step once it has earned one: what pushes it is what it sends, which is its mass */
+   /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */
+   rule /S.v "Transport" (x: Source{moves}) => x.move
+ }
+--- a/physics.orbitmines.com/physics/theories/G.ray
++++ b/physics.orbitmines.com/physics/theories/G.ray
+@@ -1,4 +1,4 @@
+-/* G, the gravity theory, in the words the editor knows. This gives the rules' names and their wording; what a rule does is its lowering, readings AS_WRITTEN: Kernel.ts on the rays, Field.ts on the field. /S.v is `x.move`, which no Ray here defines: the push per fold (`carried: 'is pushed'`), the S hold and its ν (`keeps: 'what it meets'`), the mass a body weighs (World.ts), FINE and contact are that lowering's, not words of this file. (The physics repository's implementation/physics.ray/theories/G/G.ray is an older theory, BCC8 with /4 and no /t: not these rules.) */
++/* G, the gravity theory, in the words the editor knows. This gives the rules' names and their wording; what a rule does is its lowering, readings AS_WRITTEN: Kernel.ts on the rays, Field.ts on the field. /S.v is `x.move`, which no Ray here defines: the push per fold of its own rays (`carried: 'is pushed by what it sends'`), the S hold and its ν (`keeps: 'what it meets'`), the mass a body weighs (World.ts), FINE and contact are that lowering's, not words of this file. (The physics repository's implementation/physics.ray/theories/G/G.ray is an older theory, BCC8 with /4 and no /t: not these rules.) */
+ G: Theory = class {
+   name = "G"
+ 
+@@ -34,7 +34,7 @@
+     }
+   }
+ 
+-  /* a body is pushed toward what would swallow its points, and goes a step once it has earned one */
++  /* a body is pushed toward where what it sends is swallowed - each fold its own ray takes part in, a step off its points, pushes it half a step that way; its own rays are those it lit, and those its points behind lit that came through it (it is transparent) - and goes a step once it has earned one: what pushes it is what it sends, which is its mass */
+   /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */
+   rule /S.v "Transport" (x: Source{moves}) => x.move
+ }
+--- a/physics.orbitmines.com/derivations/G.json
++++ b/physics.orbitmines.com/derivations/G.json
+@@ -1,7 +1,7 @@
+ {
+  "theory": "G",
+  "text": "G: Theory = class {\n  name = \"G\"\n\n  rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    a.deactivate\n    b.deactivate\n    a.behind.leaving.grow if !(a.behind.active)\n    b.behind.leaving.grow if !(b.behind.active)\n    a.vertex.fold(b.vertex)\n  }\n\n  rule /c \"Movement\" | σ (x: Ray{active}) => x.hand(x.steps)\n\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  rule /2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      unless out.active {\n        out.activate\n      }\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n",
+- "made": "2026-12-25T14:45:38.045Z",
++ "made": "2026-12-25T13:49:53.729Z",
+  "vacuum": {
+   "rho": 0.19786909222602844,
+   "path": [
+@@ -179,80 +179,80 @@
+    "dx": 6,
+    "A": "0",
+    "B": "0",
+-   "onA": -2.890437220533689e-7,
+-   "onB": -2.887022371093432e-7
++   "onA": 0,
++   "onB": 0
+   },
+   {
+    "N": 20,
+    "dx": 6,
+    "A": "0",
+    "B": ".04",
+-   "onA": -5.358053992191951e-7,
+-   "onB": -3.2531097531318666e-7
++   "onA": 0,
++   "onB": -5.224969754635822e-8
+   },
+   {
+    "N": 20,
+    "dx": 6,
+    "A": ".04",
+    "B": ".04",
+-   "onA": 0.0000022182163471976915,
+-   "onB": 0.0000022174868111809094
++   "onA": 0.0000027831718398374504,
++   "onB": 0.000002783008433956032
+   },
+   {
+    "N": 20,
+    "dx": 8,
+    "A": "0",
+    "B": "0",
+-   "onA": -5.161079267660777e-9,
+-   "onB": -4.90496555964152e-9
++   "onA": 0,
++   "onB": 0
+   },
+   {
+    "N": 20,
+    "dx": 8,
+    "A": "0",
+    "B": ".04",
+-   "onA": -2.9538447658220925e-8,
+-   "onB": -9.724559883276621e-9
++   "onA": 0,
++   "onB": -4.583497078177364e-9
+   },
+   {
+    "N": 20,
+    "dx": 8,
+    "A": ".04",
+    "B": ".04",
+-   "onA": 9.903529038031897e-7,
+-   "onB": 9.898717204729715e-7
++   "onA": 0.0000010408127309347037,
++   "onB": 0.0000010408280104456935
+   },
+   {
+    "N": 20,
+    "dx": 6,
+    "A": "0",
+    "B": ".25",
+-   "onA": -0.000001935800537467003,
+-   "onB": -4.5450093845526376e-7
++   "onA": 0,
++   "onB": -2.7082217760228865e-7
+   },
+   {
+    "N": 20,
+    "dx": 6,
+    "A": ".25",
+    "B": ".25",
+-   "onA": 0.00008164914324879647,
+-   "onB": 0.00008164839819073677
++   "onA": 0.00008438254202095171,
++   "onB": 0.00008438215008936823
+   },
+   {
+    "N": 20,
+    "dx": 6,
+    "A": "0",
+    "B": "1",
+-   "onA": -0.000008808503237863381,
+-   "onB": -7.13424136241277e-7
++   "onA": 0,
++   "onB": 0
+   },
+   {
+    "N": 20,
+    "dx": 6,
+    "A": "1",
+    "B": "1",
+-   "onA": 0.0004040718854715427,
+-   "onB": 0.00040407289440433185
++   "onA": 0,
++   "onB": 0
+   }
+  ],
+  "matter": [
+@@ -856,8 +856,8 @@
+  },
+  "electro": {
+   "text": {
+-   "XOR": "/* G^XOR: G, every ray with a polarity. Opposite ones meet as G's do; alike ones turn back, and space grows between them. */\nBoundary += {\n  polarity: -1 | 1\n  bounced: boolean\n}\n\nG_XOR: Theory = class {\n  name = \"G^XOR\"\n  carried = [\"polarity\"]\n\n  rule /M.1 \"Annihilation and turning\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    if a.polarity == b.polarity {\n      /* alike: both turn back, and the point between them is made room for */\n      a.bounced = 1\n      b.bounced = 1\n      a.leaving.grow\n    } else {\n      /* opposite: as G's, each leaves the point behind it where the way behind is dark */\n      a.deactivate\n      b.deactivate\n      a.behind.leaving.grow if !(a.behind.active)\n      b.behind.leaving.grow if !(b.behind.active)\n      a.vertex.fold(b.vertex)\n    }\n  }\n\n  /* straight on, or back the way it came if it turned; landing when the pass is over */\n  rule /c \"Movement\" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steps)\n\n  /* two lit ways of a point for two dark ones with the same sum, at random, each keeping its polarity */\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  /* a point lights the rays a step on along every line dark at it, both ways, as an opposite pair - and is handed back a point */\n  rule /M.2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      if !(out.active) {\n        out.activate\n        out.polarity = s.choose(\"polarity\")(x.ray.exit)\n      }\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  /* a body is pushed toward what would swallow its points, and goes a step once it has earned one */\n  /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n",
+-   "EM": "/*\n * G^XOR+XOR: G^XOR, and a charge on the same ray. Polarity decides what happens when two rays meet, charge which way a ray turns\n * in the field of the polarities around it. What the vacuum makes has no charge.\n */\nBoundary += {\n  polarity: -1 | 1\n  charge: -1 | 0 | 1\n  bounced: boolean\n}\n\nG_XOR_XOR: Theory = class {\n  name = \"G^XOR+XOR\"\n  carried = [\"polarity\", \"charge\"]\n\n  rule /M.1 \"Annihilation and turning\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    if a.polarity == b.polarity {\n      a.bounced = 1\n      b.bounced = 1\n      a.leaving.grow\n    } else {\n      a.deactivate\n      b.deactivate\n      a.behind.leaving.grow if !(a.behind.active)\n      b.behind.leaving.grow if !(b.behind.active)\n      a.vertex.fold(b.vertex)\n    }\n  }\n\n  /* straight on, back if it turned, or the next way round the field of the polarities beside it, by its charge */\n  rule /c \"Movement, steered\" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steered.steps)\n\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  rule /M.2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      if !(out.active) {\n        out.activate\n        out.polarity = s.choose(\"polarity\")(x.ray.exit)\n        out.charge = s.choose(\"charge\")(x.ray.exit)\n      }\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  /* where a body's step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n"
++   "XOR": "/* G^XOR: G, every ray with a polarity. Opposite ones meet as G's do; alike ones turn back, and space grows between them. */\nBoundary += {\n  polarity: -1 | 1\n  bounced: boolean\n}\n\nG_XOR: Theory = class {\n  name = \"G^XOR\"\n  carried = [\"polarity\"]\n\n  rule /M.1 \"Annihilation and turning\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    if a.polarity == b.polarity {\n      /* alike: both turn back, and the point between them is made room for */\n      a.bounced = 1\n      b.bounced = 1\n      a.leaving.grow\n    } else {\n      /* opposite: as G's, each leaves the point behind it where the way behind is dark */\n      a.deactivate\n      b.deactivate\n      a.behind.leaving.grow if !(a.behind.active)\n      b.behind.leaving.grow if !(b.behind.active)\n      a.vertex.fold(b.vertex)\n    }\n  }\n\n  /* straight on, or back the way it came if it turned; landing when the pass is over */\n  rule /c \"Movement\" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steps)\n\n  /* two lit ways of a point for two dark ones with the same sum, at random, each keeping its polarity */\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  /* a point lights the rays a step on along every line dark at it, both ways, as an opposite pair - and is handed back a point */\n  rule /M.2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      if !(out.active) {\n        out.activate\n        out.polarity = s.choose(\"polarity\")(x.ray.exit)\n      }\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  /* a body is pushed toward where what it sends is swallowed - each fold its own ray takes part in, a step off its points, pushes it half a step that way; its own rays are those it lit, and those its points behind lit that came through it (it is transparent) - and goes a step once it has earned one: what pushes it is what it sends, which is its mass */\n  /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n",
++   "EM": "/*\n * G^XOR+XOR: G^XOR, and a charge on the same ray. Polarity decides what happens when two rays meet, charge which way a ray turns\n * in the field of the polarities around it. What the vacuum makes has no charge.\n */\nBoundary += {\n  polarity: -1 | 1\n  charge: -1 | 0 | 1\n  bounced: boolean\n}\n\nG_XOR_XOR: Theory = class {\n  name = \"G^XOR+XOR\"\n  carried = [\"polarity\", \"charge\"]\n\n  rule /M.1 \"Annihilation and turning\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    if a.polarity == b.polarity {\n      a.bounced = 1\n      b.bounced = 1\n      a.leaving.grow\n    } else {\n      a.deactivate\n      b.deactivate\n      a.behind.leaving.grow if !(a.behind.active)\n      b.behind.leaving.grow if !(b.behind.active)\n      a.vertex.fold(b.vertex)\n    }\n  }\n\n  /* straight on, back if it turned, or the next way round the field of the polarities beside it, by its charge */\n  rule /c \"Movement, steered\" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steered.steps)\n\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  rule /M.2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      if !(out.active) {\n        out.activate\n        out.polarity = s.choose(\"polarity\")(x.ray.exit)\n        out.charge = s.choose(\"charge\")(x.ray.exit)\n      }\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  /* a body is pushed toward where what it sends is swallowed - each fold its own ray takes part in, a step off its points, pushes it half a step that way; its own rays are those it lit, and those its points behind lit that came through it (it is transparent) - and goes a step once it has earned one: what pushes it is what it sends, which is its mass */\n  /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n"
+   },
+   "XOR": {
+    "pass": [
+@@ -1713,63 +1713,63 @@
+    "N": 28,
+    "R": 10,
+    "P": 64,
+-   "still": -7.718801498413086e-7,
+-   "swing": 0.6062069839326485,
+-   "mean": 1.013965974903475
++   "still": -7.859953529987252e-7,
++   "swing": 0.5918151573516786,
++   "mean": 1.0448975880732896
+   },
+   {
+    "survey": "pulse",
+    "N": 28,
+    "R": 10,
+    "P": 32,
+-   "still": -7.718801498413086e-7,
+-   "swing": 0.3359000577178702,
+-   "mean": 1.0123949284105533
++   "still": -7.859953529987252e-7,
++   "swing": 0.31942095096837414,
++   "mean": 1.0421112436507551
+   },
+   {
+    "survey": "pulse",
+    "N": 28,
+    "R": 10,
+    "P": 16,
+-   "still": -7.718801498413086e-7,
+-   "swing": 0.145077021728063,
+-   "mean": 1.034578104890605
++   "still": -7.859953529987252e-7,
++   "swing": 0.12504255432045625,
++   "mean": 1.0396092144299522
+   },
+   {
+    "survey": "pulse",
+    "N": 28,
+    "R": 6,
+    "P": 64,
+-   "still": -0.0000030572619289159775,
+-   "swing": 0.7727864659939883,
+-   "mean": 1.016504846605396
++   "still": -0.000003108816708845552,
++   "swing": 0.751608076789532,
++   "mean": 1.0138196847469425
+   },
+   {
+    "survey": "pulse",
+    "N": 28,
+    "R": 6,
+    "P": 32,
+-   "still": -0.0000030572619289159775,
+-   "swing": 0.5937018153025007,
+-   "mean": 1.015249849463807
++   "still": -0.000003108816708845552,
++   "swing": 0.5535556464927678,
++   "mean": 1.0137795074220177
+   },
+   {
+    "survey": "pulse",
+    "N": 28,
+    "R": 6,
+    "P": 16,
+-   "still": -0.0000030572619289159775,
+-   "swing": 0.3941437630290619,
+-   "mean": 1.0147294460978886
++   "still": -0.000003108816708845552,
++   "swing": 0.36162862561639947,
++   "mean": 1.0138125293799127
+   },
+   {
+    "survey": "pulse",
+    "N": 28,
+    "R": 6,
+    "P": 8,
+-   "still": -0.0000030572619289159775,
+-   "swing": 0.19585974856022972,
+-   "mean": 1.0145961720651535
++   "still": -0.000003108816708845552,
++   "swing": 0.21334234762152607,
++   "mean": 1.0129765582199142
+   },
+   {
+    "survey": "shape",
+@@ -1777,7 +1777,7 @@
+    "kind": "point",
+    "d": 4,
+    "points": 1,
+-   "mixed": -0.000006882287561893466,
++   "mixed": -0.000006530165289101812,
+    "newton": -0.00009638811092667162,
+    "centre": -0.00009638811092667162
+   },
+@@ -1787,7 +1787,7 @@
+    "kind": "point",
+    "d": 6,
+    "points": 1,
+-   "mixed": -0.0000027895827467242875,
++   "mixed": -0.00000283525813150239,
+    "newton": -0.000037782625444119494,
+    "centre": -0.000037782625444119494
+   },
+@@ -1797,7 +1797,7 @@
+    "kind": "point",
+    "d": 8,
+    "points": 1,
+-   "mixed": -0.0000010232829178373018,
++   "mixed": -0.000001045411507523871,
+    "newton": -0.000014910206886221187,
+    "centre": -0.000014910206886221187
+   },
+@@ -1807,7 +1807,7 @@
+    "kind": "line",
+    "d": 4,
+    "points": 20,
+-   "mixed": -0.00004986277781426906,
++   "mixed": -0.00004997917446113812,
+    "newton": -0.000696634008344978,
+    "centre": -0.0019277622185334322
+   },
+@@ -1817,7 +1817,7 @@
+    "kind": "sheet",
+    "d": 4,
+    "points": 400,
+-   "mixed": -0.00045780298920969164,
++   "mixed": -0.00046420474924768014,
+    "newton": -0.006041740941409707,
+    "centre": -0.038555244370668644
+   },
+@@ -1827,7 +1827,7 @@
+    "kind": "line",
+    "d": 6,
+    "points": 20,
+-   "mixed": -0.000027010357007384305,
++   "mixed": -0.000027490442274332357,
+    "newton": -0.00036724910359076026,
+    "centre": -0.0007556525088823899
+   },
+@@ -1837,7 +1837,7 @@
+    "kind": "sheet",
+    "d": 6,
+    "points": 400,
+-   "mixed": -0.00030577656968186294,
++   "mixed": -0.00031068729197916884,
+    "newton": -0.004011355322046184,
+    "centre": -0.015113050177647799
+   },
+@@ -1847,7 +1847,7 @@
+    "kind": "line",
+    "d": 8,
+    "points": 20,
+-   "mixed": -0.00001200650973866383,
++   "mixed": -0.000012226409823294187,
+    "newton": -0.00016639448592949957,
+    "centre": -0.0002982041377244237
+   },
+@@ -1857,7 +1857,7 @@
+    "kind": "sheet",
+    "d": 8,
+    "points": 400,
+-   "mixed": -0.00015281624315927427,
++   "mixed": -0.00015520728872312853,
+    "newton": -0.002016727603558948,
+    "centre": -0.005964082754488474
+   },
+@@ -1867,7 +1867,7 @@
+    "kind": "shell",
+    "d": 2,
+    "points": 350,
+-   "mixed": 0.0000969450920820234,
++   "mixed": 0.0001265821512788534,
+    "newton": 0.0005719908134902307,
+    "centre": -0.1393243043771794
+   },
+@@ -1877,7 +1877,7 @@
+    "kind": "shell",
+    "d": 3,
+    "points": 350,
+-   "mixed": 0.000022905071576435898,
++   "mixed": -0.000055959572394688895,
+    "newton": 0.0007642138511777506,
+    "centre": -0.06130441089594302
+   },
+@@ -1887,7 +1887,7 @@
+    "kind": "shell",
+    "d": 8,
+    "points": 350,
+-   "mixed": -0.00041981476048628486,
++   "mixed": -0.0004445067063594858,
+    "newton": -0.0052446551341209435,
+    "centre": -0.005218572410177416
+   },
+@@ -1897,7 +1897,7 @@
+    "kind": "shell",
+    "d": 9,
+    "points": 350,
+-   "mixed": -0.0001802003166327874,
++   "mixed": -0.00018177924533423114,
+    "newton": -0.0024828760771906763,
+    "centre": -0.002512932991347648
+   },
+@@ -1910,7 +1910,7 @@
+     0,
+     0
+    ],
+-   "mixed": -0.0000013482989743351935
++   "mixed": -0.000001370608045666207
+   },
+   {
+    "survey": "shield",
+@@ -1921,7 +1921,7 @@
+     0,
+     0
+    ],
+-   "mixed": -0.0000013407785445451716
++   "mixed": -0.0000013678997978180027
+   },
+   {
+    "survey": "shield",
+@@ -1932,7 +1932,7 @@
+     0,
+     0
+    ],
+-   "mixed": -0.0000013214613621433571
++   "mixed": -0.00000133946850837674
+   },
+   {
+    "survey": "shield",
+@@ -1943,7 +1943,7 @@
+     0,
+     0
+    ],
+-   "mixed": -0.0000012760205815235724
++   "mixed": -0.0000012991935363970717
+   },
+   {
+    "survey": "shield",
+@@ -1954,7 +1954,7 @@
+     0,
+     0
+    ],
+-   "mixed": -0.0000011872189740339947
++   "mixed": -0.0000012154846141735663
+   },
+   {
+    "survey": "shield",
+@@ -1965,7 +1965,7 @@
+     0,
+     0
+    ],
+-   "mixed": -9.159169470270565e-7
++   "mixed": -9.402322272459521e-7
+   },
+   {
+    "survey": "shield",
+@@ -1976,7 +1976,7 @@
+     4,
+     0
+    ],
+-   "mixed": -0.000001460445734361813
++   "mixed": -0.0000014864762003223174
+   },
+   {
+    "survey": "shield",
+@@ -1987,79 +1987,79 @@
+     4,
+     0
+    ],
+-   "mixed": -0.0000013537937775254247
++   "mixed": -0.00000138063738480317
+   },
+   {
+    "survey": "phase",
+    "R": 4,
+    "which": "on",
+-   "mixed": -0.000006882287561893466
++   "mixed": -0.000006530165289101812
+   },
+   {
+    "survey": "phase",
+    "R": 4,
+    "which": "in",
+-   "mixed": 0.0000011830125004053116
++   "mixed": -0.000004641388631891156
+   },
+   {
+    "survey": "phase",
+    "R": 4,
+    "which": "out",
+-   "mixed": -0.000004733392658332986
++   "mixed": 0.000001045310636982322
+   },
+   {
+    "survey": "phase",
+    "R": 5,
+    "which": "on",
+-   "mixed": -0.0000044528394937515266
++   "mixed": -0.000004535864259954299
+   },
+   {
+    "survey": "phase",
+    "R": 5,
+    "which": "in",
+-   "mixed": -0.0000024437050645550088
++   "mixed": 1.3472496599812673e-8
+   },
+   {
+    "survey": "phase",
+    "R": 5,
+    "which": "out",
+-   "mixed": 1.4175505687793068e-7
++   "mixed": -0.0000024939077623760872
+   },
+   {
+    "survey": "phase",
+    "R": 6,
+    "which": "on",
+-   "mixed": -0.0000027895827467242875
++   "mixed": -0.00000283525813150239
+   },
+   {
+    "survey": "phase",
+    "R": 6,
+    "which": "in",
+-   "mixed": -8.083879947662349e-8
++   "mixed": -0.0000013911048057480003
+   },
+   {
+    "survey": "phase",
+    "R": 6,
+    "which": "out",
+-   "mixed": -0.0000013582253207763035
++   "mixed": -1.5893236498717064e-7
+   },
+   {
+    "survey": "phase",
+    "R": 7,
+    "which": "on",
+-   "mixed": -0.0000017137965187430383
++   "mixed": -0.0000017513922557554905
+   },
+   {
+    "survey": "phase",
+    "R": 7,
+    "which": "in",
+-   "mixed": -7.455858091513316e-7
++   "mixed": -1.848519862808947e-7
+   },
+   {
+    "survey": "phase",
+    "R": 7,
+    "which": "out",
+-   "mixed": -1.3581011444330214e-7
++   "mixed": -7.723273185433754e-7
+   },
+   {
+    "survey": "coast",
+@@ -2068,7 +2068,7 @@
+    "b": ".25",
+    "q": 0.25,
+    "rules": "all",
+-   "gain": 0.006545816982785861,
++   "gain": 0.003168445204695066,
+    "err": 0
+   },
+   {
+@@ -2078,7 +2078,7 @@
+    "b": ".25",
+    "q": 0.5,
+    "rules": "all",
+-   "gain": 0.007693236321210861,
++   "gain": 0.0032136248424649238,
+    "err": 0
+   },
+   {
+@@ -2088,7 +2088,7 @@
+    "b": ".25",
+    "q": 1,
+    "rules": "all",
+-   "gain": 0.0026185615919530393,
++   "gain": -0.0023001398891210555,
+    "err": 0
+   },
+   {
+@@ -2098,7 +2098,7 @@
+    "b": ".25",
+    "q": 2,
+    "rules": "all",
+-   "gain": -0.001773994912703832,
++   "gain": -0.0015424711629748345,
+    "err": 0
+   },
+   {
+@@ -2108,7 +2108,7 @@
+    "b": ".25",
+    "q": -0.5,
+    "rules": "all",
+-   "gain": -0.007693236321210861,
++   "gain": -0.0032136248424649238,
+    "err": 0
+   },
+   {
+@@ -2118,7 +2118,7 @@
+    "b": ".25",
+    "q": 0.5,
+    "rules": "all",
+-   "gain": 0.007696854447325071,
++   "gain": 0.0032181446518128117,
+    "err": 0
+   },
+   {
+@@ -2128,7 +2128,7 @@
+    "b": "1",
+    "q": 0.5,
+    "rules": "own",
+-   "gain": 0.08470875024795532,
++   "gain": 0.04561466674009959,
+    "err": 0
+   },
+   {
+@@ -2138,8 +2138,8 @@
+    "b": "1",
+    "q": 0.5,
+    "rules": "own",
+-   "gain": 0.0596875,
+-   "err": 0.0012024435686194533
++   "gain": 0.06175,
++   "err": 0.0020066852554114505
+   },
+   {
+    "survey": "coast",
+@@ -2148,8 +2148,8 @@
+    "b": "1",
+    "q": -0.5,
+    "rules": "own",
+-   "gain": -0.056937499999999995,
+-   "err": 0.00054639647431408
++   "gain": -0.058687500000000004,
++   "err": 0.0013293980243489372
+   },
+   {
+    "survey": "coast",
+@@ -2158,7 +2158,7 @@
+    "b": "1",
+    "q": 0.5,
+    "rules": "all",
+-   "gain": 0.0348077858487765,
++   "gain": 0.0224991316596667,
+    "err": 0
+   },
+   {
+@@ -2168,8 +2168,8 @@
+    "b": "1",
+    "q": 0.5,
+    "rules": "all",
+-   "gain": 0.22274999999999998,
+-   "err": 0.06327060646822616
++   "gain": 0.23199999999999998,
++   "err": 0.053161143167327986
+   }
+  ],
+  "offs": [
+@@ -2177,156 +2177,156 @@
+    "N": 28,
+    "dx": 6,
+    "T0": 60,
+-   "steady": -0.0000030515249818563463,
++   "steady": -0.000003098910383414477,
+    "after": [
+-    1.006241320901558,
+-    1.0071569180998305,
+-    1.0066991195006942,
+-    1.0266896583296454,
+-    0.8873662846591689,
+-    0.8368558392211319,
+-    0.7674230516854618,
+-    0.5606506844089056,
+-    0.4857243136836001,
+-    0.434450870580336,
+-    0.3854664204727533,
+-    0.34228075262089697,
+-    0.3047412674917215,
+-    0.2711693702217271,
+-    0.24797424119882192,
+-    0.22126932291587187,
+-    0.20326257801651126,
+-    0.18479803451801435,
+-    0.16679128961865375,
+-    0.15366772977674686,
+-    0.141612366666158,
+-    0.1310829988860234,
+-    0.12253742503547939,
+-    0.1109398605240268,
+-    0.10193648807434649,
+-    0.09400131235598419,
+-    0.08896552776548504,
+-    0.08392974317498587,
+-    0.075078970258351,
+-    0.0734003753948513,
+-    0.06546519967648899,
+-    0.06332880621385298,
+-    0.060734614152080695,
+-    0.0560040286276724,
+-    0.05218904030153668,
+-    0.04852665150844638,
+-    0.048068852909310095,
+-    0.04272786925272008,
+-    0.04196487158749294,
+-    0.03891288092658436,
+-    0.035555691199584925,
+-    0.03479269353435778,
+-    0.031893302406494635,
+-    0.02975690894385863,
+-    0.027773115014268056,
+-    0.025026323419450335,
+-    0.02426332575422319,
+-    0.023500328088996048,
+-    0.022432131357678044,
+-    0.019837939295905754,
+-    0.01999053882895118,
+-    0.01739634676717889,
+-    0.019380140696769466,
+-    0.016785948634997175,
+-    0.015259953304542887,
+-    0.012055363110588881,
+-    0.013581358441043169,
+-    0.011444964978407166,
+-    0.011750164044498024,
+-    0.010987166379270878,
+-    0.01220796264363431,
+-    0.01068196731318002,
+-    0.011139765912316307,
+-    0.008698173383589445,
+-    0.00961377058186202,
+-    0.0057987822557262975,
+-    0.006409180387908013,
+-    0.007935175718362301,
+-    0.00671437945399887,
+-    0.00534098365659001
++    1.0040601205416155,
++    1.0049347164078881,
++    1.005497040461505,
++    1.043353540998002,
++    0.7573906285585487,
++    0.9396822340817682,
++    0.6381327319557373,
++    0.5429608533238165,
++    0.493503337551742,
++    0.4540232583802719,
++    0.406505114918375,
++    0.36191011737193923,
++    0.3235106630258434,
++    0.2919395131846794,
++    0.2638503114500447,
++    0.23873356170655372,
++    0.21712869590125636,
++    0.19768390579252473,
++    0.1801919884670741,
++    0.16511137303333326,
++    0.1516155957465292,
++    0.1392391837731357,
++    0.12827738659015617,
++    0.11821307738001602,
++    0.10937026749720012,
++    0.10108097701162919,
++    0.09357060512642312,
++    0.08705222452578121,
++    0.08072226357149734,
++    0.07522581008708393,
++    0.0698807966922667,
++    0.06536987774441139,
++    0.06122992831835759,
++    0.057237310142259766,
++    0.053547572145354314,
++    0.050184193411299545,
++    0.047059127376376755,
++    0.04409958888124514,
++    0.04168417814989517,
++    0.03905921659689466,
++    0.03660506537750845,
++    0.03426185282840781,
++    0.032252043267255365,
++    0.03029095280469394,
++    0.028135572924859888,
++    0.026605323647428687,
++    0.025010506889937098,
++    0.023877054126331558,
++    0.022444830023173854,
++    0.02102904127857698,
++    0.019967199720129322,
++    0.018668806393824063,
++    0.01780360216101486,
++    0.016667801489043486,
++    0.015719246509247237,
++    0.01479769247565806,
++    0.013991772929086124,
++    0.013126568696276921,
++    0.012429826888716187,
++    0.011839327934709364,
++    0.011166652187898411,
++    0.010606676042647407,
++    0.010134159484023658,
++    0.009470875370676033,
++    0.009183256595861576,
++    0.008695478632859917,
++    0.008248202089168865,
++    0.007823230674953219,
++    0.007367149474890294,
++    0.007018485082564197
+    ]
+   },
+   {
+    "N": 28,
+    "dx": 10,
+    "T0": 60,
+-   "steady": -7.71600753068924e-7,
++   "steady": -7.769469448248855e-7,
+    "after": [
+-    1.0150875075437538,
+-    0.9975859987929994,
+-    1.0114665057332528,
+-    1.0006035003017502,
+-    0.9981894990947495,
+-    1.0108630054315026,
+-    0.995775497887749,
+-    0.9981894990947495,
+-    0.9818949909474954,
+-    0.9185274592637296,
+-    0.8835244417622209,
+-    0.8346409173204586,
+-    0.7592033796016898,
+-    0.7254073627036813,
+-    0.6698853349426674,
+-    0.6252263126131563,
+-    0.5793602896801449,
+-    0.5419432709716355,
+-    0.5039227519613759,
+-    0.47073023536511766,
+-    0.4230537115268558,
+-    0.3983101991550996,
+-    0.37779118889559443,
+-    0.34459867229933616,
+-    0.3283041641520821,
+-    0.2975256487628244,
+-    0.2939046469523235,
+-    0.25528062764031384,
+-    0.2492456246228123,
+-    0.23053711526855764,
+-    0.21786360893180445,
+-    0.19975859987929995,
+-    0.17742908871454435,
+-    0.1695835847917924,
+-    0.16173808086904043,
+-    0.15751357875678937,
+-    0.13940856970428486,
+-    0.13699456849728425,
+-    0.12432106216053108,
+-    0.11647555823777912,
+-    0.11707905853952927,
+-    0.10621605310802655,
+-    0.1019915509957755,
+-    0.09414604707302354,
+-    0.09173204586602293,
+-    0.08147254073627037,
+-    0.07966203983101991,
+-    0.07966203983101991,
+-    0.07060953530476766,
+-    0.07242003621001811,
+-    0.05914302957151479,
+-    0.06819553409776705,
+-    0.056729028364514184,
+-    0.049487024743512374,
+-    0.045866022933011466,
+-    0.03862401931200966,
+-    0.044055522027761015,
+-    0.0331925165962583,
+-    0.026554013277006638,
+-    0.028364514182257092,
+-    0.025347012673506336,
+-    0.026554013277006638,
+-    0.010259505129752565,
+-    0.017501508750754374,
+-    0.016294508147254073,
+-    0.025347012673506336,
+-    0.013277006638503319,
+-    0.017501508750754374,
+-    0.015691007845503924,
+-    0.02051901025950513
++    1.0150680318056915,
++    1.0166998492968553,
++    1.0190700232317431,
++    1.020396606568803,
++    1.0209087444112592,
++    1.0293909176831189,
++    0.990998431160831,
++    1.0348974237652093,
++    0.9489170889218791,
++    0.938104834791941,
++    0.8914517111959303,
++    0.8367056390883267,
++    0.7802484412865278,
++    0.7328394022350515,
++    0.6880902608121956,
++    0.6437145410390394,
++    0.5998500811577523,
++    0.560681778966692,
++    0.5221540880539957,
++    0.48621313222099727,
++    0.45270468481456866,
++    0.4227414018787206,
++    0.39394286672171613,
++    0.36676561364883054,
++    0.3419711184692475,
++    0.3185093522808337,
++    0.29861850378022115,
++    0.27841451957022095,
++    0.2589193341341804,
++    0.24298160447693928,
++    0.22742256417292023,
++    0.21280761340019494,
++    0.19997373171843494,
++    0.18760048144468994,
++    0.17588042640772353,
++    0.1654451057298333,
++    0.15533170026720133,
++    0.14597977061375303,
++    0.1363890384006222,
++    0.128910655299977,
++    0.12119112843808377,
++    0.11483242498614595,
++    0.10772102523089516,
++    0.10208692366348412,
++    0.09650374323012303,
++    0.09006719482613185,
++    0.08551531368237995,
++    0.08065146743002324,
++    0.07588595164341815,
++    0.07188659406912773,
++    0.0672972537003276,
++    0.06459901889607196,
++    0.0610011773902673,
++    0.057038693740633736,
++    0.0534566553453963,
++    0.05051317967715299,
++    0.04784772169481455,
++    0.04513543968116581,
++    0.043098009018776674,
++    0.0402879818397677,
++    0.039158937384798254,
++    0.037322264756652,
++    0.034362985977841466,
++    0.03249704833012628,
++    0.030547998026835322,
++    0.030147652559132314,
++    0.02840345739282389,
++    0.027410787929045673,
++    0.025077780569010312,
++    0.024054090184489025
+    ]
+   }
+  ],
+--- a/physics.orbitmines.com/derivations/G.md
++++ b/physics.orbitmines.com/derivations/G.md
+@@ -14,7 +14,7 @@
+ **the rays at a place move by what creation lights, what a source lights and what the meetings take; the mass is what is left over once the vacuum's own rules are taken out**
+ 
+ 1. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - Annihilation at a way: it fires on an edge whose two ends are lit, this way and the one facing it across the edge, and takes the one ray on each. So it takes ρ ρ̄ of the ways a tick, −1 a way: written S⁻, S for a rule, marked by what it does to the rays  
+-   `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
++   `p \leftarrow p + \frac{1}{2} \sum_{d}  e_{d} \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the folds its own rays take part in, e_d the share of the ray there that it sent (or its points behind it sent, through it)}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
+ 2. **computed** · so (G/1): `S^{-} = \rho·\bar{\rho}`
+ 3. **rule** · /c Movement: `\rho(x, d) \leftarrow \rho(x - d, d)` - Movement: every ray goes a step a tick on its own heading. That is what Δ is on the left: the lit share followed along its heading, a step and a tick
+ 4. **computed** · so (G/c): `\Delta\rho = \rho\paren{x + d, d, t + 1} - \rho\paren{x, d, t}`
+@@ -178,19 +178,19 @@
+ 
+ not derived: one ratio for a dim body only (b ≤ 0.02); from b = 0.1 its own rays keep creation from lighting the lines round it, and at b = 0.4 it pulls with 1.34× what it resists with. For the two to count alike at every brightness, what pulls or what resists would have to count a body's own lit ways otherwise than the rules as written do: a rule choice
+ 
+-## force.short
++## force.short (does not stand)
+ 
+ *Two bodies that send nothing: do they do anything to each other?*
+ 
+ ```
+-F_{0}\paren{\bar{R}} \propto -e^{-\bar{R}/\ell_{F}}, \quad \ell_{F} = 0.497
++F_{0}\paren{\bar{R}} \propto -e^{-\bar{R}/\ell_{F}}, \quad \ell_{F} = NaN
+ ```
+ 
+-**they push apart, but only up close: -2.89e-7 at 6, -5.16e-9 at 8 a tick**
++**they push apart, but only up close: 0 at 6, 0 at 8 a tick**
+ 
+ 1. **theorem** · count.screened: `\Delta\rho\paren{\bar{R}} \propto e^{-\bar{R}/\ell}` - a body that sends nothing changes the count only, and only within ℓ
+-2. **computed** · two dark points, box of 20: `F_{0}\paren{6} = -2.89e-7, \quad F_{0}\paren{8} = -5.16e-9` - negative: apart
+-3. **computed** · so: `\ell_{F} = \frac{8 - 6}{\ln\frac{F_{0}\paren{6}}{F_{0}\paren{8}}} = 0.497` - shorter still than ℓ: it needs the change round both
++2. **computed** · two dark points, box of 20: `F_{0}\paren{6} = 0, \quad F_{0}\paren{8} = 0` - negative: apart
++3. **computed** · so: `\ell_{F} = \frac{8 - 6}{\ln\frac{F_{0}\paren{6}}{F_{0}\paren{8}}} = NaN` - shorter still than ℓ: it needs the change round both
+ 
+ ## gravity.shadowing
+ 
+@@ -198,15 +198,15 @@
+ 
+ ```
+ F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·s\paren{b}·s\paren{b'}, \quad s\paren{b}^{2} = \frac{\gamma\paren{b}}{\gamma\paren{0}}
+-s\paren{.25} = 0.877, \quad s\paren{1} = 0.487
++s\paren{.25} = 0.874, \quad s\paren{1} = 0
+ ```
+ 
+ **no: the brighter they get, the less they pull for what they send**
+ 
+-1. **theorem** · gravity.newton: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - γ(6) = 0.001744 while both are dim
++1. **theorem** · gravity.newton: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - γ(6) = 0.001772 while both are dim
+ 2. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - a bright body's own rays meet the rays coming in from the other: what it is pulled by depends on what it sends itself  
+-   `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
+-3. **computed** · both bright, box of 20, at 6: `\gamma\paren{.25} = 0.00134, \quad \gamma\paren{1} = 0.0004133` - the rules' own correction to Newton, nothing put in
++   `p \leftarrow p + \frac{1}{2} \sum_{d}  e_{d} \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the folds its own rays take part in, e_d the share of the ray there that it sent (or its points behind it sent, through it)}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
++3. **computed** · both bright, box of 20, at 6: `\gamma\paren{.25} = 0.001354, \quad \gamma\paren{1} = 0` - the rules' own correction to Newton, nothing put in
+ 
+ ## gravity.clock
+ 
+@@ -241,7 +241,7 @@
+ 
+ 1. **theorem** · gravity.newton: `g = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}` - the pull on it, for every gram of it alike: it's the rays it meets
+ 2. **computed** · the work the pull does on it: `\frac{d}{dt}\frac{\beta^{2}}{2} = g·\beta \Rightarrow \beta^{2} = 2\int_{\bar{R}}^{\infty} g\,dr` - let go at rest far off
+-3. **computed** · summed: `\beta^{2} = 2\Phi = \frac{2\bar{G}\bar{m}}{\bar{R}}` - checked: from R = 10 out the sum comes to 0.000296996 against G m / R = 0.000296999
++3. **computed** · summed: `\beta^{2} = 2\Phi = \frac{2\bar{G}\bar{m}}{\bar{R}}` - checked: from R = 10 out the sum comes to 0.00030241 against G m / R = 0.000302413
+ 
+ ## gravity.metric
+ 
+@@ -249,7 +249,7 @@
+ 
+ ```
+ A = 1 - \frac{r_{s}}{r}, \quad B = \frac{1}{A}
+-r_{s} = 2\bar{G}\bar{m} = 0.00594 \aside{steps, for} \bar{m} = 6.65 \aside{every way lit}
++r_{s} = 2\bar{G}\bar{m} = 0.00605 \aside{steps, for} \bar{m} = 6.65 \aside{every way lit}
+ ```
+ 
+ **Schwarzschild's metric, as a dim clock reads it (gravity.equivalence holds to b = 0.02)**
+@@ -310,7 +310,7 @@
+    `\Pi = \prod_{d}  (1 - L_{d} (1 - T_{d})) - \prod_{d}  (1 - L_{d}) \aside{no line blocks it, and one is dark}`; `\rho(x \pm  d, \pm d) \leftarrow \rho + \Pi L_{d} T_{d} / (1 - L_{d} (1 - T_{d}))`; `\text{space} \leftarrow \text{space} + \Pi \aside{a point handed back}`
+ 2. **computed** · the settled vacuum: `\chi = 0.938, \quad g_{+} = 0.7537` - χ the share of creation it blocks itself; g₊ the room it makes a point a tick
+ 3. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - a fold moves the swallowed point's space into the point that holds it, and a meeting takes two rays, not a point: nothing takes room back, so space gains g₊ a point a tick (the rays count the same, to a few percent)  
+-   `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
++   `p \leftarrow p + \frac{1}{2} \sum_{d}  e_{d} \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the folds its own rays take part in, e_d the share of the ray there that it sent (or its points behind it sent, through it)}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
+ 4. **reading** · room read as made in D directions at once: `\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}` - a growth of points read as a growth of volume, V ∝ L^D, shared alike over D lengths: as a length, a D-th of it. No rule reads a distance off the room made (creation makes it one line at a time, and nothing reads `density` as length), so this is a reading, not a count: all of it on the one length (1) would make a₀ D times as large, and the flat speed D^¼ times
+ 5. **computed** · what a body can keep from growing: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c} = 0.01558` - what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes, as a length, a tick. Nothing takes that room back, and it is read at the body, where it is the same every tick
+ 6. **computed** · and the world as a whole: `V\paren{t} = V_{0}\paren{1 + g_{+}t}, \quad H\paren{t} = \frac{1}{D}\frac{\dot{V}}{V} = \frac{g_{+}}{D\paren{1 + g_{+}t}}` - every point gains g₊ a tick whatever it holds (G/2 fires once on a point, and a point that holds more makes no more), so space grows by the same amount each tick, and as a share of what is there ever less: H falls as 1/(Dt)  
+@@ -343,23 +343,23 @@
+ ```
+ F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}
+ F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}
+-\bar{G} = 0.000446 \aside{a tick}, \quad a_{0} = 0.01558 \aside{steps a tick²}
++\bar{G} = 0.000454 \aside{a tick}, \quad a_{0} = 0.01558 \aside{steps a tick²}
+ \bar{m}, \bar{R} \aside{as each was when it sent, at least} \bar{R} \aside{ticks back}
+ ```
+ 
+-**each pulled toward the other alike, as m m' / R² G = 0.000446 a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak**
++**each pulled toward the other alike, as m m' / R² G = 0.000454 a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak**
+ 
+ 1. **theorem** · outflow.kept: `j_{A}\paren{\bar{R}} = \frac{\Phi_{0,A}}{4\pi\bar{R}^{2}}` - what A sends arrives at B spread over the shell
+ 2. **theorem** · gravity.saturation: `\bar{m} = \Phi_{0} = l.choose\paren{\bar{m}_{x·l.DEG·\sqrt{1 - \beta^{2}}}}·\paren{1 - \rho}·\kappa` - what crosses the shells far out is its mass
+ 3. **theorem** · force.short: `F_{0}\paren{\bar{R}} \propto -e^{-\bar{R}/\ell_{F}}` - whatever is there without both sending is gone past a few steps
+ 4. **reading** · while both are dim: `F = F_{0} + F_{A}b_{A} + F_{B}b_{B} + \gamma\paren{\bar{R}}b_{A}b_{B} + \ldots` - every rule draws, so a pull changes smoothly with each brightness; the part that's only there because both send is γ: their rays meeting each other
+ 5. **computed** · A goes dark at t₀, both held, box of 28: `F_{B}\paren{t} = F_{B}\paren{t_{0}} \aside{for} t - t_{0} < \bar{R} - 1` - the pull doesn't hear it until the rays A no longer sends would have reached B's edge, a step a tick: it travels  
+-   `\bar{R} = 6: \quad \text{heard after } 5, \quad \text{kept } 8.5 = 1.4\bar{R} \aside{ticks}`; `\bar{R} = 10: \quad \text{heard after } 10, \quad \text{kept } 13.8 = 1.4\bar{R} \aside{ticks}`
++   `\bar{R} = 6: \quad \text{heard after } 5, \quad \text{kept } 8.61 = 1.4\bar{R} \aside{ticks}`; `\bar{R} = 10: \quad \text{heard after } 9, \quad \text{kept } 15.5 = 1.6\bar{R} \aside{ticks}`
+ 6. **computed** · while both are dim, it is linear in what A sends, tick by tick: `F_{B}\paren{t} = \sum_{s} b_{A}\paren{s}·g\paren{\bar{R}_{s}, t - s}, \quad g = 0 \aside{for} t - s < \bar{R}_{s} - 1` - a moving body pulls from where it was when it sent. Its sendings bunch up ahead of it as it goes - that is the Doppler shift - and it is all in this sum, with no factor of its own; how often it sends, √(1 − β²), is in l.choose
+-7. **computed** · both at .04, box of 20, the parts with one or neither sending taken away: `\gamma\paren{6} = 0.001744, \quad \gamma\paren{8} = 0.0006403` - equal on both, and toward each other  
+-   `F_{A} = 0.000002218, \quad F_{B} = 0.000002217 \aside{at 6}`; `F_{A} = 9.904e-7, \quad F_{B} = 9.899e-7 \aside{at 8}`
+-8. **computed** · the box's copies of each body taken out (Ewald); what B gains a tick over what it weighs (DEG·b), with A's mass read on the shells (DEG·b·(1 − ρ)·κ): `\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·DEG^{2}·\paren{1 - \rho}·\kappa} = 0.000446` - the same at 6 and 8 to 7.5%: the pull falls as 1/R²  
+-   `0.000462 \aside{at 6, images 0.85}`; `0.00043 \aside{at 8, images 0.596}`
++7. **computed** · both at .04, box of 20, the parts with one or neither sending taken away: `\gamma\paren{6} = 0.001772, \quad \gamma\paren{8} = 0.0006534` - equal on both, and toward each other  
++   `F_{A} = 0.000002783, \quad F_{B} = 0.000002783 \aside{at 6}`; `F_{A} = 0.000001041, \quad F_{B} = 0.000001041 \aside{at 8}`
++8. **computed** · the box's copies of each body taken out (Ewald); what B gains a tick over what it weighs (DEG·b), with A's mass read on the shells (DEG·b·(1 − ρ)·κ): `\bar{G} = \frac{\gamma\paren{\bar{R}}·\bar{R}^{2}}{images\paren{\bar{R}}·DEG^{2}·\paren{1 - \rho}·\kappa} = 0.000454` - the same at 6 and 8 to 7%: the pull falls as 1/R²  
++   `0.00047 \aside{at 6, images 0.85}`; `0.000439 \aside{at 8, images 0.596}`
+ 9. **computed** · so, as sent: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - g_N = Ḡ m̄ / R², what it is sent
+ 10. **rule** · /S.v Transport: `v = p / \sqrt{m^{2} + p^{2}}` - a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets  
+    `h \leftarrow h - \frac{h}{HOLD} + \Delta p`; `p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`
+@@ -391,7 +391,7 @@
+ 
+ not derived: no orbit in the code - no run puts one body round another (on the field, with the S hold off or on, B falls in and sticks, or goes at most half round and spirals out gaining speed), so the held pull on a body going round is algebra on /S.v, and v²/R = g is Kepler's, taken, not run
+ 
+-## gravity.superposition
++## gravity.superposition (does not stand)
+ 
+ *A body of many points - a line, a sheet, a shell: does it pull as its points do, each by Newton, added up?*
+ 
+@@ -400,38 +400,38 @@
+ g_{sheet} = 2\pi\bar{G}\sigma, \quad g_{line} = \frac{2\bar{G}\lambda}{\bar{R}}, \quad g_{inside\ a\ shell} = 0
+ ```
+ 
+-**yes: a line, a sheet and a shell pull as Newton summed over their points, the same to 8.5% as one point does; inside the shell what is left is 0.07% of the pull of the same mass at its middle**
++**not to 10%: the shapes are off by up to 13%, the shell's inside by 0.091%**
+ 
+ 1. **theorem** · gravity.newton: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - two points
+ 2. **reading** · while every point is dim: `F = \ldots + \sum_{i}\gamma\paren{\bar{R}_{i}}b_{i}b' + \ldots` - every rule draws, so a pull changes smoothly with each point's brightness: what is there only because B and one of A's points send is that point's alone, and they add
+ 3. **computed** · in a wrapped box: `K = \frac{F_{mixed}}{b^{2}\sum_{i}\vec{e}\paren{\vec{x} - \vec{x}_{i}}·\hat{x}}` - each point's pull with the box's copies of it, and the even background the box's vacuum is (Ewald): if the pull is Newton's, K is one number for every shape at every distance
+-4. **computed** · one point, box of 20, both at .04: `\text{point}, 4 \aside{out}: 0.0714, \quad \text{point}, 6 \aside{out}: 0.0738, \quad \text{point}, 8 \aside{out}: 0.0686`
+-5. **computed** · a line through the box, all its points at .04: `\text{line}, 4 \aside{out}: 0.0716, \quad \text{line}, 6 \aside{out}: 0.0735, \quad \text{line}, 8 \aside{out}: 0.0722` - Newton for a line falls as 1/R, and with the box's copies as the Ewald sum has it
+-6. **computed** · a sheet across the box: `\text{sheet}, 4 \aside{out}: 0.0758, \quad \text{sheet}, 6 \aside{out}: 0.0762, \quad \text{sheet}, 8 \aside{out}: 0.0758` - Newton for a sheet does not fall at all; with the box's even background it falls straight, as 1 − 2d/N - and so does this
+-7. **computed** · a shell of radius 5, 350 points: `\text{shell}, 8 \aside{out}: 0.08, \quad \text{shell}, 9 \aside{out}: 0.0726` - outside, as all of it at its middle  
+-   `2 \aside{in}: F = 0.0000969, \quad \frac{F}{F_{all\ at\ the\ middle}} = -0.07\%`; `3 \aside{in}: F = 0.0000229, \quad \frac{F}{F_{all\ at\ the\ middle}} = -0.037\%`
+-8. **computed** · so: `K = 0.0738 \pm 8.5\%` - one number for every shape: the pull is Newton's, point by point, added up - so a sheet pulls the same however far, a line as 1/R, and inside a shell there is none (Newton's shell theorem). That is what lets a galaxy be laid as its stars
++4. **computed** · one point, box of 20, both at .04: `\text{point}, 4 \aside{out}: 0.0677, \quad \text{point}, 6 \aside{out}: 0.075, \quad \text{point}, 8 \aside{out}: 0.0701`
++5. **computed** · a line through the box, all its points at .04: `\text{line}, 4 \aside{out}: 0.0717, \quad \text{line}, 6 \aside{out}: 0.0749, \quad \text{line}, 8 \aside{out}: 0.0735` - Newton for a line falls as 1/R, and with the box's copies as the Ewald sum has it
++6. **computed** · a sheet across the box: `\text{sheet}, 4 \aside{out}: 0.0768, \quad \text{sheet}, 6 \aside{out}: 0.0775, \quad \text{sheet}, 8 \aside{out}: 0.077` - Newton for a sheet does not fall at all; with the box's even background it falls straight, as 1 − 2d/N - and so does this
++7. **computed** · a shell of radius 5, 350 points: `\text{shell}, 8 \aside{out}: 0.0848, \quad \text{shell}, 9 \aside{out}: 0.0732` - outside, as all of it at its middle  
++   `2 \aside{in}: F = 0.000127, \quad \frac{F}{F_{all\ at\ the\ middle}} = -0.091\%`; `3 \aside{in}: F = -0.000056, \quad \frac{F}{F_{all\ at\ the\ middle}} = 0.091\%`
++8. **computed** · so: `K = 0.0747 \pm 13\%` - one number for every shape: the pull is Newton's, point by point, added up - so a sheet pulls the same however far, a line as 1/R, and inside a shell there is none (Newton's shell theorem). That is what lets a galaxy be laid as its stars
+ 
+ ## gravity.shielding
+ 
+ *A third body on the line between two others: does it take from their pull?*
+ 
+ ```
+-F_{AB}\paren{C} = F_{AB}\paren{1 - s\paren{b_{C}}}, \quad s \approx 0.52\,b_{C} \aside{while C is dim}
+-s\paren{1} = 32\%, \quad \text{off the line: } 8.3\%, 0.41\%
++F_{AB}\paren{C} = F_{AB}\paren{1 - s\paren{b_{C}}}, \quad s \approx 0.54\,b_{C} \aside{while C is dim}
++s\paren{1} = 31\%, \quad \text{off the line: } 8.5\%, 0.73\%
+ ```
+ 
+-**yes, and only on the line between them: a body there takes 0.52 of its brightness from their pull while dim, 32% at brightness 1; the same body beside the line changes it by 8.3% and 0.41%**
++**yes, and only on the line between them: a body there takes 0.54 of its brightness from their pull while dim, 31% at brightness 1; the same body beside the line changes it by 8.5% and 0.73%**
+ 
+ 1. **theorem** · gravity.newton: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - two bodies alone
+ 2. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - what A's rays do on their way to B is go a step a tick and meet what faces them: a body in the way sends rays that face them  
+-   `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
++   `p \leftarrow p + \frac{1}{2} \sum_{d}  e_{d} \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the folds its own rays take part in, e_d the share of the ray there that it sent (or its points behind it sent, through it)}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
+ 3. **reading** · three bodies: `F = \ldots + \gamma b_{A}b_{B} + \gamma_{3}b_{A}b_{B}b_{C} + \ldots` - the mixed part of A and B, run with C there all along, carries what is only there because all three send
+-4. **computed** · A at −4, B at +4, box of 24, both at .04; C at 0: `b_{C} = 0: -0.56\%, \quad b_{C} = .04: -2\%, \quad b_{C} = .1: -5.4\%, \quad b_{C} = .25: -12\%, \quad b_{C} = 1: -32\%` - B's pull from A, over what it is with nothing between
+-5. **computed** · C at brightness 1 off the line: `\paren{0, 4, 0}: 8.3\%, \quad \paren{4, 4, 0}: 0.41\%` - beside the line it takes nothing: it is the rays on their way it meets, not the vacuum round B
+-6. **computed** · so: `s\paren{b_{C}} = 0.52\,b_{C} + \ldots` - gravity is screened by what is in its way, in proportion to how bright that is while it is dim (Majorana's absorption, which on Earth is bounded below 10⁻²¹ m²/kg by lunar ranging: that bound needs the step and the tick in metres and seconds before it can be held to this)
++4. **computed** · A at −4, B at +4, box of 24, both at .04; C at 0: `b_{C} = 0: -0.2\%, \quad b_{C} = .04: -2.3\%, \quad b_{C} = .1: -5.2\%, \quad b_{C} = .25: -11\%, \quad b_{C} = 1: -31\%` - B's pull from A, over what it is with nothing between
++5. **computed** · C at brightness 1 off the line: `\paren{0, 4, 0}: 8.5\%, \quad \paren{4, 4, 0}: 0.73\%` - beside the line it takes nothing: it is the rays on their way it meets, not the vacuum round B
++6. **computed** · so: `s\paren{b_{C}} = 0.54\,b_{C} + \ldots` - gravity is screened by what is in its way, in proportion to how bright that is while it is dim (Majorana's absorption, which on Earth is bounded below 10⁻²¹ m²/kg by lunar ranging: that bound needs the step and the tick in metres and seconds before it can be held to this)
+ 
+-## gravity.phase
++## gravity.phase (does not stand)
+ 
+ *Two bodies sending every other tick: does it matter whether they send on the same ticks?*
+ 
+@@ -440,14 +440,14 @@
+ F_{in} + F_{out} = \frac{1}{2}F_{on}
+ ```
+ 
+-**yes: they pull only when B sends R − 1 ticks after A, give or take two: the rays A sent meet the ones B sends that tick, on B's edge. Bodies sending on the same ticks pull at odd distances, on opposite ticks at even ones**
++**not as the meeting says**
+ 
+ 1. **rule** · /c Movement: `\rho(x, d) \leftarrow \rho(x - d, d)` - a ray goes a step a tick: what A sends at s is on the last edge before B at s + R − 1
+ 2. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - it is taken there only by a ray facing it on that edge in that pass: one B sent out that tick  
+-   `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
++   `p \leftarrow p + \frac{1}{2} \sum_{d}  e_{d} \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the folds its own rays take part in, e_d the share of the ray there that it sent (or its points behind it sent, through it)}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
+ 3. **computed** · so: `F_{AB} \propto \sum_{s}b_{A}\paren{s}\,b_{B}\paren{s + \bar{R} - 1}` - the mixed part of the pull is where the two sendings coincide
+-4. **computed** · every other tick each, box of 20, both at .04: `\bar{R} = 4: -0.172 \aside{same ticks}, \quad 0.688 \aside{opposite}; \quad \bar{R} = 5: 0.549 \aside{same ticks}, \quad -0.0318 \aside{opposite}; \quad \bar{R} = 6: 0.029 \aside{same ticks}, \quad 0.487 \aside{opposite}; \quad \bar{R} = 7: 0.435 \aside{same ticks}, \quad 0.0792 \aside{opposite}` - over the pull of the two sending every tick  
+-   `F_{in} + F_{out} = 0.516, 0.517, 0.516, 0.514 \aside{of} F_{on}`
++4. **computed** · every other tick each, box of 20, both at .04: `\bar{R} = 4: 0.711 \aside{same ticks}, \quad -0.16 \aside{opposite}; \quad \bar{R} = 5: -0.00297 \aside{same ticks}, \quad 0.55 \aside{opposite}; \quad \bar{R} = 6: 0.491 \aside{same ticks}, \quad 0.0561 \aside{opposite}; \quad \bar{R} = 7: 0.106 \aside{same ticks}, \quad 0.441 \aside{opposite}` - over the pull of the two sending every tick  
++   `F_{in} + F_{out} = 0.551, 0.547, 0.547, 0.547 \aside{of} F_{on}`
+ 5. **computed** · and summed: `F_{in} + F_{out} = \frac{1}{2}F_{on}` - each of A's ticks meets B on half of B's: half of what sending always meets. This is fact (1) of the rules, the vacuum out of phase with what a source sends, read off a pair: the pull is in the beat
+ 
+ ## gravity.waves
+@@ -456,17 +456,17 @@
+ 
+ ```
+ \frac{|\delta F\paren{\omega, \bar{R}}|}{F\paren{\bar{R}}} = |\hat{g}\paren{\omega, \bar{R}}| < 1, \quad \propto e^{-\bar{R}/\ell\paren{P}}
+-\ell\paren{64} = 16, \quad \ell\paren{32} = 7, \quad \ell\paren{16} = 4
++\ell\paren{64} = 17, \quad \ell\paren{32} = 7.3, \quad \ell\paren{16} = 3.8
+ ```
+ 
+-**no: on average it pulls as it sends, but what swings is lost on the way, the more the further and the faster: a swing of period P keeps only within about 0.22 to 0.26 of P steps. Nothing a source does in time is sent on as a wave; only its mean is**
++**no: on average it pulls as it sends, but what swings is lost on the way, the more the further and the faster: a swing of period P keeps only within about 0.23 to 0.26 of P steps. Nothing a source does in time is sent on as a wave; only its mean is**
+ 
+ 1. **theorem** · gravity.newton: `F_{B}\paren{t} = \sum_{s}b_{A}\paren{s}·g\paren{\bar{R}, t - s}` - while both are dim the pull is linear in what A sends, tick by tick: a kernel g that starts R − 1 ticks after
+ 2. **computed** · at a period P: `\delta F\paren{\omega} = \hat{b}_{A}\paren{\omega}\,\hat{g}\paren{\omega, \bar{R}}, \quad \hat{g}\paren{0} = F\paren{\bar{R}}` - a swing in what A sends comes to B times the kernel's own swing at that period
+ 3. **computed** · a wave, for comparison: `\phi = \frac{q\paren{t - \bar{R}}}{\bar{R}} \Rightarrow \frac{|\delta F|}{F} = \sqrt{1 + \paren{\omega\bar{R}}^{2}} \ge 1` - anything that travels as a wave at c gives back at least the swing, and more the faster: that is what radiates
+-4. **computed** · A on P/2 ticks of every P, B 6 and 10 away, box of 28, both at .04: `\bar{R} = 6: 0.2 \aside{at} P = 8, 0.39 \aside{at} P = 16, 0.59 \aside{at} P = 32, 0.77 \aside{at} P = 64; \quad \bar{R} = 10: 0.15 \aside{at} P = 16, 0.34 \aside{at} P = 32, 0.61 \aside{at} P = 64` - what swings, over what would if the pull followed A at once  
+-   `\frac{\langle F\rangle}{F_{on}/2} = 1.01, 1.01, 1.03, 1.02, 1.02, 1.01, 1.01`
+-5. **computed** · from 6 to 10: `\ell\paren{P} = \frac{4}{\ln\paren{\hat{g}_{6}/\hat{g}_{10}}}: \quad 16 \aside{at} 64, 7 \aside{at} 32, 4 \aside{at} 16` - how far a swing of period P goes before it is lost: about a quarter of a period's steps. Every ray goes at c (G/c) - only the front: the rays that carry the pull are taken and remade on the way (G/1, G/2), and what they carry is kept only as a count made up, which forgets when
++4. **computed** · A on P/2 ticks of every P, B 6 and 10 away, box of 28, both at .04: `\bar{R} = 6: 0.21 \aside{at} P = 8, 0.36 \aside{at} P = 16, 0.55 \aside{at} P = 32, 0.75 \aside{at} P = 64; \quad \bar{R} = 10: 0.13 \aside{at} P = 16, 0.32 \aside{at} P = 32, 0.59 \aside{at} P = 64` - what swings, over what would if the pull followed A at once  
++   `\frac{\langle F\rangle}{F_{on}/2} = 1.04, 1.04, 1.04, 1.01, 1.01, 1.01, 1.01`
++5. **computed** · from 6 to 10: `\ell\paren{P} = \frac{4}{\ln\paren{\hat{g}_{6}/\hat{g}_{10}}}: \quad 17 \aside{at} 64, 7.3 \aside{at} 32, 3.8 \aside{at} 16` - how far a swing of period P goes before it is lost: about a quarter of a period's steps. Every ray goes at c (G/c) - only the front: the rays that carry the pull are taken and remade on the way (G/1, G/2), and what they carry is kept only as a count made up, which forgets when
+ 
+ ## dynamics.selfpush
+ 
+@@ -474,18 +474,18 @@
+ 
+ ```
+ \frac{dp}{dt} = h\paren{\beta}\,\hat{v}, \quad h > 0 \aside{for} \beta < \beta_{*}, \quad h < 0 \aside{above}
+-0.71 < \beta_{*} < 0.89
++0.45 < \beta_{*} < 0.71
+ ```
+ 
+-**no: it pushes itself along the way it goes, on the rays (0.0597 ± 0.001 a tick, the other way when it goes the other way) as on the field (0.0847), and in the settled vacuum too: 0.223 ± 0.06 on the rays, 0.0348 on the field; faster than β* it pushes itself back, so a body left alone is driven to β***
++**no: it pushes itself along the way it goes, on the rays (0.0617 ± 0.002 a tick, the other way when it goes the other way) as on the field (0.0456), and in the settled vacuum too: 0.232 ± 0.05 on the rays, 0.0225 on the field - the same way, but 10 times as much on the rays (3.9σ apart); faster than β* it pushes itself back, so a body left alone is driven to β***
+ 
+ 1. **theorem** · heading.kept: `\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0` - what the body gains, the rays round it lose: nothing is made, it is traded
+ 2. **rule** · /S.1 Emission: `\rho \leftarrow \rho + \varepsilon (1 - \rho)` - what it sends it sends every way alike, and is pushed back by each: with only movement, emission and transport on, it gains nothing at any speed
+ 3. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - a body is pushed toward the folds its rays take part in. Going, it sends a step a tick while it goes β of one: its rays bunch up ahead and thin out behind (the Doppler shift, gravity.metric), so more of them meet ahead  
+-   `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
+-4. **computed** · its own rays only, from a dark start, box of 16, brightness 1, β = 0.447: `0.0597 \pm 0.001 \aside{rays}, \quad -0.0569 \pm 0.0005 \aside{rays, going the other way}, \quad 0.0847 \aside{field}` - a tick, along its way: the rays, 8 seeds of 2000 ticks, push it along as the field does, by less  
+-   `0.223 \pm 0.06 \aside{rays,} 0.0348 \aside{field, every rule on, in the settled vacuum}`
+-5. **computed** · every rule on, the settled vacuum, box of 32, brightness .25, on the field: `\beta = -0.45: -0.0077, \quad \beta = 0.24: 0.0065, \quad \beta = 0.45: 0.0077, \quad \beta = 0.71: 0.0026, \quad \beta = 0.89: -0.0018` - in a box of 20 it is 0.007697 against 0.007693: not its own rays come round the box. It goes the other way at the other speed to the last digit
++   `p \leftarrow p + \frac{1}{2} \sum_{d}  e_{d} \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the folds its own rays take part in, e_d the share of the ray there that it sent (or its points behind it sent, through it)}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
++4. **computed** · its own rays only, from a dark start, box of 16, brightness 1, β = 0.447: `0.0617 \pm 0.002 \aside{rays}, \quad -0.0587 \pm 0.001 \aside{rays, going the other way}, \quad 0.0456 \aside{field}` - a tick, along its way: the rays, 8 seeds of 2000 ticks, push it along as the field does, by less  
++   `0.232 \pm 0.05 \aside{rays,} 0.0225 \aside{field, every rule on, in the settled vacuum}`
++5. **computed** · every rule on, the settled vacuum, box of 32, brightness .25, on the field: `\beta = -0.45: -0.0032, \quad \beta = 0.24: 0.0032, \quad \beta = 0.45: 0.0032, \quad \beta = 0.71: -0.0023, \quad \beta = 0.89: -0.0015` - in a box of 20 it is 0.003218 against 0.003214: not its own rays come round the box. It goes the other way at the other speed to the last digit
+ 6. **computed** · so: `\frac{dp}{dt}\paren{\beta} = -\frac{dp}{dt}\paren{-\beta}, \quad \frac{dp}{dt}\paren{\beta_{*}} = 0` - a body at rest stays at rest, but one going is driven toward β*, from below and from above: there is a speed the rules prefer, and it is not nought. Newton's first law holds only at rest
+ 
+ ## dynamics.mean
+@@ -672,7 +672,7 @@
+ 
+ 1. **computed** · the start: `\rho\paren{x, d} = 0.25 + 0.08\sin\frac{2\pi x}{N} + 0.1\,\hat{d}_{x}, \quad P\paren{p = +} = 0.5 + 0.2\sin\frac{2\pi x}{N} + 0.2\,\hat{d}_{x}` - every way lit on its own coin, its polarity on another, its charge on a third (−, 0, + at ¼, ½, ¼): nothing a rule reads is correlated yet
+ 2. **rule** · G^XOR /M.1 Annihilation and turning: `\rho [-] \leftarrow  \rho [-] (1 - \sum \rho ̄)` - one pass alone, rays against the field  
+-   `\rho [+] \leftarrow  \rho [+] (1 - \sum \rho ̄)`; `\rho [-\circlearrowleft] \leftarrow  \rho [-] \rho ̄[-]`; `\rho [+\circlearrowleft] \leftarrow  \rho [+] \rho ̄[+]`; `p \leftarrow  p + \tfrac{1}{2} \sum _d ΔF(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow  F + 1/2 \rho [-] \rho ̄[+] + 1/2 \rho [+] \rho ̄[-]`; `space \leftarrow  space + \rho [-] \rho ̄[-] + \rho [+] \rho ̄[+], at either point`; `space behind \leftarrow  space + (\rho [-] \rho ̄[+] + \rho [+] \rho ̄[-]) (1 - \sum \rho  behind)`; `\Delta N: -0.0303 \pm 0.0002 \aside{rays}, \quad -0.0302 \aside{field} \quad \paren{0.66\sigma}`; `\Delta J_{x}: -0.00944 \pm 0.0002 \aside{rays}, \quad -0.00927 \aside{field} \quad \paren{0.92\sigma}`
++   `\rho [+] \leftarrow  \rho [+] (1 - \sum \rho ̄)`; `\rho [-\circlearrowleft] \leftarrow  \rho [-] \rho ̄[-]`; `\rho [+\circlearrowleft] \leftarrow  \rho [+] \rho ̄[+]`; `p \leftarrow  p + \tfrac{1}{2} \sum _d e_d ΔF(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the folds its own rays take part in, e_d the share of the ray there that it sent (or its points behind it sent, through it)}`; `F \leftarrow  F + 1/2 \rho [-] \rho ̄[+] + 1/2 \rho [+] \rho ̄[-]`; `space \leftarrow  space + \rho [-] \rho ̄[-] + \rho [+] \rho ̄[+], at either point`; `space behind \leftarrow  space + (\rho [-] \rho ̄[+] + \rho [+] \rho ̄[-]) (1 - \sum \rho  behind)`; `\Delta N: -0.0303 \pm 0.0002 \aside{rays}, \quad -0.0302 \aside{field} \quad \paren{0.66\sigma}`; `\Delta J_{x}: -0.00944 \pm 0.0002 \aside{rays}, \quad -0.00927 \aside{field} \quad \paren{0.92\sigma}`
+ 3. **rule** · G^XOR /c Movement: `\rho [-](x, d) \leftarrow  \rho [-](x - d, d) + \rho [-\circlearrowleft](x - d, -d)` - one pass alone, rays against the field  
+    `\rho [+](x, d) \leftarrow  \rho [+](x - d, d) + \rho [+\circlearrowleft](x - d, -d)`
+ 4. **rule** · G^XOR /t Refraction: `N = \sum _d \rho (x, d), P = \sum _d \rho (x, d) d \aside{kept by every trade}` - one pass alone, rays against the field  
+@@ -683,7 +683,7 @@
+    `\rho [+] \leftarrow  \rho [+] (1 - \sum \varepsilon ) + \varepsilon [+]`; `\Delta N: 0.000278 \pm 0.00001 \aside{rays}, \quad 0.000289 \aside{field} \quad \paren{0.84\sigma}`; `\Delta \Sigma p: 0.000278 \pm 0.00001 \aside{rays}, \quad 0.000289 \aside{field} \quad \paren{0.84\sigma}`; `\Delta J_{x}: -0.0000121 \pm 0.000009 \aside{rays}, \quad 0 \aside{field} \quad \paren{1.3\sigma}`
+ 7. **rule** · G^XOR /S.v Transport: `v = p / \sqrt (m² + p²)` - one pass alone, rays against the field
+ 8. **rule** · G^XOR+XOR /M.1 Annihilation and turning: `\rho [--] \leftarrow  \rho [--] (1 - \sum \rho ̄)` - one pass alone, rays against the field  
+-   `\rho [-0] \leftarrow  \rho [-0] (1 - \sum \rho ̄)`; `\rho [-+] \leftarrow  \rho [-+] (1 - \sum \rho ̄)`; `\rho [+-] \leftarrow  \rho [+-] (1 - \sum \rho ̄)`; `\rho [+0] \leftarrow  \rho [+0] (1 - \sum \rho ̄)`; `\rho [++] \leftarrow  \rho [++] (1 - \sum \rho ̄)`; `\rho [--\circlearrowleft] \leftarrow  \rho [--] \rho ̄[--] + \rho [--] \rho ̄[-0] + \rho [--] \rho ̄[-+]`; `\rho [-0\circlearrowleft] \leftarrow  \rho [-0] \rho ̄[--] + \rho [-0] \rho ̄[-0] + \rho [-0] \rho ̄[-+]`; `\rho [-+\circlearrowleft] \leftarrow  \rho [-+] \rho ̄[--] + \rho [-+] \rho ̄[-0] + \rho [-+] \rho ̄[-+]`; `\rho [+-\circlearrowleft] \leftarrow  \rho [+-] \rho ̄[+-] + \rho [+-] \rho ̄[+0] + \rho [+-] \rho ̄[++]`; `\rho [+0\circlearrowleft] \leftarrow  \rho [+0] \rho ̄[+-] + \rho [+0] \rho ̄[+0] + \rho [+0] \rho ̄[++]`; `\rho [++\circlearrowleft] \leftarrow  \rho [++] \rho ̄[+-] + \rho [++] \rho ̄[+0] + \rho [++] \rho ̄[++]`; `p \leftarrow  p + \tfrac{1}{2} \sum _d ΔF(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow  F + 1/2 \rho [--] \rho ̄[+-] + 1/2 \rho [--] \rho ̄[+0] + 1/2 \rho [--] \rho ̄[++] + 1/2 \rho [-0] \rho ̄[+-] + 1/2 \rho [-0] \rho ̄[+0] + 1/2 \rho [-0] \rho ̄[++] + 1/2 \rho [-+] \rho ̄[+-] + 1/2 \rho [-+] \rho ̄[+0] + 1/2 \rho [-+] \rho ̄[++] + 1/2 \rho [+-] \rho ̄[--] + 1/2 \rho [+-] \rho ̄[-0] + 1/2 \rho [+-] \rho ̄[-+] + 1/2 \rho [+0] \rho ̄[--] + 1/2 \rho [+0] \rho ̄[-0] + 1/2 \rho [+0] \rho ̄[-+] + 1/2 \rho [++] \rho ̄[--] + 1/2 \rho [++] \rho ̄[-0] + 1/2 \rho [++] \rho ̄[-+]`; `space \leftarrow  space + \rho [--] \rho ̄[--] + \rho [--] \rho ̄[-0] + \rho [--] \rho ̄[-+] + \rho [-0] \rho ̄[--] + \rho [-0] \rho ̄[-0] + \rho [-0] \rho ̄[-+] + \rho [-+] \rho ̄[--] + \rho [-+] \rho ̄[-0] + \rho [-+] \rho ̄[-+] + \rho [+-] \rho ̄[+-] + \rho [+-] \rho ̄[+0] + \rho [+-] \rho ̄[++] + \rho [+0] \rho ̄[+-] + \rho [+0] \rho ̄[+0] + \rho [+0] \rho ̄[++] + \rho [++] \rho ̄[+-] + \rho [++] \rho ̄[+0] + \rho [++] \rho ̄[++], at either point`; `space behind \leftarrow  space + (\rho [--] \rho ̄[+-] + \rho [--] \rho ̄[+0] + \rho [--] \rho ̄[++] + \rho [-0] \rho ̄[+-] + \rho [-0] \rho ̄[+0] + \rho [-0] \rho ̄[++] + \rho [-+] \rho ̄[+-] + \rho [-+] \rho ̄[+0] + \rho [-+] \rho ̄[++] + \rho [+-] \rho ̄[--] + \rho [+-] \rho ̄[-0] + \rho [+-] \rho ̄[-+] + \rho [+0] \rho ̄[--] + \rho [+0] \rho ̄[-0] + \rho [+0] \rho ̄[-+] + \rho [++] \rho ̄[--] + \rho [++] \rho ̄[-0] + \rho [++] \rho ̄[-+]) (1 - \sum \rho  behind)`; `\Delta N: -0.0303 \pm 0.0003 \aside{rays}, \quad -0.0302 \aside{field} \quad \paren{0.54\sigma}`; `\Delta \Sigma q: -0.000219 \pm 0.0001 \aside{rays}, \quad 0 \aside{field} \quad \paren{1.7\sigma}`; `\Delta J_{x}: -0.00934 \pm 0.0002 \aside{rays}, \quad -0.00927 \aside{field} \quad \paren{0.35\sigma}`
++   `\rho [-0] \leftarrow  \rho [-0] (1 - \sum \rho ̄)`; `\rho [-+] \leftarrow  \rho [-+] (1 - \sum \rho ̄)`; `\rho [+-] \leftarrow  \rho [+-] (1 - \sum \rho ̄)`; `\rho [+0] \leftarrow  \rho [+0] (1 - \sum \rho ̄)`; `\rho [++] \leftarrow  \rho [++] (1 - \sum \rho ̄)`; `\rho [--\circlearrowleft] \leftarrow  \rho [--] \rho ̄[--] + \rho [--] \rho ̄[-0] + \rho [--] \rho ̄[-+]`; `\rho [-0\circlearrowleft] \leftarrow  \rho [-0] \rho ̄[--] + \rho [-0] \rho ̄[-0] + \rho [-0] \rho ̄[-+]`; `\rho [-+\circlearrowleft] \leftarrow  \rho [-+] \rho ̄[--] + \rho [-+] \rho ̄[-0] + \rho [-+] \rho ̄[-+]`; `\rho [+-\circlearrowleft] \leftarrow  \rho [+-] \rho ̄[+-] + \rho [+-] \rho ̄[+0] + \rho [+-] \rho ̄[++]`; `\rho [+0\circlearrowleft] \leftarrow  \rho [+0] \rho ̄[+-] + \rho [+0] \rho ̄[+0] + \rho [+0] \rho ̄[++]`; `\rho [++\circlearrowleft] \leftarrow  \rho [++] \rho ̄[+-] + \rho [++] \rho ̄[+0] + \rho [++] \rho ̄[++]`; `p \leftarrow  p + \tfrac{1}{2} \sum _d e_d ΔF(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the folds its own rays take part in, e_d the share of the ray there that it sent (or its points behind it sent, through it)}`; `F \leftarrow  F + 1/2 \rho [--] \rho ̄[+-] + 1/2 \rho [--] \rho ̄[+0] + 1/2 \rho [--] \rho ̄[++] + 1/2 \rho [-0] \rho ̄[+-] + 1/2 \rho [-0] \rho ̄[+0] + 1/2 \rho [-0] \rho ̄[++] + 1/2 \rho [-+] \rho ̄[+-] + 1/2 \rho [-+] \rho ̄[+0] + 1/2 \rho [-+] \rho ̄[++] + 1/2 \rho [+-] \rho ̄[--] + 1/2 \rho [+-] \rho ̄[-0] + 1/2 \rho [+-] \rho ̄[-+] + 1/2 \rho [+0] \rho ̄[--] + 1/2 \rho [+0] \rho ̄[-0] + 1/2 \rho [+0] \rho ̄[-+] + 1/2 \rho [++] \rho ̄[--] + 1/2 \rho [++] \rho ̄[-0] + 1/2 \rho [++] \rho ̄[-+]`; `space \leftarrow  space + \rho [--] \rho ̄[--] + \rho [--] \rho ̄[-0] + \rho [--] \rho ̄[-+] + \rho [-0] \rho ̄[--] + \rho [-0] \rho ̄[-0] + \rho [-0] \rho ̄[-+] + \rho [-+] \rho ̄[--] + \rho [-+] \rho ̄[-0] + \rho [-+] \rho ̄[-+] + \rho [+-] \rho ̄[+-] + \rho [+-] \rho ̄[+0] + \rho [+-] \rho ̄[++] + \rho [+0] \rho ̄[+-] + \rho [+0] \rho ̄[+0] + \rho [+0] \rho ̄[++] + \rho [++] \rho ̄[+-] + \rho [++] \rho ̄[+0] + \rho [++] \rho ̄[++], at either point`; `space behind \leftarrow  space + (\rho [--] \rho ̄[+-] + \rho [--] \rho ̄[+0] + \rho [--] \rho ̄[++] + \rho [-0] \rho ̄[+-] + \rho [-0] \rho ̄[+0] + \rho [-0] \rho ̄[++] + \rho [-+] \rho ̄[+-] + \rho [-+] \rho ̄[+0] + \rho [-+] \rho ̄[++] + \rho [+-] \rho ̄[--] + \rho [+-] \rho ̄[-0] + \rho [+-] \rho ̄[-+] + \rho [+0] \rho ̄[--] + \rho [+0] \rho ̄[-0] + \rho [+0] \rho ̄[-+] + \rho [++] \rho ̄[--] + \rho [++] \rho ̄[-0] + \rho [++] \rho ̄[-+]) (1 - \sum \rho  behind)`; `\Delta N: -0.0303 \pm 0.0003 \aside{rays}, \quad -0.0302 \aside{field} \quad \paren{0.54\sigma}`; `\Delta \Sigma q: -0.000219 \pm 0.0001 \aside{rays}, \quad 0 \aside{field} \quad \paren{1.7\sigma}`; `\Delta J_{x}: -0.00934 \pm 0.0002 \aside{rays}, \quad -0.00927 \aside{field} \quad \paren{0.35\sigma}`
+ 9. **rule** · G^XOR+XOR /c Movement, steered: `B = \sum  polarity \rho  \hat{d}` - one pass alone, rays against the field  
+    `one way round (q \hat{d} \times  B), as often as |B|`; `\rho [--](x, d) \leftarrow  \rho [--](x - d, d) + \rho [--\circlearrowleft](x - d, -d)`; `\rho [-0](x, d) \leftarrow  \rho [-0](x - d, d) + \rho [-0\circlearrowleft](x - d, -d)`; `\rho [-+](x, d) \leftarrow  \rho [-+](x - d, d) + \rho [-+\circlearrowleft](x - d, -d)`; `\rho [+-](x, d) \leftarrow  \rho [+-](x - d, d) + \rho [+-\circlearrowleft](x - d, -d)`; `\rho [+0](x, d) \leftarrow  \rho [+0](x - d, d) + \rho [+0\circlearrowleft](x - d, -d)`; `\rho [++](x, d) \leftarrow  \rho [++](x - d, d) + \rho [++\circlearrowleft](x - d, -d)`; `\Delta N: -0.0316 \pm 0.0002 \aside{rays}, \quad -0.031 \aside{field} \quad \paren{3.1\sigma}`; `\Delta \Sigma p: -0.00433 \pm 0.0001 \aside{rays}, \quad -0.00425 \aside{field} \quad \paren{0.63\sigma}`; `\Delta \Sigma q: -0.000186 \pm 0.0001 \aside{rays}, \quad 0 \aside{field} \quad \paren{1.6\sigma}`; `\Delta J_{x}: -0.00878 \pm 0.0002 \aside{rays}, \quad -0.00898 \aside{field} \quad \paren{1.1\sigma}`
+ 10. **rule** · G^XOR+XOR /t Refraction: `N = \sum _d \rho (x, d), P = \sum _d \rho (x, d) d \aside{kept by every trade}` - one pass alone, rays against the field  
+@@ -750,7 +750,7 @@
+ 1. **rule** · G^XOR /S.1 Emission: `\rho [-] \leftarrow  \rho [-] (1 - \sum \varepsilon ) + \varepsilon [-]` - the nucleus sends its own polarity out of every way  
+    `\rho [+] \leftarrow  \rho [+] (1 - \sum \varepsilon ) + \varepsilon [+]`
+ 2. **rule** · G^XOR /M.1 Annihilation and turning: `\rho [-] \leftarrow  \rho [-] (1 - \sum \rho ̄)` - opposite ones meeting are gone; alike ones turn back  
+-   `\rho [+] \leftarrow  \rho [+] (1 - \sum \rho ̄)`; `\rho [-\circlearrowleft] \leftarrow  \rho [-] \rho ̄[-]`; `\rho [+\circlearrowleft] \leftarrow  \rho [+] \rho ̄[+]`; `p \leftarrow  p + \tfrac{1}{2} \sum _d ΔF(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow  F + 1/2 \rho [-] \rho ̄[+] + 1/2 \rho [+] \rho ̄[-]`; `space \leftarrow  space + \rho [-] \rho ̄[-] + \rho [+] \rho ̄[+], at either point`; `space behind \leftarrow  space + (\rho [-] \rho ̄[+] + \rho [+] \rho ̄[-]) (1 - \sum \rho  behind)`
++   `\rho [+] \leftarrow  \rho [+] (1 - \sum \rho ̄)`; `\rho [-\circlearrowleft] \leftarrow  \rho [-] \rho ̄[-]`; `\rho [+\circlearrowleft] \leftarrow  \rho [+] \rho ̄[+]`; `p \leftarrow  p + \tfrac{1}{2} \sum _d e_d ΔF(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the folds its own rays take part in, e_d the share of the ray there that it sent (or its points behind it sent, through it)}`; `F \leftarrow  F + 1/2 \rho [-] \rho ̄[+] + 1/2 \rho [+] \rho ̄[-]`; `space \leftarrow  space + \rho [-] \rho ̄[-] + \rho [+] \rho ̄[+], at either point`; `space behind \leftarrow  space + (\rho [-] \rho ̄[+] + \rho [+] \rho ̄[-]) (1 - \sum \rho  behind)`
+ 3. **rule** · G^XOR /M.2 Creation: `D_d = (1 - \rho (x, d)) (1 - \rho (x, -d)) \aside{the line dark here; T_d = (1 − ρ(x + d, d)) (1 − ρ(x − d, −d)): both rays it would light dark}` - the vacuum makes rays in opposite pairs: it adds no polarity of its own  
+    `\prod  = \prod _d (1 - D_d (1 - T_d)) - \prod _d (1 - D_d) \aside{no line blocks it, and one is dark}`; `\rho (x ± d, ±d) \leftarrow  \rho  + \prod  D_d T_d / (1 - D_d (1 - T_d))`; `space \leftarrow  space + \prod  \aside{a point handed back}`
+ 4. **computed** · held still, the vacuum settled round it, in a closed box of 36 (R in places: an axis step is one, a diagonal one √2): `\langle p\rangle\paren{R} = \frac{1}{W}\sum_{d}\langle p\,n\rangle\paren{R, d}` - shell by shell; the empty vacuum is ρ = 0.2116 on the field. Fitted with k free on the field: k = 0.52, ℓ = 4.03 (G^XOR), k = 1.3, ℓ = 5.17 (G^XOR+XOR)  
