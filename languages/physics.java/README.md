@@ -7,15 +7,15 @@ Written by the physics editor (physics.orbitmines.com, `npm run gen`) from its t
 ## Install
 
 ```
-<dependency><groupId>com.orbitmines</groupId><artifactId>physics</artifactId><version>0.0.1-test.4</version></dependency>
+<dependency><groupId>com.orbitmines</groupId><artifactId>physics</artifactId><version>0.0.1-test.5</version></dependency>
 ```
 
 ## Run
 
 ```
-java -cp physics-0.0.1-test.4.jar com.orbitmines.physics.G
-java -cp physics-0.0.1-test.4.jar com.orbitmines.physics.XOR
-java -cp physics-0.0.1-test.4.jar com.orbitmines.physics.XOR_XOR
+java -cp physics-0.0.1-test.5.jar com.orbitmines.physics.G
+java -cp physics-0.0.1-test.5.jar com.orbitmines.physics.XOR
+java -cp physics-0.0.1-test.5.jar com.orbitmines.physics.XOR_XOR
 ```
 
 Each prints the world it ends with; the same as every other language gives:
@@ -26,4 +26,4 @@ Each prints the world it ends with; the same as every other language gives:
 | XOR | 434397794 | 520 |
 | XOR+XOR | 2105132398 | 465 |
 
-Version 0.0.1-test.4. MIT License.
+Version 0.0.1-test.5. MIT License.

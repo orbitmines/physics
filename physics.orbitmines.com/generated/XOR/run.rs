@@ -18,32 +18,34 @@
 //     } else {
 //       a.deactivate
 //       b.deactivate
+//       a.behind.leaving.grow if !(a.behind.active)
+//       b.behind.leaving.grow if !(b.behind.active)
 //       a.vertex.fold(b.vertex)
 //     }
 //   }
 //
 //   rule /c "Movement" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steps)
 //
-//   rule /4 "Arrival" (x: Ray) => x.settle
+//   rule /t "Refraction" | ν (x: Vertex) => x.trade
 //
-//   rule /M.2 "Creation" | ν (x: Vertex{neutral}) => {
-//     sign := draw([1, 1], [1, -1])
-//     x.unfold
-//     x.rays.each.activate
-//     x.rays.each.polarity = sign
-//   }
+//   rule /M.2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
 //
-//   rule /S.1 "Emission" (x: 1 Boundary{emits}) => {
-//     x.ray.steps.activate
-//     x.ray.steps.polarity = x.vertex.source.choose("polarity")(x.ray.exit)
+//   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+//     s := x.vertex.source
+//     out := x.ray
+//     if out != None {
+//       out.activate
+//       out.polarity = s.choose("polarity")(x.ray.exit)
+//       s.momentum = s.momentum - x.ray.along
+//     }
 //   }
 //
 //   rule /S.v "Transport" (x: Source{moves}) => x.move
 // }
 //
 #![allow(unused, non_snake_case)]
-const P: i32 = 108; const W: i32 = 12; const S: i32 = 1; const WAYS: i32 = 12; const SEED: i32 = 1; const TICKS: i32 = 20;
-struct World { tick: i32, active: Vec<i32>, polarity: Vec<i32>, bounced: Vec<i32>, folds: Vec<i32>, came: Vec<i32>, struck: Vec<i32>, arriving: Vec<i32>, took: Vec<i32>, gave: Vec<i32>, offer: Vec<i32>, arriving_polarity: Vec<i32>, put_polarity: Vec<i32>, wrote_polarity: Vec<i32>, arriving_bounced: Vec<i32>, put_bounced: Vec<i32>, wrote_bounced: Vec<i32>, there: Vec<i32>, source: Vec<i32>, into: Vec<i32>, density: Vec<i32>, met: Vec<i32>, made: Vec<i32>, made_at: Vec<i32>, grew_n: Vec<i32>, folded_at: Vec<i32>, last: Vec<i32>, newest: Vec<i32>, returning: Vec<i32>, lose: Vec<i32>, best: Vec<i32>, pick: Vec<i32>, landing: Vec<i32>, body_next: Vec<i32>, body_next_new: Vec<i32>, momentum: Vec<i32>, hold_p: Vec<i32>, was_p: Vec<i32>, owed_p: Vec<i32>, room_s: Vec<i32>, advance: Vec<i32>, moved: Vec<i32>, going: Vec<i32>, blocked: Vec<i32>, on: Vec<i32>, body_head: Vec<i32>, body_size: Vec<i32>, gate: Vec<i32>, across: Vec<i32>, opposite: Vec<i32>, unit: Vec<i32>, offset: Vec<i32>, bright: Vec<i32>, mass: Vec<i32>, moves: Vec<i32>, choose_polarity: Vec<i32> }
+const P: i32 = 108; const W: i32 = 12; const S: i32 = 1; const WAYS: i32 = 12; const FINE: i32 = 1; const SEED: i32 = 1; const TICKS: i32 = 20;
+struct World { tick: i32, active: Vec<i32>, polarity: Vec<i32>, bounced: Vec<i32>, trade_of: Vec<i32>, folds: Vec<i32>, came: Vec<i32>, struck: Vec<i32>, arriving: Vec<i32>, took: Vec<i32>, gave: Vec<i32>, offer: Vec<i32>, arriving_polarity: Vec<i32>, put_polarity: Vec<i32>, wrote_polarity: Vec<i32>, arriving_bounced: Vec<i32>, put_bounced: Vec<i32>, wrote_bounced: Vec<i32>, flip_polarity: Vec<i32>, there: Vec<i32>, source: Vec<i32>, into: Vec<i32>, density: Vec<i32>, met: Vec<i32>, made: Vec<i32>, made_at: Vec<i32>, grew_n: Vec<i32>, folded_at: Vec<i32>, last: Vec<i32>, newest: Vec<i32>, returning: Vec<i32>, lose: Vec<i32>, best: Vec<i32>, pick: Vec<i32>, landing: Vec<i32>, body_next: Vec<i32>, body_next_new: Vec<i32>, momentum: Vec<i32>, hold_p: Vec<i32>, was_p: Vec<i32>, owed_p: Vec<i32>, room_s: Vec<i32>, advance: Vec<i32>, moved: Vec<i32>, stand: Vec<i32>, going: Vec<i32>, blocked: Vec<i32>, on: Vec<i32>, body_head: Vec<i32>, body_size: Vec<i32>, gate: Vec<i32>, across: Vec<i32>, opposite: Vec<i32>, unit: Vec<i32>, offset: Vec<i32>, bright: Vec<i32>, mass: Vec<i32>, weighs: Vec<i32>, moves: Vec<i32>, choose_polarity: Vec<i32> }
 
 /// Each number is what it differs from the one W before it, and how often that repeats.
 fn unpacked(text: &str) -> Vec<i32> {
@@ -61,7 +63,6 @@ fn root(x: i32) -> i32 { if x < 2 { return x; } let (mut a, mut b) = (x, x / 2 +
 
 fn begin(x: &mut World) {
   for s in 0..(S) {
-    { let v_ = 0; x.moved[(s) as usize] = v_; }
     { let v_ = 1; x.on[(s) as usize] = v_; }
   }
 }
@@ -99,13 +100,53 @@ fn rule0(x: &mut World) {
           } else {
             { let v_ = 1; x.took[(a) as usize] += v_; }
             { let v_ = 1; x.took[(b) as usize] += v_; }
-            let mut v3: i32 = (a / W);
-            let mut v4: i32 = (b / W);
+            let mut v3: i32 = x.opposite[(a) as usize];
+            if !(x.active[(v3) as usize] > 0) {
+              let mut v4: i32 = x.opposite[(a) as usize];
+              let mut v5: i32 = x.across[(v4) as usize];
+              if (v5 >= 0) {
+                let mut v6: i32 = (v5 / W);
+                if (x.there[(v6) as usize] != 1) {
+                  { let v_ = 2; x.there[(v6) as usize] = v_; }
+                } else {
+                  { let v_ = 1; x.grew_n[(v6) as usize] += v_; }
+                  let mut v7: i32 = v6;
+                  for i in 0..(64) {
+                    if (v7 >= 0) {
+                      { let v_ = 1; x.density[(v7) as usize] += v_; }
+                      v7 = x.into[(v7) as usize];
+                    }
+                  }
+                }
+              }
+            }
+            let mut v8: i32 = x.opposite[(b) as usize];
+            if !(x.active[(v8) as usize] > 0) {
+              let mut v9: i32 = x.opposite[(b) as usize];
+              let mut v10: i32 = x.across[(v9) as usize];
+              if (v10 >= 0) {
+                let mut v11: i32 = (v10 / W);
+                if (x.there[(v11) as usize] != 1) {
+                  { let v_ = 2; x.there[(v11) as usize] = v_; }
+                } else {
+                  { let v_ = 1; x.grew_n[(v11) as usize] += v_; }
+                  let mut v12: i32 = v11;
+                  for i in 0..(64) {
+                    if (v12 >= 0) {
+                      { let v_ = 1; x.density[(v12) as usize] += v_; }
+                      v12 = x.into[(v12) as usize];
+                    }
+                  }
+                }
+              }
+            }
+            let mut v13: i32 = (a / W);
+            let mut v14: i32 = (b / W);
             { let v_ = 1; x.folds[(a) as usize] += v_; }
             { let v_ = (x.tick + 1); x.struck[(a) as usize] = v_; }
-            { let v_ = 1; x.met[(v3) as usize] += v_; }
-            { let v_ = 1; x.met[(v4) as usize] += v_; }
-            if ((x.into[(v3) as usize] < 0) && (x.into[(v4) as usize] < 0)) {
+            { let v_ = 1; x.met[(v13) as usize] += v_; }
+            { let v_ = 1; x.met[(v14) as usize] += v_; }
+            if ((x.into[(v13) as usize] < 0) && (x.into[(v14) as usize] < 0)) {
               { let v_ = (1 + rnd(x.tick, 30, r)); x.offer[(a) as usize] = v_; }
             }
           }
@@ -272,7 +313,7 @@ fn rule1(x: &mut World) {
         let mut v6: i32 = (if (v0 == 1) { v3 } else { v5 });
         if (v6 >= 0) {
           { let v_ = x.active[(r) as usize]; x.arriving[(v6) as usize] += v_; }
-          { let v_ = (r + 1); x.came[(v6) as usize] = v_; }
+          { let v_ = (x.came[(v6) as usize]).max((r + 1)); x.came[(v6) as usize] = v_; }
           { let v_ = x.polarity[(r) as usize]; x.arriving_polarity[(v6) as usize] += v_; }
           let mut v7: i32 = (v6 / W);
           if (x.there[(v7) as usize] != 1) {
@@ -292,18 +333,89 @@ fn rule1_there(x: &mut World) {
   }
 }
 
-fn rule2(x: &mut World) {
+fn rule1_land(x: &mut World) {
   for r in 0..(P * W) {
-    if (x.there[((r / W)) as usize] == 1) {
-      if (1 == 1) {
-        { let v_ = (x.arriving[(r) as usize]).min(1); x.active[(r) as usize] = v_; }
-        { let v_ = (if (x.active[(r) as usize] > 0) { ((-1)).max((1).min(x.arriving_polarity[(r) as usize])) } else { 0 }); x.polarity[(r) as usize] = v_; }
-        { let v_ = 0; x.arriving_polarity[(r) as usize] = v_; }
-        if (x.polarity[(r) as usize] == 0) {
-          { let v_ = 0; x.active[(r) as usize] = v_; }
+    { let v_ = (x.arriving[(r) as usize]).min(1); x.active[(r) as usize] = v_; }
+    { let v_ = (if (x.active[(r) as usize] > 0) { ((-1)).max((1).min(x.arriving_polarity[(r) as usize])) } else { 0 }); x.polarity[(r) as usize] = v_; }
+    { let v_ = 0; x.arriving_polarity[(r) as usize] = v_; }
+    if (x.polarity[(r) as usize] == 0) {
+      { let v_ = 0; x.active[(r) as usize] = v_; }
+    }
+    { let v_ = 0; x.bounced[(r) as usize] = v_; }
+    { let v_ = 0; x.arriving[(r) as usize] = v_; }
+  }
+}
+
+fn rule2(x: &mut World) {
+  for n in 0..(P) {
+    if (x.there[(n) as usize] == 1) {
+      let mut off: i32 = (rnd(x.tick, 60, n) % 33);
+      let mut pick: i32 = (rnd(x.tick, 61, n) % 16);
+      let mut st: i32 = 1;
+      if ((pick % 8) == 0) {
+        st = 1;
+      }
+      if ((pick % 8) == 1) {
+        st = 4;
+      }
+      if ((pick % 8) == 2) {
+        st = 7;
+      }
+      if ((pick % 8) == 3) {
+        st = 10;
+      }
+      if ((pick % 8) == 4) {
+        st = 14;
+      }
+      if ((pick % 8) == 5) {
+        st = 17;
+      }
+      if ((pick % 8) == 6) {
+        st = 20;
+      }
+      if ((pick % 8) == 7) {
+        st = 25;
+      }
+      for j in 0..(33) {
+        let mut k: i32 = (((j * st) + off) % 33);
+        if (pick >= 8) {
+          k = ((33 - 1) - k);
         }
-        { let v_ = 0; x.bounced[(r) as usize] = v_; }
-        { let v_ = 0; x.arriving[(r) as usize] = v_; }
+        if ((rnd(x.tick, 59, ((n * 33) + k)) % 2) == 0) {
+          let mut a: i32 = ((n * W) + x.trade_of[((k * 4)) as usize]);
+          let mut b: i32 = ((n * W) + x.trade_of[(((k * 4) + 1)) as usize]);
+          let mut e: i32 = ((n * W) + x.trade_of[(((k * 4) + 2)) as usize]);
+          let mut f: i32 = ((n * W) + x.trade_of[(((k * 4) + 3)) as usize]);
+          if ((((x.active[(a) as usize] > 0) && (x.active[(b) as usize] > 0)) && (x.active[(e) as usize] == 0)) && (x.active[(f) as usize] == 0)) {
+            { let v_ = 0; x.active[(a) as usize] = v_; }
+            { let v_ = 0; x.active[(b) as usize] = v_; }
+            { let v_ = 1; x.active[(e) as usize] = v_; }
+            { let v_ = 1; x.active[(f) as usize] = v_; }
+            { let v_ = x.polarity[(a) as usize]; x.polarity[(e) as usize] = v_; }
+            { let v_ = x.polarity[(b) as usize]; x.polarity[(f) as usize] = v_; }
+            { let v_ = 0; x.polarity[(a) as usize] = v_; }
+            { let v_ = 0; x.polarity[(b) as usize] = v_; }
+            { let v_ = x.bounced[(a) as usize]; x.bounced[(e) as usize] = v_; }
+            { let v_ = x.bounced[(b) as usize]; x.bounced[(f) as usize] = v_; }
+            { let v_ = 0; x.bounced[(a) as usize] = v_; }
+            { let v_ = 0; x.bounced[(b) as usize] = v_; }
+          } else {
+            if ((((x.active[(a) as usize] == 0) && (x.active[(b) as usize] == 0)) && (x.active[(e) as usize] > 0)) && (x.active[(f) as usize] > 0)) {
+              { let v_ = 1; x.active[(a) as usize] = v_; }
+              { let v_ = 1; x.active[(b) as usize] = v_; }
+              { let v_ = 0; x.active[(e) as usize] = v_; }
+              { let v_ = 0; x.active[(f) as usize] = v_; }
+              { let v_ = x.polarity[(e) as usize]; x.polarity[(a) as usize] = v_; }
+              { let v_ = x.polarity[(f) as usize]; x.polarity[(b) as usize] = v_; }
+              { let v_ = 0; x.polarity[(e) as usize] = v_; }
+              { let v_ = 0; x.polarity[(f) as usize] = v_; }
+              { let v_ = x.bounced[(e) as usize]; x.bounced[(a) as usize] = v_; }
+              { let v_ = x.bounced[(f) as usize]; x.bounced[(b) as usize] = v_; }
+              { let v_ = 0; x.bounced[(e) as usize] = v_; }
+              { let v_ = 0; x.bounced[(f) as usize] = v_; }
+            }
+          }
+        }
       }
     }
   }
@@ -311,92 +423,76 @@ fn rule2(x: &mut World) {
 
 fn rule3(x: &mut World) {
   for n in 0..(P) {
-    if (x.there[(n) as usize] == 1) {
-      let mut v0: i32 = 0;
-      for v1 in 0..(W) {
-        let mut v2: i32 = ((n * W) + v1);
-        v0 = (v0 + x.active[(v2) as usize]);
-      }
-      if ((x.source[(n) as usize] < 0) && (v0 == 0)) {
-        let mut v3: i32 = (-1);
-        let mut v4: i32 = (1 + 1);
-        let mut v5: i32 = (rnd(x.tick, 64, n) % (1).max(v4));
-        let mut v6: i32 = v3;
-        if (v5 < 1) {
-          v6 = 1;
-        }
-        let mut v7: i32 = v6;
-        for v8 in 0..(W) {
-          let mut v9: i32 = ((n * W) + v8);
-          { let v_ = 0; x.folds[(v9) as usize] = v_; }
-        }
-        let mut v10: i32 = (if (x.into[(n) as usize] < 0) { (x.last[(n) as usize] - 1) } else { n });
-        if (v10 >= 0) {
-          { let v_ = 1; x.returning[(v10) as usize] = v_; }
-        } else {
-          let mut v11: i32 = (-1);
-          for v12 in 0..(W) {
-            let mut v13: i32 = ((n * W) + v12);
-            let mut v14: i32 = x.across[(v13) as usize];
-            if ((v11 < 0) && (v14 >= 0)) {
-              let mut v15: i32 = (v14 / W);
-              if (x.there[(v15) as usize] != 1) {
-                v11 = v15;
-              }
+    if ((x.there[(n) as usize] == 1) && (1 == 1)) {
+      let mut ok: i32 = 1;
+      let mut any: i32 = 0;
+      for d in 0..(W) {
+        let mut r: i32 = ((n * W) + d);
+        let mut b: i32 = x.opposite[(r) as usize];
+        if ((x.active[(r) as usize] == 0) && (x.active[(b) as usize] == 0)) {
+          any = 1;
+          let mut q: i32 = x.across[(r) as usize];
+          if ((q >= 0) && (x.there[((q / W)) as usize] == 1)) {
+            if (x.active[(x.opposite[(q) as usize]) as usize] > 0) {
+              ok = 0;
             }
           }
-          if (v11 >= 0) {
-            { let v_ = 2; x.there[(v11) as usize] = v_; }
-          } else {
-            { let v_ = 1; x.density[(n) as usize] += v_; }
-          }
-        }
-        { let v_ = 1; x.made[(n) as usize] += v_; }
-        { let v_ = (x.tick + 1); x.made_at[(n) as usize] = v_; }
-        for v16 in 0..(W) {
-          let mut v17: i32 = ((n * W) + v16);
-          { let v_ = 1; x.gave[(v17) as usize] += v_; }
-        }
-        for v18 in 0..(W) {
-          let mut v19: i32 = ((n * W) + v18);
-          { let v_ = v7; x.put_polarity[(v19) as usize] += v_; }
-          { let v_ = 1; x.wrote_polarity[(v19) as usize] += v_; }
         }
       }
-    }
-  }
-}
-
-fn rule3_there(x: &mut World) {
-  for n in 0..(P) {
-    if (x.there[(n) as usize] == 2) {
-      { let v_ = 1; x.there[(n) as usize] = v_; }
+      if ((ok == 1) && (any == 1)) {
+        for d in 0..(W) {
+          let mut r: i32 = ((n * W) + d);
+          let mut b: i32 = x.opposite[(r) as usize];
+          if ((x.active[(r) as usize] == 0) && (x.active[(b) as usize] == 0)) {
+            let mut q: i32 = x.across[(r) as usize];
+            if ((q >= 0) && (x.there[((q / W)) as usize] == 1)) {
+              { let v_ = 1; x.gave[(x.opposite[(q) as usize]) as usize] += v_; }
+              { let v_ = ((if ((rnd(x.tick, 78, (r).min(b)) % 2) == 0) { 1 } else { (-1) }) * (if (r < b) { 1 } else { (-1) })); x.put_polarity[(x.opposite[(q) as usize]) as usize] += v_; }
+            }
+          }
+        }
+        if (0 == 0) {
+          for v0 in 0..(W) {
+            let mut v1: i32 = ((n * W) + v0);
+            { let v_ = 0; x.folds[(v1) as usize] = v_; }
+          }
+          let mut v2: i32 = (if (x.into[(n) as usize] < 0) { (x.last[(n) as usize] - 1) } else { n });
+          if (v2 >= 0) {
+            { let v_ = 1; x.returning[(v2) as usize] = v_; }
+          } else {
+            let mut v3: i32 = (-1);
+            for v4 in 0..(W) {
+              let mut v5: i32 = ((n * W) + v4);
+              let mut v6: i32 = x.across[(v5) as usize];
+              if ((v3 < 0) && (v6 >= 0)) {
+                let mut v7: i32 = (v6 / W);
+                if (x.there[(v7) as usize] != 1) {
+                  v3 = v7;
+                }
+              }
+            }
+            if (v3 >= 0) {
+              { let v_ = 2; x.there[(v3) as usize] = v_; }
+            } else {
+              { let v_ = 1; x.density[(n) as usize] += v_; }
+            }
+          }
+          { let v_ = 1; x.made[(n) as usize] += v_; }
+          { let v_ = (x.tick + 1); x.made_at[(n) as usize] = v_; }
+        }
+      }
     }
   }
 }
 
 fn rule3_done(x: &mut World) {
   for r in 0..(P * W) {
-    if ((x.took[(r) as usize] > 0) || (x.gave[(r) as usize] > 0)) {
-      { let v_ = (if (x.took[(r) as usize] > 0) { 0 } else { 1 }); x.active[(r) as usize] = v_; }
-      { let v_ = 0; x.took[(r) as usize] = v_; }
+    if (x.gave[(r) as usize] > 0) {
+      { let v_ = 1; x.active[(r) as usize] = v_; }
       { let v_ = 0; x.gave[(r) as usize] = v_; }
-    }
-    if (x.wrote_polarity[(r) as usize] > 0) {
-      { let v_ = ((-1)).max((1).min(x.put_polarity[(r) as usize])); x.polarity[(r) as usize] = v_; }
-      { let v_ = 0; x.put_polarity[(r) as usize] = v_; }
-      { let v_ = 0; x.wrote_polarity[(r) as usize] = v_; }
-    }
-    if (x.wrote_bounced[(r) as usize] > 0) {
-      { let v_ = (0).max((1).min(x.put_bounced[(r) as usize])); x.bounced[(r) as usize] = v_; }
-      { let v_ = 0; x.put_bounced[(r) as usize] = v_; }
-      { let v_ = 0; x.wrote_bounced[(r) as usize] = v_; }
-    }
-    if (x.active[(r) as usize] == 0) {
-      { let v_ = 0; x.polarity[(r) as usize] = v_; }
-    }
-    if (x.active[(r) as usize] == 0) {
       { let v_ = 0; x.bounced[(r) as usize] = v_; }
+      { let v_ = (if (x.put_polarity[(r) as usize] > 0) { 1 } else { (if (x.put_polarity[(r) as usize] < 0) { (-1) } else { (if ((rnd(x.tick, 79, r) % 2) == 0) { 1 } else { (-1) }) }) }); x.polarity[(r) as usize] = v_; }
+      { let v_ = 0; x.put_polarity[(r) as usize] = v_; }
     }
   }
 }
@@ -458,6 +554,14 @@ fn rule3_last(x: &mut World) {
   }
 }
 
+fn rule3_there(x: &mut World) {
+  for n in 0..(P) {
+    if (x.there[(n) as usize] == 2) {
+      { let v_ = 1; x.there[(n) as usize] = v_; }
+    }
+  }
+}
+
 fn rule4(x: &mut World) {
   for r in 0..(P * W) {
     if (x.there[((r / W)) as usize] == 1) {
@@ -465,24 +569,29 @@ fn rule4(x: &mut World) {
       let mut v1: i32 = x.source[(v0) as usize];
       let mut v2: i32 = 0;
       if (v1 >= 0) {
-        if ((((x.on[(v1) as usize] > 0) && (x.moved[(v1) as usize] == 0)) && (x.gate[((((v1 * W) + r) - (v0 * W))) as usize] > 0)) && (rnd(x.tick, 80, r) < x.bright[((((v1 * W) + r) - (v0 * W))) as usize])) {
+        if (((x.on[(v1) as usize] > 0) && (x.gate[((((v1 * W) + r) - (v0 * W))) as usize] > 0)) && (rnd(x.tick, 80, r) < x.bright[((((v1 * W) + r) - (v0 * W))) as usize])) {
           v2 = 1;
         }
       }
-      if (v2 == 1) {
-        let mut v3: i32 = x.across[(r) as usize];
-        let mut v4: i32 = (if (v3 >= 0) { x.opposite[((v3).max(0)) as usize] } else { (-1) });
-        if (v4 >= 0) {
-          { let v_ = 1; x.gave[(v4) as usize] += v_; }
-        }
-        let mut v5: i32 = x.across[(r) as usize];
-        let mut v6: i32 = (if (v5 >= 0) { x.opposite[((v5).max(0)) as usize] } else { (-1) });
-        let mut v7: i32 = (r / W);
-        let mut v8: i32 = x.source[(v7) as usize];
-        let mut v9: i32 = (if (v8 >= 0) { x.choose_polarity[((((v8).max(0) * W) + (r - ((r / W) * W)))) as usize] } else { 0 });
-        if (v6 >= 0) {
-          { let v_ = v9; x.put_polarity[(v6) as usize] += v_; }
-          { let v_ = 1; x.wrote_polarity[(v6) as usize] += v_; }
+      let mut v3: i32 = (r / W);
+      let mut v4: i32 = x.source[(v3) as usize];
+      if ((v2 == 1) && ((rnd(x.tick, 81, v4) / 2097152) < x.stand[(v4) as usize])) {
+        let mut v5: i32 = (r / W);
+        let mut v6: i32 = x.source[(v5) as usize];
+        if (r >= 0) {
+          { let v_ = 1; x.gave[(r) as usize] += v_; }
+          let mut v7: i32 = (if (v6 >= 0) { (x.choose_polarity[((((v6).max(0) * W) + (r - ((r / W) * W)))) as usize] * (1 - (2 * x.flip_polarity[((((v6).max(0) * W) + (r - ((r / W) * W)))) as usize]))) } else { 0 });
+          { let v_ = v7; x.put_polarity[(r) as usize] += v_; }
+          { let v_ = 1; x.wrote_polarity[(r) as usize] += v_; }
+          let mut v8: i32 = (r - ((r / W) * W));
+          if (v6 >= 0) {
+            { let v_ = x.offset[(((v8 * 3) + 0)) as usize]; x.momentum[(((v6 * 3) + 0)) as usize] -= v_; }
+            { let v_ = x.offset[(((v8 * 3) + 0)) as usize]; x.was_p[(((v6 * 3) + 0)) as usize] -= v_; }
+            { let v_ = x.offset[(((v8 * 3) + 1)) as usize]; x.momentum[(((v6 * 3) + 1)) as usize] -= v_; }
+            { let v_ = x.offset[(((v8 * 3) + 1)) as usize]; x.was_p[(((v6 * 3) + 1)) as usize] -= v_; }
+            { let v_ = x.offset[(((v8 * 3) + 2)) as usize]; x.momentum[(((v6 * 3) + 2)) as usize] -= v_; }
+            { let v_ = x.offset[(((v8 * 3) + 2)) as usize]; x.was_p[(((v6 * 3) + 2)) as usize] -= v_; }
+          }
         }
       }
     }
@@ -517,6 +626,7 @@ fn rule4_done(x: &mut World) {
 
 fn rule5(x: &mut World) {
   for s in 0..(S) {
+    { let v_ = 0; x.moved[(s) as usize] = v_; }
     { let v_ = 0; x.going[(s) as usize] = v_; }
     { let v_ = 0; x.blocked[(s) as usize] = v_; }
     let mut k: i32 = x.body_head[(s) as usize];
@@ -553,13 +663,22 @@ fn rule5(x: &mut World) {
     let mut hz: i32 = ((-26000)).max((26000).min((x.hold_p[(((s * 3) + 2)) as usize] / 256)));
     let mut g: i32 = root((((hx * hx) + (hy * hy)) + (hz * hz)));
     let mut nu: i32 = 0;
-    if (g > 0) {
-      let mut r: i32 = (500000).min((((a0 * 4096) / g) * (1).max(x.mass[(s) as usize])));
-      nu = (root((4096 * (1024 + r))) - 2048);
+    if ((g > 0) && (x.weighs[(s) as usize] > 0)) {
+      let mut t: i32 = ((a0 * 4096) / g);
+      let mut part: i32 = (t / 256);
+      let mut r: i32 = 2000000000;
+      if (part < (2000000000 / x.weighs[(s) as usize])) {
+        r = ((part * x.weighs[(s) as usize]) + (((t - (part * 256)) * x.weighs[(s) as usize]) / 256));
+      }
+      if (r < 523000) {
+        nu = (root((4096 * (1024 + r))) - 2048);
+      } else {
+        nu = ((64 * root((1024 + r))) - 2048);
+      }
     }
     for i in 0..(3) {
       let mut h: i32 = ((-26000)).max((26000).min((x.hold_p[(((s * 3) + i)) as usize] / 256)));
-      { let v_ = ((nu * h) / 4096); x.owed_p[(((s * 3) + i)) as usize] += v_; }
+      { let v_ = ((x.owed_p[(((s * 3) + i)) as usize] + ((nu / 4096) * h)) + (((nu - ((nu / 4096) * 4096)) * h) / 4096)); x.owed_p[(((s * 3) + i)) as usize] = v_; }
       let mut whole: i32 = 0;
       if (x.owed_p[(((s * 3) + i)) as usize] >= 4096) {
         whole = (x.owed_p[(((s * 3) + i)) as usize] / 4096);
@@ -572,25 +691,60 @@ fn rule5(x: &mut World) {
       { let v_ = x.momentum[(((s * 3) + i)) as usize]; x.was_p[(((s * 3) + i)) as usize] = v_; }
     }
     if (x.moves[(s) as usize] > 0) {
-      let mut px: i32 = x.momentum[((s * 3)) as usize];
-      let mut py: i32 = x.momentum[(((s * 3) + 1)) as usize];
-      let mut pz: i32 = x.momentum[(((s * 3) + 2)) as usize];
+      let mut px: i32 = (x.momentum[((s * 3)) as usize] * 256);
+      let mut py: i32 = (x.momentum[(((s * 3) + 1)) as usize] * 256);
+      let mut pz: i32 = (x.momentum[(((s * 3) + 2)) as usize] * 256);
       let mut most: i32 = ((x.mass[(s) as usize]).max((px).max((0 - px)))).max(((py).max((0 - py))).max((pz).max((0 - pz))));
       let mut fine: i32 = (1).max((20000 / (1).max(most)));
-      let mut m: i32 = (x.mass[(s) as usize] * fine);
-      px = (px * fine);
-      py = (py * fine);
-      pz = (pz * fine);
+      let mut cut: i32 = (1).max((most / 20000));
+      let mut m: i32 = ((x.mass[(s) as usize] * fine) / cut);
+      px = ((px * fine) / cut);
+      py = ((py * fine) / cut);
+      pz = ((pz * fine) / cut);
       let mut size: i32 = (1).max(root(((((m * m) + (px * px)) + (py * py)) + (pz * pz))));
-      { let v_ = ((px * 1024) / size); x.advance[((s * 3)) as usize] += v_; }
-      { let v_ = ((py * 1024) / size); x.advance[(((s * 3) + 1)) as usize] += v_; }
-      { let v_ = ((pz * 1024) / size); x.advance[(((s * 3) + 2)) as usize] += v_; }
+      { let v_ = ((m * 1024) / size); x.stand[(s) as usize] = v_; }
+      let mut pace: i32 = (1024 * FINE);
+      if (FINE > 1) {
+        let mut closest: i32 = 0;
+        for d in 0..(WAYS) {
+          let mut toward: i32 = (((px * x.offset[((d * 3)) as usize]) + (py * x.offset[(((d * 3) + 1)) as usize])) + (pz * x.offset[(((d * 3) + 2)) as usize]));
+          let mut o2: i32 = (((x.offset[((d * 3)) as usize] * x.offset[((d * 3)) as usize]) + (x.offset[(((d * 3) + 1)) as usize] * x.offset[(((d * 3) + 1)) as usize])) + (x.offset[(((d * 3) + 2)) as usize] * x.offset[(((d * 3) + 2)) as usize]));
+          if (toward > 0) {
+            let mut c: i32 = ((toward * 512) / (1).max(root((o2 * 1024))));
+            let mut reach: i32 = ((1024 * FINE)).min(root((o2 * 1048576)));
+            if (c > closest) {
+              closest = c;
+              pace = reach;
+            } else {
+              if (c == closest) {
+                pace = (pace).min(reach);
+              }
+            }
+          }
+        }
+      }
+      { let v_ = ((px * pace) / size); x.advance[((s * 3)) as usize] += v_; }
+      { let v_ = ((py * pace) / size); x.advance[(((s * 3) + 1)) as usize] += v_; }
+      { let v_ = ((pz * pace) / size); x.advance[(((s * 3) + 2)) as usize] += v_; }
       most = 0;
+      let mut ties: i32 = 0;
       for d in 0..(WAYS) {
         let mut along: i32 = (((x.advance[((s * 3)) as usize] * x.offset[((d * 3)) as usize]) + (x.advance[(((s * 3) + 1)) as usize] * x.offset[(((d * 3) + 1)) as usize])) + (x.advance[(((s * 3) + 2)) as usize] * x.offset[(((d * 3) + 2)) as usize]));
-        if ((along > most) && (along >= (1024 * (((x.offset[((d * 3)) as usize] * x.offset[((d * 3)) as usize]) + (x.offset[(((d * 3) + 1)) as usize] * x.offset[(((d * 3) + 1)) as usize])) + (x.offset[(((d * 3) + 2)) as usize] * x.offset[(((d * 3) + 2)) as usize]))))) {
-          most = along;
-          { let v_ = (d + 1); x.going[(s) as usize] = v_; }
+        let mut stepsq: i32 = (1024 * (((x.offset[((d * 3)) as usize] * x.offset[((d * 3)) as usize]) + (x.offset[(((d * 3) + 1)) as usize] * x.offset[(((d * 3) + 1)) as usize])) + (x.offset[(((d * 3) + 2)) as usize] * x.offset[(((d * 3) + 2)) as usize])));
+        let mut fit: i32 = ((2 * along) - stepsq);
+        if ((along >= stepsq) && (fit > 0)) {
+          if (fit > most) {
+            most = fit;
+            { let v_ = (d + 1); x.going[(s) as usize] = v_; }
+            ties = 1;
+          } else {
+            if (fit == most) {
+              ties = (ties + 1);
+              if ((rnd(x.tick, 65521, ((s * WAYS) + d)) % ties) == 0) {
+                { let v_ = (d + 1); x.going[(s) as usize] = v_; }
+              }
+            }
+          }
         }
       }
     }
@@ -606,6 +760,7 @@ fn rule5_room(x: &mut World) {
 fn rule5_claim(x: &mut World) {
   for n in 0..(P) {
     let mut best: i32 = 0;
+    let mut top: i32 = (-1);
     for e in 0..(W) {
       let mut q: i32 = x.across[(((n * W) + e)) as usize];
       if (q >= 0) {
@@ -616,7 +771,15 @@ fn rule5_claim(x: &mut World) {
             let mut a: i32 = x.across[((((o * W) + x.going[(s) as usize]) - 1)) as usize];
             if (a >= 0) {
               if ((a / W) == n) {
-                best = (best).max((s + 1));
+                let mut c: i32 = rnd(x.tick, 65519, ((n * W) + e));
+                if (c > top) {
+                  top = c;
+                  best = (s + 1);
+                } else {
+                  if (c == top) {
+                    best = (best).max((s + 1));
+                  }
+                }
               }
             }
           }
@@ -746,6 +909,18 @@ fn rule5_last(x: &mut World) {
 
 fn rule5_moved(x: &mut World) {
   for s in 0..(S) {
+    if (x.blocked[(s) as usize] == 1) {
+      { let v_ = 1024; x.stand[(s) as usize] = v_; }
+      let mut reach: i32 = 1;
+      for d in 0..(WAYS) {
+        for i in 0..(3) {
+          reach = (reach).max((x.offset[(((d * 3) + i)) as usize]).max((0 - x.offset[(((d * 3) + i)) as usize])));
+        }
+      }
+      for i in 0..(3) {
+        { let v_ = ((0 - (1024 * reach))).max(((1024 * reach)).min(x.advance[(((s * 3) + i)) as usize])); x.advance[(((s * 3) + i)) as usize] = v_; }
+      }
+    }
     if ((x.going[(s) as usize] > 0) && (x.blocked[(s) as usize] == 0)) {
       { let v_ = x.going[(s) as usize]; x.moved[(s) as usize] = v_; }
       let mut h: i32 = x.across[((((x.body_head[(s) as usize] * W) + x.going[(s) as usize]) - 1)) as usize];
@@ -760,7 +935,7 @@ fn rule5_moved(x: &mut World) {
 }
 
 fn main() {
-  let mut x = World { tick: 0, active: unpacked("1 1 0 1 1 2 0 6 1 2 0 1 1 1 0 1 -1 1 1 2 0 3 1 1 0 1 -1 4 1 1 0 1 -1 1 0 3 -1 2 1 1 0 1 1 2 0 1 -1 1 0 8 -1 3 0 4 1 1 0 3 1 1 0 1 1 1 0 5 -1 1 0 3 -1 1 0 4 1 1 0 2 1 3 -1 1 0 2 -1 1 0 1 1 1 -1 1 0 2 -1 1 0 2 1 1 0 6 1 1 0 3 -1 2 1 1 0 2 1 1 -1 1 0 1 -1 1 0 5 -1 1 0 1 1 1 -1 1 0 1 1 2 0 1 1 1 -1 1 0 4 -1 1 0 2 -1 2 1 1 -1 1 0 7 1 1 0 2 -1 1 0 6 1 1 0 3 1 1 0 5 1 1 0 1 -1 1 1 1 0 2 -1 1 0 5 -1 1 0 1 1 1 0 1 -1 1 0 3 1 1 0 4 1 1 -1 1 0 2 1 2 0 1 -1 1 0 2 1 1 0 1 -1 1 0 1 -1 1 1 1 0 1 -1 1 0 3 1 1 0 3 1 2 -1 2 0 3 1 1 -1 2 0 1 1 1 -1 2 0 3 1 1 0 2 1 3 -1 1 0 1 1 3 0 1 -1 1 0 1 -1 2 0 2 1 1 0 3 -1 1 0 2 1 1 0 2 -1 1 0 3 -1 2 0 3 -1 1 0 3 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 5 1 1 -1 1 0 1 1 1 -1 1 0 1 -1 1 0 1 1 1 0 3 -1 1 0 1 -1 2 0 3 1 1 -1 1 1 1 0 1 1 1 0 3 1 4 -1 1 0 1 -1 1 0 1 -1 1 0 2 1 1 -1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 3 -1 1 1 2 0 1 1 1 0 3 1 1 0 2 1 1 0 1 -1 4 0 2 -1 2 1 2 -1 1 0 5 1 2 0 1 1 1 -1 1 0 1 1 3 0 4 -1 1 0 1 -1 1 0 1 -1 1 0 1 -1 2 0 4 1 1 0 1 1 2 0 1 -1 1 1 1 0 3 1 1 -1 2 1 1 0 7 1 1 -1 1 1 2 -1 2 0 3 -1 1 0 2 -1 1 0 1 -1 2 1 1 0 1 -1 1 0 2 1 2 0 1 1 1 0 3 -1 1 1 1 0 3 -1 2 0 1 -1 1 0 5 1 1 0 7 1 2 0 2 -1 1 0 4 1 1 0 1 1 1 -1 2 1 1 0 6 -1 1 0 1 -1 1 0 2 -1 2 0 2 1 1 0 11 -1 1 0 7 1 1 0 4 1 1 0 1 1 1 0 4 -1 1 0 2 1 2 0 1 1 1 0 8 -1 5 0 16 1 2 0 6 1 1 0 3 -1 2 0 6 -1 1 0 2 1 2 0 2 1 2 0 2 1 1 0 1 1 1 0 1 -1 2 1 1 0 3 1 1 0 1 -1 1 0 3 1 2 -1 1 0 1 -1 2 0 3 1 1 0 2 -1 1 0 1 1 1 0 3 -1 1 0 2 -1 2 0 2 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 1 1 2 0 3 -1 2 0 1 -1 1 1 1 -1 1 1 1 -1 2 0 1 1 1 0 6 1 1 -1 1 0 3 -1 1 0 4 1 1 0 1 -1 1 1 2 0 5 1 1 0 1 -1 2 0 1 -1 2 0 1 1 1 0 9 1 1 0 1 -1 1 1 2 0 1 -1 1 0 5 -1 1 0 2 -1 2 0 21 1 1 0 2 1 1 0 3 1 1 0 4 -1 1 0 2 -1 1 0 3 -1 1 0 11 1 1 0 1 1 1 0 3 1 1 0 3 1 1 0 1 -1 1 0 1 -1 1 0 3 -1 1 0 3 -1 1 0 18 1 2 0 2 1 5 0 3 -1 2 0 2 -1 2 0 10 1 2 -1 2 0 1 1 1 0 3 1 2 0 1 -1 2 0 2 -1 2 0 1 1 1 0 1 -1 1 0 4 1 1 0 6 1 1 0 1 1 1 0 2 -1 1 0 4 -1 1 1 1 0 1 -1 2 0 3 1 2 0 2 1 1 0 1 -1 1 0 2 1 1 0 2 -1 1 0 2 1 1 -1 2 0 3 -1 1 0 2 1 1 0 1 1 1 0 4 1 1 0 5 -1 3 0 3 -1 1 0 4 -1 1 1 2 0 4 1 2 0 1 1 2 0 1 -1 2 1 4 -1 2 0 1 -1 2 1 1 0 2 -1 4 0 5 -1 1 0 12 1 2 0 3 1 1 0 1 1 1 0 4 -1 2 0 3 -1 1 0 1 -1 1 0 4 1 1 0 3 1 1 0 2 1 3 0 7 1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 4 1 1 0 2 -1 1 1 1 0 1 -1 1 0 1 1 1 0 1 -1 2 0 1 1 1 0 1 1 1 -1 2 0 1 -1 2 0 1 1 1 0 2 -1 1 1 1 0 5 1 1 0 3 -1 1 0 2 -1 1 0 4 -1 1 0 3 1 2 -1 1 0 2 1 1 0 3 1 1 0 2 -1 1 0 4 -1 1 0 3 -1 1 0 1 1 1 0 1 -1 1 0 3 1 3 0 2 -1 2 1 1 0 4 -1 3 0 1 1 1 0 1 1 1 -1 1 0 2 1 1 0 3 1 1 0 1 -1 1 0 4 1 1 -1 1 0 3 -1 1 0 1 1 1 0 1 -1 1 1 1 0 5 1 2 0 1 -1 1 0 2 -1 1 0 5 -1 2 1 1 0 2 1 1 0 2 -1 1 1 5 -1 1 0 2 -1 1 0 4 -1 4 0 1 1 4 0 1 1 1 0 5 1 1 -1 2 0 1 -1 1 0 1 -1 1 0 4 1 1 -1 1 1 1 0 1 -1 1 0 2 1 1 -1 1 0 3 -1 1 1 1 -1 1 0 4 -1 1 0 4 1 1 -1 1 1 1 0 1 1 1 0 3 1 1 0 3 -1 1 0 2 1 1 -1 1 1 1 0 1 1 1 -1 1 0 1 1 1"), polarity: unpacked("1 1 0 1 1 2 0 6 1 2 0 1 1 1 0 1 -1 1 1 2 0 3 1 1 0 1 -1 4 1 1 0 1 -1 1 0 3 -1 2 1 1 0 1 -1 2 -2 1 -1 1 0 6 -2 1 0 1 1 3 0 4 -1 1 0 3 -1 1 0 1 -1 1 0 5 1 1 0 3 1 1 0 4 -1 1 0 2 -1 3 1 1 0 2 1 1 0 1 -1 1 1 1 0 2 1 1 0 2 -1 1 0 6 -1 1 0 3 1 3 0 2 1 2 0 1 1 1 0 2 2 1 0 2 -1 1 0 1 1 1 -1 1 0 1 1 2 0 1 1 1 -1 1 0 4 -1 1 0 2 -1 2 1 1 -1 1 0 7 1 1 0 2 -1 1 0 6 1 1 0 3 1 1 0 5 1 1 0 1 -1 1 1 1 0 2 -1 1 0 5 -1 1 0 1 1 1 0 1 -1 1 0 3 1 1 0 4 1 1 -1 1 0 2 1 2 0 1 -1 1 0 2 1 1 0 1 -1 1 0 1 -1 1 1 1 0 1 -1 1 0 3 1 1 0 3 1 2 -1 2 0 3 1 1 -1 2 0 1 1 1 -1 2 0 3 1 1 0 2 1 3 -1 1 0 1 1 3 0 1 -1 1 0 1 -1 2 0 1 -2 1 -1 1 0 1 -2 2 -1 1 0 2 -1 1 0 2 -1 1 0 3 1 2 0 3 1 1 0 3 1 2 0 3 -1 2 0 1 -1 1 0 1 -1 1 0 5 -1 1 1 1 0 1 -1 1 1 1 0 1 1 1 0 1 -1 1 0 3 1 1 0 1 1 2 0 3 -1 1 1 1 -1 1 0 1 -1 1 0 3 -1 4 1 1 0 1 1 1 0 1 1 1 0 2 1 2 2 1 1 2 0 2 1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 3 -1 1 1 2 0 1 1 1 0 3 1 1 0 2 1 1 0 1 -1 4 0 2 -1 2 1 2 -1 1 0 5 1 2 0 1 1 1 -1 1 0 1 1 3 0 4 -1 1 0 1 -1 1 0 1 -1 1 0 1 -1 2 0 4 1 1 0 1 1 2 0 1 -1 1 1 1 0 3 1 1 -1 2 1 1 0 7 1 1 -1 1 1 2 -1 2 0 3 -1 1 0 2 -1 1 0 1 -1 2 1 1 0 1 -1 1 0 2 1 2 0 1 1 1 0 3 -1 1 1 1 0 3 -1 2 0 1 -1 1 0 4 -2 1 -1 1 0 7 -1 2 0 2 1 1 0 4 -1 1 0 1 -1 1 1 2 -1 1 0 6 1 1 0 1 1 1 0 2 1 2 0 2 -1 1 0 11 1 1 0 7 -1 1 0 4 -1 1 0 1 -1 1 0 4 1 1 0 2 1 2 2 1 1 1 2 1 0 7 -1 5 0 16 1 2 0 6 1 1 0 3 -1 2 0 6 -1 1 0 2 1 2 0 2 1 2 0 2 1 1 0 1 1 1 0 1 -1 2 1 1 0 3 1 1 0 1 -1 1 0 3 1 2 -1 1 0 1 -1 2 0 3 1 1 0 2 -1 1 0 1 1 1 0 3 -1 1 0 2 -1 2 0 2 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 1 1 2 0 3 -1 2 0 1 -1 1 1 1 -1 1 1 1 -1 2 0 1 1 1 0 6 -1 2 0 3 -1 1 0 4 -1 1 -2 1 1 1 -1 2 0 5 -1 1 0 1 1 2 0 1 1 2 0 1 -1 1 0 9 -1 1 0 1 1 1 -1 2 0 1 1 1 0 5 1 1 0 2 1 2 0 21 1 1 0 2 1 1 0 3 1 1 0 4 -1 1 0 2 -1 1 0 3 -1 1 0 11 1 1 0 1 1 1 0 3 1 1 0 3 1 1 0 1 -1 1 0 1 -1 1 0 3 -1 1 0 3 -1 1 0 18 1 2 0 2 1 5 0 3 -1 2 0 2 -1 2 0 10 1 2 -1 2 0 1 1 1 0 3 1 2 0 1 -1 2 0 2 -1 2 0 1 1 1 0 1 -1 1 0 4 1 1 0 6 1 1 0 1 1 1 0 2 -1 1 0 4 -1 2 -2 1 -1 2 0 3 -1 2 0 2 -1 1 0 1 1 1 0 2 -1 1 0 2 1 1 0 2 -1 1 1 2 0 3 1 1 0 2 -1 1 0 1 -1 1 0 4 -1 1 0 5 1 3 0 3 1 1 0 4 1 1 -1 2 0 4 -1 2 0 1 -1 2 0 1 1 8 0 1 1 3 0 2 -1 4 0 5 -1 1 0 12 1 2 0 3 1 1 0 1 1 1 0 4 -1 2 0 3 -1 1 0 1 -1 1 0 4 1 1 0 3 1 1 0 2 1 3 0 7 1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 4 1 1 0 2 -1 1 1 1 0 1 -1 1 0 1 1 1 0 1 -1 2 0 1 1 1 0 1 1 1 -1 2 0 1 -1 2 0 1 1 1 0 2 -1 1 1 1 0 5 1 1 0 3 -1 1 0 2 -1 1 0 4 -1 1 0 3 1 2 -1 1 0 2 1 1 0 3 -1 1 -2 1 0 1 -1 1 -2 1 0 3 -1 1 0 3 1 1 0 1 -1 1 0 1 1 1 0 3 -1 3 0 2 1 2 -1 1 0 4 1 3 0 1 -1 1 0 1 -1 1 1 1 0 2 -1 1 0 3 -1 1 0 1 1 1 0 4 -1 1 1 1 0 3 1 1 0 1 -1 1 0 1 1 1 -1 1 0 5 1 2 0 1 1 1 0 2 1 1 0 1 2 1 0 3 -1 2 1 1 0 2 1 1 0 2 -1 1 1 5 -1 1 0 2 -1 1 0 4 -1 4 0 1 1 4 0 1 1 1 0 5 1 1 -1 2 0 1 -1 1 0 1 -1 1 0 4 1 1 -1 1 1 1 0 1 -1 1 0 2 1 1 -1 1 0 3 -1 1 1 1 -1 1 0 4 -1 1 0 4 1 1 -1 1 1 1 0 1 1 1 0 3 1 1 0 3 -1 1 0 2 1 1 -1 1 1 1 0 1 1 1 -1 1 0 1 1 1"), bounced: vec![0; 1296], folds: vec![0; 1296], came: vec![0; 1296], struck: vec![0; 1296], arriving: vec![0; 1296], took: vec![0; 1296], gave: vec![0; 1296], offer: vec![0; 1296], arriving_polarity: vec![0; 1296], put_polarity: vec![0; 1296], wrote_polarity: vec![0; 1296], arriving_bounced: vec![0; 1296], put_bounced: vec![0; 1296], wrote_bounced: vec![0; 1296], there: unpacked("1 12 0 96"), source: unpacked("-1 12 0 31 1 1 0 2 1 2 0 1 1 1 0 5 -1 1 0 2 -1 2 0 2 1 1 0 1 1 1 0 2 1 2 0 4 -1 2 0 1 -1 1 0 3 -1 1 0 1 1 2 0 1 1 1 0 5 -1 1 0 2 -1 2 0 1 -1 1 0 10"), into: unpacked("-1 12 0 96"), density: unpacked("1 12 0 96"), met: vec![0; 108], made: vec![0; 108], made_at: vec![0; 108], grew_n: vec![0; 108], folded_at: vec![0; 108], last: vec![0; 108], newest: vec![0; 108], returning: vec![0; 108], lose: vec![0; 108], best: vec![0; 108], pick: vec![0; 108], landing: vec![0; 108], body_next: unpacked("-1 12 0 31 47 1 0 2 48 1 50 1 0 1 62 1 0 5 -47 1 0 2 -48 1 -50 1 0 1 1 1 65 1 0 1 68 1 0 2 69 1 80 1 0 4 -63 1 -65 1 0 1 -68 1 0 2 14 1 -80 1 0 1 84 1 86 1 0 7 -83 1 0 2 -84 1 -86 1 0 12"), body_next_new: vec![0; 108], momentum: vec![0; 3], hold_p: vec![0; 3], was_p: vec![0; 3], owed_p: vec![0; 3], room_s: vec![0; 2], advance: vec![0; 3], moved: vec![0; 1], going: vec![0; 1], blocked: vec![0; 1], on: vec![0; 1], body_head: unpacked("43 1"), body_size: unpacked("13 1"), gate: unpacked("1 12"), across: unpacked("191 1 1090 1 225 1 44 1 1267 1 402 1 1121 1 256 1 195 1 1094 1 229 1 48 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 -1248 1 48 1 264 1 -1068 1 228 1 -1068 1 228 2 -1284 1 12 1 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4 228 1 12 2 228 5 264 1 48 2 264 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 48 2 264 1 228 5 12 2 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4 228 1 12 2 228 5 264 1 48 2 264 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 48 1 -1248 1 264 1 228 1 -1068 1 228 1 -1068 1 228 1 12 1 -1284 1 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4"), opposite: unpacked("11 1 10 1 9 1 8 1 7 1 6 1 5 1 4 1 3 1 2 1 1 1 0 1 12 1284"), unit: unpacked("-181 2 0 1 -181 1 0 1 -181 2 0 1 181 1 -181 1 181 1 0 1 181 1 0 1 -181 1 181 1 -181 1 362 1 181 2 -362 1 181 1 0 1 181 2 0 1 181 3 -362 1 181 1 -181 1 362 1 181 1 0 1 -181 1"), offset: unpacked("-1 2 0 1 -1 1 0 1 -1 2 0 1 1 1 -1 1 1 1 0 1 1 1 0 1 -1 1 1 1 -1 1 2 1 1 2 -2 1 1 1 0 1 1 2 0 1 1 3 -2 1 1 1 -1 1 2 1 1 1 0 1 -1 1"), bright: unpacked("1073741824 12"), mass: unpacked("42 1"), moves: vec![0; 1], choose_polarity: unpacked("1 1 -1 1 1 2 -1 1 1 1 -1 1 1 2 -1 1 1 2") };
+  let mut x = World { tick: 0, active: unpacked("1 1 0 1 1 2 0 6 1 2 0 1 1 1 0 1 -1 1 1 2 0 3 1 1 0 1 -1 4 1 1 0 1 -1 1 0 3 -1 2 1 1 0 1 1 2 0 1 -1 1 0 8 -1 3 0 4 1 1 0 3 1 1 0 1 1 1 0 5 -1 1 0 3 -1 1 0 4 1 1 0 2 1 3 -1 1 0 2 -1 1 0 1 1 1 -1 1 0 2 -1 1 0 2 1 1 0 6 1 1 0 3 -1 2 1 1 0 2 1 1 -1 1 0 1 -1 1 0 5 -1 1 0 1 1 1 -1 1 0 1 1 2 0 1 1 1 -1 1 0 4 -1 1 0 2 -1 2 1 1 -1 1 0 7 1 1 0 2 -1 1 0 6 1 1 0 3 1 1 0 5 1 1 0 1 -1 1 1 1 0 2 -1 1 0 5 -1 1 0 1 1 1 0 1 -1 1 0 3 1 1 0 4 1 1 -1 1 0 2 1 2 0 1 -1 1 0 2 1 1 0 1 -1 1 0 1 -1 1 1 1 0 1 -1 1 0 3 1 1 0 3 1 2 -1 2 0 3 1 1 -1 2 0 1 1 1 -1 2 0 3 1 1 0 2 1 3 -1 1 0 1 1 3 0 1 -1 1 0 1 -1 2 0 2 1 1 0 3 -1 1 0 2 1 1 0 2 -1 1 0 3 -1 2 0 3 -1 1 0 3 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 5 1 1 -1 1 0 1 1 1 -1 1 0 1 -1 1 0 1 1 1 0 3 -1 1 0 1 -1 2 0 3 1 1 -1 1 1 1 0 1 1 1 0 3 1 4 -1 1 0 1 -1 1 0 1 -1 1 0 2 1 1 -1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 3 -1 1 1 2 0 1 1 1 0 3 1 1 0 2 1 1 0 1 -1 4 0 2 -1 2 1 2 -1 1 0 5 1 2 0 1 1 1 -1 1 0 1 1 3 0 4 -1 1 0 1 -1 1 0 1 -1 1 0 1 -1 2 0 4 1 1 0 1 1 2 0 1 -1 1 1 1 0 3 1 1 -1 2 1 1 0 7 1 1 -1 1 1 2 -1 2 0 3 -1 1 0 2 -1 1 0 1 -1 2 1 1 0 1 -1 1 0 2 1 2 0 1 1 1 0 3 -1 1 1 1 0 3 -1 2 0 1 -1 1 0 5 1 1 0 7 1 2 0 2 -1 1 0 4 1 1 0 1 1 1 -1 2 1 1 0 6 -1 1 0 1 -1 1 0 2 -1 2 0 2 1 1 0 11 -1 1 0 7 1 1 0 4 1 1 0 1 1 1 0 4 -1 1 0 2 1 2 0 1 1 1 0 8 -1 5 0 16 1 2 0 6 1 1 0 3 -1 2 0 6 -1 1 0 2 1 2 0 2 1 2 0 2 1 1 0 1 1 1 0 1 -1 2 1 1 0 3 1 1 0 1 -1 1 0 3 1 2 -1 1 0 1 -1 2 0 3 1 1 0 2 -1 1 0 1 1 1 0 3 -1 1 0 2 -1 2 0 2 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 1 1 2 0 3 -1 2 0 1 -1 1 1 1 -1 1 1 1 -1 2 0 1 1 1 0 6 1 1 -1 1 0 3 -1 1 0 4 1 1 0 1 -1 1 1 2 0 5 1 1 0 1 -1 2 0 1 -1 2 0 1 1 1 0 9 1 1 0 1 -1 1 1 2 0 1 -1 1 0 5 -1 1 0 2 -1 2 0 21 1 1 0 2 1 1 0 3 1 1 0 4 -1 1 0 2 -1 1 0 3 -1 1 0 11 1 1 0 1 1 1 0 3 1 1 0 3 1 1 0 1 -1 1 0 1 -1 1 0 3 -1 1 0 3 -1 1 0 18 1 2 0 2 1 5 0 3 -1 2 0 2 -1 2 0 10 1 2 -1 2 0 1 1 1 0 3 1 2 0 1 -1 2 0 2 -1 2 0 1 1 1 0 1 -1 1 0 4 1 1 0 6 1 1 0 1 1 1 0 2 -1 1 0 4 -1 1 1 1 0 1 -1 2 0 3 1 2 0 2 1 1 0 1 -1 1 0 2 1 1 0 2 -1 1 0 2 1 1 -1 2 0 3 -1 1 0 2 1 1 0 1 1 1 0 4 1 1 0 5 -1 3 0 3 -1 1 0 4 -1 1 1 2 0 4 1 2 0 1 1 2 0 1 -1 2 1 4 -1 2 0 1 -1 2 1 1 0 2 -1 4 0 5 -1 1 0 12 1 2 0 3 1 1 0 1 1 1 0 4 -1 2 0 3 -1 1 0 1 -1 1 0 4 1 1 0 3 1 1 0 2 1 3 0 7 1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 4 1 1 0 2 -1 1 1 1 0 1 -1 1 0 1 1 1 0 1 -1 2 0 1 1 1 0 1 1 1 -1 2 0 1 -1 2 0 1 1 1 0 2 -1 1 1 1 0 5 1 1 0 3 -1 1 0 2 -1 1 0 4 -1 1 0 3 1 2 -1 1 0 2 1 1 0 3 1 1 0 2 -1 1 0 4 -1 1 0 3 -1 1 0 1 1 1 0 1 -1 1 0 3 1 3 0 2 -1 2 1 1 0 4 -1 3 0 1 1 1 0 1 1 1 -1 1 0 2 1 1 0 3 1 1 0 1 -1 1 0 4 1 1 -1 1 0 3 -1 1 0 1 1 1 0 1 -1 1 1 1 0 5 1 2 0 1 -1 1 0 2 -1 1 0 5 -1 2 1 1 0 2 1 1 0 2 -1 1 1 5 -1 1 0 2 -1 1 0 4 -1 4 0 1 1 4 0 1 1 1 0 5 1 1 -1 2 0 1 -1 1 0 1 -1 1 0 4 1 1 -1 1 1 1 0 1 -1 1 0 2 1 1 -1 1 0 3 -1 1 1 1 -1 1 0 4 -1 1 0 4 1 1 -1 1 1 1 0 1 1 1 0 3 1 1 0 3 -1 1 0 2 1 1 -1 1 1 1 0 1 1 1 -1 1 0 1 1 1"), polarity: unpacked("1 1 0 1 1 2 0 6 1 2 0 1 1 1 0 1 -1 1 1 2 0 3 1 1 0 1 -1 4 1 1 0 1 -1 1 0 3 -1 2 1 1 0 1 -1 2 -2 1 -1 1 0 6 -2 1 0 1 1 3 0 4 -1 1 0 3 -1 1 0 1 -1 1 0 5 1 1 0 3 1 1 0 4 -1 1 0 2 -1 3 1 1 0 2 1 1 0 1 -1 1 1 1 0 2 1 1 0 2 -1 1 0 6 -1 1 0 3 1 3 0 2 1 2 0 1 1 1 0 2 2 1 0 2 -1 1 0 1 1 1 -1 1 0 1 1 2 0 1 1 1 -1 1 0 4 -1 1 0 2 -1 2 1 1 -1 1 0 7 1 1 0 2 -1 1 0 6 1 1 0 3 1 1 0 5 1 1 0 1 -1 1 1 1 0 2 -1 1 0 5 -1 1 0 1 1 1 0 1 -1 1 0 3 1 1 0 4 1 1 -1 1 0 2 1 2 0 1 -1 1 0 2 1 1 0 1 -1 1 0 1 -1 1 1 1 0 1 -1 1 0 3 1 1 0 3 1 2 -1 2 0 3 1 1 -1 2 0 1 1 1 -1 2 0 3 1 1 0 2 1 3 -1 1 0 1 1 3 0 1 -1 1 0 1 -1 2 0 1 -2 1 -1 1 0 1 -2 2 -1 1 0 2 -1 1 0 2 -1 1 0 3 1 2 0 3 1 1 0 3 1 2 0 3 -1 2 0 1 -1 1 0 1 -1 1 0 5 -1 1 1 1 0 1 -1 1 1 1 0 1 1 1 0 1 -1 1 0 3 1 1 0 1 1 2 0 3 -1 1 1 1 -1 1 0 1 -1 1 0 3 -1 4 1 1 0 1 1 1 0 1 1 1 0 2 1 2 2 1 1 2 0 2 1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 3 -1 1 1 2 0 1 1 1 0 3 1 1 0 2 1 1 0 1 -1 4 0 2 -1 2 1 2 -1 1 0 5 1 2 0 1 1 1 -1 1 0 1 1 3 0 4 -1 1 0 1 -1 1 0 1 -1 1 0 1 -1 2 0 4 1 1 0 1 1 2 0 1 -1 1 1 1 0 3 1 1 -1 2 1 1 0 7 1 1 -1 1 1 2 -1 2 0 3 -1 1 0 2 -1 1 0 1 -1 2 1 1 0 1 -1 1 0 2 1 2 0 1 1 1 0 3 -1 1 1 1 0 3 -1 2 0 1 -1 1 0 4 -2 1 -1 1 0 7 -1 2 0 2 1 1 0 4 -1 1 0 1 -1 1 1 2 -1 1 0 6 1 1 0 1 1 1 0 2 1 2 0 2 -1 1 0 11 1 1 0 7 -1 1 0 4 -1 1 0 1 -1 1 0 4 1 1 0 2 1 2 2 1 1 1 2 1 0 7 -1 5 0 16 1 2 0 6 1 1 0 3 -1 2 0 6 -1 1 0 2 1 2 0 2 1 2 0 2 1 1 0 1 1 1 0 1 -1 2 1 1 0 3 1 1 0 1 -1 1 0 3 1 2 -1 1 0 1 -1 2 0 3 1 1 0 2 -1 1 0 1 1 1 0 3 -1 1 0 2 -1 2 0 2 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 1 1 2 0 3 -1 2 0 1 -1 1 1 1 -1 1 1 1 -1 2 0 1 1 1 0 6 -1 2 0 3 -1 1 0 4 -1 1 -2 1 1 1 -1 2 0 5 -1 1 0 1 1 2 0 1 1 2 0 1 -1 1 0 9 -1 1 0 1 1 1 -1 2 0 1 1 1 0 5 1 1 0 2 1 2 0 21 1 1 0 2 1 1 0 3 1 1 0 4 -1 1 0 2 -1 1 0 3 -1 1 0 11 1 1 0 1 1 1 0 3 1 1 0 3 1 1 0 1 -1 1 0 1 -1 1 0 3 -1 1 0 3 -1 1 0 18 1 2 0 2 1 5 0 3 -1 2 0 2 -1 2 0 10 1 2 -1 2 0 1 1 1 0 3 1 2 0 1 -1 2 0 2 -1 2 0 1 1 1 0 1 -1 1 0 4 1 1 0 6 1 1 0 1 1 1 0 2 -1 1 0 4 -1 2 -2 1 -1 2 0 3 -1 2 0 2 -1 1 0 1 1 1 0 2 -1 1 0 2 1 1 0 2 -1 1 1 2 0 3 1 1 0 2 -1 1 0 1 -1 1 0 4 -1 1 0 5 1 3 0 3 1 1 0 4 1 1 -1 2 0 4 -1 2 0 1 -1 2 0 1 1 8 0 1 1 3 0 2 -1 4 0 5 -1 1 0 12 1 2 0 3 1 1 0 1 1 1 0 4 -1 2 0 3 -1 1 0 1 -1 1 0 4 1 1 0 3 1 1 0 2 1 3 0 7 1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 4 1 1 0 2 -1 1 1 1 0 1 -1 1 0 1 1 1 0 1 -1 2 0 1 1 1 0 1 1 1 -1 2 0 1 -1 2 0 1 1 1 0 2 -1 1 1 1 0 5 1 1 0 3 -1 1 0 2 -1 1 0 4 -1 1 0 3 1 2 -1 1 0 2 1 1 0 3 -1 1 -2 1 0 1 -1 1 -2 1 0 3 -1 1 0 3 1 1 0 1 -1 1 0 1 1 1 0 3 -1 3 0 2 1 2 -1 1 0 4 1 3 0 1 -1 1 0 1 -1 1 1 1 0 2 -1 1 0 3 -1 1 0 1 1 1 0 4 -1 1 1 1 0 3 1 1 0 1 -1 1 0 1 1 1 -1 1 0 5 1 2 0 1 1 1 0 2 1 1 0 1 2 1 0 3 -1 2 1 1 0 2 1 1 0 2 -1 1 1 5 -1 1 0 2 -1 1 0 4 -1 4 0 1 1 4 0 1 1 1 0 5 1 1 -1 2 0 1 -1 1 0 1 -1 1 0 4 1 1 -1 1 1 1 0 1 -1 1 0 2 1 1 -1 1 0 3 -1 1 1 1 -1 1 0 4 -1 1 0 4 1 1 -1 1 1 1 0 1 1 1 0 3 1 1 0 3 -1 1 0 2 1 1 -1 1 1 1 0 1 1 1 -1 1 0 1 1 1"), bounced: vec![0; 1296], trade_of: unpacked("0 1 3 1 1 1 2 1 0 1 6 1 3 1 4 1 0 1 7 1 3 1 5 1 0 1 5 1 3 2 0 1 3 1 -2 1 4 1 0 1 3 1 -1 1 3 1 0 1 3 1 -3 1 5 1 0 1 2 1 1 2 0 1 1 2 0 3 3 1 -3 1 0 2 3 1 -3 1 1 1 -6 1 -1 1 -4 1 1 1 -4 1 -2 1 -1 1 1 1 -2 1 -1 1 0 2 5 1 0 1 5 1 0 1 3 1 1 1 2 1 0 1 1 1 0 1 1 1 0 2 3 1 -3 1 0 1 1 1 0 1 1 2 -1 2 1 2 -1 2 1 2 -2 1 2 1 -3 1 0 1 1 1 2 1 -1 1 0 1 2 1 -1 1 3 1 1 1 -1 2 1 2 -2 1 0 1 -1 1 1 1 0 1 3 1 -3 1 1 1 -1 1 1 1 -1 1 1 1 2 1 0 1 3 1 1 1 0 2 1 2 4 1 2 3 0 1 2 1 0 1 4 1 0 1 3 1 2 1 -5 1 -11 1 -7 1 -8 1 -6 1 -10 1 -7 1 -9 1 -8 1 -11 1 -9 1 -10 1 0 1152"), folds: vec![0; 1296], came: vec![0; 1296], struck: vec![0; 1296], arriving: vec![0; 1296], took: vec![0; 1296], gave: vec![0; 1296], offer: vec![0; 1296], arriving_polarity: vec![0; 1296], put_polarity: vec![0; 1296], wrote_polarity: vec![0; 1296], arriving_bounced: vec![0; 1296], put_bounced: vec![0; 1296], wrote_bounced: vec![0; 1296], flip_polarity: vec![0; 12], there: unpacked("1 12 0 96"), source: unpacked("-1 12 0 31 1 1 0 2 1 2 0 1 1 1 0 5 -1 1 0 2 -1 2 0 2 1 1 0 1 1 1 0 2 1 2 0 4 -1 2 0 1 -1 1 0 3 -1 1 0 1 1 2 0 1 1 1 0 5 -1 1 0 2 -1 2 0 1 -1 1 0 10"), into: unpacked("-1 12 0 96"), density: unpacked("1 12 0 96"), met: vec![0; 108], made: vec![0; 108], made_at: vec![0; 108], grew_n: vec![0; 108], folded_at: vec![0; 108], last: vec![0; 108], newest: vec![0; 108], returning: vec![0; 108], lose: vec![0; 108], best: vec![0; 108], pick: vec![0; 108], landing: vec![0; 108], body_next: unpacked("-1 12 0 31 47 1 0 2 48 1 50 1 0 1 62 1 0 5 -47 1 0 2 -48 1 -50 1 0 1 1 1 65 1 0 1 68 1 0 2 69 1 80 1 0 4 -63 1 -65 1 0 1 -68 1 0 2 14 1 -80 1 0 1 84 1 86 1 0 7 -83 1 0 2 -84 1 -86 1 0 12"), body_next_new: vec![0; 108], momentum: vec![0; 3], hold_p: vec![0; 3], was_p: vec![0; 3], owed_p: vec![0; 3], room_s: vec![0; 2], advance: vec![0; 3], moved: vec![0; 1], stand: unpacked("1024 1"), going: vec![0; 1], blocked: vec![0; 1], on: vec![0; 1], body_head: unpacked("43 1"), body_size: unpacked("13 1"), gate: unpacked("1 12"), across: unpacked("191 1 1090 1 225 1 44 1 1267 1 402 1 1121 1 256 1 195 1 1094 1 229 1 48 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 -1248 1 48 1 264 1 -1068 1 228 1 -1068 1 228 2 -1284 1 12 1 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4 228 1 12 2 228 5 264 1 48 2 264 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 48 2 264 1 228 5 12 2 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4 228 1 12 2 228 5 264 1 48 2 264 1 12 20 -24 4 -180 1 36 3 -204 2 12 2 -180 1 36 3 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 3 -180 1 12 2 -204 2 36 3 -180 1 -24 4 12 20 264 1 48 1 -1248 1 264 1 228 1 -1068 1 228 1 -1068 1 228 1 12 1 -1284 1 228 1 -24 4 12 20 -192 1 24 3 -204 2 12 2 -192 1 24 3 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 4 12 4 24 4 12 20 -24 4 36 4 12 4 36 4 -24 4 12 20 24 3 -192 1 12 2 -204 2 24 3 -192 1 12 20 -24 4"), opposite: unpacked("11 1 10 1 9 1 8 1 7 1 6 1 5 1 4 1 3 1 2 1 1 1 0 1 12 1284"), unit: unpacked("-181 2 0 1 -181 1 0 1 -181 2 0 1 181 1 -181 1 181 1 0 1 181 1 0 1 -181 1 181 1 -181 1 362 1 181 2 -362 1 181 1 0 1 181 2 0 1 181 3 -362 1 181 1 -181 1 362 1 181 1 0 1 -181 1"), offset: unpacked("-1 2 0 1 -1 1 0 1 -1 2 0 1 1 1 -1 1 1 1 0 1 1 1 0 1 -1 1 1 1 -1 1 2 1 1 2 -2 1 1 1 0 1 1 2 0 1 1 3 -2 1 1 1 -1 1 2 1 1 1 0 1 -1 1"), bright: unpacked("1073741824 12"), mass: unpacked("19968 1"), weighs: unpacked("19968 1"), moves: vec![0; 1], choose_polarity: unpacked("1 1 -1 1 1 2 -1 1 1 1 -1 1 1 2 -1 1 1 2") };
   while x.tick < TICKS {
     begin(&mut x);
     rule0(&mut x);
@@ -777,15 +952,16 @@ fn main() {
     rule0_last(&mut x);
     rule1(&mut x);
     rule1_there(&mut x);
+    rule1_land(&mut x);
     rule2(&mut x);
     rule3(&mut x);
-    rule3_there(&mut x);
     rule3_done(&mut x);
     rule3_lose(&mut x);
     rule3_return(&mut x);
     rule3_held(&mut x);
     rule3_newest(&mut x);
     rule3_last(&mut x);
+    rule3_there(&mut x);
     rule4(&mut x);
     rule4_done(&mut x);
     rule5(&mut x);

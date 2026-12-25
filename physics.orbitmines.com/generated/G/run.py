@@ -31,7 +31,7 @@
 # }
 #
 import json
-P, W, S, WAYS, seed, ticks = 216, 24, 1, 24, 1, 20
+P, W, S, WAYS, FINE, seed, ticks = 216, 24, 1, 24, 1, 1, 20
 tick = 0
 
 
@@ -78,6 +78,7 @@ owed_p = [0] * 3
 room_s = [0] * 2
 advance = [0] * 3
 moved = [0] * 1
+stand = unpacked("1024 1")
 going = [0] * 1
 blocked = [0] * 1
 on = [0] * 1
@@ -89,7 +90,8 @@ opposite = unpacked("23 1 22 1 21 1 20 1 19 1 18 1 17 1 16 1 15 1 14 1 13 1 12 1
 unit = unpacked("181 2 0 1 181 1 -181 1 0 1 181 1 0 1 181 2 0 1 -181 1 0 1 181 2 0 1 181 1 -181 1 256 1 0 2 256 1 0 2 -181 1 75 1 0 1 -181 1 437 1 0 1 -181 1 0 1 75 1 -181 1 0 1 437 1 0 1 -181 1 -437 1 0 1 -181 1 -75 1 -256 2 0 1 -256 2 0 1 -256 2 0 1 -256 2 0 2 -181 1 -75 1 0 1 -181 1 -437 1 -181 1 0 1 437 1 -181 1 0 1 75 1 -181 1 437 1 0 1 -181 1 75 1 0 1")
 offset = unpacked("1 2 0 1 1 1 -1 1 0 1 1 1 0 1 1 2 0 1 -1 1 0 1 1 2 0 1 1 1 -1 1 1 1 0 2 1 1 0 2 -1 1 0 2 -1 1 2 1 0 1 -1 1 0 2 -1 1 0 1 2 1 0 1 -1 1 -2 1 0 1 -1 1 0 1 -1 2 0 1 -1 2 0 1 -1 2 0 1 -1 2 0 2 -1 1 0 2 -1 1 -2 1 -1 1 0 1 2 1 -1 1 0 2 -1 1 2 1 0 1 -1 1 0 2")
 bright = unpacked("1073741824 24")
-mass = unpacked("144 1")
+mass = unpacked("82944 1")
+weighs = unpacked("82944 1")
 moves = [0] * 1
 M = 0xffffffff
 
@@ -126,7 +128,6 @@ def root(x):
 
 def begin():
     for s in range(S):
-        moved[s] = 0
         on[s] = 1
 
 
@@ -289,7 +290,7 @@ def rule1():
                 v1 = (opposite[max(v0, 0)] if (v0 >= 0) else (-1))
                 if (v1 >= 0):
                     arriving[v1] += active[r]
-                    came[v1] = (r + 1)
+                    came[v1] = max(came[v1], (r + 1))
                     v2 = quotient(v1, W)
                     if (there[v2] != 1):
                         there[v2] = 2
@@ -461,11 +462,11 @@ def rule4():
             v1 = source[v0]
             v2 = 0
             if (v1 >= 0):
-                if ((((on[v1] > 0) and (moved[v1] == 0)) and (gate[(((v1 * W) + r) - (v0 * W))] > 0)) and (rnd(80, r) < bright[(((v1 * W) + r) - (v0 * W))])):
+                if (((on[v1] > 0) and (gate[(((v1 * W) + r) - (v0 * W))] > 0)) and (rnd(80, r) < bright[(((v1 * W) + r) - (v0 * W))])):
                     v2 = 1
             v3 = quotient(r, W)
             v4 = source[v3]
-            if ((v2 == 1) and (moved[v4] == 0)):
+            if ((v2 == 1) and (quotient(rnd(81, v4), 2097152) < stand[v4])):
                 v5 = quotient(r, W)
                 v6 = source[v5]
                 if (r >= 0):
@@ -473,8 +474,11 @@ def rule4():
                     v7 = (r - (quotient(r, W) * W))
                     if (v6 >= 0):
                         momentum[((v6 * 3) + 0)] -= offset[((v7 * 3) + 0)]
+                        was_p[((v6 * 3) + 0)] -= offset[((v7 * 3) + 0)]
                         momentum[((v6 * 3) + 1)] -= offset[((v7 * 3) + 1)]
+                        was_p[((v6 * 3) + 1)] -= offset[((v7 * 3) + 1)]
                         momentum[((v6 * 3) + 2)] -= offset[((v7 * 3) + 2)]
+                        was_p[((v6 * 3) + 2)] -= offset[((v7 * 3) + 2)]
 
 
 def rule4_done():
@@ -487,6 +491,7 @@ def rule4_done():
 
 def rule5():
     for s in range(S):
+        moved[s] = 0
         going[s] = 0
         blocked[s] = 0
         k = body_head[s]
@@ -516,12 +521,19 @@ def rule5():
         hz = max((-26000), min(26000, quotient(hold_p[((s * 3) + 2)], 256)))
         g = root((((hx * hx) + (hy * hy)) + (hz * hz)))
         nu = 0
-        if (g > 0):
-            r = min(500000, (quotient((a0 * 4096), g) * max(1, mass[s])))
-            nu = (root((4096 * (1024 + r))) - 2048)
+        if ((g > 0) and (weighs[s] > 0)):
+            t = quotient((a0 * 4096), g)
+            part = quotient(t, 256)
+            r = 2000000000
+            if (part < quotient(2000000000, weighs[s])):
+                r = ((part * weighs[s]) + quotient(((t - (part * 256)) * weighs[s]), 256))
+            if (r < 523000):
+                nu = (root((4096 * (1024 + r))) - 2048)
+            else:
+                nu = ((64 * root((1024 + r))) - 2048)
         for i in range(3):
             h = max((-26000), min(26000, quotient(hold_p[((s * 3) + i)], 256)))
-            owed_p[((s * 3) + i)] += quotient((nu * h), 4096)
+            owed_p[((s * 3) + i)] = ((owed_p[((s * 3) + i)] + (quotient(nu, 4096) * h)) + quotient(((nu - (quotient(nu, 4096) * 4096)) * h), 4096))
             whole = 0
             if (owed_p[((s * 3) + i)] >= 4096):
                 whole = quotient(owed_p[((s * 3) + i)], 4096)
@@ -531,25 +543,52 @@ def rule5():
             owed_p[((s * 3) + i)] -= (whole * 4096)
             was_p[((s * 3) + i)] = momentum[((s * 3) + i)]
         if (moves[s] > 0):
-            px = momentum[(s * 3)]
-            py = momentum[((s * 3) + 1)]
-            pz = momentum[((s * 3) + 2)]
+            px = (momentum[(s * 3)] * 256)
+            py = (momentum[((s * 3) + 1)] * 256)
+            pz = (momentum[((s * 3) + 2)] * 256)
             most = max(max(mass[s], max(px, (0 - px))), max(max(py, (0 - py)), max(pz, (0 - pz))))
             fine = max(1, quotient(20000, max(1, most)))
-            m = (mass[s] * fine)
-            px = (px * fine)
-            py = (py * fine)
-            pz = (pz * fine)
+            cut = max(1, quotient(most, 20000))
+            m = quotient((mass[s] * fine), cut)
+            px = quotient((px * fine), cut)
+            py = quotient((py * fine), cut)
+            pz = quotient((pz * fine), cut)
             size = max(1, root(((((m * m) + (px * px)) + (py * py)) + (pz * pz))))
-            advance[(s * 3)] += quotient((px * 1024), size)
-            advance[((s * 3) + 1)] += quotient((py * 1024), size)
-            advance[((s * 3) + 2)] += quotient((pz * 1024), size)
+            stand[s] = quotient((m * 1024), size)
+            pace = (1024 * FINE)
+            if (FINE > 1):
+                closest = 0
+                for d in range(WAYS):
+                    toward = (((px * offset[(d * 3)]) + (py * offset[((d * 3) + 1)])) + (pz * offset[((d * 3) + 2)]))
+                    o2 = (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)]))
+                    if (toward > 0):
+                        c = quotient((toward * 512), max(1, root((o2 * 1024))))
+                        reach = min((1024 * FINE), root((o2 * 1048576)))
+                        if (c > closest):
+                            closest = c
+                            pace = reach
+                        else:
+                            if (c == closest):
+                                pace = min(pace, reach)
+            advance[(s * 3)] += quotient((px * pace), size)
+            advance[((s * 3) + 1)] += quotient((py * pace), size)
+            advance[((s * 3) + 2)] += quotient((pz * pace), size)
             most = 0
+            ties = 0
             for d in range(WAYS):
                 along = (((advance[(s * 3)] * offset[(d * 3)]) + (advance[((s * 3) + 1)] * offset[((d * 3) + 1)])) + (advance[((s * 3) + 2)] * offset[((d * 3) + 2)]))
-                if ((along > most) and (along >= (1024 * (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)]))))):
-                    most = along
-                    going[s] = (d + 1)
+                stepsq = (1024 * (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)])))
+                fit = ((2 * along) - stepsq)
+                if ((along >= stepsq) and (fit > 0)):
+                    if (fit > most):
+                        most = fit
+                        going[s] = (d + 1)
+                        ties = 1
+                    else:
+                        if (fit == most):
+                            ties = (ties + 1)
+                            if ((rnd(65521, ((s * WAYS) + d)) % ties) == 0):
+                                going[s] = (d + 1)
 
 
 def rule5_room():
@@ -560,6 +599,7 @@ def rule5_room():
 def rule5_claim():
     for n in range(P):
         best = 0
+        top = (-1)
         for e in range(W):
             q = across[((n * W) + e)]
             if (q >= 0):
@@ -570,7 +610,13 @@ def rule5_claim():
                         a = across[(((o * W) + going[s]) - 1)]
                         if (a >= 0):
                             if (quotient(a, W) == n):
-                                best = max(best, (s + 1))
+                                c = rnd(65519, ((n * W) + e))
+                                if (c > top):
+                                    top = c
+                                    best = (s + 1)
+                                else:
+                                    if (c == top):
+                                        best = max(best, (s + 1))
         landing[n] = best
 
 
@@ -664,6 +710,14 @@ def rule5_last():
 
 def rule5_moved():
     for s in range(S):
+        if (blocked[s] == 1):
+            stand[s] = 1024
+            reach = 1
+            for d in range(WAYS):
+                for i in range(3):
+                    reach = max(reach, max(offset[((d * 3) + i)], (0 - offset[((d * 3) + i)])))
+            for i in range(3):
+                advance[((s * 3) + i)] = max((0 - (1024 * reach)), min((1024 * reach), advance[((s * 3) + i)]))
         if ((going[s] > 0) and (blocked[s] == 0)):
             moved[s] = going[s]
             h = across[(((body_head[s] * W) + going[s]) - 1)]

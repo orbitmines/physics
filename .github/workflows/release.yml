@@ -23,8 +23,8 @@ jobs:
         working-directory: languages/physics.ts
         run: |
           out=$(node js/G.js); echo "$out"; echo "$out" | grep -Eq '"hash": ?285493429,'
-          out=$(node js/XOR.js); echo "$out"; echo "$out" | grep -Eq '"hash": ?22845483,'
-          out=$(node js/XOR_XOR.js); echo "$out"; echo "$out" | grep -Eq '"hash": ?1326899916,'
+          out=$(node js/XOR.js); echo "$out"; echo "$out" | grep -Eq '"hash": ?434397794,'
+          out=$(node js/XOR_XOR.js); echo "$out"; echo "$out" | grep -Eq '"hash": ?2105132398,'
       - run: mkdir -p out && cd languages/physics.ts && npm pack --pack-destination ../../out
       - uses: actions/upload-artifact@v4
         with: { name: typescript, path: out }
@@ -46,8 +46,8 @@ jobs:
         run: |
           pip install ./languages/physics.py
           out=$(physics-g); echo "$out"; echo "$out" | grep -Eq '"hash": ?285493429,'
-          out=$(physics-xor); echo "$out"; echo "$out" | grep -Eq '"hash": ?22845483,'
-          out=$(physics-xor_xor); echo "$out"; echo "$out" | grep -Eq '"hash": ?1326899916,'
+          out=$(physics-xor); echo "$out"; echo "$out" | grep -Eq '"hash": ?434397794,'
+          out=$(physics-xor_xor); echo "$out"; echo "$out" | grep -Eq '"hash": ?2105132398,'
       - run: pip install build && python -m build languages/physics.py --outdir out
       - uses: actions/upload-artifact@v4
         with: { name: python, path: out }
@@ -64,8 +64,8 @@ jobs:
         run: |
           cargo build --release
           out=$(./target/release/g); echo "$out"; echo "$out" | grep -Eq '"hash": ?285493429,'
-          out=$(./target/release/xor); echo "$out"; echo "$out" | grep -Eq '"hash": ?22845483,'
-          out=$(./target/release/xor_xor); echo "$out"; echo "$out" | grep -Eq '"hash": ?1326899916,'
+          out=$(./target/release/xor); echo "$out"; echo "$out" | grep -Eq '"hash": ?434397794,'
+          out=$(./target/release/xor_xor); echo "$out"; echo "$out" | grep -Eq '"hash": ?2105132398,'
       - name: publish to crates.io
         if: github.event_name == 'push' && env.CARGO_REGISTRY_TOKEN != ''
         working-directory: languages/physics.rs
@@ -82,8 +82,8 @@ jobs:
         run: |
           mvn -B package
           out=$(java -cp target/classes com.orbitmines.physics.G); echo "$out"; echo "$out" | grep -Eq '"hash": ?285493429,'
-          out=$(java -cp target/classes com.orbitmines.physics.XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?22845483,'
-          out=$(java -cp target/classes com.orbitmines.physics.XOR_XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?1326899916,'
+          out=$(java -cp target/classes com.orbitmines.physics.XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?434397794,'
+          out=$(java -cp target/classes com.orbitmines.physics.XOR_XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?2105132398,'
       - run: mkdir -p out && cp languages/physics.java/target/*.jar out/
       - uses: actions/upload-artifact@v4
         with: { name: java, path: out }
@@ -102,11 +102,11 @@ jobs:
         run: |
           for d in physics.c physics.cpp; do (cd languages/$d && make); done
           out=$(languages/physics.c/G); echo "$out"; echo "$out" | grep -Eq '"hash": ?285493429,'
-          out=$(languages/physics.c/XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?22845483,'
-          out=$(languages/physics.c/XOR_XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?1326899916,'
+          out=$(languages/physics.c/XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?434397794,'
+          out=$(languages/physics.c/XOR_XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?2105132398,'
           out=$(languages/physics.cpp/G); echo "$out"; echo "$out" | grep -Eq '"hash": ?285493429,'
-          out=$(languages/physics.cpp/XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?22845483,'
-          out=$(languages/physics.cpp/XOR_XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?1326899916,'
+          out=$(languages/physics.cpp/XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?434397794,'
+          out=$(languages/physics.cpp/XOR_XOR); echo "$out"; echo "$out" | grep -Eq '"hash": ?2105132398,'
       - run: mkdir -p out && for d in physics.c physics.cpp; do tar -C languages -czf out/$d.tar.gz --exclude='*.o' $d; done
       - uses: actions/upload-artifact@v4
         with: { name: native, path: out }

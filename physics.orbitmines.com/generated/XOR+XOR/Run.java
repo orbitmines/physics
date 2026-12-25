@@ -19,37 +19,40 @@
 //     } else {
 //       a.deactivate
 //       b.deactivate
+//       a.behind.leaving.grow if !(a.behind.active)
+//       b.behind.leaving.grow if !(b.behind.active)
 //       a.vertex.fold(b.vertex)
 //     }
 //   }
 //
 //   rule /c "Movement, steered" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steered.steps)
 //
-//   rule /4 "Arrival" (x: Ray) => x.settle
+//   rule /t "Refraction" | ν (x: Vertex) => x.trade
 //
-//   rule /M.2 "Creation" | ν (x: Vertex{neutral}) => {
-//     sign := draw([1, 1], [1, -1])
-//     x.unfold
-//     x.rays.each.activate
-//     x.rays.each.polarity = sign
-//   }
+//   rule /M.2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
 //
-//   rule /S.1 "Emission" (x: 1 Boundary{emits}) => {
-//     x.ray.steps.activate
-//     x.ray.steps.polarity = x.vertex.source.choose("polarity")(x.ray.exit)
-//     x.ray.steps.charge = x.vertex.source.choose("charge")(x.ray.exit)
+//   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+//     s := x.vertex.source
+//     out := x.ray
+//     if out != None {
+//       out.activate
+//       out.polarity = s.choose("polarity")(x.ray.exit)
+//       out.charge = s.choose("charge")(x.ray.exit)
+//       s.momentum = s.momentum - x.ray.along
+//     }
 //   }
 //
 //   rule /S.v "Transport" (x: Source{moves}) => x.move
 // }
 //
 public class Run {
-  static final int P = 108, W = 12, S = 1, WAYS = 12, seed = 1, ticks = 20;
+  static final int P = 108, W = 12, S = 1, WAYS = 12, FINE = 1, seed = 1, ticks = 20;
   static int tick = 0;
   static int[] active = new int[1296];
   static int[] polarity = new int[1296];
   static int[] charge = new int[1296];
   static int[] bounced = new int[1296];
+  static int[] trade_of = new int[1296];
   static int[] folds = new int[1296];
   static int[] came = new int[1296];
   static int[] struck = new int[1296];
@@ -66,6 +69,8 @@ public class Run {
   static int[] arriving_bounced = new int[1296];
   static int[] put_bounced = new int[1296];
   static int[] wrote_bounced = new int[1296];
+  static int[] flip_polarity = new int[12];
+  static int[] flip_charge = new int[12];
   static int[] there = new int[108];
   static int[] source = new int[108];
   static int[] into = new int[108];
@@ -91,6 +96,7 @@ public class Run {
   static int[] room_s = new int[2];
   static int[] advance = new int[3];
   static int[] moved = new int[1];
+  static int[] stand = new int[1];
   static int[] going = new int[1];
   static int[] blocked = new int[1];
   static int[] on = new int[1];
@@ -103,6 +109,7 @@ public class Run {
   static int[] offset = new int[36];
   static int[] bright = new int[12];
   static int[] mass = new int[1];
+  static int[] weighs = new int[1];
   static int[] moves = new int[1];
   static int[] choose_polarity = new int[12];
   static int[] choose_charge = new int[12];
@@ -121,7 +128,6 @@ public class Run {
 
   static void begin() {
     for (int s = 0; s < S; s++) {
-      moved[s] = 0;
       on[s] = 1;
     }
   }
@@ -159,13 +165,53 @@ public class Run {
             } else {
               took[a] += 1;
               took[b] += 1;
-              int v3 = (a / W);
-              int v4 = (b / W);
+              int v3 = opposite[a];
+              if (!((active[v3] > 0))) {
+                int v4 = opposite[a];
+                int v5 = across[v4];
+                if ((v5 >= 0)) {
+                  int v6 = (v5 / W);
+                  if ((there[v6] != 1)) {
+                    there[v6] = 2;
+                  } else {
+                    grew_n[v6] += 1;
+                    int v7 = v6;
+                    for (int i = 0; i < 64; i++) {
+                      if ((v7 >= 0)) {
+                        density[v7] += 1;
+                        v7 = into[v7];
+                      }
+                    }
+                  }
+                }
+              }
+              int v8 = opposite[b];
+              if (!((active[v8] > 0))) {
+                int v9 = opposite[b];
+                int v10 = across[v9];
+                if ((v10 >= 0)) {
+                  int v11 = (v10 / W);
+                  if ((there[v11] != 1)) {
+                    there[v11] = 2;
+                  } else {
+                    grew_n[v11] += 1;
+                    int v12 = v11;
+                    for (int i = 0; i < 64; i++) {
+                      if ((v12 >= 0)) {
+                        density[v12] += 1;
+                        v12 = into[v12];
+                      }
+                    }
+                  }
+                }
+              }
+              int v13 = (a / W);
+              int v14 = (b / W);
               folds[a] += 1;
               struck[a] = (tick + 1);
-              met[v3] += 1;
-              met[v4] += 1;
-              if (((into[v3] < 0) && (into[v4] < 0))) {
+              met[v13] += 1;
+              met[v14] += 1;
+              if (((into[v13] < 0) && (into[v14] < 0))) {
                 offer[a] = (1 + rnd(30, r));
               }
             }
@@ -364,31 +410,42 @@ public class Run {
               int cz = (charge[r] * ((ux * v8) - (uy * v7)));
               int v11 = (-100000);
               int v12 = 0;
+              int v15 = 0;
               for (int e2 = 0; e2 < W; e2++) {
                 int ex = unit[(e2 * 3)];
                 int ey = unit[((e2 * 3) + 1)];
                 int ez = unit[((e2 * 3) + 2)];
                 int over = (((ex * cx) + (ey * cy)) + (ez * cz));
                 int along = (((ex * ux) + (ey * uy)) + (ez * uz));
-                if (((((e2 != v6) && (over > 0)) && (across[((v5 * W) + e2)] >= 0)) && ((along > v11) || ((along == v11) && (over > v12))))) {
-                  v11 = along;
-                  v12 = over;
-                  v4 = ((v5 * W) + e2);
+                if ((((e2 != v6) && (over > 0)) && (across[((v5 * W) + e2)] >= 0))) {
+                  if (((along > v11) || ((along == v11) && (over > v12)))) {
+                    v11 = along;
+                    v12 = over;
+                    v4 = ((v5 * W) + e2);
+                    v15 = 1;
+                  } else {
+                    if (((along == v11) && (over == v12))) {
+                      v15 = (v15 + 1);
+                      if (((rnd(33, ((r * W) + e2)) % v15) == 0)) {
+                        v4 = ((v5 * W) + e2);
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-          int v15 = across[v4];
-          int v16 = ((v15 >= 0) ? opposite[Math.max(v15, 0)] : (-1));
-          int v17 = ((v0 == 1) ? v3 : v16);
-          if ((v17 >= 0)) {
-            arriving[v17] += active[r];
-            came[v17] = (r + 1);
-            arriving_polarity[v17] += polarity[r];
-            arriving_charge[v17] += charge[r];
-            int v18 = (v17 / W);
-            if ((there[v18] != 1)) {
-              there[v18] = 2;
+          int v16 = across[v4];
+          int v17 = ((v16 >= 0) ? opposite[Math.max(v16, 0)] : (-1));
+          int v18 = ((v0 == 1) ? v3 : v17);
+          if ((v18 >= 0)) {
+            arriving[v18] += active[r];
+            came[v18] = Math.max(came[v18], (r + 1));
+            arriving_polarity[v18] += polarity[r];
+            arriving_charge[v18] += charge[r];
+            int v19 = (v18 / W);
+            if ((there[v19] != 1)) {
+              there[v19] = 2;
             }
           }
         }
@@ -404,20 +461,99 @@ public class Run {
     }
   }
 
-  static void rule2() {
+  static void rule1_land() {
     for (int r = 0; r < P * W; r++) {
-      if ((there[(r / W)] == 1)) {
-        if ((1 == 1)) {
-          active[r] = Math.min(arriving[r], 1);
-          polarity[r] = ((active[r] > 0) ? Math.max((-1), Math.min(1, arriving_polarity[r])) : 0);
-          arriving_polarity[r] = 0;
-          if ((polarity[r] == 0)) {
-            active[r] = 0;
+      active[r] = Math.min(arriving[r], 1);
+      polarity[r] = ((active[r] > 0) ? Math.max((-1), Math.min(1, arriving_polarity[r])) : 0);
+      arriving_polarity[r] = 0;
+      if ((polarity[r] == 0)) {
+        active[r] = 0;
+      }
+      charge[r] = ((active[r] > 0) ? Math.max((-1), Math.min(1, arriving_charge[r])) : 0);
+      arriving_charge[r] = 0;
+      bounced[r] = 0;
+      arriving[r] = 0;
+    }
+  }
+
+  static void rule2() {
+    for (int n = 0; n < P; n++) {
+      if ((there[n] == 1)) {
+        int off = (rnd(60, n) % 33);
+        int pick = (rnd(61, n) % 16);
+        int st = 1;
+        if (((pick % 8) == 0)) {
+          st = 1;
+        }
+        if (((pick % 8) == 1)) {
+          st = 4;
+        }
+        if (((pick % 8) == 2)) {
+          st = 7;
+        }
+        if (((pick % 8) == 3)) {
+          st = 10;
+        }
+        if (((pick % 8) == 4)) {
+          st = 14;
+        }
+        if (((pick % 8) == 5)) {
+          st = 17;
+        }
+        if (((pick % 8) == 6)) {
+          st = 20;
+        }
+        if (((pick % 8) == 7)) {
+          st = 25;
+        }
+        for (int j = 0; j < 33; j++) {
+          int k = (((j * st) + off) % 33);
+          if ((pick >= 8)) {
+            k = ((33 - 1) - k);
           }
-          charge[r] = ((active[r] > 0) ? Math.max((-1), Math.min(1, arriving_charge[r])) : 0);
-          arriving_charge[r] = 0;
-          bounced[r] = 0;
-          arriving[r] = 0;
+          if (((rnd(59, ((n * 33) + k)) % 2) == 0)) {
+            int a = ((n * W) + trade_of[(k * 4)]);
+            int b = ((n * W) + trade_of[((k * 4) + 1)]);
+            int e = ((n * W) + trade_of[((k * 4) + 2)]);
+            int f = ((n * W) + trade_of[((k * 4) + 3)]);
+            if (((((active[a] > 0) && (active[b] > 0)) && (active[e] == 0)) && (active[f] == 0))) {
+              active[a] = 0;
+              active[b] = 0;
+              active[e] = 1;
+              active[f] = 1;
+              polarity[e] = polarity[a];
+              polarity[f] = polarity[b];
+              polarity[a] = 0;
+              polarity[b] = 0;
+              charge[e] = charge[a];
+              charge[f] = charge[b];
+              charge[a] = 0;
+              charge[b] = 0;
+              bounced[e] = bounced[a];
+              bounced[f] = bounced[b];
+              bounced[a] = 0;
+              bounced[b] = 0;
+            } else {
+              if (((((active[a] == 0) && (active[b] == 0)) && (active[e] > 0)) && (active[f] > 0))) {
+                active[a] = 1;
+                active[b] = 1;
+                active[e] = 0;
+                active[f] = 0;
+                polarity[a] = polarity[e];
+                polarity[b] = polarity[f];
+                polarity[e] = 0;
+                polarity[f] = 0;
+                charge[a] = charge[e];
+                charge[b] = charge[f];
+                charge[e] = 0;
+                charge[f] = 0;
+                bounced[a] = bounced[e];
+                bounced[b] = bounced[f];
+                bounced[e] = 0;
+                bounced[f] = 0;
+              }
+            }
+          }
         }
       }
     }
@@ -425,100 +561,77 @@ public class Run {
 
   static void rule3() {
     for (int n = 0; n < P; n++) {
-      if ((there[n] == 1)) {
-        int v0 = 0;
-        for (int v1 = 0; v1 < W; v1++) {
-          int v2 = ((n * W) + v1);
-          v0 = (v0 + active[v2]);
-        }
-        if (((source[n] < 0) && (v0 == 0))) {
-          int v3 = (-1);
-          int v4 = (1 + 1);
-          int v5 = (rnd(64, n) % Math.max(1, v4));
-          int v6 = v3;
-          if ((v5 < 1)) {
-            v6 = 1;
-          }
-          int v7 = v6;
-          for (int v8 = 0; v8 < W; v8++) {
-            int v9 = ((n * W) + v8);
-            folds[v9] = 0;
-          }
-          int v10 = ((into[n] < 0) ? (last[n] - 1) : n);
-          if ((v10 >= 0)) {
-            returning[v10] = 1;
-          } else {
-            int v11 = (-1);
-            for (int v12 = 0; v12 < W; v12++) {
-              int v13 = ((n * W) + v12);
-              int v14 = across[v13];
-              if (((v11 < 0) && (v14 >= 0))) {
-                int v15 = (v14 / W);
-                if ((there[v15] != 1)) {
-                  v11 = v15;
-                }
+      if (((there[n] == 1) && (1 == 1))) {
+        int ok = 1;
+        int any = 0;
+        for (int d = 0; d < W; d++) {
+          int r = ((n * W) + d);
+          int b = opposite[r];
+          if (((active[r] == 0) && (active[b] == 0))) {
+            any = 1;
+            int q = across[r];
+            if (((q >= 0) && (there[(q / W)] == 1))) {
+              if ((active[opposite[q]] > 0)) {
+                ok = 0;
               }
             }
-            if ((v11 >= 0)) {
-              there[v11] = 2;
-            } else {
-              density[n] += 1;
-            }
-          }
-          made[n] += 1;
-          made_at[n] = (tick + 1);
-          for (int v16 = 0; v16 < W; v16++) {
-            int v17 = ((n * W) + v16);
-            gave[v17] += 1;
-          }
-          for (int v18 = 0; v18 < W; v18++) {
-            int v19 = ((n * W) + v18);
-            put_polarity[v19] += v7;
-            wrote_polarity[v19] += 1;
           }
         }
-      }
-    }
-  }
-
-  static void rule3_there() {
-    for (int n = 0; n < P; n++) {
-      if ((there[n] == 2)) {
-        there[n] = 1;
+        if (((ok == 1) && (any == 1))) {
+          for (int d = 0; d < W; d++) {
+            int r = ((n * W) + d);
+            int b = opposite[r];
+            if (((active[r] == 0) && (active[b] == 0))) {
+              int q = across[r];
+              if (((q >= 0) && (there[(q / W)] == 1))) {
+                gave[opposite[q]] += 1;
+                put_polarity[opposite[q]] += ((((rnd(78, Math.min(r, b)) % 2) == 0) ? 1 : (-1)) * ((r < b) ? 1 : (-1)));
+              }
+            }
+          }
+          if ((0 == 0)) {
+            for (int v0 = 0; v0 < W; v0++) {
+              int v1 = ((n * W) + v0);
+              folds[v1] = 0;
+            }
+            int v2 = ((into[n] < 0) ? (last[n] - 1) : n);
+            if ((v2 >= 0)) {
+              returning[v2] = 1;
+            } else {
+              int v3 = (-1);
+              for (int v4 = 0; v4 < W; v4++) {
+                int v5 = ((n * W) + v4);
+                int v6 = across[v5];
+                if (((v3 < 0) && (v6 >= 0))) {
+                  int v7 = (v6 / W);
+                  if ((there[v7] != 1)) {
+                    v3 = v7;
+                  }
+                }
+              }
+              if ((v3 >= 0)) {
+                there[v3] = 2;
+              } else {
+                density[n] += 1;
+              }
+            }
+            made[n] += 1;
+            made_at[n] = (tick + 1);
+          }
+        }
       }
     }
   }
 
   static void rule3_done() {
     for (int r = 0; r < P * W; r++) {
-      if (((took[r] > 0) || (gave[r] > 0))) {
-        active[r] = ((took[r] > 0) ? 0 : 1);
-        took[r] = 0;
+      if ((gave[r] > 0)) {
+        active[r] = 1;
         gave[r] = 0;
-      }
-      if ((wrote_polarity[r] > 0)) {
-        polarity[r] = Math.max((-1), Math.min(1, put_polarity[r]));
-        put_polarity[r] = 0;
-        wrote_polarity[r] = 0;
-      }
-      if ((wrote_charge[r] > 0)) {
-        charge[r] = Math.max((-1), Math.min(1, put_charge[r]));
-        put_charge[r] = 0;
-        wrote_charge[r] = 0;
-      }
-      if ((wrote_bounced[r] > 0)) {
-        bounced[r] = Math.max(0, Math.min(1, put_bounced[r]));
-        put_bounced[r] = 0;
-        wrote_bounced[r] = 0;
-      }
-      if ((active[r] == 0)) {
-        polarity[r] = 0;
-      }
-      if ((active[r] == 0)) {
         charge[r] = 0;
-      }
-      if ((active[r] == 0)) {
         bounced[r] = 0;
+        polarity[r] = ((put_polarity[r] > 0) ? 1 : ((put_polarity[r] < 0) ? (-1) : (((rnd(79, r) % 2) == 0) ? 1 : (-1))));
+        put_polarity[r] = 0;
       }
     }
   }
@@ -580,6 +693,14 @@ public class Run {
     }
   }
 
+  static void rule3_there() {
+    for (int n = 0; n < P; n++) {
+      if ((there[n] == 2)) {
+        there[n] = 1;
+      }
+    }
+  }
+
   static void rule4() {
     for (int r = 0; r < P * W; r++) {
       if ((there[(r / W)] == 1)) {
@@ -587,33 +708,32 @@ public class Run {
         int v1 = source[v0];
         int v2 = 0;
         if ((v1 >= 0)) {
-          if (((((on[v1] > 0) && (moved[v1] == 0)) && (gate[(((v1 * W) + r) - (v0 * W))] > 0)) && (rnd(80, r) < bright[(((v1 * W) + r) - (v0 * W))]))) {
+          if ((((on[v1] > 0) && (gate[(((v1 * W) + r) - (v0 * W))] > 0)) && (rnd(80, r) < bright[(((v1 * W) + r) - (v0 * W))]))) {
             v2 = 1;
           }
         }
-        if ((v2 == 1)) {
-          int v3 = across[r];
-          int v4 = ((v3 >= 0) ? opposite[Math.max(v3, 0)] : (-1));
-          if ((v4 >= 0)) {
-            gave[v4] += 1;
-          }
-          int v5 = across[r];
-          int v6 = ((v5 >= 0) ? opposite[Math.max(v5, 0)] : (-1));
-          int v7 = (r / W);
-          int v8 = source[v7];
-          int v9 = ((v8 >= 0) ? choose_polarity[((Math.max(v8, 0) * W) + (r - ((r / W) * W)))] : 0);
-          if ((v6 >= 0)) {
-            put_polarity[v6] += v9;
-            wrote_polarity[v6] += 1;
-          }
-          int v10 = across[r];
-          int v11 = ((v10 >= 0) ? opposite[Math.max(v10, 0)] : (-1));
-          int v12 = (r / W);
-          int v13 = source[v12];
-          int v14 = ((v13 >= 0) ? choose_charge[((Math.max(v13, 0) * W) + (r - ((r / W) * W)))] : 0);
-          if ((v11 >= 0)) {
-            put_charge[v11] += v14;
-            wrote_charge[v11] += 1;
+        int v3 = (r / W);
+        int v4 = source[v3];
+        if (((v2 == 1) && ((rnd(81, v4) / 2097152) < stand[v4]))) {
+          int v5 = (r / W);
+          int v6 = source[v5];
+          if ((r >= 0)) {
+            gave[r] += 1;
+            int v7 = ((v6 >= 0) ? (choose_polarity[((Math.max(v6, 0) * W) + (r - ((r / W) * W)))] * (1 - (2 * flip_polarity[((Math.max(v6, 0) * W) + (r - ((r / W) * W)))]))) : 0);
+            put_polarity[r] += v7;
+            wrote_polarity[r] += 1;
+            int v8 = ((v6 >= 0) ? (choose_charge[((Math.max(v6, 0) * W) + (r - ((r / W) * W)))] * (1 - (2 * flip_charge[((Math.max(v6, 0) * W) + (r - ((r / W) * W)))]))) : 0);
+            put_charge[r] += v8;
+            wrote_charge[r] += 1;
+            int v9 = (r - ((r / W) * W));
+            if ((v6 >= 0)) {
+              momentum[((v6 * 3) + 0)] -= offset[((v9 * 3) + 0)];
+              was_p[((v6 * 3) + 0)] -= offset[((v9 * 3) + 0)];
+              momentum[((v6 * 3) + 1)] -= offset[((v9 * 3) + 1)];
+              was_p[((v6 * 3) + 1)] -= offset[((v9 * 3) + 1)];
+              momentum[((v6 * 3) + 2)] -= offset[((v9 * 3) + 2)];
+              was_p[((v6 * 3) + 2)] -= offset[((v9 * 3) + 2)];
+            }
           }
         }
       }
@@ -656,6 +776,7 @@ public class Run {
 
   static void rule5() {
     for (int s = 0; s < S; s++) {
+      moved[s] = 0;
       going[s] = 0;
       blocked[s] = 0;
       int k = body_head[s];
@@ -692,13 +813,22 @@ public class Run {
       int hz = Math.max((-26000), Math.min(26000, (hold_p[((s * 3) + 2)] / 256)));
       int g = root((((hx * hx) + (hy * hy)) + (hz * hz)));
       int nu = 0;
-      if ((g > 0)) {
-        int r = Math.min(500000, (((a0 * 4096) / g) * Math.max(1, mass[s])));
-        nu = (root((4096 * (1024 + r))) - 2048);
+      if (((g > 0) && (weighs[s] > 0))) {
+        int t = ((a0 * 4096) / g);
+        int part = (t / 256);
+        int r = 2000000000;
+        if ((part < (2000000000 / weighs[s]))) {
+          r = ((part * weighs[s]) + (((t - (part * 256)) * weighs[s]) / 256));
+        }
+        if ((r < 523000)) {
+          nu = (root((4096 * (1024 + r))) - 2048);
+        } else {
+          nu = ((64 * root((1024 + r))) - 2048);
+        }
       }
       for (int i = 0; i < 3; i++) {
         int h = Math.max((-26000), Math.min(26000, (hold_p[((s * 3) + i)] / 256)));
-        owed_p[((s * 3) + i)] += ((nu * h) / 4096);
+        owed_p[((s * 3) + i)] = ((owed_p[((s * 3) + i)] + ((nu / 4096) * h)) + (((nu - ((nu / 4096) * 4096)) * h) / 4096));
         int whole = 0;
         if ((owed_p[((s * 3) + i)] >= 4096)) {
           whole = (owed_p[((s * 3) + i)] / 4096);
@@ -711,25 +841,60 @@ public class Run {
         was_p[((s * 3) + i)] = momentum[((s * 3) + i)];
       }
       if ((moves[s] > 0)) {
-        int px = momentum[(s * 3)];
-        int py = momentum[((s * 3) + 1)];
-        int pz = momentum[((s * 3) + 2)];
+        int px = (momentum[(s * 3)] * 256);
+        int py = (momentum[((s * 3) + 1)] * 256);
+        int pz = (momentum[((s * 3) + 2)] * 256);
         int most = Math.max(Math.max(mass[s], Math.max(px, (0 - px))), Math.max(Math.max(py, (0 - py)), Math.max(pz, (0 - pz))));
         int fine = Math.max(1, (20000 / Math.max(1, most)));
-        int m = (mass[s] * fine);
-        px = (px * fine);
-        py = (py * fine);
-        pz = (pz * fine);
+        int cut = Math.max(1, (most / 20000));
+        int m = ((mass[s] * fine) / cut);
+        px = ((px * fine) / cut);
+        py = ((py * fine) / cut);
+        pz = ((pz * fine) / cut);
         int size = Math.max(1, root(((((m * m) + (px * px)) + (py * py)) + (pz * pz))));
-        advance[(s * 3)] += ((px * 1024) / size);
-        advance[((s * 3) + 1)] += ((py * 1024) / size);
-        advance[((s * 3) + 2)] += ((pz * 1024) / size);
+        stand[s] = ((m * 1024) / size);
+        int pace = (1024 * FINE);
+        if ((FINE > 1)) {
+          int closest = 0;
+          for (int d = 0; d < WAYS; d++) {
+            int toward = (((px * offset[(d * 3)]) + (py * offset[((d * 3) + 1)])) + (pz * offset[((d * 3) + 2)]));
+            int o2 = (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)]));
+            if ((toward > 0)) {
+              int c = ((toward * 512) / Math.max(1, root((o2 * 1024))));
+              int reach = Math.min((1024 * FINE), root((o2 * 1048576)));
+              if ((c > closest)) {
+                closest = c;
+                pace = reach;
+              } else {
+                if ((c == closest)) {
+                  pace = Math.min(pace, reach);
+                }
+              }
+            }
+          }
+        }
+        advance[(s * 3)] += ((px * pace) / size);
+        advance[((s * 3) + 1)] += ((py * pace) / size);
+        advance[((s * 3) + 2)] += ((pz * pace) / size);
         most = 0;
+        int ties = 0;
         for (int d = 0; d < WAYS; d++) {
           int along = (((advance[(s * 3)] * offset[(d * 3)]) + (advance[((s * 3) + 1)] * offset[((d * 3) + 1)])) + (advance[((s * 3) + 2)] * offset[((d * 3) + 2)]));
-          if (((along > most) && (along >= (1024 * (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)])))))) {
-            most = along;
-            going[s] = (d + 1);
+          int stepsq = (1024 * (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)])));
+          int fit = ((2 * along) - stepsq);
+          if (((along >= stepsq) && (fit > 0))) {
+            if ((fit > most)) {
+              most = fit;
+              going[s] = (d + 1);
+              ties = 1;
+            } else {
+              if ((fit == most)) {
+                ties = (ties + 1);
+                if (((rnd(65521, ((s * WAYS) + d)) % ties) == 0)) {
+                  going[s] = (d + 1);
+                }
+              }
+            }
           }
         }
       }
@@ -745,6 +910,7 @@ public class Run {
   static void rule5_claim() {
     for (int n = 0; n < P; n++) {
       int best = 0;
+      int top = (-1);
       for (int e = 0; e < W; e++) {
         int q = across[((n * W) + e)];
         if ((q >= 0)) {
@@ -755,7 +921,15 @@ public class Run {
               int a = across[(((o * W) + going[s]) - 1)];
               if ((a >= 0)) {
                 if (((a / W) == n)) {
-                  best = Math.max(best, (s + 1));
+                  int c = rnd(65519, ((n * W) + e));
+                  if ((c > top)) {
+                    top = c;
+                    best = (s + 1);
+                  } else {
+                    if ((c == top)) {
+                      best = Math.max(best, (s + 1));
+                    }
+                  }
                 }
               }
             }
@@ -885,6 +1059,18 @@ public class Run {
 
   static void rule5_moved() {
     for (int s = 0; s < S; s++) {
+      if ((blocked[s] == 1)) {
+        stand[s] = 1024;
+        int reach = 1;
+        for (int d = 0; d < WAYS; d++) {
+          for (int i = 0; i < 3; i++) {
+            reach = Math.max(reach, Math.max(offset[((d * 3) + i)], (0 - offset[((d * 3) + i)])));
+          }
+        }
+        for (int i = 0; i < 3; i++) {
+          advance[((s * 3) + i)] = Math.max((0 - (1024 * reach)), Math.min((1024 * reach), advance[((s * 3) + i)]));
+        }
+      }
       if (((going[s] > 0) && (blocked[s] == 0))) {
         moved[s] = going[s];
         int h = across[(((body_head[s] * W) + going[s]) - 1)];
@@ -902,11 +1088,13 @@ public class Run {
     unpacked(active, new String[] { "1 1 0 1 1 2 0 6 1 2 0 1 1 1 0 1 -1 1 1 2 0 3 1 1 0 1 -1 4 1 1 0 1 -1 1 0 3 -1 2 1 1 0 1 1 2 0 1 -1 1 0 8 -1 3 0 4 1 1 0 3 1 1 0 1 1 1 0 5 -1 1 0 3 -1 1 0 4 1 1 0 2 1 3 -1 1 0 2 -1 1 0 1 1 1 -1 1 0 2 -1 1 0 2 1 1 0 6 1 1 0 3 -1 2 1 1 0 2 1 1 -1 1 0 1 -1 1 0 5 -1 1 0 1 1 1 -1 1 0 1 1 2 0 1 1 1 -1 1 0 4 -1 1 0 2 -1 2 1 1 -1 1 0 7 1 1 0 2 -1 1 0 6 1 1 0 3 1 1 0 5 1 1 0 1 -1 1 1 1 0 2 -1 1 0 5 -1 1 0 1 1 1 0 1 -1 1 0 3 1 1 0 4 1 1 -1 1 0 2 1 2 0 1 -1 1 0 2 1 1 0 1 -1 1 0 1 -1 1 1 1 0 1 -1 1 0 3 1 1 0 3 1 2 -1 2 0 3 1 1 -1 2 0 1 1 1 -1 2 0 3 1 1 0 2 1 3 -1 1 0 1 1 3 0 1 -1 1 0 1 -1 2 0 2 1 1 0 3 -1 1 0 2 1 1 0 2 -1 1 0 3 -1 2 0 3 -1 1 0 3 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 5 1 1 -1 1 0 1 1 1 -1 1 0 1 -1 1 0 1 1 1 0 3 -1 1 0 1 -1 2 0 3 1 1 -1 1 1 1 0 1 1 1 0 3 1 4 -1 1 0 1 -1 1 0 1 -1 1 0 2 1 1 -1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 3 -1 1 1 2 0 1 1 1 0 3 1 1 0 2 1 1 0 1 -1 4 0 2 -1 2 1 2 -1 1 0 5 1 2 0 1 1 1 -1 1 0 1 1 3 0 4 -1 1 0 1 -1 1 0 1 -1 1 0 1 -1 2 0 4 1 1 0 1 1 2 0 1 -1 1 1 1 0 3 1 1 -1 2 1 1 0 7 1 1 -1 1 1 2 -1 2 0 3 -1 1 0 2 -1 1 0 1 -1 2 1 1 0 1 -1 1 0 2 1 2 0 1 1 1 0 3 -1 1 1 1 0 3 -1 2 0 1 -1 1 0 5 1 1 0 7 1 2 0 2 -1 1 0 4 1 1 0 1 1 1 -1 2 1 1 0 6 -1 1 0 1 -1 1 0 2 -1 2 0 2 1 1 0 11 -1 1 0 7 1 1 0 4 1 1 0 1 1 1 0 4 -1 1 0 2 1 2 0 1 1 1 0 8 -1 5 0 16 1 2 0 6 1 1 0 3 -1 2 0 6 -1 1 0 2 1 2 0 2 1 2 0 2 1 1 0 1 1 1 0 1 -1 2 1 1 0 3 1 1 0 1 -1 1 0 3 1 2 -1 1 0 1 -1 2 0 3 1 1 0 2 -1 1 0 1 1 1 0 3 -1 1 0 2 -1 2 0 2 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 1 1 2 0 3 -1 2 0 1 -1 1 1 1 -1 1 1 1 -1 2 0 1 1 1 0 6 1 1 -1 1 0 3 -1 1 0 4 1 1 0 1 -1 1 1 2 0 5 1 1 0 1 -1 2 0 1 -1 2 0 1 1 1 0 9 1 1 0 1 -1 1 1 2 0 1 -1 1 0 5 -1 1 0 2 -1 2 0 21 1 1 0 2 1 1 0 3 1 1 0 4 -1 1 0 2 -1 1 0 3 -1 1 0 11 1 1 0 1 1 1 0 3 1 1 0 3 1 1 0 1 -1 1 0 1 -1 1 0 3 -1 1 0 3 -1 1 0 18 1 2 0 2 1 5 0 3 -1 2 0 2 -1 2 0 10 1 2 -1 2 0 1 1 1 0 3 1 2 0 1 -1 2 0 2 -1 2 0 1 1 1 0 1 -1 1 0 4 1 1 0 6 1 1 0 1 1 1 0 2 -1 1 0 4 -1 1 1 1 0 1 -1 2 0 3 1 2 0 2 1 1 0 1 -1 1 0 2 1 1 0 2 -1 1 0 2 1 1 -1 2 0 3 -1 1 0 2 1 1 0 1 1 1 0 4 1 1 0 5 -1 3 0 3 -1 1 0 4 -1 1 1 2 0 4 1 2 0 1 1 2 0 1 -1 2 1 4 -1 2 0 1 -1 2 1 1 0 2 -1 4 0 5 -1 1 0 12 1 2 0 3 1 1 0 1 1 1 0 4 -1 2 0 3 -1 1 0 1 -1 1 0 4 1 1 0 3 1 1 0 2 1 3 0 7 1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 4 1 1 0 2 -1 1 1 1 0 1 -1 1 0 1 1 1 0 1 -1 2 0 1 1 1 0 1 1 1 -1 2 0 1 -1 2 0 1 1 1 0 2 -1 1 1 1 0 5 1 1 0 3 -1 1 0 2 -1 1 0 4 -1 1 0 3 1 2 -1 1 0 2 1 1 0 3 1 1 0 2 -1 1 0 4 -1 1 0 3 -1 1 0 1 1 1 0 1 -1 1 0 3 1 3 0 2 -1 2 1 1 0 4 -1 3 0 1 1 1 0 1 1 1 -1 1 0 2 1 1 0 3 1 1 0 1 -1 1 0 4 1 1 -1 1 0 3 -1 1 0 1 1 1 0 1 -1 1 1 1 0 5 1 2 0 1 -1 1 0 2 -1 1 0 5 -1 2 1 1 0 2 1 1 0 2 -1 1 1 5 -1 1 0 2 -1 1 0 4 -1 4 0 1 1 4 0 1 1 1 0 5 1 1 -1 2 0 1 -1 1 0 1 -1 1 0 4 1 1 -1 1 1 1 0 1 -1 1 0 2 1 1 -1 1 0 3 -1 1 1 1 -1 1 0 4 -1 1 0 4 1 1 -1 1 1 1 0 1 1 1 0 3 1 1 0 3 -1 1 0 2 1 1 -1 1 1 1 0 1 1 1 -1 1 0 1 1 1 " });
     unpacked(polarity, new String[] { "1 1 0 1 1 2 0 6 1 2 0 1 1 1 0 1 -1 1 1 2 0 3 1 1 0 1 -1 4 1 1 0 1 -1 1 0 3 -1 2 1 1 0 1 -1 2 -2 1 -1 1 0 6 -2 1 0 1 1 3 0 4 -1 1 0 3 -1 1 0 1 -1 1 0 5 1 1 0 3 1 1 0 4 -1 1 0 2 -1 3 1 1 0 2 1 1 0 1 -1 1 1 1 0 2 1 1 0 2 -1 1 0 6 -1 1 0 3 1 3 0 2 1 2 0 1 1 1 0 2 2 1 0 2 -1 1 0 1 1 1 -1 1 0 1 1 2 0 1 1 1 -1 1 0 4 -1 1 0 2 -1 2 1 1 -1 1 0 7 1 1 0 2 -1 1 0 6 1 1 0 3 1 1 0 5 1 1 0 1 -1 1 1 1 0 2 -1 1 0 5 -1 1 0 1 1 1 0 1 -1 1 0 3 1 1 0 4 1 1 -1 1 0 2 1 2 0 1 -1 1 0 2 1 1 0 1 -1 1 0 1 -1 1 1 1 0 1 -1 1 0 3 1 1 0 3 1 2 -1 2 0 3 1 1 -1 2 0 1 1 1 -1 2 0 3 1 1 0 2 1 3 -1 1 0 1 1 3 0 1 -1 1 0 1 -1 2 0 1 -2 1 -1 1 0 1 -2 2 -1 1 0 2 -1 1 0 2 -1 1 0 3 1 2 0 3 1 1 0 3 1 2 0 3 -1 2 0 1 -1 1 0 1 -1 1 0 5 -1 1 1 1 0 1 -1 1 1 1 0 1 1 1 0 1 -1 1 0 3 1 1 0 1 1 2 0 3 -1 1 1 1 -1 1 0 1 -1 1 0 3 -1 4 1 1 0 1 1 1 0 1 1 1 0 2 1 2 2 1 1 2 0 2 1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 3 -1 1 1 2 0 1 1 1 0 3 1 1 0 2 1 1 0 1 -1 4 0 2 -1 2 1 2 -1 1 0 5 1 2 0 1 1 1 -1 1 0 1 1 3 0 4 -1 1 0 1 -1 1 0 1 -1 1 0 1 -1 2 0 4 1 1 0 1 1 2 0 1 -1 1 1 1 0 3 1 1 -1 2 1 1 0 7 1 1 -1 1 1 2 -1 2 0 3 -1 1 0 2 -1 1 0 1 -1 2 1 1 0 1 -1 1 0 2 1 2 0 1 1 1 0 3 -1 1 1 1 0 3 -1 2 0 1 -1 1 0 4 -2 1 -1 1 0 7 -1 2 0 2 1 1 0 4 -1 1 0 1 -1 1 1 2 -1 1 0 6 1 1 0 1 1 1 0 2 1 2 0 2 -1 1 0 11 1 1 0 7 -1 1 0 4 -1 1 0 1 -1 1 0 4 1 1 0 2 1 2 2 1 1 1 2 1 0 7 -1 5 0 16 1 2 0 6 1 1 0 3 -1 2 0 6 -1 1 0 2 1 2 0 2 1 2 0 2 1 1 0 1 1 1 0 1 -1 2 1 1 0 3 1 1 0 1 -1 1 0 3 1 2 -1 1 0 1 -1 2 0 3 1 1 0 2 -1 1 0 1 1 1 0 3 -1 1 0 2 -1 2 0 2 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 1 1 2 0 3 -1 2 0 1 -1 1 1 1 -1 1 1 1 -1 2 0 1 1 1 0 6 -1 2 0 3 -1 1 0 4 -1 1 -2 1 1 1 -1 2 0 5 -1 1 0 1 1 2 0 1 1 2 0 1 -1 1 0 9 -1 1 0 1 1 1 -1 2 0 1 1 1 0 5 1 1 0 2 1 2 0 21 1 1 0 2 1 1 0 3 1 1 0 4 -1 1 0 2 -1 1 0 3 -1 1 0 11 1 1 0 1 1 1 0 3 1 1 0 3 1 1 0 1 -1 1 0 1 -1 1 0 3 -1 1 0 3 -1 1 0 18 1 2 0 2 1 5 0 3 -1 2 0 2 -1 2 0 10 1 2 -1 2 0 1 1 1 0 3 1 2 0 1 -1 2 0 2 -1 2 0 1 1 1 0 1 -1 1 0 4 1 1 0 6 1 1 0 1 1 1 0 2 -1 1 0 4 -1 2 -2 1 -1 2 0 3 -1 2 0 2 -1 1 0 1 1 1 0 2 -1 1 0 2 1 1 0 2 -1 1 1 2 0 3 1 1 0 2 -1 1 0 1 -1 1 0 4 -1 1 0 5 1 3 0 3 1 1 0 4 1 1 -1 2 0 4 -1 2 0 1 -1 2 0 1 1 8 0 1 1 3 0 2 -1 4 0 5 -1 1 0 12 1 2 0 3 1 1 0 1 1 1 0 4 -1 2 0 3 -1 1 0 1 -1 1 0 4 1 1 0 3 1 1 0 2 1 3 0 7 1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 4 1 1 0 2 -1 1 1 1 0 1 -1 1 0 1 1 1 0 1 -1 2 0 1 1 1 0 1 1 1 -1 2 0 1 -1 2 0 1 1 1 0 2 -1 1 1 1 0 5 1 1 0 3 -1 1 0 2 -1 1 0 4 -1 1 0 3 1 2 -1 1 0 2 1 1 0 3 -1 1 -2 1 0 1 -1 1 -2 1 0 3 -1 1 0 3 1 1 0 1 -1 1 0 1 1 1 0 3 -1 3 0 2 1 2 -1 1 0 4 1 3 0 1 -1 1 0 1 -1 1 1 1 0 2 -1 1 0 3 -1 1 0 1 1 1 0 4 -1 1 1 1 0 3 1 1 0 1 -1 1 0 1 1 1 -1 1 0 5 1 2 0 1 1 1 0 2 1 1 0 1 2 1 0 3 -1 2 1 1 0 2 1 1 0 2 -1 1 1 5 -1 1 0 2 -1 1 0 4 -1 4 0 1 1 4 0 1 1 1 0 5 1 1 -1 2 0 1 -1 1 0 1 -1 1 0 4 1 1 -1 1 1 1 0 1 -1 1 0 2 1 1 -1 1 0 3 -1 1 1 1 -1 1 0 4 -1 1 0 4 1 1 -1 1 1 1 0 1 1 1 0 3 1 1 0 3 -1 1 0 2 1 1 -1 1 1 1 0 1 1 1 -1 1 0 1 1 1 " });
     unpacked(charge, new String[] { "1 1 0 1 1 2 0 6 1 2 0 1 1 1 0 1 -1 1 1 2 0 3 1 1 0 1 -1 4 1 1 0 1 -1 1 0 3 -1 2 1 1 0 1 1 2 0 1 -1 1 0 8 -1 3 0 4 1 1 0 3 1 1 0 1 1 1 0 5 -1 1 0 3 -1 1 0 4 1 1 0 2 1 3 -1 1 0 2 -1 1 0 1 1 1 -1 1 0 2 -1 1 0 2 1 1 0 6 1 1 0 3 -1 2 1 1 0 2 1 1 -1 1 0 1 -1 1 0 5 -1 1 0 1 1 1 -1 1 0 1 1 2 0 1 1 1 -1 1 0 4 -1 1 0 2 -1 2 1 1 -1 1 0 7 1 1 0 2 -1 1 0 6 1 1 0 3 1 1 0 5 1 1 0 1 -1 1 1 1 0 2 -1 1 0 5 -1 1 0 1 1 1 0 1 -1 1 0 3 1 1 0 4 1 1 -1 1 0 2 1 2 0 1 -1 1 0 2 1 1 0 1 -1 1 0 1 -1 1 1 1 0 1 -1 1 0 3 1 1 0 3 1 2 -1 2 0 3 1 1 -1 2 0 1 1 1 -1 2 0 3 1 1 0 2 1 3 -1 1 0 1 1 3 0 1 -1 1 0 1 -1 2 0 2 1 1 0 3 -1 1 0 2 1 1 0 2 -1 1 0 3 -1 2 0 3 -1 1 0 3 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 5 1 1 -1 1 0 1 1 1 -1 1 0 1 -1 1 0 1 1 1 0 3 -1 1 0 1 -1 2 0 3 1 1 -1 1 1 1 0 1 1 1 0 3 1 4 -1 1 0 1 -1 1 0 1 -1 1 0 2 1 1 -1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 1 1 1 0 2 -1 1 1 1 -1 1 0 3 -1 1 1 2 0 1 1 1 0 3 1 1 0 2 1 1 0 1 -1 4 0 2 -1 2 1 2 -1 1 0 5 1 2 0 1 1 1 -1 1 0 1 1 3 0 4 -1 1 0 1 -1 1 0 1 -1 1 0 1 -1 2 0 4 1 1 0 1 1 2 0 1 -1 1 1 1 0 3 1 1 -1 2 1 1 0 7 1 1 -1 1 1 2 -1 2 0 3 -1 1 0 2 -1 1 0 1 -1 2 1 1 0 1 -1 1 0 2 1 2 0 1 1 1 0 3 -1 1 1 1 0 3 -1 2 0 1 -1 1 0 5 1 1 0 7 1 2 0 2 -1 1 0 4 1 1 0 1 1 1 -1 2 1 1 0 6 -1 1 0 1 -1 1 0 2 -1 2 0 2 1 1 0 11 -1 1 0 7 1 1 0 4 1 1 0 1 1 1 0 4 -1 1 0 2 1 2 0 1 1 1 0 8 -1 5 0 16 1 2 0 6 1 1 0 3 -1 2 0 6 -1 1 0 2 1 2 0 2 1 2 0 2 1 1 0 1 1 1 0 1 -1 2 1 1 0 3 1 1 0 1 -1 1 0 3 1 2 -1 1 0 1 -1 2 0 3 1 1 0 2 -1 1 0 1 1 1 0 3 -1 1 0 2 -1 2 0 2 -1 2 0 3 1 2 0 1 1 1 0 1 1 1 0 1 1 2 0 3 -1 2 0 1 -1 1 1 1 -1 1 1 1 -1 2 0 1 1 1 0 6 1 1 -1 1 0 3 -1 1 0 4 1 1 0 1 -1 1 1 2 0 5 1 1 0 1 -1 2 0 1 -1 2 0 1 1 1 0 9 1 1 0 1 -1 1 1 2 0 1 -1 1 0 5 -1 1 0 2 -1 2 0 21 1 1 0 2 1 1 0 3 1 1 0 4 -1 1 0 2 -1 1 0 3 -1 1 0 11 1 1 0 1 1 1 0 3 1 1 0 3 1 1 0 1 -1 1 0 1 -1 1 0 3 -1 1 0 3 -1 1 0 18 1 2 0 2 1 5 0 3 -1 2 0 2 -1 2 0 10 1 2 -1 2 0 1 1 1 0 3 1 2 0 1 -1 2 0 2 -1 2 0 1 1 1 0 1 -1 1 0 4 1 1 0 6 1 1 0 1 1 1 0 2 -1 1 0 4 -1 1 1 1 0 1 -1 2 0 3 1 2 0 2 1 1 0 1 -1 1 0 2 1 1 0 2 -1 1 0 2 1 1 -1 2 0 3 -1 1 0 2 1 1 0 1 1 1 0 4 1 1 0 5 -1 3 0 3 -1 1 0 4 -1 1 1 2 0 4 1 2 0 1 1 2 0 1 -1 2 1 4 -1 2 0 1 -1 2 1 1 0 2 -1 4 0 5 -1 1 0 12 1 2 0 3 1 1 0 1 1 1 0 4 -1 2 0 3 -1 1 0 1 -1 1 0 4 1 1 0 3 1 1 0 2 1 3 0 7 1 1 0 1 -1 2 0 2 1 1 0 1 1 1 0 4 1 1 0 2 -1 1 1 1 0 1 -1 1 0 1 1 1 0 1 -1 2 0 1 1 1 0 1 1 1 -1 2 0 1 -1 2 0 1 1 1 0 2 -1 1 1 1 0 5 1 1 0 3 -1 1 0 2 -1 1 0 4 -1 1 0 3 1 2 -1 1 0 2 1 1 0 3 1 1 0 2 -1 1 0 4 -1 1 0 3 -1 1 0 1 1 1 0 1 -1 1 0 3 1 3 0 2 -1 2 1 1 0 4 -1 3 0 1 1 1 0 1 1 1 -1 1 0 2 1 1 0 3 1 1 0 1 -1 1 0 4 1 1 -1 1 0 3 -1 1 0 1 1 1 0 1 -1 1 1 1 0 5 1 2 0 1 -1 1 0 2 -1 1 0 5 -1 2 1 1 0 2 1 1 0 2 -1 1 1 5 -1 1 0 2 -1 1 0 4 -1 4 0 1 1 4 0 1 1 1 0 5 1 1 -1 2 0 1 -1 1 0 1 -1 1 0 4 1 1 -1 1 1 1 0 1 -1 1 0 2 1 1 -1 1 0 3 -1 1 1 1 -1 1 0 4 -1 1 0 4 1 1 -1 1 1 1 0 1 1 1 0 3 1 1 0 3 -1 1 0 2 1 1 -1 1 1 1 0 1 1 1 -1 1 0 1 1 1 " });
+    unpacked(trade_of, new String[] { "0 1 3 1 1 1 2 1 0 1 6 1 3 1 4 1 0 1 7 1 3 1 5 1 0 1 5 1 3 2 0 1 3 1 -2 1 4 1 0 1 3 1 -1 1 3 1 0 1 3 1 -3 1 5 1 0 1 2 1 1 2 0 1 1 2 0 3 3 1 -3 1 0 2 3 1 -3 1 1 1 -6 1 -1 1 -4 1 1 1 -4 1 -2 1 -1 1 1 1 -2 1 -1 1 0 2 5 1 0 1 5 1 0 1 3 1 1 1 2 1 0 1 1 1 0 1 1 1 0 2 3 1 -3 1 0 1 1 1 0 1 1 2 -1 2 1 2 -1 2 1 2 -2 1 2 1 -3 1 0 1 1 1 2 1 -1 1 0 1 2 1 -1 1 3 1 1 1 -1 2 1 2 -2 1 0 1 -1 1 1 1 0 1 3 1 -3 1 1 1 -1 1 1 1 -1 1 1 1 2 1 0 1 3 1 1 1 0 2 1 2 4 1 2 3 0 1 2 1 0 1 4 1 0 1 3 1 2 1 -5 1 -11 1 -7 1 -8 1 -6 1 -10 1 -7 1 -9 1 -8 1 -11 1 -9 1 -10 1 0 1152 " });
     unpacked(there, new String[] { "1 12 0 96 " });
     unpacked(source, new String[] { "-1 12 0 31 1 1 0 2 1 2 0 1 1 1 0 5 -1 1 0 2 -1 2 0 2 1 1 0 1 1 1 0 2 1 2 0 4 -1 2 0 1 -1 1 0 3 -1 1 0 1 1 2 0 1 1 1 0 5 -1 1 0 2 -1 2 0 1 -1 1 0 10 " });
     unpacked(into, new String[] { "-1 12 0 96 " });
     unpacked(density, new String[] { "1 12 0 96 " });
     unpacked(body_next, new String[] { "-1 12 0 31 47 1 0 2 48 1 50 1 0 1 62 1 0 5 -47 1 0 2 -48 1 -50 1 0 1 1 1 65 1 0 1 68 1 0 2 69 1 80 1 0 4 -63 1 -65 1 0 1 -68 1 0 2 14 1 -80 1 0 1 84 1 86 1 0 7 -83 1 0 2 -84 1 -86 1 0 12 " });
+    unpacked(stand, new String[] { "1024 1 " });
     unpacked(body_head, new String[] { "43 1 " });
     unpacked(body_size, new String[] { "13 1 " });
     unpacked(gate, new String[] { "1 12 " });
@@ -915,7 +1103,8 @@ public class Run {
     unpacked(unit, new String[] { "-181 2 0 1 -181 1 0 1 -181 2 0 1 181 1 -181 1 181 1 0 1 181 1 0 1 -181 1 181 1 -181 1 362 1 181 2 -362 1 181 1 0 1 181 2 0 1 181 3 -362 1 181 1 -181 1 362 1 181 1 0 1 -181 1 " });
     unpacked(offset, new String[] { "-1 2 0 1 -1 1 0 1 -1 2 0 1 1 1 -1 1 1 1 0 1 1 1 0 1 -1 1 1 1 -1 1 2 1 1 2 -2 1 1 1 0 1 1 2 0 1 1 3 -2 1 1 1 -1 1 2 1 1 1 0 1 -1 1 " });
     unpacked(bright, new String[] { "1073741824 12 " });
-    unpacked(mass, new String[] { "42 1 " });
+    unpacked(mass, new String[] { "19968 1 " });
+    unpacked(weighs, new String[] { "19968 1 " });
     unpacked(choose_polarity, new String[] { "1 1 -1 1 1 2 -1 1 1 1 -1 1 1 2 -1 1 1 2 " });
     unpacked(choose_charge, new String[] { "1 12 " });
     for (; tick < ticks; tick++) {
@@ -934,15 +1123,16 @@ public class Run {
       rule0_last();
       rule1();
       rule1_there();
+      rule1_land();
       rule2();
       rule3();
-      rule3_there();
       rule3_done();
       rule3_lose();
       rule3_return();
       rule3_held();
       rule3_newest();
       rule3_last();
+      rule3_there();
       rule4();
       rule4_done();
       rule5();

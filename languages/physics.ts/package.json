@@ -1,6 +1,6 @@
 {
   "name": "@orbitmines/physics",
-  "version": "0.0.1-test.4",
+  "version": "0.0.1-test.5",
   "description": "The OrbitMines physics theories (G, XOR, XOR+XOR) as runs: each gives the same world, ray for ray, in every language.",
   "license": "MIT",
   "type": "module",
