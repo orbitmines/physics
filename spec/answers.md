@@ -990,3 +990,8 @@ one which is dynamic, since this thing is actually dynamic right?"
   - May the rules change the nucleus's space? "Yes, both cut and rejoin" (a fold on a link cuts it, a creation across a cut joins it back).
   - Several rays on one way? "Shouldnt need that right there shoulld be a better way to resolve that so its only ever one ray" — find a resolution where a way only ever holds one ray but alike landings don't lose polarity.
   - Trade on an edited space: "No trade there, fix the field" — the field skips the trade on edited spaces, as the rays do.
+
+- **Nucleus cut, rejoin, bounce (2026-12-25):**
+  - How should a cut be decided? "Run permutations but I think 1" (one fold cuts, on the rays, the field following).
+  - What rejoins a cut? "Run permutations, perhaps that's not a bad thing." (that creation never rejoins inside matter may be right).
+  - Bounce's 20% denser charge vacuum? "See if anything moves from it, run permutations."
