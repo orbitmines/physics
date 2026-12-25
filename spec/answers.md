@@ -985,3 +985,8 @@ one which is dynamic, since this thing is actually dynamic right?"
 - **Nucleus polarity and the electron's action (2026-12-25):**
   - Should a nucleus keep its polarity? "Keep both when alike land" (the holds: 'many' reading, everywhere).
   - How does the electron act on the atom? "I think both, you can try to isolate each piece of the expected dynamics and see if you can figure out what needs to happen. Perhaps we need a rule for how that nontrivial space is shaped in this interaction in some sense. But see if you can figure something out like this."
+
+- **Nucleus space, many rays, trade (2026-12-25):**
+  - May the rules change the nucleus's space? "Yes, both cut and rejoin" (a fold on a link cuts it, a creation across a cut joins it back).
+  - Several rays on one way? "Shouldnt need that right there shoulld be a better way to resolve that so its only ever one ray" — find a resolution where a way only ever holds one ray but alike landings don't lose polarity.
+  - Trade on an edited space: "No trade there, fix the field" — the field skips the trade on edited spaces, as the rays do.
