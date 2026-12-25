@@ -1,0 +1,7 @@
+b1_S3x2_bounce_q1_Z3 10 15s nucleus 51.75 outside -39.65 links 1440
+b1_S3x2_bounce_q1_Z3 20 27s nucleus 51.25 outside 0.06 links 1440
+b1_S3x2_bounce_q1_Z3 30 37s nucleus 51.03 outside 0.03 links 1440
+b1_S3x2_bounce_q1_Z3 40 46s nucleus 51.10 outside 0.01 links 1440
+b1_S3x2_bounce_q1_Z3 50 56s nucleus 51.22 outside 0.00 links 1440
+b1_S3x2_bounce_q1_Z3 60 68s nucleus 51.29 outside 0.00 links 1440
+b1_S3x2_bounce_q1_Z3 done; W 61 edits 5066 nucleus points 3 electron points 4 of 120

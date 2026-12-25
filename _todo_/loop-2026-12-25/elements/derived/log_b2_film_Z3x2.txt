@@ -1,0 +1,5 @@
+b2_film_Z3x2 10 9s nucleus 51.75 outside -39.65 links 1440
+b2_film_Z3x2 20 17s nucleus 51.25 outside 0.06 links 1440
+b2_film_Z3x2 30 25s nucleus 51.03 outside 0.03 links 1440
+b2_film_Z3x2 40 32s nucleus 51.10 outside 0.01 links 1440
+b2_film_Z3x2 done; W 61 edits 5066 nucleus points 3 electron points 4 of 120

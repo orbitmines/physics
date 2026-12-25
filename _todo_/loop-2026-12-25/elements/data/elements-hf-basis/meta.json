@@ -1,0 +1,9 @@
+{
+  "what": "the Hartree-Fock orbitals' radial functions (H to Lr), R(r) = sum of coefficient (2 zeta)^(m + 1/2) / sqrt((2m)!) r^(m - 1) e^(-zeta r), one row a term of one orbital (Z, n, l name it in elements-hf-orbitals)",
+  "source": "https://raw.githubusercontent.com/theochem/BFit/ea6e979e241c8505eb1b3aa3b6b0b0d2d720b8cd/bfit/data/data.tar",
+  "paper": "Koga, Kanayama, Watanabe & Thakkar 1999, Int. J. Quantum Chem. 71, 491 (He to Xe); Koga, Kanayama, Watanabe, Imai & Thakkar 2000, Theor. Chem. Acc. 104, 411 (Cs to Lr); the files as BFit (theochem) carries them",
+  "units": ["Z: atomic number", "n: the orbital's principal quantum number", "l: the orbital's angular momentum", "m: the Slater function's own principal number", "zeta: 1/bohr, its exponent", "coefficient: its weight in the normalised orbital"],
+  "names": [],
+  "columns": ["Z", "n", "l", "m", "zeta", "coefficient"],
+  "rows": 12699
+}

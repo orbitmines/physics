@@ -1,0 +1,178 @@
+diff --git a/implementation/physics.ray/Catalogue.ray b/implementation/physics.ray/Catalogue.ray
+index f86b2b48..94613cf5 100644
+--- a/implementation/physics.ray/Catalogue.ray
++++ b/implementation/physics.ray/Catalogue.ray
+@@ -544,4 +544,173 @@ Borrowed := class {
+     Array.range(columns.length).for(k => { c.column(columns[k], bodies.map(b => b[k])) })
+     c
+   }
++
++  /*
++   * THE ELEMENTS AS MEASURED: what each atom and ion holds in its ground state and what it takes to strip one
++   * electron off it - NIST's Atomic Spectra Database, spectrum by spectrum, every one it has (H I to Ds CX) - and how
++   * each neutral atom's orbitals lie, Koga et al.'s Hartree-Fock wave functions for H to Lr as BFit carries them
++   */
++  static NIST_IE = "https://physics.nist.gov/cgi-bin/ASD/ie.pl?spectra=H-Og&submit=Retrieve+Data&units=1&format=3&order=0&at_num_out=on&sp_name_out=on&ion_charge_out=on&el_name_out=on&seq_out=on&shells_out=on&level_out=on&ion_conf_out=on&e_out=0&unc_out=on&biblio=on"
++  static NIST_PAPER = "Kramida, Ralchenko, Reader & NIST ASD Team, NIST Atomic Spectra Database, ionization energies (physics.nist.gov/asd), NIST, Gaithersburg MD"
++  static SUBSHELLS = ["1s", "2s", "2p", "3s", "3p", "4s", "3d", "4p", "5s", "4d", "5p", "6s", "4f", "5d", "6p", "7s", "5f", "6d", "7p"]
++  /* NIST's table, one row a spectrum: tab-separated cells, each in double quotes */
++  static nist (): String[][] => {
++    return Borrowed.CACHE["nist"] if Borrowed.CACHE["nist"] != None
++    q := "\""
++    rows := Catalogue.fetch(Borrowed.NIST_IE, "nist-ie.txt").lines.filter(l => l.starts_with(q)).map(l => l.split("\t").map(c => c.replace(q, "").trim))
++    fail("NIST ASD: {rows.length} spectra - the table has moved") if rows.length < 5000
++    fail("NIST ASD: the columns have moved") if rows.first[0] != "1" | rows.first[5] != "1s" | rows.first[9].empty
++    Borrowed.CACHE["nist"] = rows
++    rows
++  }
++  /* a ground configuration as NIST writes it (`[Ar].3d5.4s`) as electrons a subshell, in SUBSHELLS' order; a core in brackets is what the table's notes spell it out as */
++  static occupied (shells: String): Real[] => {
++    if Borrowed.CACHE["cores"] == None {
++      cores := { }
++      Catalogue.fetch(Borrowed.NIST_IE, "nist-ie.txt").lines.filter(l => l.contains("] = ")).for(l => {
++        parts := l.split(" = ")
++        cores[parts[0].trim] = parts[1].trim
++      })
++      Borrowed.CACHE["cores"] = cores
++    }
++    shells.split(".").reduce(Borrowed.SUBSHELLS.map(_ => 0), (out, p) => {
++      add := Borrowed.SUBSHELLS.map(s => s == p.take(2) ? (p.length > 2 ? (Catalogue.number(p.drop(2)) ?? 0) : 1) : 0)
++      if p.starts_with("[") {
++        core := Borrowed.CACHE["cores"][p]
++        fail("NIST ASD: no core {p.quoted} in its notes") if core == None
++        add = Borrowed.occupied(core)
++      }
++      fail("NIST ASD: no subshell {p.quoted}") if !p.starts_with("[") & Borrowed.SUBSHELLS.index_of(p.take(2)) == None
++      Array.range(out.length).map(k => out[k] + add[k])
++    })
++  }
++
++  /* NIST's ground configurations: electrons a subshell, for every atom and ion */
++  data "elements-configurations" () => {
++    rows := Borrowed.nist
++    c := Catalogue(id: "elements-configurations", what: "every atom's and ion's ground configuration as electrons in each subshell, one row a spectrum (H I to Ds CX); the neutral atoms are the rows of charge 0", source: Borrowed.NIST_IE, paper: Borrowed.NIST_PAPER)
++    c.units = ["Z: atomic number", "charge: the ion's charge, 0 for the neutral atom", "electrons: what the configuration holds, Z - charge", "1s .. 7p: electrons in that subshell"]
++    c.names = rows.map(r => r[1])
++    zs := rows.map(r => Catalogue.number(r[0]) ?? 0)
++    qs := rows.map(r => Catalogue.number(r[2]) ?? 0)
++    held := rows.map(r => Borrowed.occupied(r[5]))
++    Array.range(rows.length).for(i => { fail("NIST ASD: {rows[i][1]} holds {held[i].sum} electrons, not {zs[i] - qs[i]}") if held[i].sum != zs[i] - qs[i] })
++    c.column("Z", zs)
++    c.column("charge", qs)
++    c.column("electrons", held.map(o => o.sum))
++    Array.range(Borrowed.SUBSHELLS.length).for(k => { c.column(Borrowed.SUBSHELLS[k], held.map(o => o[k])) })
++    c
++  }
++
++  /* NIST's ionization energies: row charge q is element Z's (q + 1)-th */
++  data "elements-ionization" () => {
++    rows := Borrowed.nist
++    c := Catalogue(id: "elements-ionization", what: "the energy to take one electron off each atom and ion in its ground state, one row a spectrum (H I to Ds CX): the row of charge q is element Z's (q + 1)-th ionization energy", source: Borrowed.NIST_IE, paper: Borrowed.NIST_PAPER)
++    c.units = ["Z: atomic number", "charge: the ion's charge before the electron is taken, 0 for the neutral atom", "energy: eV, NaN where NIST lists none", "uncertainty: eV, NaN where NIST gives none", "kind: 0 from evaluated measurements, 1 in NIST's parentheses (ab initio, or otherwise not from evaluated experiment), 2 in its square brackets (interpolated, extrapolated or semi-empirical)"]
++    c.names = rows.map(r => r[1])
++    c.column("Z", rows.map(r => Catalogue.number(r[0]) ?? 0))
++    c.column("charge", rows.map(r => Catalogue.number(r[2]) ?? 0))
++    c.column("energy", rows.map(r => r[9].empty ? Real.NAN : (Catalogue.number(r[9]) ?? Real.NAN)))
++    c.column("uncertainty", rows.map(r => r[11].empty ? Real.NAN : (Catalogue.number(r[11]) ?? Real.NAN)))
++    c.column("kind", rows.map(r => r[8] == "(" ? 1 : (r[8] == "[" ? 2 : 0)))
++    c
++  }
++
++  /*
++   * KOGA'S HARTREE-FOCK ATOMS: each orbital a sum of Slater functions, c (2 zeta)^(n + 1/2) / sqrt((2n)!) r^(n - 1) e^(-zeta r).
++   * The archive is BFit's, pinned at a commit: a tar, read here as text - a file is the piece between its header's
++   * last field and the padding after it, named by the header's path before it
++   */
++  static KOGA = "https://raw.githubusercontent.com/theochem/BFit/ea6e979e241c8505eb1b3aa3b6b0b0d2d720b8cd/bfit/data/data.tar"
++  static KOGA_PAPER = "Koga, Kanayama, Watanabe & Thakkar 1999, Int. J. Quantum Chem. 71, 491 (He to Xe); Koga, Kanayama, Watanabe, Imai & Thakkar 2000, Theor. Chem. Acc. 104, 411 (Cs to Lr); the files as BFit (theochem) carries them"
++  static koga (): Array => {
++    return Borrowed.CACHE["koga"] if Borrowed.CACHE["koga"] != None
++    files := { }
++    last := ""
++    Catalogue.fetch(Borrowed.KOGA, "bfit-data.tar").split(String(chars: [0])).filter(p => !p.empty).for(p => {
++      files[last] = p if p.contains("ORBITAL ENERGIES") & last.starts_with("./neutral/")
++      /* a header's path, alone or (where the file before it filled its last block) right after that file's text */
++      tail := p.split("./").last
++      last = "./{tail.trim}" if p.contains("./") & !tail.contains("\n")
++    })
++    out := []
++    Borrowed.nist.filter(r => r[2] == "0").for(r => {
++      sym := r[1].split(" ").first
++      text := files["./neutral/{sym.lower}.slater"]
++      out.push([Catalogue.number(r[0]) ?? 0, sym, text]) if text != None
++    })
++    fail("Koga: {out.length} neutral atoms in the archive, H to Lr (103) wanted") if out.length != 103
++    Borrowed.CACHE["koga"] = out
++    out
++  }
++  /* how many electrons a file's configuration (`K(2)L(8)3S(2)3P(6)4S(1)3D(5)`, `[XE]6S(2)5D(1)`) puts in an orbital: what it lists, else a full core shell */
++  static koga_held (config: String, label: String, l: N): Real => {
++    at := config.index_of("{label}(")
++    at == None ? 2 * (2 * l + 1) : Catalogue.numbers(config.drop(at + label.length)).first
++  }
++  /* a line's numbers; the files for Cs to Lr drop the nought before a decimal point (`.0376499`, `-.1638991`) */
++  static koga_numbers (line: String): Real[] => Catalogue.numbers(line.replace("-.", "-0.").replace(" .", " 0."))
++  /* a basis function's line under section `kind` (S, P, D, F): `3S  35.194142  -0.0110748 ...` */
++  static is_basis (ws: String[], kind: String): boolean => ws.length > 2 & ws[0].length == 2 & ws[0].ends_with(kind) & ws[0].chars[0] >= 49 & ws[0].chars[0] <= 57
++  /* one atom's orbitals: [Z, symbol, n, l, electrons, energy, then a basis function's [n, zeta, coefficient] after another] */
++  static orbitals_of (atom: Array): Array => {
++    lines := atom[2].replace(String(chars: [13]), "").lines
++    config := Mrt.words(lines.filter(l => l.contains("(")).first ?? "").filter(w => w.contains("(")).first
++    fail("Koga: {atom[1]} has no configuration") if config == None
++    out := []
++    Array.range(lines.length).for(i => {
++      ws := Mrt.words(lines[i])
++      if ws.length > 1 & ws[0].length == 1 & "SPDF".contains(ws[0]) & ws[1].ends_with(ws[0]) & i + 2 < lines.length {
++        l := "SPDF".index_of(ws[0])
++        energies := Borrowed.koga_numbers(lines[i + 1])
++        basis := []
++        /* after the energies, a line of cusp values in the files for H to Xe, none in those for Cs to Lr */
++        j := i + 2
++        j = j + 1 if !Borrowed.is_basis(Mrt.words(lines[j]), ws[0])
++        while j < lines.length & Borrowed.is_basis(Mrt.words(lines[j]), ws[0]) {
++          basis.push(Borrowed.koga_numbers(lines[j]))
++          j = j + 1
++        }
++        labels := ws.rest
++        fail("Koga: {atom[1]} {ws[0]}: {labels.length} orbitals, {energies.length} energies") if energies.length != labels.length
++        Array.range(labels.length).for(k => {
++          fail("Koga: {atom[1]} {labels[k]}: a basis line short of coefficients") if basis.some(b => b.length != labels.length + 2)
++          out.push([atom[0], atom[1], Catalogue.number(labels[k].take(labels[k].length - 1)) ?? 0, l, Borrowed.koga_held(config, labels[k], l), energies[k]].concat(basis.map(b => [b[0], b[1], b[2 + k]])))
++        })
++      }
++    })
++    held := out.reduce(0, (s, o) => s + o[4])
++    fail("Koga: {atom[1]} holds {held} electrons, not {atom[0]}") if held != atom[0]
++    out
++  }
++  static koga_orbitals (): Array => {
++    return Borrowed.CACHE["koga orbitals"] if Borrowed.CACHE["koga orbitals"] != None
++    out := Borrowed.koga.reduce([], (all, a) => all.concat(Borrowed.orbitals_of(a)))
++    Borrowed.CACHE["koga orbitals"] = out
++    out
++  }
++
++  /* each neutral atom's orbitals, one row an orbital */
++  data "elements-hf-orbitals" () => {
++    os := Borrowed.koga_orbitals
++    c := Catalogue(id: "elements-hf-orbitals", what: "each neutral atom's Hartree-Fock orbitals (H to Lr), one row an orbital: its n and l, the electrons it holds in the paper's configuration, its energy; the radial functions are elements-hf-basis", source: Borrowed.KOGA, paper: Borrowed.KOGA_PAPER)
++    c.units = ["Z: atomic number", "n: principal quantum number", "l: 0 s, 1 p, 2 d, 3 f", "electrons: what the orbital holds", "energy: hartree, the orbital's own (Koopmans) energy"]
++    letters := ["s", "p", "d", "f"]
++    c.names = os.map(o => "{o[1]} {o[2]}{letters[o[3]]}")
++    c.column("Z", os.map(o => o[0]))
++    c.column("n", os.map(o => o[2]))
++    c.column("l", os.map(o => o[3]))
++    c.column("electrons", os.map(o => o[4]))
++    c.column("energy", os.map(o => o[5]))
++    c
++  }
++
++  /* the orbitals' radial functions, one row a Slater function of one orbital */
++  data "elements-hf-basis" () => {
++    rows := Borrowed.koga_orbitals.reduce([], (all, o) => all.concat(o.drop(6).map(b => [o[0], o[2], o[3], b[0], b[1], b[2]])))
++    c := Catalogue(id: "elements-hf-basis", what: "the Hartree-Fock orbitals' radial functions (H to Lr), R(r) = sum of coefficient (2 zeta)^(m + 1/2) / sqrt((2m)!) r^(m - 1) e^(-zeta r), one row a term of one orbital (Z, n, l name it in elements-hf-orbitals)", source: Borrowed.KOGA, paper: Borrowed.KOGA_PAPER)
++    c.units = ["Z: atomic number", "n: the orbital's principal quantum number", "l: the orbital's angular momentum", "m: the Slater function's own principal number", "zeta: 1/bohr, its exponent", "coefficient: its weight in the normalised orbital"]
++    ["Z", "n", "l", "m", "zeta", "coefficient"].for(w => { k := ["Z", "n", "l", "m", "zeta", "coefficient"].index_of(w); c.column(w, rows.map(r => r[k])) })
++    c
++  }
+ }
