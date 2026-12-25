@@ -311,7 +311,7 @@ class Lowering {
   private steered(r: string) {
     if (!this.field('polarity') || !this.field('charge')) return this.no('`steered` needs rays with a `polarity` and a `charge`')
     const to = this.fresh(), n = this.point(r), d = this.hold(`${r} - ${n} * W`), [bx, by, bz, size, best, side] = Array.from({ length: 6 }, () => this.fresh())
-    const other = this.fresh(), e = this.fresh()
+    const other = this.fresh(), e = this.fresh(), ties = this.fresh(), turn = this.next(), tie = this.next()
     this.out.push(`${to} := ${r}`, `if charge[${r}] != 0 {
 ${bx} := 0\n${by} := 0\n${bz} := 0
 Array.range(W).for(${e} => {
@@ -327,15 +327,24 @@ ${bz} = ${bz} + polarity[${other}] * unit[UNIT(${other}, ${e}) * 3 + 2]
 }
 })
 ${size} := root(${bx} * ${bx} + ${by} * ${by} + ${bz} * ${bz})
-if rnd(${this.next()}, ${r}) % 256 < ${size} {
+if rnd(${turn}, ${r}) % 256 < ${size} {
 ux := unit[UNIT(${r}, ${d}) * 3]\nuy := unit[UNIT(${r}, ${d}) * 3 + 1]\nuz := unit[UNIT(${r}, ${d}) * 3 + 2]
 cx := charge[${r}] * (uy * ${bz} - uz * ${by})\ncy := charge[${r}] * (uz * ${bx} - ux * ${bz})\ncz := charge[${r}] * (ux * ${by} - uy * ${bx})
-${best} := -100000\n${side} := 0
+${best} := -100000\n${side} := 0\n${ties} := 0
 Array.range(W).for(e2 => {
 ex := unit[UNIT(${n} * W + e2, e2) * 3]\ney := unit[UNIT(${n} * W + e2, e2) * 3 + 1]\nez := unit[UNIT(${n} * W + e2, e2) * 3 + 2]
 over := ex * cx + ey * cy + ez * cz\nalong := ex * ux + ey * uy + ez * uz
-if e2 != ${d} & over > 0 & across[${n} * W + e2] >= 0 & (along > ${best} | (along == ${best} & over > ${side})) {
-${best} = along\n${side} = over\n${to} = ${n} * W + e2
+if e2 != ${d} & over > 0 & across[${n} * W + e2] >= 0 {
+if along > ${best} | (along == ${best} & over > ${side}) {
+${best} = along\n${side} = over\n${to} = ${n} * W + e2\n${ties} = 1
+} else {
+if along == ${best} & over == ${side} {
+${ties} = ${ties} + 1
+if rnd(${tie}, ${r} * W + e2) % ${ties} == 0 {
+${to} = ${n} * W + e2
+}
+}
+}
 }
 })
 }
@@ -596,9 +605,9 @@ source[n] = source[v]
 ${readings.carried === 'goes along and keeps going' ? `body := source[v]
 r := pick[n] - 1
 d := r - quotient(r, W) * W
-momentum[body * 3] = momentum[body * 3] - offset[UNIT(r, d) * 3] * mass[body]
-momentum[body * 3 + 1] = momentum[body * 3 + 1] - offset[UNIT(r, d) * 3 + 1] * mass[body]
-momentum[body * 3 + 2] = momentum[body * 3 + 2] - offset[UNIT(r, d) * 3 + 2] * mass[body]
+momentum[body * 3] = momentum[body * 3] - quotient(offset[UNIT(r, d) * 3] * mass[body], ${MASS})
+momentum[body * 3 + 1] = momentum[body * 3 + 1] - quotient(offset[UNIT(r, d) * 3 + 1] * mass[body], ${MASS})
+momentum[body * 3 + 2] = momentum[body * 3 + 2] - quotient(offset[UNIT(r, d) * 3 + 2] * mass[body], ${MASS})
 ` : ''}source[v] = -1
 }
 }`),
@@ -742,6 +751,8 @@ keep_dest[r] = 0`),
  * same on both levels, in whole numbers here (×4096). A source holds for as long as it takes the fold kicks to average out.
  */
 export const HOLD = 256
+/** A mass in whole numbers: how often a body sends a ray a tick, in 1/MASS of a ray (World.ts), so a body that sends less than one a tick weighs what it sends. */
+export const MASS = 256
 const holding = `k := body_head[s]
 seen := 0
 fired := 0
@@ -777,7 +788,7 @@ hz := max(-26000, min(26000, quotient(hold_p[s * 3 + 2], ${HOLD})))
 g := root(hx * hx + hy * hy + hz * hz)
 nu := 0
 if g > 0 {
-r := min(500000, quotient(a0 * 4096, g) * max(1, mass[s]))
+r := min(500000, quotient(a0 * 4096, g) * max(1, quotient(mass[s] + ${MASS / 2}, ${MASS})))
 nu = root(4096 * (1024 + r)) - 2048
 }
 Array.range(3).for(i => {
@@ -804,15 +815,16 @@ function move(theory: Theory, name: string, where: string, K: (name: string, ove
 going[s] = 0
 blocked[s] = 0
 ${readings?.keeps === 'nothing' ? '' : holding}if ${where} {
-px := momentum[s * 3]
-py := momentum[s * 3 + 1]
-pz := momentum[s * 3 + 2]
+px := momentum[s * 3] * ${MASS}
+py := momentum[s * 3 + 1] * ${MASS}
+pz := momentum[s * 3 + 2] * ${MASS}
 most := max(max(mass[s], max(px, 0 - px)), max(max(py, 0 - py), max(pz, 0 - pz)))
 fine := max(1, quotient(20000, max(1, most)))
-m := mass[s] * fine
-px = px * fine
-py = py * fine
-pz = pz * fine
+cut := max(1, quotient(most, 20000))
+m := quotient(mass[s] * fine, cut)
+px = quotient(px * fine, cut)
+py = quotient(py * fine, cut)
+pz = quotient(pz * fine, cut)
 size := max(1, root(m * m + px * px + py * py + pz * pz))
 stand[s] = quotient(m * 1024, size)
 advance[s * 3] = advance[s * 3] + quotient(px * 1024, size)

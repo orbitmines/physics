@@ -4,7 +4,7 @@
 //
 // Every place gathers what comes to it, so no two threads write to one number, and the card can run it as it runs the rest.
 import { equation, kinds, tables, type Table } from './Reading.ts'
-import { HOLD, PAIRED, type Kernel } from './Kernel.ts'
+import { HOLD, MASS, PAIRED, type Kernel } from './Kernel.ts'
 import { World, tradesOf, type Layout, type Setup } from './World.ts'
 import { hold } from './Calm.ts'
 import { read } from '../ray/Program.ts'
@@ -49,7 +49,7 @@ export class Field {
     const STEER = 36
     if (noisy) {
       const W3 = s.W, to = new Int32Array(W3 * STEER * 2), basis = new Float32Array(W3 * 6), cs = new Float32Array(STEER * 2), u = (d: number) => [0, 1, 2].map(i => s.unit[d * 3 + i] / 256.0001)
-      for (let k = 0; k < STEER; k++) { cs[k * 2] = Math.cos(2 * Math.PI * k / STEER); cs[k * 2 + 1] = Math.sin(2 * Math.PI * k / STEER) }
+      for (let k = 0; k < STEER; k++) { cs[k * 2] = Math.cos(2 * Math.PI * (k + .5) / STEER); cs[k * 2 + 1] = Math.sin(2 * Math.PI * (k + .5) / STEER) }
       for (let d = 0; d < W3; d++) {
         const v = u(d), a = Math.abs(v[0]) < .9 ? [1, 0, 0] : [0, 1, 0], cr = (x: number[], y: number[]) => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]
         let e1 = cr(v, a); const l1 = Math.hypot(...e1); e1 = e1.map(x => x / l1); const e2 = cr(v, e1)
@@ -180,7 +180,7 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
           // past Newton on top: g = g_N (1/2 + sqrt(1/4 + a0 / g_N)), g_N the held mean over its mass, a0 what that vacuum would
           // make of itself (wdark, the share of creation it does not block itself) at its gross growth (fresh, room a point a tick)
           // a third of it for a length (Derivation.ts law). Read at the points next to the body's own, off the body.
-          kernels.push({ name: `${name}_pushed`, over: 'sources', rule: t.rule, text: `k := body_head[s]\nmx := real(0)\nmy := real(0)\nmz := real(0)\nvac := real(0)\nseen := real(0)\nArray.range(body_size[s]).for(i => {\nif k >= 0 {\nmx = mx + pushp[k * 3]\nmy = my + pushp[k * 3 + 1]\nmz = mz + pushp[k * 3 + 2]\nArray.range(W).for(d => {\no := across[k * W + d]\nif o >= 0 {\nq := quotient(o, W)\nif source[q] != s {\nvac = vac + wdark[q] * fresh[q] / 3\nseen = seen + 1\n}\n}\n})\nk = body_next[k]\n}\n})\nstore[s * 3] = store[s * 3] - store[s * 3] / ${HOLD} + mx\nstore[s * 3 + 1] = store[s * 3 + 1] - store[s * 3 + 1] / ${HOLD} + my\nstore[s * 3 + 2] = store[s * 3 + 2] - store[s * 3 + 2] / ${HOLD} + mz\nhx := store[s * 3] / ${HOLD}\nhy := store[s * 3 + 1] / ${HOLD}\nhz := store[s * 3 + 2] / ${HOLD}\ng := sqrt(hx * hx + hy * hy + hz * hz)\nm := max(real(1), real(mass[s]))\na0 := seen > 0 ? vac / seen : real(0)\nnu := ${sent || world.setup.readings?.keeps === 'nothing' ? 'real(0)' : 'g > 0 ? sqrt(0.25 + a0 * m / g) - 0.5 : real(0)'}\npush[s * 3] = push[s * 3] + mx + nu * hx\npush[s * 3 + 1] = push[s * 3 + 1] + my + nu * hy\npush[s * 3 + 2] = push[s * 3 + 2] + mz + nu * hz\nArray.range(3).for(i => {\nw := 0\nif push[s * 3 + i] >= 1 {\nw = 1\n}\nif push[s * 3 + i] <= -1 {\nw = -1\n}\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})` })
+          kernels.push({ name: `${name}_pushed`, over: 'sources', rule: t.rule, text: `k := body_head[s]\nmx := real(0)\nmy := real(0)\nmz := real(0)\nvac := real(0)\nseen := real(0)\nArray.range(body_size[s]).for(i => {\nif k >= 0 {\nmx = mx + pushp[k * 3]\nmy = my + pushp[k * 3 + 1]\nmz = mz + pushp[k * 3 + 2]\nArray.range(W).for(d => {\no := across[k * W + d]\nif o >= 0 {\nq := quotient(o, W)\nif source[q] != s {\nvac = vac + wdark[q] * fresh[q] / 3\nseen = seen + 1\n}\n}\n})\nk = body_next[k]\n}\n})\nstore[s * 3] = store[s * 3] - store[s * 3] / ${HOLD} + mx\nstore[s * 3 + 1] = store[s * 3 + 1] - store[s * 3 + 1] / ${HOLD} + my\nstore[s * 3 + 2] = store[s * 3 + 2] - store[s * 3 + 2] / ${HOLD} + mz\nhx := store[s * 3] / ${HOLD}\nhy := store[s * 3 + 1] / ${HOLD}\nhz := store[s * 3 + 2] / ${HOLD}\ng := sqrt(hx * hx + hy * hy + hz * hz)\nm := max(real(1), real(mass[s]) / ${MASS})\na0 := seen > 0 ? vac / seen : real(0)\nnu := ${sent || world.setup.readings?.keeps === 'nothing' ? 'real(0)' : 'g > 0 ? sqrt(0.25 + a0 * m / g) - 0.5 : real(0)'}\npush[s * 3] = push[s * 3] + mx + nu * hx\npush[s * 3 + 1] = push[s * 3 + 1] + my + nu * hy\npush[s * 3 + 2] = push[s * 3 + 2] + mz + nu * hz\nArray.range(3).for(i => {\nw := 0\nif push[s * 3 + i] >= 1 {\nw = 1\n}\nif push[s * 3 + i] <= -1 {\nw = -1\n}\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})` })
         }
         copy(name, t.rule)
         // a point taken in a fold is swallowed: one of the two, either alike

@@ -4,7 +4,7 @@
 import { formula, place, counting } from './Formula.ts'
 import { empty, hold } from './Calm.ts'
 import { space, selected, structural, type Edit, type Selection, type Space, type SpaceSetup } from './Space.ts'
-import { AS_WRITTEN, fixed, lists, lower, type Kernel, type Lowered, type Readings } from './Kernel.ts'
+import { AS_WRITTEN, fixed, lists, lower, MASS, type Kernel, type Lowered, type Readings } from './Kernel.ts'
 import { JavaScript, COUNTING } from '../languages/JavaScript.ts'
 import type { Run } from '../languages/Language.ts'
 import { write, type Theory } from '../ray/Program.ts'
@@ -172,7 +172,7 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
       const lay = (n: number) => { if (n >= 0 && of.source[n] < 0 && !this.space.holes?.[n]) { of.source[n] = k; of.there[n] = 1 } }
       if (!s.points.where?.trim()) for (const key of s.points.at ?? []) lay(this.space.index(key))
       else { const on = selected(this.space, s.points); for (let n = 0; n < P; n++) if (on[n]) lay(n) }
-      of.mass[k] = Math.max(1, Math.min(20000, Math.round(s.mass ?? 1))); of.moves[k] = s.moves ? 1 : 0; of.stand[k] = 1024
+      of.mass[k] = Math.max(0, Math.min(20000 * MASS, Math.round((s.mass ?? 1) * MASS))); of.moves[k] = s.moves ? 1 : 0; of.stand[k] = 1024
       s.momentum?.forEach((p, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(p) || 0)) })
       for (let d = 0; d < W; d++) {
         const v = d < WAYS ? place(...[0, 1, 2].map(i => this.space.unit[d * 3 + i] / 256) as [number, number, number], flat, 0, d) : place(0, 0, 0, flat, 0, d)
@@ -187,9 +187,9 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     for (let n = P - 1; n >= 0; n--) { const k = of.source[n]; if (k >= 0) { of.body_next[n] = of.body_head[k]; of.body_head[k] = n; of.body_size[k]++ } }
     const sends = new Float64Array(sources.length)
     for (let n = 0; n < P; n++) { const k = of.source[n]; if (k < 0 || sources[k].mass != null) continue; for (let d = 0; d < W; d++) { const o = this.space.across[n * W + d]; if (o < 0 || of.source[Math.floor(o / W)] !== k) sends[k] += of.bright[k * W + d] / 2147483647 } }
-    sources.forEach((s, k) => { if (s.mass == null) of.mass[k] = Math.max(1, Math.min(20000, Math.round(sends[k]))) })
+    sources.forEach((s, k) => { if (s.mass == null) of.mass[k] = Math.min(20000 * MASS, Math.round(sends[k] * MASS)) })
     // One of a crowd goes at the speed it was laid with: p = m v / √(1 - v²), as the step rule (Kernel.ts move) reads a speed off a momentum.
-    sources.forEach((s, k) => { const v = s.velocity; if (!v) return; const q = Math.min(.999, Math.hypot(...v)), g = 1 / Math.sqrt(1 - q * q), u = Math.hypot(...v) || 1; v.forEach((x, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(of.mass[k] * g * q * x / u))) }) })
+    sources.forEach((s, k) => { const v = s.velocity; if (!v) return; const q = Math.min(.999, Math.hypot(...v)), g = 1 / Math.sqrt(1 - q * q), u = Math.hypot(...v) || 1; v.forEach((x, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(of.mass[k] / MASS * g * q * x / u))) }) })
     // what a body was laid with is not a push it met (Kernel.ts holding)
     if (of.was_p) of.was_p.set(of.momentum.subarray(0, of.was_p.length))
     if (start?.lit?.trim()) {
