@@ -96,8 +96,12 @@ export class Runner {
     try {
       const want = this.clock.speed >= 1000 ? Infinity : Math.floor((now - this.due) * this.clock.speed / 1000), end = Math.max(0, Math.min(want, (this.clock.until ?? Infinity) - this.tick))
       const E = Math.max(0, Math.round(this.clock.every ?? 0))
-      while (ran < end && performance.now() - now < 30) { const n = Math.min(this.runs.every(r => r.card) ? Math.min(end - ran, 16) : 1, E ? E - this.tick % E : Infinity); await this.advance(n); ran += n; if (E && this.tick % E === 0) break }
-      if (ran) { this.due = want === Infinity || ran < want ? performance.now() : this.due + ran * 1000 / this.clock.speed; this.rate = this.rate * .8 + .2 * ran * 1000 / Math.max(1, performance.now() - now); await this.get(); this.average(); this.look(this.tick >= (this.clock.until ?? Infinity)) }
+      // a strobe on the card: run straight on to its next tick and read the card back only there (a read of the whole field costs
+      // more than the ticks between)
+      const card = this.runs.every(r => r.card), strobe = E > 1 && card
+      while (ran < end && performance.now() - now < (strobe ? 1000 : 30)) { const n = Math.min(card ? Math.min(end - ran, 16) : 1, E ? E - this.tick % E : Infinity); await this.advance(n); ran += n; if (E && this.tick % E === 0) break }
+      if (ran) { this.due = want === Infinity || ran < want ? performance.now() : this.due + ran * 1000 / this.clock.speed; this.rate = this.rate * .8 + .2 * ran * 1000 / Math.max(1, performance.now() - now)
+        if (!strobe || this.tick % E === 0 || this.tick >= (this.clock.until ?? Infinity)) { if (strobe) await this.peek(); else await this.get(); this.average(); this.look(this.tick >= (this.clock.until ?? Infinity)) } }
     } catch (e) { this.clock = { ...this.clock, playing: false }; this.fail(e instanceof Error ? e.message : String(e)) }
     this.busy = false; clearTimeout(this.timer)
     if (this.clock.playing && this.clock.loop !== undefined && this.clock.until && this.tick >= this.clock.until) this.timer = setTimeout(() => void this.to(0), Math.max(300, 1000 * (1 + this.clock.loop) / this.clock.speed))
@@ -113,7 +117,9 @@ export class Runner {
           if (some > 0) { r.card.run(some); left -= some; this.behind.add(r) } else { await this.fetch(r); what.run(1); r.card.put(); left-- }
         }
       } else { await this.fetch(r); for (let k = 0; k < n; k++) { if (what.pass) while (what.pass) what.step(); else what.run(1); if (this.exposing && n > 1) this.averageOne(r) } r.card?.put() }
-      if (what.tick - (r.back.at(-1)?.tick ?? -Infinity) >= (r.back.length > HELD / 2 ? 64 : 8)) { await this.fetch(r); r.back.push({ tick: what.tick, saved: what.save() }); this.thin(r) }
+      // a copy to go back to every so often - the further apart the more a copy weighs: taking one off the card costs all of it
+      const weighs = what instanceof Field ? what.reals.byteLength + what.world.state.byteLength : what.state.byteLength
+      if (what.tick - (r.back.at(-1)?.tick ?? -Infinity) >= (r.back.length > HELD / 2 ? 64 : 8) * Math.max(1, Math.round(weighs / 2e7))) { await this.fetch(r); r.back.push({ tick: what.tick, saved: what.save() }); this.thin(r) }
     }
   }
   private behind = new Set<Running>()
@@ -127,6 +133,8 @@ export class Runner {
     }
   }
   private async get() { for (const r of this.runs) await this.fetch(r) }
+  /** For a strobed look: only the rays' lists off the card, which is all it draws from - the card stays ahead of what is here. */
+  private async peek() { for (const r of this.runs) if (r.card && r.what instanceof Field) await r.card.getSome(r.what.species.map(x => x.name)); else await this.fetch(r) }
   /** What is kept to go back to: near ones close together, far ones further apart, and never more than a little memory. */
   private thin(r: Running) { const size = r.back[0].saved.state.byteLength + (r.back[0].saved.reals?.byteLength ?? 0), most = Math.max(2, Math.min(HELD, Math.floor(3e8 / size))); while (r.back.length > most) { let worst = 0, least = Infinity; for (let i = 1; i < r.back.length - 1; i++) { const gap = (r.back[i + 1].tick - r.back[i - 1].tick) / (r.back.at(-1)!.tick - r.back[i].tick + 8); if (gap < least) { least = gap; worst = i } } r.back.splice(worst || 0, 1) } }
   /** To any tick: from the nearest one that was kept, or from the start. */

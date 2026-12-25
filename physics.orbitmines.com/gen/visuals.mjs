@@ -13,7 +13,9 @@ const base = `http://localhost:${process.env.PORT ?? 4191}`, here = new URL('..'
 /** Each visual the article plays, and the preset it is made from (the rule films are the editor's strips, film.*). */
 export const VISUALS = Object.fromEntries([...['annihilation', 'creation', 'movement', 'emission', 'transport'].map(r => [`rule.${r}`, `film.${r}`]), ['space.expansion', 'film.expansion'],
   ...['gravity.rain', 'gravity.rest', 'gravity.pass', 'gravity.pull', 'solar.inner', 'galaxy.curves', 'galaxy.rar', 'galaxy.point', 'galaxy.many', 'galaxy.simulation', 'galaxy.medium', 'galaxy.formed',
-    'video.milkyway', 'video.milkyway.measured', 'video.andromeda', 'video.andromeda.measured', 'video.collision', 'video.collision.measured'].map(id => [id, id])])
+    'video.milkyway', 'video.milkyway.measured', 'video.andromeda', 'video.andromeda.measured', 'video.collision', 'video.collision.measured'].map(id => [id, id]),
+  /* hydrogen's twelve states, each counted (white-blue), signed (+ warm, − cool) and how it forms */
+  ...['100', '200', '210', '211', '300', '310', '320', '321', '400', '410', '421', '432'].flatMap(([n, l, m]) => [[`atom.cloud.${n}${l}${m}`, `hydrogen.n${n}l${l}m${m}`], [`atom.signed.${n}${l}${m}`, `hydrogen.signed.n${n}l${l}m${m}`], [`atom.form.${n}${l}${m}`, `hydrogen.form.n${n}l${l}m${m}`]])])
 const asked = process.argv.slice(2), ids = asked.length ? asked : Object.keys(VISUALS).filter(id => !existsSync(join(out, id, 'animation.webm')))
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const dir = mkdtempSync(join(tmpdir(), 'visuals-'))

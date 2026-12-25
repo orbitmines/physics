@@ -1,5 +1,5 @@
 // What there is to start from: each says what a world begins as, not what it should look like.
-import { STATES, state } from './Orbitals.ts'
+import { STATES, state, RANGE } from './Orbitals.ts'
 import type { Preset } from './Session.ts'
 import { FILMS } from './Films.ts'
 import { PICTURES } from './Pictures.ts'
@@ -7,6 +7,8 @@ import type { SpaceSetup } from '../physics/Space.ts'
 
 const cube = (n: number, geometry = 'EVEN24', end: 'open' | 'closed' = 'closed'): SpaceSetup => ({ geometry, size: [n, n, n], ends: [end, end, end] })
 const square = (n: number, geometry = 'SQUARE8', end: 'open' | 'closed' = 'open'): SpaceSetup => ({ geometry, size: [n, n, 1], ends: [end, end, end] })
+/** How much wider than its fit a hydrogen state's space is, in points: the vacuum round the cloud (at 48 ways the field fits one 2 GB binding to about 57³) */
+const ZOOM = 16
 const one = (key: string) => ({ at: [key] })
 export const PRESETS: Preset[] = [
   ...FILMS,
@@ -33,11 +35,19 @@ export const PRESETS: Preset[] = [
   // ---- Hydrogen: the nucleus is a source, and what it sends is its own to choose (as the old renders had it): |Y_lm| by direction
   // with the sign of Y_lm, and R_nl over a period, how often and with which sign, so that a ray's distance out is how long ago it
   // was sent. The vacuum carries it, turns it and screens it by the rules.
-  ...STATES.map(([n, l, m]): Preset => { const o = state(n, l, m, 5); return {
-    id: `hydrogen.n${n}l${l}m${m}`, group: 'Hydrogen', name: `Hydrogen, ${n}${'spdf'[l]}${m ? ` (m = ${m})` : ''}`, about: `The nucleus sends ${l ? `as Y${l}${m} by direction, its sign` : 'the same every way'}${n - l - 1 ? `, and over ${o.P} ticks R${n}${l} turns its sign ${n - l - 1} time${n - l - 1 > 1 ? 's' : ''}` : `, fading over ${o.P} ticks as R${n}${l} does`}: a ray's distance out is how long ago it was sent. The vacuum's polarity round it, as it is`,
-    readings: { carried: 'goes along' }, theory: 'XOR+XOR', space: { geometry: 'ways', ways: 24, fine: 3, dimension: 3, size: [39, 39, 39], ends: ['closed', 'closed', 'closed'] }, level: 'field', start: { lit: '.2' },
-    sources: [{ name: 'nucleus', points: { where: 'r < 1.2' }, bright: o.bright, polarity: o.polarity, charge: '1' }], look: { points: 'polarity', rays: 'no', exposure: false, where: '', film: { kind: 'orbital', every: o.P, m } }, speed: 30, clock: { every: o.P },
-  } }),
+  // Each state four ways: the cloud counted (white-blue, as the old atom.cloud), ψ signed (+ warm, − cool), how it forms - only
+  // what comes and goes with the nucleus's period, drawn every tick - and the object in 3D. The space is a little wider than the
+  // fit needs (ZOOM), at the same detail, so the vacuum round the cloud shows.
+  ...(['counted', 'signed', 'both', 'form', 'volume'] as const).flatMap(kind => STATES.map(([n, l, m]): Preset => { const o = state(n, l, m), box = o.box + ZOOM, name = `${n}${'spdf'[l]}${m ? ` (m = ${m})` : ''}`
+    const view = kind === 'volume' ? 'volume' : kind === 'form' ? 'waves' : 'cloud', strobe = kind !== 'form'
+    return {
+    id: `hydrogen${{ counted: '', signed: '.signed', both: '.both', form: '.form', volume: '3d' }[kind]}.n${n}l${l}m${m}`, group: { counted: 'Hydrogen', signed: 'Hydrogen, signed', both: 'Hydrogen, side by side', form: 'Hydrogen, how it forms', volume: 'Hydrogen in 3D' }[kind],
+    name: `Hydrogen, ${name}${{ counted: '', signed: ', signed', both: ', side by side', form: ', how it forms', volume: ', in 3D' }[kind]}`,
+    about: `The nucleus sends ${l ? `as Y${l}${m} by direction, its sign` : 'the same every way'}, and over ${o.P} ticks two tones - what makes the field round it R${n}${l} as the rules carry it (gen/orbitals.ts)${n - l - 1 ? `, ${n - l - 1} node${n - l - 1 > 1 ? 's' : ''} out` : ''}. ${{ counted: 'Where the field\'s ψ is - its polarity against the rules\' own fall-off, squared - on the plane through the nucleus, counted', signed: 'Its ψ on the plane through the nucleus, + warm and − cool', both: 'Its ψ on the plane through the nucleus: counted, and beside it signed', form: 'Every tick, only what comes and goes with the period - the tones leaving the nucleus as rings that roll out and fade, each radius against its own size', volume: 'The vacuum\'s polarity round it, against the rules\' own fall-off, in 3D' }[kind]}`,
+    readings: { carried: 'goes along' }, theory: 'XOR+XOR', space: { geometry: 'ways', ways: o.ways, fine: o.fine, dimension: 3, size: [box, box, box], ends: ['open', 'open', 'open'] }, level: 'field', start: { lit: '.2' },
+    sources: [{ name: 'nucleus', points: { where: 'r < .7' }, bright: o.bright, polarity: o.polarity, charge: '1' }],
+    look: { points: 'polarity', rays: 'no', exposure: false, where: '', film: { kind: 'orbital', every: o.P, m, view, range: RANGE, fall: o.fall, reach: o.reach, sending: o.sending, ...(kind === 'volume' || kind === 'both' ? {} : { panel: kind }) } }, speed: 1000, clock: strobe ? { every: o.P, until: 7 * o.P } : { until: 5 * o.P },
+  } })),
   { id: 'hydrogen.electron', group: 'Hydrogen', name: 'Hydrogen, an electron', about: 'A held body sending + with charge +, and a free one sending − with charge −: the vacuum\'s noise knocks the light one about, and where it is held longest is the cloud', readings: { carried: 'goes along' }, theory: 'XOR+XOR', space: cube(21), sources: [{ name: 'nucleus', points: { where: 'r < 1.5' }, bright: '.5', polarity: '1', charge: '1' }, { name: 'electron', points: one('5,0,0'), bright: '.5', polarity: '-1', charge: '-1', moves: true }], look: { points: 'charge', rays: 'no', exposure: true, where: 'abs(z) < 1.1' }, speed: 30 },
   // ---- Space itself ----
   { id: 'space.expansion', group: 'Space', name: 'Space from one point', about: 'Only the middle is there; a creation that has nothing to hand back makes room', space: { ...cube(24), ends: ['open', 'open', 'open'], there: 'r < 1' }, look: { points: 'density', dark: false }, speed: 2 },
