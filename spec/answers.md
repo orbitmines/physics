@@ -1003,3 +1003,4 @@ one which is dynamic, since this thing is actually dynamic right?"
 - **Nucleus way up (2026-12-25):** holding favoured, or a nucleus keeps only what it has and up comes from outside? "Permute both". (The field must follow the rays' nucleus levels: standing discrete = continuum rule.)
 
 - **Elements (2026-12-25):** one twin 3-sphere for all elements, or a space per element? "Permute both". Spin (the factor 2)? "Permute". What makes the poles costlier? "Find it in the rules". Is `data "..."` confirmed Ray syntax? "Not yet" (stays "to confirm" in implementation/README.md).
+- **Nucleus hand-back (2026-12-25):** may creation at a nucleus point put its + on the closed space and its − outside? "Yes, try it in the rules". Down by electrons and back to the top only, two levels: "Useful step, keep going".
