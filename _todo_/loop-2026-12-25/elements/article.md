@@ -77,3 +77,9 @@ vacuum. It does not fill the smooth, low states first, as an atom fills its shel
 roughest ones fullest. So there is no full state yet on which "two to a state" could be tested.
 
 Pictures (round four): pics/fill_handback_twin.webm, pics/fill_handback_twin_strip.jpg.
+
+[TODO] **Two copies are not enough.** Even placed as exact mirror images of each other, two copies of the nucleus space come
+apart in a run: the lowest pair of states splits as soon as both are glued into the surrounding space, because each copy leaks
+into it and so feels the other. Two electrons per state therefore still has to be put in by hand.
+
+Pictures (round five): pics/copies_mirror.webm, pics/copies_mirror_strip.jpg.

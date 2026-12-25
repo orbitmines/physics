@@ -30,3 +30,7 @@ derived/modes/ (9.5 MB of per-run JSON) is kept outside git in ~/Desktop/orbitmi
   in ~/Desktop/orbitmines/scratch-elements-pics/derived/modes/; py/twist.py → derived/twist_*.json, twist_levels.json;
   py/modes3.py → derived/modes3.json; py/copies.py → derived/copies.json; py/pics_fill.py → pics/fill_handback_twin.*.
   Engine worktree with hyd/main16.diff: /tmp/claude-1000/s/682900924797/scratchpad/elem-wt16.
+- Round five (why.md §24–26): js/copies.mjs (two copies with radial, interleave, mirror and same-point gluings, own ways per
+  copy-sheet vertex), js/batch11.sh → raw c_*, cH_*, cF_* in ~/Desktop/orbitmines/scratch-elements-pics/derived/modes/;
+  py/copies.py (now takes tags) → derived/copies.json; py/pics_copies.py → pics/copies_mirror.*. The SLOT edit is reverted in
+  elem-wt.

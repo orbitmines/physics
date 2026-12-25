@@ -57,6 +57,13 @@ What is the least that has to be said, per element, about that space?
 - **Agreement:** no join (twists keep the shape exactly), quotient or reading makes the dynamics give the counting. The rays
   even keep the reverse order (τ to −0.75), unlike the field.
 
+**Round five (§24–26):**
+- **Slot per charge:** dropped by the user.
+- **Two copies:** with four gluings (including an exact mirror placement), the 1s and 2s pairs split on the rays every time. The
+  split is the copies' coupling through the lattice, not their placement.
+- **Factor 2:** stays put in.
+- **Agreement, judged on the rays:** no space agrees with its shape. RP³'s agreement was the field's.
+
 So the minimal parameterization for the counting has **zero free numbers**: one space for every element, and Z only counts what
 is put in. It is not a different space per element. For the shapes, the rules supply nothing yet to constrain.
 
@@ -832,6 +839,99 @@ Families are the eigenspaces of each nucleus graph. τ is the agreement between 
 3. **The rays and the field keep different states** (rays: the roughest; field: the four-state families or even k). Which level
    should the agreement be judged on? The standing rule says they must agree, and here they don't, even before the shape is
    compared.
+
+## 24. Round five: the slot dropped; the two copies with symmetric gluings; agreement judged on the rays
+The user (spec/answers.md, "Spin slot, two copies, hand-back form"):
+- slot per charge, "Drop it": one ray per way stays everywhere;
+- two copies, "Permute gluings";
+- standing rule: the rays are the rule and the field must follow them, so the levels are judged on the rays.
+
+**The slot is dropped.** The scratch `SLOT=charge` edit is reverted in elem-wt (Field.ts restored from the pre-edit copy). §17A
+and §20.1 stay as the record of what it did.
+
+### 24.1 Two copies, glued so neither is nearer the middle
+- js/copies.mjs and js/batch11.sh. Raw runs: ~/Desktop/orbitmines/scratch-elements-pics/derived/modes/c_*, cH_*, cF_*.
+  Summary: derived/copies.json.
+- Each copy-sheet vertex keeps its own 13 ways: its sheet's 12 links and its twin link. Straight-on pairing is within its own
+  copy-sheet.
+- The gluings:
+  - `radial`: A inner, B outer (§20, redone);
+  - `interleave`: the inner 240 points alternate between A's and B's first sheets in order of radius, the outer 240 between
+    their second sheets;
+  - `mirror`: B is A reflected through the middle. A takes one of each pair of opposite lattice points, B the other, so the
+    two copies are placed exactly alike;
+  - `samepts`: B sits on A's own 240 points, its vertices relabelled at random per sheet. Every point carries the ways of both
+    copies.
+- Coin-lit, 40 ticks. Rays: 16 starts, without and with hand-back (elem-wt16). Field: 8 starts.
+- Decay rate of the copies' sum (A+B) against their difference (A−B), family by family. The split is sum − difference; the
+  noise is from two halves of the starts.
+
+| level | gluing | 1s family: split / noise | 2s family: split / noise | 2p/3s (4) | 3p/4s (4) |
+|---|---|---|---|---|---|
+| rays | radial | −0.064 / 0.012 | +0.025 / 0.020 | +0.015 / 0.017 | −0.018 / 0.009 |
+| rays | interleave | +0.117 / 0.005 | +0.129 / 0.022 | +0.002 / 0.021 | +0.008 / 0.009 |
+| rays | **mirror** | **+0.052 / 0.013** | **+0.113 / 0.015** | −0.003 / 0.007 | +0.006 / 0.009 |
+| rays | samepts | +0.050 / 0.006 | +0.056 / 0.002 | −0.003 / 0.007 | +0.022 / 0.005 |
+| rays + hand-back | radial | +0.126 / 0.030 | +0.007 / 0.011 | +0.008 / 0.005 | −0.001 / 0.007 |
+| rays + hand-back | interleave | −0.018 / 0.037 | +0.062 / 0.028 | −0.007 / 0.010 | +0.009 / 0.008 |
+| rays + hand-back | mirror | +0.066 / 0.022 | +0.076 / 0.032 | −0.010 / 0.014 | −0.007 / 0.008 |
+| rays + hand-back | samepts | +0.141 / 0.029 | +0.127 / 0.008 | +0.011 / 0.007 | −0.027 / 0.006 |
+| field | radial | −0.022 / 0.002 | +0.057 / 0.007 | +0.012 / 0.259 | −0.008 / 0.017 |
+| field | interleave | −0.036 / 0.001 | −0.015 / 0.011 | −0.062 / 0.166 | −0.111 / 0.005 |
+| field | mirror | −0.024 / 0.003 | −0.015 / 0.002 | −0.056 / 0.022 | −0.089 / 0.011 |
+| field | samepts | +0.005 / 0.004 | −0.085 / 0.016 | −0.002 / 0.005 | +0.041 / 0.005 |
+
+- **On the rays the 1s and 2s pairs split in every gluing.**
+  - In each of the 8 ray settings, at least one of the two splits by twice the noise or more.
+  - **Mirror splits both, although the copies are placed exactly alike.** So the split is not placement. It is the copies'
+    coupling through the lattice.
+  - On the rays the sum decays faster than the difference in 14 of 16 cases. The sum carries net + that the lattice drains;
+    the difference does not.
+- The four-state families mostly stay within one to two times the noise on the rays. The exceptions are samepts' 3p/4s family
+  (4×, both with and without hand-back) and radial's 3p/4s family (2×).
+- **The field disagrees with the rays in sign** (mirror: the difference decays faster on the field, the sum on the rays). By the
+  standing rule, that is a field to fix, not a reading. It is the same gap the hydrogen agent is on (hyd/ §17–19).
+- Film: pics/copies_mirror.webm (37 frames, every tick from the first with a picture) and pics/copies_mirror_strip.jpg
+  (t 6, 20, 40, top to bottom).
+  - Each copy's first sheet is seen side-on, copy A left and copy B right, on one scale, counted look, mean over the 16 starts.
+  - At t 6 the two look alike. By t 20–40 they carry different patches, and one copy keeps more. They come apart although they
+    are placed as mirror images.
+
+**Result: (b) does not survive.** No gluing tried keeps the lowest pairs together on the rays. With the slot dropped, **the factor
+2 stays put in.**
+
+### 24.2 Agreement, judged on the rays
+Under the standing rule, the rays decide. The ray results are in §21 (they are unchanged; the field figures there are now a
+field to fix):
+
+| space | τ on the rays |
+|---|---|
+| twin 600-cell (radial / shuffled) | −0.32 / +0.10 |
+| twin + hand-back | −0.75 |
+| twisted twins (antipodal; order-10 rotation) | −0.25 to −0.09 |
+| RP³ (one sheet / two) | 0.00 / −0.56 |
+| filling with hand-back | −0.32 to −0.60 |
+
+- So RP³'s agreement (+0.4 to +0.8, §16) was the field's. On the rays it is 0.00 (one sheet) and −0.56 (two sheets).
+- On the rays, no space agrees with its shape. The twin even tends to the reverse with hand-back: the costliest states are kept
+  and filled most.
+- **The order of the table therefore still comes from the shape alone** (twin 600-cell plus the pole sign). The rays do not
+  produce it.
+
+## 25. What is put in now, after round five
+- **Order:** the twin 600-cell's shape plus the pole sign. The rays' dynamics on that space keep a different order (§24.2).
+- **Factor 2:** put in. The slot is dropped (user); the two copies split at 1s and 2s on the rays in every gluing (§24.1).
+- **Per element:** Z only.
+- **Comparison:** NIST and Koga's HF tables only.
+- **Free numbers added since round one:** none.
+
+## 26. Questions only the user can answer
+1. **The factor 2 has no source left in the rules or the space.** Every candidate is out: way directions, circle orientations,
+   the double cover, the link-carried SU(2), polarity, charge, a slot per charge, two copies. Should it stay put in by hand for
+   now, the way the pole sign does? Or is there another picture of the electron's two kinds to try?
+2. **On the rays, the twin space's dynamics keep its states in a different order from its shape** (τ −0.75 to +0.10). The table
+   needs the shape's order. Is "the order comes from the shape, the dynamics doesn't reproduce it" an acceptable place to leave
+   the counting? Or should the search for a space whose rays give the counting continue?
 
 ## References (what each says, and what it was used for)
 - **Fock (1935)**, Z. Phys. 98, 145: hydrogen's bound states are the harmonics on S³ (momentum space), n² per level. Used as
