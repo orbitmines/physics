@@ -75,3 +75,13 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] Then let the meeting cut the space, and a creation join it back. An electron arrives, cuts some of the nucleus's links, and it settles on a smaller shape. A second electron cuts it to a smaller one again, and it settles there too. Three shapes in a row, and the electron moves it from one to the next.
 
 [TODO] <span className="bp5-text-muted">But only down. Nothing joins a cut back inside matter, because creation needs a place that's completely dark, and a nucleus never is. If you let a link join back whenever its own two ways are dark, it joins far too easily, and the shape never settles. And it only settles at all if a cut needs a bit more than the least possible fold, which is a number put in by hand. The first shape is the plain round state. The ones after are mixtures, not hydrogen's states. And none of them sends anything.</span>
+
+---
+
+# [TODO] paragraphs: the cut on the rays (follow the ones above)
+
+[TODO] Now do the cutting on the rays themselves. There a fold is a whole event, so the rule is simply: a fold on a link cuts it. That's all it takes. An electron cuts the nucleus down, and it settles. The next one cuts it down again, and it settles again. Three or four levels, one for each electron, the same every time you run it, and no number put in by hand.
+
+[TODO] It only goes down. The links can come back: a creation at the ends joins them again, and so can the ways going dark. But what the nucleus held doesn't come back with them. Its sign was taken by the electrons, and the vacuum around it has no sign to give. So inside matter the space can heal, but what fills it has to come from outside.
+
+[TODO] <span className="bp5-text-muted">Letting the second alike ray turn back, instead of merging, changes almost nothing around it. The vacuum stays as dense, the clouds a little wider. But a nucleus then loses its sign faster under the electrons, and it's gone after two of them instead of four. And the levels it steps through are the round state first, then mixtures. They aren't hydrogen's states yet.</span>

@@ -1,0 +1,52 @@
+--- Kernel.orig.ts	2026-12-25 19:02:16.668087452 +0100
++++ ../hyd-wt/physics.orbitmines.com/physics/Kernel.ts	2026-12-25 19:02:16.685087243 +0100
+@@ -45,7 +45,8 @@
+   if (/"keeps"/.test(says)) Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
+   // the trades a point's ways allow (\`trade\`), four ways each, written once when the world is made (World.ts tradesOf)
+   if (/"trade"/.test(says)) out.trade_of = ray
+-  Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
++  Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray, x_n: ray })
++  for (const f of theory.carried) out[`x_${f}`] = ray
+   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
+   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
+   for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
+@@ -62,9 +63,10 @@
+ /** What the vacuum makes in opposite pairs, where the rays carry it: a polarity (G^XOR). A charge is open (Electro readings). */
+ export const PAIRED: { fields: string[] } = { fields: ['polarity'] }
+ export class Unknown extends Error {}
++const LAND: string = (globalThis as any).process?.env?.LAND ?? 'merge'
+ /** Words some language keeps for itself, so no ray can have something of that name. */
+ const KEPT = 'int float long short char double void static struct enum union const let var fn def class from import in is not and or if elif else for while loop return break continue switch case default match mut ref self Self super type use where impl trait mod pub move async await yield lambda pass None True False true false new this delete typeof function export with raise try except finally global assert del as do goto register signed unsigned volatile sizeof typedef extern auto bool array atomic ptr vec2 vec3 vec4 f32 i32 u32 target final get set'.split(' ')
+-const NAMES = new Set([...KEPT, 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
++const NAMES = new Set([...KEPT, 'x_n', 'x_polarity', 'x_charge', 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
+ 
+ type Thing =
+   | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean, then?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean, then?: boolean }
+@@ -245,10 +247,11 @@
+         for (const f of this.theory.fields) {
+           const least = Math.min(...f.values), most = Math.max(...f.values)
+           if (!this.theory.carried.includes(f.name)) { this.out.push(`${f.name}[${r}] = 0`); continue }
+-          this.out.push(`${f.name}[${r}] = active[${r}] > 0 ? max(${least}, min(${most}, arriving_${f.name}[${r}])) : 0`, `arriving_${f.name}[${r}] = 0`)
++          this.out.push(`${f.name}[${r}] = active[${r}] > 0 ? max(${least}, min(${most}, arriving_${f.name}[${r}])) : 0`, ...(LAND !== 'merge' ? [`x_${f.name}[${r}] = active[${r}] > 0 ? arriving_${f.name}[${r}] - ${f.name}[${r}] : 0`] : []), `arriving_${f.name}[${r}] = 0`)
+           // Two of opposite sign onto one way are neither: they are gone.
+           if (!f.values.includes(0)) this.out.push(`if ${f.name}[${r}] == 0 {\nactive[${r}] = 0\n}`)
+         }
++        if (LAND !== 'merge' && this.theory.carried.includes('polarity')) this.out.push(`x_n[${r}] = x_polarity[${r}] > 0 ? x_polarity[${r}] : 0 - x_polarity[${r}]`)
+         this.out.push(`arriving[${r}] = 0`); return
+       }
+       if (name === 'hand') {
+@@ -580,6 +583,14 @@
+   // own says when (`x.settle`, the older G/4), it lands at the end of the pass that handed it.
+   if (l.handed && !theory.rules.some(r => JSON.stringify(r.body).includes('"settle"'))) {
+     const m = new Lowering(theory, readings, i + 1, 'r'); m.act({ is: 'ray', r: 'r' }, 'settle', []); out.push(K(`${name}_land`, 'rays', m.out.join('\n')))
++    if (LAND !== 'merge' && theory.carried.includes('polarity')) { // LANDING (scratch): the alike ray the merge would drop is put where the reading says, if that way is dark
++      const put = (o: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[r] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
++      const putd = (o: string, t: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[${t}] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
++      if (LAND === 'bounce') out.push(K(`${name}_xland`, 'rays', `o := opposite[r]\nif x_n[o] > 0 & active[r] == 0 & across[r] >= 0 {\nactive[r] = 1\n${put('o')}\n}`))
++      if (LAND === 'wait') out.push(K(`${name}_xland`, 'rays', `x := across[r]\nif x >= 0 {\no := opposite[x]\nif x_n[o] > 0 & active[r] == 0 {\nactive[r] = 1\n${put('o')}\n}\n}`))
++      if (LAND === 'dark') out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\nplaced := 0\nArray.range(W).for(e => {\nt := n * W + e\nif placed == 0 & active[t] == 0 & across[t] >= 0 {\nactive[t] = 1\n${putd('o', 't')}\nplaced = 1\n}\n})\n}\n})`))
++      out.push(K(`${name}_xclear`, 'rays', `x_n[r] = 0\n${theory.carried.map(f => `x_${f}[r] = 0`).join('\n')}`))
++    }
+   }
+   return out
+ }
