@@ -31,3 +31,13 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] Third, give the nucleus signs inside it: + on top, − below, or + − + along an axis. How many times its sign turns round is then its l, so l is a whole number again, and the ways it can point give the m's. But it sends the rest of the ladder with it: a + − pair also sends an l = 3 a third as strong. And a nucleus of seven points can't hold a clean l = 2 at all.
 
 [TODO] <span className="bp5-text-muted">So none of the three gives the shells, the sizes or the energies. The nucleus's period can be anything, and the shells need periods that go as n². It would get them if what the nucleus is made of went round a closed ring a whole number of times, n laps of the same few steps. That needs a nucleus made of rays that close their laps, and no rule here does that yet.</span>
+
+---
+
+# [TODO] paragraphs: a nucleus made of space (follow the ones above)
+
+[TODO] One more way to try. Leave the rules alone, but make the space where the nucleus sits different: a small closed space of its own, a 3-sphere. There's a reason to pick that one. Hydrogen's states are known to be exactly the waves on a 3-sphere: one for n = 1, four for n = 2, nine for n = 3, each n with its l's up to n − 1. So take the 600-cell, 120 points each with 12 ways, which is a 3-sphere made of points. Its own waves already come in 1, 4, 9, 16 and 25. Then let the vacuum's rays run on it, with nothing told, only a single + sent once at one point to start.
+
+[TODO] The rules keep the space's counting, but they don't hold any of it. Every ray there goes round a closed circle of ten steps and comes back. So the only clock the nucleus has is that lap, and it's the same lap for every n. Half the families die within one lap, the other half fall with the plain cloud. Nothing stays, and nothing gets the energy ladder: the lap is the same for 1s and 4f, so their clouds would come out the same size.
+
+[TODO] <span className="bp5-text-muted">That's also why the 3-sphere works for hydrogen and not here. Hydrogen's 3-sphere isn't in space. It's in momentum, and its size is set by each state's energy, which is where the 1/n² comes from. A nucleus of fixed size in space gives the counting, the 1, 4, 9, 16, but not the sizes or the energies. And the counting is what we put in by choosing the space, as with the sending.</span>

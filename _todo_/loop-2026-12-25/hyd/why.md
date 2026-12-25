@@ -173,3 +173,42 @@ So sign layers give whole-number l: the lowest l a structure carries is how many
 None of the three gives the n ladder. The nucleus's possible periods are continuous: feedback picks none, rotation takes any Ω, and layers are static. The only discreteness that comes from what the nucleus can hold is the angular cap. 48 ways (42 distinct at fine 2) resolve (l+1)² ≤ ~42, so about l ≤ 3 cleanly and l ≤ 5 at most. 7 points hold sign layers only up to l ≈ 2. For n²-sizes and 1/n² rates the nucleus would need a discrete set of periods P_n ∝ n² (section 4: the medium's radial wavelength goes as √P). It would get one if its own internal round trip had discrete lengths, such as a closed ring of CYCLE steps run n times. That is the "l and m are counts on the finite ring" idea, and it needs a nucleus made of rays that close laps, which the current rules and engine don't have.
 
 Scripts and data: py/loop.py, js/rot.mjs (rot_r20.json), js/sub.mjs (sub_iso/dip/quad.json). The text-length limit in ray/Program.ts was raised in my worktree only, so the turning source's timed kernel would compile.
+
+## 9. A nucleus of non-trivial space
+
+The question (2026-12-25): keep the rules, but make the space where the nucleus is non-trivial. Can a nucleus built that way give every quantum number? The main bet is Fock's: hydrogen's bound states are exactly the harmonics on a 3-sphere, n² of them for each n, with l ≤ n−1.
+
+**What is put in:** the space. Choosing S³ (or S², or a ring) is a setup input, just as the sending was.
+
+**What was run** (field level, CPU, js/graphrun.mjs, py/graphs.py, py/graphmodes.py). The rules of G^XOR+XOR (48 ways replaced by the graph's own edges, start lit .2, carried 'goes along') ran on closed graphs on their own. The 3D lattice was not glued on (see the limits below).
+- **S³:** the 600-cell (120 points, 12 ways each, 720 edges). Its adjacency spectrum has the multiplicities **1, 4, 9, 16, 25** at the top, which is n² for n = 1–5, so the graph carries Fock's counting.
+- **S²:** a frequency-2 icosahedral geodesic sphere (42 points, 5–6 ways). Multiplicities 1, 3, 5, then 3+4 for l = 3.
+- **S¹:** a ring of 24, which the engine's field level returns as NaN from tick 1 (a 2-way space). I read the ring from S³ instead: every great circle of the 600-cell is a closed decagon of 10 steps.
+- The graph tool pairs "straight on" from a 3D force layout, which breaks the 600-cell's symmetry. So I also ran with straight set by the true 4D geometry (the opposite neighbour in each vertex's icosahedron), which makes rays run on great circles. Refraction (trades) still uses the 3D layout's directions; the engine has no 4D vectors.
+- Nothing was told to the nucleus except where to start. A one-tick pulse of + at one point (t = 40, bright .5) was used, minus an unpulsed twin. After that only the rules act. The response was projected onto the graph's eigenspaces, tick by tick.
+
+**Results, S³ with geodesic straight:**
+
+| n (multiplicity) | decay per tick, t 42–50 → 50–70 | time course |
+|---|---|---|
+| 1 (1) | .058 → .057 | steady fall, no sign change |
+| 2 (4) | .27 → .38 | turns sign with the lap (period ≈ 10 ticks), gone within about one lap |
+| 3 (9) | .09 → .063 | drops to ~15% within 2 ticks, bumps at the half-lap (t 45, the antipode), then rides on the n = 1 decay |
+| 4 (16) | .18 → .35 | like n = 2: lap-period sign turns, gone in about a lap |
+| 5 (25) | (starts at 0) → .063 | like n = 3 |
+
+- **The degeneracies are the space's, and the rules split them by parity, not by n.** Odd n (even under the antipode) survive at the same rate as the uniform mode. Even n (odd under the antipode) die in about a lap. No family is self-sustaining, and the decay rates do not form a ladder. They are neither 1/n² nor Fock's (n² − 1) diffusion ladder.
+- **There is one time scale, the lap: 10 steps round any great circle, the same for every n.** So P_n is the same for every n. With the outside wavelength ∝ √P (section 4), every state would get the same size, where hydrogen's grow as n².
+- **With the force-layout straight**, the same pattern is weaker, and the even/odd split is not clean (n = 2: .285 → .069). The rules on a space follow its symmetry only as far as its straight lines do.
+
+**S²:** the rules don't order the l families either. Late rates (t 50–70) are l = 0 .119, l = 1 .105, l = 2 .084, and the higher spaces .09–.13. The early rates are .10, .33, .29. l and its 2l+1 come from the graph's symmetry (put in), and no l is held.
+
+**Answers to the questions:**
+- n² degeneracies and l ≤ n−1: **present in the space you put in** (the 600-cell's spectrum is 1, 4, 9, 16, 25), and the rules keep the families apart only by parity. They are not selected or held by the dynamics.
+- Does each mode's period set the outside scale? **There is only one period, the lap (10 ticks on the 600-cell, 2πρ in general)**, so every n would make the same outside size.
+- Energies as 1/n²? **No.** On a fixed S³ the rules' dynamics would give decay rates growing with n (diffusion, ∝ n²−1), frequencies growing with n (waves, ∝ n), or one lap for all (rays, which is what the rules do here). Fock's S³ gives 1/n² only because it lives in momentum space, with a radius set by the energy itself (p₀ = √(−2mE)). A nucleus of fixed size in real space can't have that.
+
+**Limits:**
+- The S³ is not glued to the 3D lattice. The graph geometry holds at most 4000 points and takes its directions from a 3D layout, and a grid cannot carry the 600-cell's extra points. So "what it sends out" is not measured directly. From the above it would send the uniform decaying part (a plain isotropic sending, section 5's 1s-like cloud), plus lap-period bursts from the even n that die within ~10 ticks, inside the screening length.
+- Refraction on the graph uses the 3D layout's directions, not S³'s.
+- The ring S¹ is not run on its own (NaN on 2 ways).
