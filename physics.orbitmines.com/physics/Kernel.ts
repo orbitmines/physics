@@ -831,11 +831,24 @@ advance[s * 3] = advance[s * 3] + quotient(px * 1024, size)
 advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * 1024, size)
 advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * 1024, size)
 most = 0
+ties := 0
 Array.range(WAYS).for(d => {
 along := advance[s * 3] * offset[d * 3] + advance[s * 3 + 1] * offset[d * 3 + 1] + advance[s * 3 + 2] * offset[d * 3 + 2]
-if along > most & along >= 1024 * (offset[d * 3] * offset[d * 3] + offset[d * 3 + 1] * offset[d * 3 + 1] + offset[d * 3 + 2] * offset[d * 3 + 2]) {
-most = along
+stepsq := 1024 * (offset[d * 3] * offset[d * 3] + offset[d * 3 + 1] * offset[d * 3 + 1] + offset[d * 3 + 2] * offset[d * 3 + 2])
+fit := 2 * along - stepsq
+if along >= stepsq & fit > 0 {
+if fit > most {
+most = fit
 going[s] = d + 1
+ties = 1
+} else {
+if fit == most {
+ties = ties + 1
+if rnd(65521, s * WAYS + d) % ties == 0 {
+going[s] = d + 1
+}
+}
+}
 }
 })
 }`),
@@ -915,7 +928,20 @@ landing[n] = 0
     K(`${name}_held`, 'points', 'last[n] = 0\nnewest[n] = 0'),
     K(`${name}_newest`, 'points', 'k := into[n]\nif k >= 0 {\nnewest[k] = max(newest[k], folded_at[n] + 1)\n}'),
     K(`${name}_last`, 'points', 'k := into[n]\nif k >= 0 {\nif newest[k] == folded_at[n] + 1 {\nlast[k] = max(last[k], n + 1)\n}\n}'),
-    K(`${name}_moved`, 'sources', `if going[s] > 0 & blocked[s] == 0 {
+    // A body held up does not save the steps it could not take: it waits with no more than a step's worth of each way's advance
+    // (else, held long enough, it would have earned a longer way than its heading and step aside onto it).
+    K(`${name}_moved`, 'sources', `if blocked[s] == 1 {
+reach := 1
+Array.range(WAYS).for(d => {
+Array.range(3).for(i => {
+reach = max(reach, max(offset[d * 3 + i], 0 - offset[d * 3 + i]))
+})
+})
+Array.range(3).for(i => {
+advance[s * 3 + i] = max(0 - 1024 * reach, min(1024 * reach, advance[s * 3 + i]))
+})
+}
+if going[s] > 0 & blocked[s] == 0 {
 moved[s] = going[s]
 h := across[body_head[s] * W + going[s] - 1]
 if h >= 0 {

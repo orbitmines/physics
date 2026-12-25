@@ -215,10 +215,25 @@ function rejoin(s: Space, edits: Extract<Edit, { do: 'join' | 'part' }>[]): Spac
   straight(next, s.W); return next
 }
 
+/**
+ * A place named that is no point of the space (a lattice whose ways skip it, as fcc's odd sites): the point nearest it, said
+ * aloud, so that nothing put there is lost without a word. Past the edge of the box there is none, and that is said too.
+ */
+const told = new Set<string>()
+export function nearest(s: Space, key: string): number {
+  const at = s.index(key); if (at >= 0) return at
+  const c = key.split(',').map(Number), say = (m: string) => { if (!told.has(m)) { told.add(m); console.warn(m) } }
+  if (c.length !== 3 || !c.every(Number.isFinite)) { say(`No point is at ${key}: nothing is put there`); return -1 }
+  let best = -1, far = Infinity, lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]
+  for (let n = 0; n < s.P; n++) { const p = s.key(n).split(',').map(Number); if (p.length !== 3) continue; for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]) }; const d = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2; if (d < far) { far = d; best = n } }
+  if (best < 0 || c.some((x, i) => x < lo[i] || x > hi[i])) { say(`${key} is past the edge of the space: nothing is put there`); return -1 }
+  say(`No point is at ${key} (this space's ways do not reach it): put on ${s.key(best)}, the nearest there is`)
+  return best
+}
 /** The points a selection means. */
 export function selected(s: Space, sel: Selection | undefined, t = 0): Uint8Array {
   const out = new Uint8Array(s.P); if (!sel) return out
-  for (const key of sel.at ?? []) { const n = s.index(key); if (n >= 0) out[n] = 1 }
+  for (const key of sel.at ?? []) { const n = nearest(s, key); if (n >= 0) out[n] = 1 }
   if (sel.where?.trim()) { const f = formula(sel.where, undefined, s.step / 2); for (let n = 0; n < s.P; n++) if (f.of(...place(s.at[n * 3], s.at[n * 3 + 1], s.at[n * 3 + 2], s.D < 3, t, n))) out[n] = 1 }
   return out
 }
