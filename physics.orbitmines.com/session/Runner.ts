@@ -142,14 +142,18 @@ export class Runner {
     const n = ++this.loading; await this.idle(); if (n !== this.loading || !this.setup || !this.runs.length) return
     this.busy = true
     try {
+      // On the card and forward only: it runs on from where it is, and only the rays' lists come off it (a whole field off and back
+      // on costs more than many ticks).
+      const onward = this.runs.every(r => r.card && r.what instanceof Field && !r.what.pass && tick >= r.what.tick)
       for (const r of this.runs) {
+        if (onward) { r.mean.fill(0); r.over = 0; continue }
         await this.fetch(r); const back = r.back.filter(b => b.tick <= tick).at(-1)
         if (tick < r.what.tick || r.what.pass) { if (back) r.what.load(back.saved); else { const w = new World(this.setup); r.what.load((r.what instanceof Field ? new Field(w) : w).save()) } r.back = r.back.filter(b => b.tick <= tick) }
         r.mean.fill(0); r.over = 0; r.card?.put()
       }
       const started = performance.now(); let shown = started
-      while (this.tick < tick && n === this.loading) { await this.advance(Math.min(tick - this.tick, this.runs.every(r => r.card) ? 64 : 1)); if (performance.now() - shown > 200) { await this.get(); this.look(false); shown = performance.now(); await new Promise(r => setTimeout(r, 0)) } }
-      await this.get(); this.average(); this.look(true)
+      while (this.tick < tick && n === this.loading) { await this.advance(Math.min(tick - this.tick, this.runs.every(r => r.card) ? 64 : 1)); if (performance.now() - shown > 200) { if (onward) await this.peek(); else await this.get(); this.look(false); shown = performance.now(); await new Promise(r => setTimeout(r, 0)) } }
+      if (onward) await this.peek(); else await this.get(); this.average(); this.look(true)
     } catch (e) { this.fail(e instanceof Error ? e.message : String(e)) }
     this.busy = false; this.go()
   }
@@ -194,11 +198,16 @@ export function momentOf(what: World | Field): Moment {
   const shared = { tick: what.tick, pass: what.pass, P, W, into: of.into.slice(), source: of.source.slice(), there: Uint8Array.from(of.there) }
   if (what instanceof Field) {
     const signs = new Int8Array(P * W), charges = new Int8Array(P * W), dark = new Float32Array(P)
-    for (let r = 0; r < P * W; r++) { let lit = 0, sign = 0, q = 0; for (const s of what.species) { const v = what.of[s.name][r]; lit += v; sign += v * (s.kind.polarity ?? 0); q += v * (s.kind.charge ?? 0) } rays[r] = byte(lit * 255); signs[r] = Math.round(sign * 127); charges[r] = Math.round(q * 127); folds[r] = byte(what.of.held[r] * 32) }
-    const lit = new Float32Array(P), meets = new Float32Array(P), aim = what.of.aim
-    for (let n = 0; n < P; n++) { let l = 0, m = 0; for (let d = 0; d < W; d++) { const r = n * W + d; for (const s of what.species) l += what.of[s.name][r]; if (aim) m += aim[r] / 2 } lit[n] = l / W; meets[n] = m }
-    const polar = new Float32Array(P); for (let r = 0; r < P * W; r++) { let q = 0; for (const s of what.species) q += what.of[s.name][r] * (s.kind.polarity ?? 0); polar[Math.floor(r / W)] += q / W }
-    return { ...shared, level: 'field', rays, signs, charges, folds, density: what.of.space.slice(), met: what.of.lost.slice(), made: dark, lit, meets, polar }
+    // one pass over the rays, each species' list and numbers looked up once (a big field has millions of rays)
+    const lists = what.species.map(s => what.of[s.name]), pol = what.species.map(s => s.kind.polarity ?? 0), chg = what.species.map(s => s.kind.charge ?? 0), K = lists.length, held = what.of.held
+    const lit = new Float32Array(P), meets = new Float32Array(P), aim = what.of.aim, polar = new Float32Array(P)
+    for (let n = 0; n < P; n++) { let ln = 0, mn = 0, pn = 0
+      for (let d = 0; d < W; d++) { const r = n * W + d; let l = 0, sign = 0, q = 0; for (let k = 0; k < K; k++) { const v = lists[k][r]; l += v; sign += v * pol[k]; q += v * chg[k] }
+        rays[r] = byte(l * 255); signs[r] = Math.round(sign * 127); charges[r] = Math.round(q * 127); folds[r] = byte(held[r] * 32); ln += l; pn += sign; if (aim) mn += aim[r] / 2 }
+      lit[n] = ln / W; meets[n] = mn; polar[n] = pn / W }
+    const S = Math.max(1, world.S), grow = new Float32Array(P); for (let n = 0; n < P; n++) grow[n] = what.of.wdark[n] * what.of.fresh[n] / 3
+    const body = { momentum: of.momentum.slice(0, 3 * S), mass: of.mass.slice(0, S), store: what.of.store.slice(), push: what.of.push.slice(), born: what.of.dark.slice(), grow, pushp: what.of.pushp.slice() }
+    return { ...shared, level: 'field', rays, signs, charges, folds, density: what.of.space.slice(), met: what.of.lost.slice(), made: dark, lit, meets, polar, body }
   }
   const list = kinds(world.setup.theory, true), fields = world.setup.theory.fields
   const which = (r: number) => 1 + Math.max(0, list.findIndex(k => fields.every(f => k[f.name] === of[f.name][r])))

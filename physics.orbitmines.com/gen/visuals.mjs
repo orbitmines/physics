@@ -29,9 +29,10 @@ for (const id of ids) {
   const t0 = Date.now(), s = await (await fetch(`${base}/sessions`, { method: 'POST', headers: { 'x-new': '1' }, body: JSON.stringify({ preset: VISUALS[id] ?? id }) })).json()
   const { result: { targetId } } = await cmd('Target.createTarget', { url: `${base}/s/${s.id.slice(1)}#${s.key}` }), { result: { sessionId } } = await cmd('Target.attachToTarget', { targetId, flatten: true })
   let made
-  for (let k = 0; k < 60 && !made; k++) { await sleep(1000)
+  for (let k = 0; k < 600 && !made; k++) { await sleep(1000)
     const r = await cmd('Runtime.evaluate', { expression: `globalThis.physics?.view?.recorder ? physics.record(1${process.env.FILM_SPEED ? `, undefined, ${+process.env.FILM_SPEED}` : ''}) : null`, awaitPromise: true, returnByValue: true }, sessionId)
     if (r.result?.exceptionDetails) { const why = r.result.exceptionDetails.exception?.description?.split('\n')[0]; if (/Not a film/.test(why) && k < 30) continue; console.log(id, 'failed:', why); break }
+    const bad = r.error?.message ?? r.result?.exceptionDetails?.exception?.description; if (bad) { console.log(id, 'failed:', bad); break }
     made = r.result?.result?.value }
   if (made) { mkdirSync(join(out, id), { recursive: true }); writeFileSync(join(out, id, 'animation.webm'), Buffer.from(made.webm, 'base64')); writeFileSync(join(out, id, 'snapshot.png'), Buffer.from(made.png, 'base64'))
     console.log(id, `${made.width}×${made.height}`, `${((Date.now() - t0) / 1000).toFixed(0)}s`) }
