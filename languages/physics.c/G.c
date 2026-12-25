@@ -33,7 +33,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-enum { P = 216, W = 24, S = 1, WAYS = 24, seed = 1, ticks = 20 };
+enum { P = 216, W = 24, S = 1, WAYS = 24, FINE = 1, seed = 1, ticks = 20 };
 static int tick = 0;
 static int32_t active[5184];
 static int32_t trade_of[5184];
@@ -69,6 +69,7 @@ static int32_t owed_p[3];
 static int32_t room_s[2];
 static int32_t advance[3];
 static int32_t moved[1];
+static int32_t stand[1];
 static int32_t going[1];
 static int32_t blocked[1];
 static int32_t on[1];
@@ -81,6 +82,7 @@ static int32_t unit[72];
 static int32_t offset[72];
 static int32_t bright[24];
 static int32_t mass[1];
+static int32_t weighs[1];
 static int32_t moves[1];
 
 /* The same draw for the same tick, rule and place, on any machine: nothing is kept between draws. */
@@ -99,7 +101,6 @@ static void unpacked(int32_t *out, const char *const *text) {
 
 static void begin(void) {
   for (int s = 0; s < S; s++) {
-    moved[s] = 0;
     on[s] = 1;
   }
 }
@@ -306,7 +307,7 @@ static void rule1(void) {
         int v1 = ((v0 >= 0) ? opposite[max_(v0, 0)] : (-1));
         if ((v1 >= 0)) {
           arriving[v1] += active[r];
-          came[v1] = (r + 1);
+          came[v1] = max_(came[v1], (r + 1));
           int v2 = (v1 / W);
           if ((there[v2] != 1)) {
             there[v2] = 2;
@@ -535,13 +536,13 @@ static void rule4(void) {
       int v1 = source[v0];
       int v2 = 0;
       if ((v1 >= 0)) {
-        if (((((on[v1] > 0) && (moved[v1] == 0)) && (gate[(((v1 * W) + r) - (v0 * W))] > 0)) && (rnd(80, r) < bright[(((v1 * W) + r) - (v0 * W))]))) {
+        if ((((on[v1] > 0) && (gate[(((v1 * W) + r) - (v0 * W))] > 0)) && (rnd(80, r) < bright[(((v1 * W) + r) - (v0 * W))]))) {
           v2 = 1;
         }
       }
       int v3 = (r / W);
       int v4 = source[v3];
-      if (((v2 == 1) && (moved[v4] == 0))) {
+      if (((v2 == 1) && ((rnd(81, v4) / 2097152) < stand[v4]))) {
         int v5 = (r / W);
         int v6 = source[v5];
         if ((r >= 0)) {
@@ -549,8 +550,11 @@ static void rule4(void) {
           int v7 = (r - ((r / W) * W));
           if ((v6 >= 0)) {
             momentum[((v6 * 3) + 0)] -= offset[((v7 * 3) + 0)];
+            was_p[((v6 * 3) + 0)] -= offset[((v7 * 3) + 0)];
             momentum[((v6 * 3) + 1)] -= offset[((v7 * 3) + 1)];
+            was_p[((v6 * 3) + 1)] -= offset[((v7 * 3) + 1)];
             momentum[((v6 * 3) + 2)] -= offset[((v7 * 3) + 2)];
+            was_p[((v6 * 3) + 2)] -= offset[((v7 * 3) + 2)];
           }
         }
       }
@@ -570,6 +574,7 @@ static void rule4_done(void) {
 
 static void rule5(void) {
   for (int s = 0; s < S; s++) {
+    moved[s] = 0;
     going[s] = 0;
     blocked[s] = 0;
     int k = body_head[s];
@@ -606,13 +611,22 @@ static void rule5(void) {
     int hz = max_((-26000), min_(26000, (hold_p[((s * 3) + 2)] / 256)));
     int g = root((((hx * hx) + (hy * hy)) + (hz * hz)));
     int nu = 0;
-    if ((g > 0)) {
-      int r = min_(500000, (((a0 * 4096) / g) * max_(1, mass[s])));
-      nu = (root((4096 * (1024 + r))) - 2048);
+    if (((g > 0) && (weighs[s] > 0))) {
+      int t = ((a0 * 4096) / g);
+      int part = (t / 256);
+      int r = 2000000000;
+      if ((part < (2000000000 / weighs[s]))) {
+        r = ((part * weighs[s]) + (((t - (part * 256)) * weighs[s]) / 256));
+      }
+      if ((r < 523000)) {
+        nu = (root((4096 * (1024 + r))) - 2048);
+      } else {
+        nu = ((64 * root((1024 + r))) - 2048);
+      }
     }
     for (int i = 0; i < 3; i++) {
       int h = max_((-26000), min_(26000, (hold_p[((s * 3) + i)] / 256)));
-      owed_p[((s * 3) + i)] += ((nu * h) / 4096);
+      owed_p[((s * 3) + i)] = ((owed_p[((s * 3) + i)] + ((nu / 4096) * h)) + (((nu - ((nu / 4096) * 4096)) * h) / 4096));
       int whole = 0;
       if ((owed_p[((s * 3) + i)] >= 4096)) {
         whole = (owed_p[((s * 3) + i)] / 4096);
@@ -625,25 +639,60 @@ static void rule5(void) {
       was_p[((s * 3) + i)] = momentum[((s * 3) + i)];
     }
     if ((moves[s] > 0)) {
-      int px = momentum[(s * 3)];
-      int py = momentum[((s * 3) + 1)];
-      int pz = momentum[((s * 3) + 2)];
+      int px = (momentum[(s * 3)] * 256);
+      int py = (momentum[((s * 3) + 1)] * 256);
+      int pz = (momentum[((s * 3) + 2)] * 256);
       int most = max_(max_(mass[s], max_(px, (0 - px))), max_(max_(py, (0 - py)), max_(pz, (0 - pz))));
       int fine = max_(1, (20000 / max_(1, most)));
-      int m = (mass[s] * fine);
-      px = (px * fine);
-      py = (py * fine);
-      pz = (pz * fine);
+      int cut = max_(1, (most / 20000));
+      int m = ((mass[s] * fine) / cut);
+      px = ((px * fine) / cut);
+      py = ((py * fine) / cut);
+      pz = ((pz * fine) / cut);
       int size = max_(1, root(((((m * m) + (px * px)) + (py * py)) + (pz * pz))));
-      advance[(s * 3)] += ((px * 1024) / size);
-      advance[((s * 3) + 1)] += ((py * 1024) / size);
-      advance[((s * 3) + 2)] += ((pz * 1024) / size);
+      stand[s] = ((m * 1024) / size);
+      int pace = (1024 * FINE);
+      if ((FINE > 1)) {
+        int closest = 0;
+        for (int d = 0; d < WAYS; d++) {
+          int toward = (((px * offset[(d * 3)]) + (py * offset[((d * 3) + 1)])) + (pz * offset[((d * 3) + 2)]));
+          int o2 = (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)]));
+          if ((toward > 0)) {
+            int c = ((toward * 512) / max_(1, root((o2 * 1024))));
+            int reach = min_((1024 * FINE), root((o2 * 1048576)));
+            if ((c > closest)) {
+              closest = c;
+              pace = reach;
+            } else {
+              if ((c == closest)) {
+                pace = min_(pace, reach);
+              }
+            }
+          }
+        }
+      }
+      advance[(s * 3)] += ((px * pace) / size);
+      advance[((s * 3) + 1)] += ((py * pace) / size);
+      advance[((s * 3) + 2)] += ((pz * pace) / size);
       most = 0;
+      int ties = 0;
       for (int d = 0; d < WAYS; d++) {
         int along = (((advance[(s * 3)] * offset[(d * 3)]) + (advance[((s * 3) + 1)] * offset[((d * 3) + 1)])) + (advance[((s * 3) + 2)] * offset[((d * 3) + 2)]));
-        if (((along > most) && (along >= (1024 * (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)])))))) {
-          most = along;
-          going[s] = (d + 1);
+        int stepsq = (1024 * (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)])));
+        int fit = ((2 * along) - stepsq);
+        if (((along >= stepsq) && (fit > 0))) {
+          if ((fit > most)) {
+            most = fit;
+            going[s] = (d + 1);
+            ties = 1;
+          } else {
+            if ((fit == most)) {
+              ties = (ties + 1);
+              if (((rnd(65521, ((s * WAYS) + d)) % ties) == 0)) {
+                going[s] = (d + 1);
+              }
+            }
+          }
         }
       }
     }
@@ -659,6 +708,7 @@ static void rule5_room(void) {
 static void rule5_claim(void) {
   for (int n = 0; n < P; n++) {
     int best = 0;
+    int top = (-1);
     for (int e = 0; e < W; e++) {
       int q = across[((n * W) + e)];
       if ((q >= 0)) {
@@ -669,7 +719,15 @@ static void rule5_claim(void) {
             int a = across[(((o * W) + going[s]) - 1)];
             if ((a >= 0)) {
               if (((a / W) == n)) {
-                best = max_(best, (s + 1));
+                int c = rnd(65519, ((n * W) + e));
+                if ((c > top)) {
+                  top = c;
+                  best = (s + 1);
+                } else {
+                  if ((c == top)) {
+                    best = max_(best, (s + 1));
+                  }
+                }
               }
             }
           }
@@ -799,6 +857,18 @@ static void rule5_last(void) {
 
 static void rule5_moved(void) {
   for (int s = 0; s < S; s++) {
+    if ((blocked[s] == 1)) {
+      stand[s] = 1024;
+      int reach = 1;
+      for (int d = 0; d < WAYS; d++) {
+        for (int i = 0; i < 3; i++) {
+          reach = max_(reach, max_(offset[((d * 3) + i)], (0 - offset[((d * 3) + i)])));
+        }
+      }
+      for (int i = 0; i < 3; i++) {
+        advance[((s * 3) + i)] = max_((0 - (1024 * reach)), min_((1024 * reach), advance[((s * 3) + i)]));
+      }
+    }
     if (((going[s] > 0) && (blocked[s] == 0))) {
       moved[s] = going[s];
       int h = across[(((body_head[s] * W) + going[s]) - 1)];
@@ -825,6 +895,7 @@ int main(void) {
   { const char *const text[] = { "-1 24 0 192", 0 }; unpacked(into, text); }
   { const char *const text[] = { "1 24 0 192", 0 }; unpacked(density, text); }
   { const char *const text[] = { "-1 24 0 62 88 1 89 1 93 1 0 3 94 1 95 1 99 1 0 3 100 1 101 1 123 1 0 9 -88 1 -89 1 -93 1 0 3 -94 1 -95 1 -99 1 0 3 24 2 6 1 0 3 130 1 131 1 135 1 0 3 136 1 137 1 159 1 0 9 -124 1 -125 1 -129 1 0 3 -130 1 -131 1 -135 1 0 3 24 2 6 1 0 3 166 1 167 1 171 1 0 3 172 1 173 1 0 10 -160 1 -161 1 -165 1 0 3 -166 1 -167 1 -171 1 0 3 -172 1 -173 1 0 20", 0 }; unpacked(body_next, text); }
+  { const char *const text[] = { "1024 1", 0 }; unpacked(stand, text); }
   { const char *const text[] = { "86 1", 0 }; unpacked(body_head, text); }
   { const char *const text[] = { "27 1", 0 }; unpacked(body_size, text); }
   { const char *const text[] = { "1 24", 0 }; unpacked(gate, text); }
@@ -834,7 +905,8 @@ int main(void) {
   { const char *const text[] = { "181 2 0 1 181 1 -181 1 0 1 181 1 0 1 181 2 0 1 -181 1 0 1 181 2 0 1 181 1 -181 1 256 1 0 2 256 1 0 2 -181 1 75 1 0 1 -181 1 437 1 0 1 -181 1 0 1 75 1 -181 1 0 1 437 1 0 1 -181 1 -437 1 0 1 -181 1 -75 1 -256 2 0 1 -256 2 0 1 -256 2 0 1 -256 2 0 2 -181 1 -75 1 0 1 -181 1 -437 1 -181 1 0 1 437 1 -181 1 0 1 75 1 -181 1 437 1 0 1 -181 1 75 1 0 1", 0 }; unpacked(unit, text); }
   { const char *const text[] = { "1 2 0 1 1 1 -1 1 0 1 1 1 0 1 1 2 0 1 -1 1 0 1 1 2 0 1 1 1 -1 1 1 1 0 2 1 1 0 2 -1 1 0 2 -1 1 2 1 0 1 -1 1 0 2 -1 1 0 1 2 1 0 1 -1 1 -2 1 0 1 -1 1 0 1 -1 2 0 1 -1 2 0 1 -1 2 0 1 -1 2 0 2 -1 1 0 2 -1 1 -2 1 -1 1 0 1 2 1 -1 1 0 2 -1 1 2 1 0 1 -1 1 0 2", 0 }; unpacked(offset, text); }
   { const char *const text[] = { "1073741824 24", 0 }; unpacked(bright, text); }
-  { const char *const text[] = { "144 1", 0 }; unpacked(mass, text); }
+  { const char *const text[] = { "82944 1", 0 }; unpacked(mass, text); }
+  { const char *const text[] = { "82944 1", 0 }; unpacked(weighs, text); }
   for (; tick < ticks; tick++) {
     begin();
     rule0();
