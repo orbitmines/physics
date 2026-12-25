@@ -55,7 +55,7 @@ export class NoField extends Error {}
 // ---- Tables ----
 export type Meeting = { does: 'meet', rule: number, /** after[a][b]: what stands on a's way, so often. 0 is dark. */ after: number[][][], fold: number[][], /** Room made behind a, where that way is dark and where it is lit; and at its own point. */ behind: [number, number][][], own: number[][], beyond: number[][] }
 export type Making = { does: 'make', rule: number, lit: number[], grows: number, /** A point a source stands on makes too. */ sources: boolean, /** Only where nothing stood when the tick began as well (`was`). */ then: boolean }
-export type Sending = { does: 'send', rule: number, /** it lights its own ray, not the one a step on */ own?: boolean, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][] }[] }
+export type Sending = { does: 'send', rule: number, /** it lights its own ray, not the one a step on */ own?: boolean, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][], /** kick[before]: how often it is pushed back by a send there (G/S.1's recoil), on the mean. */ kick: number[] }[] }
 export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][] }
 export type Carrying = { does: 'carry', rule: number }
 /** Two lit ways for two dark ones with the same sum (Kernel.ts `trade`). */
@@ -103,8 +103,9 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
       const by: Sending['by'] = []
       for (const chosen of kinds(theory)) {
         const p = patch(small(theory, readings, { sources: [{ points: { at: ['0,0,0'] }, bright: 'x > 0', polarity: String(chosen.polarity ?? 1), charge: String(chosen.charge ?? 0) }] })), s = p.world.space, r = s.index('0,0,0') * 2 + (s.unit[0] > 0 ? 0 : 1), to = words.includes('steps') ? s.opposite[s.across[r]] : r, after: number[][] = []
-        for (let x = 0; x <= K; x++) { const row = zero(K + 1); p.each(i, m, () => p.put(to, x ? every[x - 1] : null), w => { row[of(p.got(to))] += w }); after.push(row) }
-        by.push({ chosen, after })
+        const kick = zero(K + 1), o = [0, 1, 2].map(j => s.offset[(s.extra ? r : r % s.W) * 3 + j]), oo = o.reduce((a, x) => a + x * x, 0) || 1
+        for (let x = 0; x <= K; x++) { const row = zero(K + 1); p.each(i, m, () => p.put(to, x ? every[x - 1] : null), w => { row[of(p.got(to))] += w; kick[x] -= w * o.reduce((a, c, j) => a + c * p.world.of.momentum[j], 0) / oo }); after.push(row) }
+        by.push({ chosen, after, kick })
       }
       out.push({ does: 'send', rule: i, by, own: !words.includes('steps') }); return
     }

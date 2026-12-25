@@ -49,8 +49,10 @@ export function lists(theory: Theory): Record<string, Shape> {
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
   for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
-  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'body_next', 'body_next_new']) out[x] = point
-  Object.assign(out, { momentum: { over: 'source', each: 3 }, hold_p: { over: 'source', each: 3 }, was_p: { over: 'source', each: 3 }, owed_p: { over: 'source', each: 3 }, room_s: { over: 'source', each: 2 }, advance: { over: 'source', each: 3 }, moved: source, stand: source, going: source, blocked: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
+  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'landing2', 'body_next', 'body_next_new']) out[x] = point
+  // `against`, `swing`: the body a step is onto and the way it was, where it steps round it instead (contact, Kernel.ts move);
+  // `turn_p`: what the two hand each other for it.
+  Object.assign(out, { momentum: { over: 'source', each: 3 }, hold_p: { over: 'source', each: 3 }, was_p: { over: 'source', each: 3 }, owed_p: { over: 'source', each: 3 }, room_s: { over: 'source', each: 2 }, advance: { over: 'source', each: 3 }, turn_p: { over: 'source', each: 3 }, moved: source, stand: source, going: source, blocked: source, against: source, swing: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
   return out
 }
 /** What never changes in a run: the space, and what the sources were told. */
@@ -87,7 +89,7 @@ export const WORDS: Record<string, Record<string, string>> = {
     unfold: 'forget its folds and hand back a point it holds, or make room', trade: 'two of its lit ways traded for two dark ones with the same sum, each such trade on an even coin: heading kept, rays refracted', lights_around: 'lights the rays a step on along every line dark here, both ways - all of them, or none where one is lit already; where rays carry a polarity, the two of a line carry opposite ones', 'fold(b)': 'remember which way b was, and offer to take it in', grow: 'one more point of space here', folds: 'how many folds it remembers', was: 'as it stood when the tick began: `x.was.neutral`, `x.was.rays`',
   },
   rays: { 'each.activate, each.deactivate': 'all of them', 'each.polarity = …': 'the same for all', 'filter(r => …)': 'some of them', 'count, some(r => …), every(r => …)': 'how many; whether', 'map(r => …).sum': 'added up', 'for(r => …)': 'one after the other' },
-  Source: { 'choose("polarity")(exit)': 'what it was told for that way', momentum: 'what it carries', move: 'it goes a step once it has earned one', moves: 'it is not held' },
+  Source: { 'choose("polarity")(exit)': 'what it was told for that way', momentum: 'what it carries', move: 'it goes a step once it has earned one; onto another body it steps round it instead, the two turning round each other', moves: 'it is not held', spare: 'free to send on this way: it does not step along it this tick' },
   World: { ticks: 'how many ticks it has run', 'draw([1, 1], [a, b])': 'one of these, at these weights' },
 }
 
@@ -208,8 +210,9 @@ class Lowering {
       if (name === 'move') { this.moving = x.s; return { is: 'none' } }
       // what it stands of its step (/S.v sets it, of 1024): a tick spent going is one not spent standing, and only standing does it send.
       // Read as Source.standing, m/√(m² + p²), a coin a tick - not as Source.spare's `!stepped` taken tick by tick, which would make it
-      // send on 1 - (steps a tick) of its ticks: 1 - β along an axis, more along a longer way (fixer 6, round 5 hole 6; the user's pick)
-      if (name === 'spare') return { is: 'truth', text: `quotient(rnd(${this.next()}, ${x.s}), 2097152) < stand[${x.s}]` }
+      // send on 1 - (steps a tick) of its ticks: 1 - β along an axis, more along a longer way (fixer 6, round 5 hole 6; the user's pick).
+      // The coin is the body's first point's, so the order the bodies are listed in draws nothing.
+      if (name === 'spare') return { is: 'truth', text: `quotient(rnd(${this.next()}, body_head[max(${x.s}, 0)]), 2097152) < stand[${x.s}]` }
     }
     if (x.is === 'world' && name === 'ticks') return { is: 'number', text: 'tick' }
     return this.no(`"${name}" is not something ${x.is === 'edge' ? 'an edge' : `a ${x.is}`} has here`)
@@ -615,9 +618,9 @@ source[n] = source[v]
 ${readings.carried === 'goes along and keeps going' ? `body := source[v]
 r := pick[n] - 1
 d := r - quotient(r, W) * W
-momentum[body * 3] = momentum[body * 3] - quotient(offset[UNIT(r, d) * 3] * mass[body], ${MASS})
-momentum[body * 3 + 1] = momentum[body * 3 + 1] - quotient(offset[UNIT(r, d) * 3 + 1] * mass[body], ${MASS})
-momentum[body * 3 + 2] = momentum[body * 3 + 2] - quotient(offset[UNIT(r, d) * 3 + 2] * mass[body], ${MASS})
+momentum[body * 3] = momentum[body * 3] - quotient(offset[UNIT(r, d) * 3] * quotient(mass[body], 256), ${MASS / 256})
+momentum[body * 3 + 1] = momentum[body * 3 + 1] - quotient(offset[UNIT(r, d) * 3 + 1] * quotient(mass[body], 256), ${MASS / 256})
+momentum[body * 3 + 2] = momentum[body * 3 + 2] - quotient(offset[UNIT(r, d) * 3 + 2] * quotient(mass[body], 256), ${MASS / 256})
 ` : ''}source[v] = -1
 }
 }`),
@@ -765,8 +768,8 @@ keep_dest[r] = 0`),
  * weighs as it steps (`mass`), unless a picture gives that by hand.
  */
 export const HOLD = 256
-/** A mass in whole numbers: how often a body sends a ray a tick, in 1/MASS of a ray (World.ts), so a body that sends less than one a tick weighs what it sends. */
-export const MASS = 256
+/** A mass in whole numbers: how often a body sends a ray a tick, in 1/MASS of a ray (World.ts), so a body that sends less than one a tick weighs what it sends: to 1/65536 of a ray, so a dim body is not rounded to nothing (round 9 hole 1: at 1/256 everything under 1/512 a tick weighed 0). */
+export const MASS = 65536
 /** The most a0 m / g the hold reads, ×4096: as far as whole numbers of 32 bits go (ν ≤ 698). It is no rule's: both levels stop there, so they agree. */
 export const HELD_MOST = 2000000000
 const holding = (dims: number) => `k := body_head[s]
@@ -805,10 +808,12 @@ g := root(hx * hx + hy * hy + hz * hz)
 nu := 0
 if g > 0 & weighs[s] > 0 {
 t := quotient(a0 * 4096, g)
-part := quotient(t, ${MASS})
+wh := quotient(weighs[s], 65536) * quotient(65536, ${MASS})
+wl := weighs[s] - quotient(weighs[s], 65536) * 65536
+t8 := quotient(t, 256)
 r := ${HELD_MOST}
-if part < quotient(${HELD_MOST}, weighs[s]) {
-r = part * weighs[s] + quotient((t - part * ${MASS}) * weighs[s], ${MASS})
+if (wh == 0 | t < quotient(${HELD_MOST}, max(1, wh))) & (wl == 0 | t8 < quotient(${HELD_MOST}, max(1, wl))) {
+r = min(${HELD_MOST}, t * wh + quotient(t8 * wl, quotient(${MASS}, 256)) + quotient((t - t8 * 256) * quotient(wl, 256), quotient(${MASS}, 256)))
 }
 if r < 523000 {
 nu = root(4096 * (1024 + r)) - 2048
@@ -831,16 +836,17 @@ owed_p[s * 3 + i] = owed_p[s * 3 + i] - whole * 4096
 was_p[s * 3 + i] = momentum[s * 3 + i]
 })
 `
-/** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. Its speed is counted in steps a tick, as a ray's (G/c): a step is FINE places where space has places finer than a step (`ways`), so at β = 1 it would go as far a tick as a ray does. There a way, once rounded to places, may be shorter than a step, and a ray goes one way a tick (G/c), so along the way nearest its heading a body goes no farther a tick than a ray on that way does (`pace`): it never outruns light along its way. On a lattice every way is a step or longer, and `pace` is a step. */
-function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel, readings?: Readings, dims = 3): Kernel[] {
-  return [
-    // what it stands of its step is set here and read by /S.1 the tick after (`spare`): its rays go a step a tick, p/√(m² + p²)
-    // of it goes along, and m/√(m² + p²) is left for standing - a tick spent going is one not spent sending
-    K(name, 'sources', `moved[s] = 0
-going[s] = 0
-blocked[s] = 0
-${readings?.keeps === 'nothing' ? '' : holding(dims)}if ${where} {
-px := momentum[s * 3] * ${MASS}
+/**
+ * Which way a body goes this tick, from what it carries (Source.velocity), into `out`; with `write`, as /S.v steps it (what it
+ * stands, and its advance), else only read.
+ * Its momentum over what it weighs and carries, a tick, taken as finely as whole numbers of 32 bits hold them. Its speed is
+ * counted in steps a tick, as a ray's (G/c): a step is FINE places where space has places finer than a step (`ways`), so at
+ * β = 1 it would go as far a tick as a ray does. There a way, once rounded to places, may be shorter than a step, and a ray goes
+ * one way a tick (G/c): so a body goes no farther a tick than a ray on the way nearest its heading does (`pace`), a bound on how
+ * far it goes that bites only near light's speed and leaves slower motion as it is. On a lattice every way is a step or longer,
+ * and it never bites.
+ */
+const deciding = (write: boolean, out: string) => `px := momentum[s * 3] * ${MASS}
 py := momentum[s * 3 + 1] * ${MASS}
 pz := momentum[s * 3 + 2] * ${MASS}
 most := max(max(mass[s], max(px, 0 - px)), max(max(py, 0 - py), max(pz, 0 - pz)))
@@ -851,9 +857,11 @@ px = quotient(px * fine, cut)
 py = quotient(py * fine, cut)
 pz = quotient(pz * fine, cut)
 size := max(1, root(m * m + px * px + py * py + pz * pz))
-stand[s] = quotient(m * 1024, size)
-pace := 1024 * FINE
+${write ? 'stand[s] = quotient(m * 1024, size)\n' : ''}ix := quotient(px * 1024 * FINE, size)
+iy := quotient(py * 1024 * FINE, size)
+iz := quotient(pz * 1024 * FINE, size)
 if FINE > 1 {
+pace := 1024 * FINE
 closest := 0
 Array.range(WAYS).for(d => {
 toward := px * offset[d * 3] + py * offset[d * 3 + 1] + pz * offset[d * 3 + 2]
@@ -871,31 +879,99 @@ pace = min(pace, reach)
 }
 }
 })
+il := root(ix * ix + iy * iy + iz * iz)
+if il > pace {
+ix = quotient(ix * pace, il)
+iy = quotient(iy * pace, il)
+iz = quotient(iz * pace, il)
 }
-advance[s * 3] = advance[s * 3] + quotient(px * pace, size)
-advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * pace, size)
-advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * pace, size)
-most = 0
+}
+ax := advance[s * 3] + ix
+ay := advance[s * 3 + 1] + iy
+az := advance[s * 3 + 2] + iz
+${write ? 'advance[s * 3] = ax\nadvance[s * 3 + 1] = ay\nadvance[s * 3 + 2] = az\n' : ''}most = 0
 ties := 0
 Array.range(WAYS).for(d => {
-along := advance[s * 3] * offset[d * 3] + advance[s * 3 + 1] * offset[d * 3 + 1] + advance[s * 3 + 2] * offset[d * 3 + 2]
+along := ax * offset[d * 3] + ay * offset[d * 3 + 1] + az * offset[d * 3 + 2]
 stepsq := 1024 * (offset[d * 3] * offset[d * 3] + offset[d * 3 + 1] * offset[d * 3 + 1] + offset[d * 3 + 2] * offset[d * 3 + 2])
 fit := 2 * along - stepsq
 if along >= stepsq & fit > 0 {
 if fit > most {
 most = fit
-going[s] = d + 1
+${out} = d + 1
 ties = 1
 } else {
 if fit == most {
 ties = ties + 1
-if rnd(65521, s * WAYS + d) % ties == 0 {
-going[s] = d + 1
+if rnd(65521, body_head[s] * WAYS + d) % ties == 0 {
+${out} = d + 1
 }
 }
 }
 }
-})
+})`
+/**
+ * CONTACT (the user, 2026-12-25: "it should default to try to keep the two around but then just quickly rotate around each
+ * other"). Where a body's step is onto a point of another body, it steps round it instead: along the way most along where it was
+ * going whose point is free and still next to the point it was stepping onto, so the two touch still and never share a point.
+ * What the two carry against each other is turned with that step, by a quarter turn in the plane of the step: the part of it
+ * along the line between them after the step is turned onto the way round, so they go round each other. What one is turned by
+ * the other is turned back by (`turn_p`, handed over once the pass is over): what the two carry together is kept exactly, and a
+ * body that is held (not `moves`) takes nothing. Where there is no such way, it waits, as before.
+ */
+const turning = () => `d := swing[s] - 1
+e := going[s] - 1
+b := against[s] - 1
+sx := offset[e * 3] - offset[d * 3]
+sy := offset[e * 3 + 1] - offset[d * 3 + 1]
+sz := offset[e * 3 + 2] - offset[d * 3 + 2]
+ss := sx * sx + sy * sy + sz * sz
+es := offset[e * 3] * sx + offset[e * 3 + 1] * sy + offset[e * 3 + 2] * sz
+tx := offset[e * 3] * ss - es * sx
+ty := offset[e * 3 + 1] * ss - es * sy
+tz := offset[e * 3 + 2] * ss - es * sz
+tt := tx * tx + ty * ty + tz * tz
+sl := max(1, root(ss * 1048576))
+tl := max(1, root(tt * 1048576))
+fb := 1024
+if moves[b] > 0 {
+tot := mass[s] + mass[b]
+k := 1 + quotient(tot, 2000000)
+fb = tot > 0 ? quotient(quotient(mass[b], k) * 1024, max(1, quotient(tot, k))) : 512
+}
+rx := quotient(momentum[s * 3] * fb, 1024) - quotient(momentum[b * 3] * (1024 - fb), 1024)
+ry := quotient(momentum[s * 3 + 1] * fb, 1024) - quotient(momentum[b * 3 + 1] * (1024 - fb), 1024)
+rz := quotient(momentum[s * 3 + 2] * fb, 1024) - quotient(momentum[b * 3 + 2] * (1024 - fb), 1024)
+ra := quotient((rx * sx + ry * sy + rz * sz) * 1024, sl)
+rc := quotient((rx * tx + ry * ty + rz * tz) * 1024, tl)
+rr := 2 * root(quotient(ra * ra, 4) + quotient(rc * rc, 4))
+sg := rc < 0 ? -1 : 1
+dx := quotient((0 - ra) * sx * 1024, sl) + quotient((sg * rr - rc) * tx * 1024, tl)
+dy := quotient((0 - ra) * sy * 1024, sl) + quotient((sg * rr - rc) * ty * 1024, tl)
+dz := quotient((0 - ra) * sz * 1024, sl) + quotient((sg * rr - rc) * tz * 1024, tl)
+turn_p[s * 3] = turn_p[s * 3] + dx
+turn_p[s * 3 + 1] = turn_p[s * 3 + 1] + dy
+turn_p[s * 3 + 2] = turn_p[s * 3 + 2] + dz
+if moves[b] > 0 {
+turn_p[b * 3] = turn_p[b * 3] - dx
+turn_p[b * 3 + 1] = turn_p[b * 3 + 1] - dy
+turn_p[b * 3 + 2] = turn_p[b * 3 + 2] - dz
+}
+av := advance[s * 3] * sx + advance[s * 3 + 1] * sy + advance[s * 3 + 2] * sz
+advance[s * 3] = advance[s * 3] - quotient(av * sx, ss)
+advance[s * 3 + 1] = advance[s * 3 + 1] - quotient(av * sy, ss)
+advance[s * 3 + 2] = advance[s * 3 + 2] - quotient(av * sz, ss)`
+function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel, readings?: Readings, dims = 3): Kernel[] {
+  return [
+    // what it stands of its step is set here and read by /S.1 the tick after (`spare`): its rays go a step a tick, p/√(m² + p²)
+    // of it goes along, and m/√(m² + p²) is left for standing - a tick spent going is one not spent sending
+    K(name, 'sources', `moved[s] = 0
+going[s] = 0
+blocked[s] = 0
+against[s] = 0
+swing[s] = 0
+${readings?.keeps === 'nothing' ? '' : holding(dims)}if ${where} {
+${deciding(true, 'going[s]')}
 }`),
     // Where two bodies would step onto one point, one has it by a draw and the other waits (as G/S.v's room ahead has it: no other
     // body's space): each point looks round at who would land on it and gives it to the highest coin, drawn for the way it comes in by,
@@ -941,6 +1017,128 @@ m := quotient(q, W)
 if (source[m] < 0 | source[m] == s) & landing[m] == s + 1 {
 free = 1
 }
+if source[m] >= 0 & source[m] != s {
+against[s] = max(against[s], source[m] + 1)
+}
+nx := body_next[n]
+nn := -1
+if nx >= 0 {
+q2 := across[nx * W + going[s] - 1]
+if q2 >= 0 {
+nn = quotient(q2, W)
+}
+}
+if free == 1 {
+body_next_new[m] = nn
+}
+}
+if free == 0 {
+blocked[s] = 1
+}
+}
+}`),
+    // contact: a body held up by another's point steps round it, along the way most along where it was going whose landing is
+    // free and next to that point still (its offset from there is a way), and not straight out along the line between them
+    K(`${name}_side`, 'sources', `if blocked[s] == 1 & against[s] > 0 & going[s] > 0 {
+d := going[s] - 1
+best := 0
+pick := 0
+ties := 0
+Array.range(WAYS).for(e => {
+sx := offset[e * 3] - offset[d * 3]
+sy := offset[e * 3 + 1] - offset[d * 3 + 1]
+sz := offset[e * 3 + 2] - offset[d * 3 + 2]
+if sx != 0 | sy != 0 | sz != 0 {
+near := 0
+Array.range(WAYS).for(f => {
+if offset[f * 3] == sx & offset[f * 3 + 1] == sy & offset[f * 3 + 2] == sz {
+near = 1
+}
+})
+ss := sx * sx + sy * sy + sz * sz
+es := offset[e * 3] * sx + offset[e * 3 + 1] * sy + offset[e * 3 + 2] * sz
+tx := offset[e * 3] * ss - es * sx
+ty := offset[e * 3 + 1] * ss - es * sy
+tz := offset[e * 3 + 2] * ss - es * sz
+open := 1
+k := body_head[s]
+Array.range(body_size[s]).for(i => {
+if k >= 0 {
+a := across[k * W + e]
+if a < 0 {
+open = 0
+} else {
+if source[quotient(a, W)] >= 0 & source[quotient(a, W)] != s {
+open = 0
+}
+}
+k = body_next[k]
+}
+})
+if near == 1 & open == 1 & (tx != 0 | ty != 0 | tz != 0) {
+fit := advance[s * 3] * offset[e * 3] + advance[s * 3 + 1] * offset[e * 3 + 1] + advance[s * 3 + 2] * offset[e * 3 + 2]
+if pick == 0 | fit > best {
+best = fit
+pick = e + 1
+ties = 1
+} else {
+if fit == best {
+ties = ties + 1
+if rnd(65513, body_head[s] * WAYS + e) % ties == 0 {
+pick = e + 1
+}
+}
+}
+}
+}
+})
+if pick > 0 {
+swing[s] = d + 1
+going[s] = pick
+blocked[s] = 0
+}
+}`),
+    // the steps round are given out as the steps were, onto points no step had: the highest coin of those that would land there
+    K(`${name}_claim2`, 'points', `best := 0
+top := -1
+if landing[n] == 0 {
+Array.range(W).for(e => {
+q := across[n * W + e]
+if q >= 0 {
+o := quotient(q, W)
+s := source[o]
+if s >= 0 {
+if swing[s] > 0 {
+a := across[o * W + going[s] - 1]
+if a >= 0 {
+if quotient(a, W) == n & (source[n] < 0 | source[n] == s) {
+c := rnd(65517, n * W + e)
+if c > top {
+top = c
+best = s + 1
+} else {
+if c == top {
+best = max(best, s + 1)
+}
+}
+}
+}
+}
+}
+}
+})
+}
+landing2[n] = best`),
+    K(`${name}_ahead2`, 'points', `s := source[n]
+if s >= 0 {
+if swing[s] > 0 {
+q := across[n * W + going[s] - 1]
+free := 0
+if q >= 0 {
+m := quotient(q, W)
+if (source[m] < 0 | source[m] == s) & landing2[m] == s + 1 {
+free = 1
+}
 nx := body_next[n]
 nn := -1
 if nx >= 0 {
@@ -969,7 +1167,7 @@ source[n] = -1
     // (G/2 `unfold`): out of every hub holding it, read off the tick as it stood.
     K(`${name}_land`, 'points', `s := landing[n] - 1
 if s >= 0 {
-if blocked[s] == 0 {
+if blocked[s] == 0 & swing[s] == 0 {
 source[n] = s
 there[n] = 1
 body_next[n] = body_next_new[n]
@@ -978,6 +1176,18 @@ returning[n] = 1
 }
 }
 landing[n] = 0
+}
+s2 := landing2[n] - 1
+if s2 >= 0 {
+if blocked[s2] == 0 & swing[s2] > 0 {
+source[n] = s2
+there[n] = 1
+body_next[n] = body_next_new[n]
+if into[n] >= 0 {
+returning[n] = 1
+}
+}
+landing2[n] = 0
 }`),
     K(`${name}_lose`, 'points', `if returning[n] == 1 {\nk := into[n]\non := k >= 0 ? 1 : 0\nArray.range(64).for(i => {\nif on == 1 {\nlose[k] = lose[k] + density[n]\nif returning[k] == 1 | into[k] < 0 {\non = 0\n} else {\nk = into[k]\n}\n}\n})\n}`),
     K(`${name}_return`, 'points', `density[n] = density[n] - lose[n]\nlose[n] = 0\nif returning[n] == 1 {\ninto[n] = -1\nreturning[n] = 0\n}`),
@@ -1008,7 +1218,16 @@ body_head[s] = quotient(h, W)
 Array.range(3).for(i => {
 advance[s * 3 + i] = advance[s * 3 + i] - 1024 * offset[(going[s] - 1) * 3 + i]
 })
+if swing[s] > 0 {
+${turning()}
+}
 }`),
+    // what the two of a contact hand each other, once every body has worked out its own: not a push either met (the hold leaves it out)
+    K(`${name}_turned`, 'sources', `Array.range(3).for(i => {
+momentum[s * 3 + i] = momentum[s * 3 + i] + turn_p[s * 3 + i]
+was_p[s * 3 + i] = was_p[s * 3 + i] + turn_p[s * 3 + i]
+turn_p[s * 3 + i] = 0
+})`),
   ]
 }
 export { write }

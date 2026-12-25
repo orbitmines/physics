@@ -35,16 +35,20 @@ G_XOR_XOR: Theory = class {
 
   rule /M.2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
 
+  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
     s := x.vertex.source
     out := x.ray
     if out != None {
-      out.activate
-      out.polarity = s.choose("polarity")(x.ray.exit)
-      out.charge = s.choose("charge")(x.ray.exit)
+      if !(out.active) {
+        out.activate
+        out.polarity = s.choose("polarity")(x.ray.exit)
+        out.charge = s.choose("charge")(x.ray.exit)
+      }
       s.momentum = s.momentum - x.ray.along
     }
   }
 
+  /* where a body's step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */
   rule /S.v "Transport" (x: Source{moves}) => x.move
 }

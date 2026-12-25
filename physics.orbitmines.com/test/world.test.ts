@@ -40,9 +40,9 @@ test('a world is taken over where it was left', () => {
   const s = setup({ sources: [{ points: { at: ['0,0,0'] }, bright: '.5' }] }), a = new World(s), b = new World(s)
   a.run(10); b.load(a.save()); a.run(10); b.run(10); assert.equal(a.hash(), b.hash())
 })
-test('two bodies after one point: a draw has it, not the list, and a body held up sends on all its tick', () => {
+test('two bodies after one point: a draw has it, not the list, and they never share a point', () => {
   // Thrown at each other from -3 and +3, both want the point between at once (G/S.v: no other body's space). Which one has it
-  // must not follow the order the bodies are listed in, and a body that waits stands, so it sends as a body at rest does.
+  // must not follow the order the bodies are listed in; where one's step is then onto the other it steps round it (contact).
   const at = (seed: number, swap: boolean) => {
     const A = { name: 'A', points: { at: ['-3,0,0'] }, bright: '.25', moves: true, mass: 2000, momentum: [1000, 0, 0] as [number, number, number] }, B = { name: 'B', points: { at: ['3,0,0'] }, bright: '.25', moves: true, mass: 2000, momentum: [-1000, 0, 0] as [number, number, number] }
     const w = new World(setup({ space: { geometry: 'EVEN24', size: [12, 12, 12], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' }, sources: swap ? [B, A] : [A, B], seed })); w.run(12)
@@ -51,9 +51,9 @@ test('two bodies after one point: a draw has it, not the list, and a body held u
   const wins = new Set<string>()
   for (const seed of [1, 2, 3, 4]) {
     const x = at(seed, false), y = at(seed, true); assert.equal(x.a, y.a, `seed ${seed}`); assert.equal(x.b, y.b, `seed ${seed}`); wins.add(x.a)
-    assert.deepEqual(x.stand, [1024, 1024], `seed ${seed}: held up, ${x.stand}`)
+    assert.notEqual(x.a, x.b, `seed ${seed}: both on ${x.a}`)
   }
-  assert.equal(wins.size, 2, 'the same body has the point on every seed')
+  assert.ok(wins.size >= 2, 'the same body has the point on every seed')
 })
 const LANGUAGES: [string, (dir: string) => [string, string[]][]][] = [
   ['js', () => [['node', ['run.js']]]], ['ts', () => [['node', ['run.ts']]]], ['py', () => [['python3', ['run.py']]]],
