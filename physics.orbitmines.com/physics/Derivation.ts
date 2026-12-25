@@ -31,15 +31,17 @@ const point = (x: number) => ({ where: `(x - ${x}) * (x - ${x}) + y * y + z * z 
 /** The even vacuum the field settles to: one point's worth of the derived equation, every way alike, run until it stops. */
 export function vacuum(theory: Theory) {
   const f = new Field(new World({ theory, space: EVEN(4), sources: [], events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '.02' } })), L = f.of.f0.length, path: number[] = []
-  let was = -1, now = 0
-  for (let t = 0; t < 400; t++) { f.run(); now = f.count() / L; if (t < 8) path.push(now); if (Math.abs(now - was) < 1e-9) break; was = now }
+  let was = -1, now = 0, age = 0
+  for (let t = 0; t < 400; t++) { f.run(); age++; now = f.count() / L; if (t < 8) path.push(now); if (Math.abs(now - was) < 1e-9) break; was = now }
   // Once settled: how much of the creation tried is blocked (A), and how much room the vacuum makes a point a tick. Nothing takes
   // room away again: a fold moves the swallowed point's space into the point that holds it (G/1 `fold`, World `density` of the
   // holder), and a meeting takes two rays, not a point. So what space gains (grows) is the room made (grown), on the rays and on
   // the field alike - the field's `lost` counts meetings, which have nothing of space to take.
   const P = f.world.space.P, sum = (a: Float32Array) => a.reduce((x, y) => x + y, 0) / P, T = 40, l0 = sum(f.of.lost), g0 = sum(f.of.space)
   let made = 0; for (let t = 0; t < T; t++) { f.run(); made += sum(f.of.wdark) / T }
-  return { rho: now, path, DEG: f.world.space.W, blocked: 1 - made, grown: (sum(f.of.space) - g0) / T, grows: (sum(f.of.space) - g0) / T, meets: (sum(f.of.lost) - l0) / T }
+  // and as a share of the space already there (what a recession reads): over the window, a point held g0 to g0 + T grown
+  const g1 = sum(f.of.space)
+  return { rho: now, path, DEG: f.world.space.W, blocked: 1 - made, grown: (g1 - g0) / T, grows: (g1 - g0) / T, meets: (sum(f.of.lost) - l0) / T, ...{ held: (g0 + g1) / 2, age: age + T / 2 } as { held?: number, age?: number } }
 }
 /**
  * The vacuum with matter in it: every other point of every other row a body (an eighth of the points), at a brightness, run from
@@ -134,13 +136,15 @@ export const heard = (o: Off) => { const i = o.after.findIndex(v => v < .97), fr
  * RUN: what a body going at p/m = q sends over ten ticks, on the field, over what it sends held: only movement, emission and
  * transport on, in a wrapped box, so nothing takes a ray it sent. Its speed, p/√(m² + p²), beside.
  */
-export type Sends = { q: number, v: number, sent: number }
+export type Sends = { q: number, v: number, sent: number, /** what it stands of its step, the mean of m/√(m² + p²) over the same ticks */ stood?: number }
 export function sends(theory: Theory, q: number, T = 10): Sends {
   const only = { ...theory, rules: theory.rules.filter(r => ['/c', '/S.1', '/S.v'].includes(r.id)) }, M = 2000
   const go = (p: number) => { const w = new World({ theory: only, space: EVEN(24), events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '0' }, sources: [{ name: 'A', points: point(0), bright: '.5', moves: p !== 0, mass: M, momentum: [Math.round(p * M), 0, 0] }] })
     // the first tick it sends whole, as it is laid down before /S.v has weighed it: counted from the tick after
-    const f = new Field(w, true), all = () => { let lit = 0; for (const s of f.species) for (const v of f.of[s.name]) lit += v; return lit }; f.run(1); const first = all(); f.run(T); return all() - first }
-  return { q, v: q / Math.sqrt(1 + q * q), sent: go(q) / go(0) }
+    const f = new Field(w, true), all = () => { let lit = 0; for (const s of f.species) for (const v of f.of[s.name]) lit += v; return lit }; f.run(1); const first = all(); let st = 0
+    for (let t = 0; t < T; t++) { st += (f.of.stand ?? w.of.stand)[0] / 1024 / T; f.run(1) } return [all() - first, st] }
+  const [moving, stood] = go(q), [held] = go(0)
+  return { q, v: q / Math.sqrt(1 + q * q), sent: moving / held, stood }
 }
 
 /**
@@ -428,14 +432,16 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
         const CLOCK = R`\frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}`, FALL = R`\beta^{2} = 2\Phi = \frac{2\bar{G}\bar{m}}{\bar{R}}`, METRIC = R`A = 1 - \frac{r_{s}}{r}, \quad B = \frac{1}{A}`
         out.push({
           id: 'gravity.clock', about: R`\frac{d\tau}{dt}`, asks: 'A body moving: what does it do less of?', rules: ids, stands: !!n.sent?.length && n.sent.every(x => Math.abs(x.sent / Math.sqrt(1 - x.v * x.v) - 1) < .05), notes: [],
-          line: CLOCK, says: 'its rays go a step a tick, and what of that goes along with it is not left for standing; only standing does it send: its clock runs at √(1 − β²)',
+          line: CLOCK, says: 'its rays go a step a tick, and what of that goes along with it is not left for standing; only standing does it send: its clock runs at √(1 − β²). What it sends is a little less again: walking into its own rays ahead, it lights some ways already lit (G/S.1 lights only a dark way)',
           steps: [
             ruleStep('/S.v', 'how fast a body goes for what it carries, m its own rays and p what it was pushed by: of the step its rays take a tick, p/√(m² + p²) goes along'),
             ruleStep('/S.1', 'a body sends on what it stands of its step: what goes along is not left for standing'),
             { kind: 'computed', because: 'what it stands of the step', eq: R`\frac{d\tau}{dt} = \frac{m}{\sqrt{m^{2} + p^{2}}} = \sqrt{1 - v^{2}}`, says: 'going and standing are the two parts of one step, at right angles', work: [R`\paren{\frac{m}{\sqrt{m^{2} + p^{2}}}}^{2} + \paren{\frac{p}{\sqrt{m^{2} + p^{2}}}}^{2} = 1`], notes: [] },
-            ...(n.sent?.length ? [{ kind: 'computed' as const, because: 'a body going, on the field, only movement, emission and transport on', eq: n.sent.map(x => R`${f(x.sent, 3)} \aside{at} \beta = ${f(x.v, 3)}`).join(R`, \quad `), says: 'what it sends over what it sends held, beside √(1 − β²)', work: n.sent.map(x => R`\sqrt{1 - ${f(x.v, 3)}^{2}} = ${f(Math.sqrt(1 - x.v * x.v), 3)}`), notes: [] }] : []),
+            ...(n.sent?.length ? [
+              ...(n.sent.every(x => x.stood !== undefined) ? [{ kind: 'computed' as const, because: 'a body going along x, on the field, only movement, emission and transport on: what it stands of its step', eq: n.sent.map(x => R`${f(x.stood!, 4)} \aside{at} \beta = ${f(x.v, 3)}`).join(R`, \quad `), says: 'm/√(m² + p²), to the rounding of a 1024th', work: n.sent.map(x => R`\sqrt{1 - ${f(x.v, 3)}^{2}} = ${f(Math.sqrt(1 - x.v * x.v), 4)}`), notes: [] }] : []),
+              { kind: 'computed' as const, because: 'and what it sends, over what it sends held', eq: n.sent.map(x => R`${f(x.sent, 3)} \aside{at} \beta = ${f(x.v, 3)}`).join(R`, \quad `), says: `below √(1 − β²) by ${n.sent.map(x => `${f((1 - x.sent / Math.sqrt(1 - x.v * x.v)) * 100, 2)}%`).join(', ')}, more the faster it goes: with no noise on the field this is no scatter but its own rays ahead, lit already where it would light them; so the clock is √(1 − β²) of what it stands, not exactly of what it sends`, work: n.sent.map(x => R`\sqrt{1 - ${f(x.v, 3)}^{2}} = ${f(Math.sqrt(1 - x.v * x.v), 3)}`), notes: [] }] : []),
             ...(n.dynamics ? [{ kind: 'theorem' as const, because: 'dynamics.clock', eq: n.dynamics.send.map(x => R`${f(x.sent, 3)} \pm ${f(x.err, 1)}`).join(R`, \quad `), says: 'and on the rays: the same', work: [], notes: [], derive: 'dynamics.clock' }] : []),
-            { kind: 'computed', because: 'with β = v', eq: CLOCK, says: '', work: [], notes: [] },
+            { kind: 'computed', because: 'with β = v', eq: CLOCK, says: 'of what it stands; what it sends falls short of that by its own rays ahead', work: [], notes: [] },
           ],
         })
         out.push({
@@ -480,35 +486,41 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           ],
         })
       }
-      const v = n.vacuum, lw = law(n), a0 = lw?.a0cH, e0 = lw?.a0cHempty, now = lw?.now, SI = (x: number) => f(x * 299792458 * 70 / 3.0856775814913673e19, 3)
+      const v = n.vacuum, lw = law(n), a0 = lw?.a0cH, e0 = lw?.a0cHempty, now = lw?.now
+      // a0 in the rules' own units, steps a tick²: what the S hold reads next to a body (Field.ts _pushed, wdark fresh / 3)
+      const g = v.grown ?? NaN, Dn = 3, a0r = (1 - (v.blocked ?? NaN)) * g / Dn, atAge = (t: number) => (1 - (v.blocked ?? NaN)) * (1 + g * t)
       const A0 = R`a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}`
       if (e0 !== undefined) out.push({
         id: 'a0.empty', about: R`a_{0}`, asks: 'By how much does a body keep the vacuum it meets from growing, in a world with nothing else in it?', rules: vac, stands: true, notes: [],
-        line: R`\frac{a_{0}}{\bar{c}H} = 1 - \chi`, beneath: [R`\frac{a_{0}}{\bar{c}H} = ${f(e0, 3)}`],
-        says: `a₀ = ${f(e0, 3)} c H, H the empty vacuum's own growth`,
+        line: R`${A0} = ${f(a0r, 4)} \aside{steps a tick²}`, beneath: [R`\frac{a_{0}}{\bar{c}H\paren{t}} = \paren{1 - \chi}\paren{1 + g_{+}t} = ${f(e0, 3)}·\paren{1 + ${f(g, 3)}\,t}`],
+        says: `a₀ = ${f(a0r, 4)} steps a tick², the same at every tick. Against the world's growth as a share of what is there - the rate a recession reads - it rises with the world's age in ticks: it is ${f(e0, 3)} c H only at the start. A tick has no length the rules give, so neither has a₀/c̄H₀`,
         steps: [
           ruleStep('/2', 'creation is tried at every point; where a line is lit it is blocked, and where it fires a point is handed back'),
           { kind: 'computed', because: 'the settled vacuum', eq: R`\chi = ${f(v.blocked)}, \quad g_{+} = ${f(v.grown ?? NaN)}`, says: 'χ the share of creation it blocks itself; g₊ the room it makes a point a tick', work: [], notes: [] },
           ruleStep('/1', 'a fold moves the swallowed point\'s space into the point that holds it, and a meeting takes two rays, not a point: nothing takes room back, so space gains g₊ a point a tick (the rays count the same, to a few percent)'),
           { kind: 'computed', because: 'room is made in D directions at once', eq: R`\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}`, says: 'a growth of points is a growth of volume, V ∝ L^D: as a length, a D-th of it', work: [], notes: [] },
-          { kind: 'computed', because: 'what a body can keep from growing', eq: A0, says: 'what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes before folds take any back, as a length', work: [], notes: [] },
-          { kind: 'computed', because: 'and the world as a whole', eq: R`H = \frac{g_{+}}{D}`, says: 'grows at the same room, as a length: a point a tick, read per point (a point that holds more makes no more: G/2 fires once on a point)', work: [], notes: [] },
-          { kind: 'computed', because: 'so', eq: R`\frac{a_{0}}{\bar{c}H} = 1 - ${f(v.blocked)} = ${f(e0, 3)}`, says: 'per point, at any time. As a share of the space already there H is not constant: every point gains g₊ a tick whatever it holds, so space grows as 1 + g₊t and H falls as 1/(Dt) - the rules give a coasting world, not a constant H', work: [], notes: [] },
+          { kind: 'computed', because: 'what a body can keep from growing', eq: R`${A0} = ${f(a0r, 4)}`, says: 'what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes, as a length, a tick. Nothing takes that room back, and it is read at the body, where it is the same every tick', work: [], notes: [] },
+          { kind: 'computed', because: 'and the world as a whole', eq: R`V\paren{t} = V_{0}\paren{1 + g_{+}t}, \quad H\paren{t} = \frac{1}{D}\frac{\dot{V}}{V} = \frac{g_{+}}{D\paren{1 + g_{+}t}}`, says: 'every point gains g₊ a tick whatever it holds (G/2 fires once on a point, and a point that holds more makes no more), so space grows by the same amount each tick, and as a share of what is there ever less: H falls as 1/(Dt)', work: v.held !== undefined && v.age !== undefined ? [R`\text{after } ${f(v.age, 3)} \text{ ticks a point holds } ${f(v.held, 4)}: \quad \frac{g_{+}}{D·${f(v.held, 4)}} = ${f(g / (Dn * v.held), 4)} \aside{a tick, against} \frac{g_{+}}{D} = ${f(g / Dn, 4)} \aside{per point}`] : [], notes: [] },
+          { kind: 'computed', because: 'so', eq: R`\frac{a_{0}}{\bar{c}H\paren{t}} = \paren{1 - \chi}\paren{1 + g_{+}t}`, says: `${f(e0, 3)} only at t = 0, where H is the per-point rate g₊/D; then it grows with the age counted in ticks. a₀/c̄H₀ would need the world's age in ticks, and the rules leave a tick's length open`, work: [R`${[0, 2, 10, 400].map(t => R`${f(atAge(t), 3)} \aside{at} t = ${t}`).join(R`, \quad `)}`], notes: [] },
+          { kind: 'computed', because: 'the world these rules make', eq: R`L \propto \paren{1 + g_{+}t}^{1/D} \to t^{1/D}, \quad q = -\frac{\ddot{L}L}{\dot{L}^{2}} \to D - 1 = 2, \quad t_{0} = \frac{1}{DH_{0}}`, says: 'it slows down as it grows, toward H = 0: q = +2 where q₀ ≈ −0.55 is measured, and it is a third of 1/H₀ old. A world that keeps one H would need a point to create once for each point it stands for, which G/2 does not do', work: [], notes: [] },
         ],
       })
-      if (now?.rows.length) out.push({
-        id: 'a0.measured', about: R`a_{0}`, asks: 'And in the world we measure, with matter in it?', rules: ids, stands: now.a0cH !== undefined, notes: [],
-        line: R`a_{0}|_{H = H_{empty}/\sqrt{\Omega_{\Lambda}}} = ${f(now.a0cH ?? NaN, 3)}\,\bar{c}H_{0}`, beneath: now.a0cH === undefined ? [] : [R`a_{0} = ${SI(now.a0cH)} \aside{m/s² at} H_{0} = 70`],
-        says: now.a0cH === undefined ? 'matter never makes the world grow 1/√Ω_Λ faster here' : 'matter makes the world grow faster, and a₀ grows with it, but more slowly: a₀ is dynamic',
-        steps: [
-          { kind: 'theorem', because: 'a0.empty', eq: A0, says: `a₀ = ${f(e0 ?? NaN, 3)} c H with nothing else there`, work: [], notes: [], derive: 'a0.empty' },
-          { kind: 'computed', because: 'an eighth of the points a body', eq: R`\frac{H}{H_{empty}}, \quad \frac{a_{0}}{a_{0,empty}}, \quad \frac{a_{0}}{\bar{c}H} \aside{by how many rays a point}`, says: 'matter sends rays the vacuum makes room from: the world grows faster, and the vacuum a body meets changes too', work: now.rows.map(r => R`${f(r.rays, 2)}: \quad ${f(r.H, 4)}, \quad ${f(r.a0, 4)}, \quad ${f(r.a0cH, 3)}`), notes: [] },
-          ...(now.a0cH === undefined ? [] : [{ kind: 'computed' as const, because: `our world grows 1/√Ω_Λ faster than its vacuum alone would (Ω_Λ ${OMEGA_L}, measured)`, eq: R`\frac{H}{H_{empty}} = \frac{1}{\sqrt{\Omega_{\Lambda}}} = ${f(now.want, 4)} \Rightarrow \frac{a_{0}}{\bar{c}H_{0}} = ${f(now.a0cH, 3)}`, says: 'how much matter there is, is the one thing taken from measurement', work: [R`${f(now.rays!, 2)} \aside{rays a point}, \quad \frac{a_{0}}{a_{0,empty}} = ${f(now.a0!, 4)}`], notes: [] }]),
-        ],
-      })
+      if (now?.rows.length) {
+        const r = now.a0cH === undefined ? undefined : now.want, frac = (t: number) => r === undefined ? NaN : r * (1 + g * t) / (1 + r * g * t)
+        out.push({
+          id: 'a0.measured', about: R`a_{0}`, asks: 'And in the world we measure, with matter in it?', rules: ids, stands: false, notes: ['not derived: H/H_empty = 1/√Ω_Λ is read per point, and no recession reads a per-point rate; as a share of the space there the ratio goes to 1 as 1/t'],
+          line: R`\frac{H\paren{t}}{H_{empty}\paren{t}} = \frac{r\paren{1 + g_{+}t}}{1 + r\,g_{+}t} \to 1, \quad r = \frac{g_{+,matter}}{g_{+}}`, beneath: [],
+          says: 'not derived. Matter makes each point grow faster (r), but as a share of the space there - the rate a recession reads - the extra fades as 1/t, so "H = H_empty/√Ω_Λ" fixes no amount of matter after the first ticks, and the a₀/c̄H₀ read where it holds per point is no ratio the rules make. What stands is a₀ against the empty vacuum\'s, by how much matter there is',
+          steps: [
+            { kind: 'theorem', because: 'a0.empty', eq: A0, says: `a₀ = ${f(a0r, 4)} steps a tick² with nothing else there`, work: [], notes: [], derive: 'a0.empty' },
+            { kind: 'computed', because: 'an eighth of the points a body', eq: R`r, \quad \frac{a_{0}}{a_{0,empty}}, \quad \frac{a_{0}}{\bar{c}g_{+}/D} \aside{by how many rays a point, all per point}`, says: 'matter sends rays the vacuum makes room from: each point grows faster, and the vacuum a body meets changes too', work: now.rows.map(x => R`${f(x.rays, 2)}: \quad ${f(x.H, 4)}, \quad ${f(x.a0, 4)}, \quad ${f(x.a0cH, 3)}`), notes: [] },
+            ...(r === undefined ? [] : [{ kind: 'computed' as const, because: `where r = 1/√Ω_Λ = ${f(r, 4)} (Ω_Λ ${OMEGA_L}, measured): the ratio of the rates a recession would read`, eq: [0, 2, 10, 100, 400].map(t => R`${f(frac(t), 4)} \aside{at} t = ${t}`).join(R`, \quad `), says: `it is 1/√Ω_Λ only at t = 0. Read there, the per-point table gives ${f(now.rays!, 2)} rays a point and a₀/a₀,empty = ${f(now.a0!, 4)} - but at no later tick does the world grow 1/√Ω_Λ faster than its vacuum alone`, work: [], notes: [] }]),
+          ],
+        })
+      }
       out.push({
         id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [],
-        line: a0 === undefined ? NEWTON : R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, beneath: [...(a0 === undefined ? [] : [R`F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}`]), R`\bar{G} = ${f(Gm, 3)} \aside{a tick}, \quad a_{0} = ${f(a0 ?? NaN, 3)}\,\bar{c}H_{0}`, ...(n.offs?.length ? [R`\bar{m}, \bar{R} \aside{as each was when it sent, at least} \bar{R} \aside{ticks back}`] : [])],
+        line: a0 === undefined ? NEWTON : R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, beneath: [...(a0 === undefined ? [] : [R`F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}`]), R`\bar{G} = ${f(Gm, 3)} \aside{a tick}, \quad a_{0} = ${f(a0r, 4)} \aside{steps a tick²}`, ...(n.offs?.length ? [R`\bar{m}, \bar{R} \aside{as each was when it sent, at least} \bar{R} \aside{ticks back}`] : [])],
         says: `each pulled toward the other alike, as m m' / R² G = ${f(Gm, 3)} a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak`,
         steps: [
           { kind: 'theorem', because: 'outflow.kept', eq: R`j_{A}\paren{\bar{R}} = \frac{\Phi_{0,A}}{4\pi\bar{R}^{2}}`, says: 'what A sends arrives at B spread over the shell', work: [], notes: [], derive: 'outflow.kept' },
@@ -524,7 +536,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           { kind: 'computed', because: 'so, as sent', eq: NEWTON, says: 'g_N = Ḡ m̄ / R², what it is sent', work: [], notes: [] },
           ruleStep('/S.v', 'a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets', [R`h \leftarrow h - \frac{h}{HOLD} + \Delta p`, R`p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`]),
           ...(a0 === undefined ? [] : [
-            { kind: 'theorem' as const, because: now?.a0cH !== undefined ? 'a0.measured' : 'a0.empty', eq: R`a_{0} = ${f(a0, 3)}\,\bar{c}H_{0}`, says: 'the room the vacuum it meets would make', work: [], notes: [], derive: now?.a0cH !== undefined ? 'a0.measured' : 'a0.empty' },
+            { kind: 'theorem' as const, because: 'a0.empty', eq: R`a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c} = ${f(a0r, 4)} \aside{steps a tick²}`, says: 'the room the vacuum it meets would make, read at the body. In steps and ticks only: the rules give no tick length to take it to m/s², and a₀/c̄H₀ is not fixed by them (a0.empty)', work: [], notes: [], derive: 'a0.empty' },
             { kind: 'computed' as const, because: 'held, with |h| = m̄ g_N', eq: R`g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}`, says: 'what it is pushed by, and on top what it holds let go', work: [], notes: [] },
             { kind: 'computed' as const, because: 'ν over ν + 1', eq: R`\nu = \frac{a_{0}}{g_{N}\paren{1 + \nu}} = \frac{a_{0}}{g} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}`, says: 'what it holds is what it is pulled by: the whole pull sits again in its own place', work: [], notes: [] },
             { kind: 'computed' as const, because: 'put in again, and again', eq: R`g = g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \ldots}}}}} = g_{N}\paren{1 + \frac{a_{0}}{recur}}`, says: 'acceleration driving more acceleration: each held pull adds to the next', work: [], notes: [] },
@@ -536,7 +548,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       const LAW = R`g^{2} = g_{N}·g + g_{N}·a_{0}`
       out.push({
         id: 'rotation.curve', about: R`g`, asks: 'How fast does something go round a body, by how far out it is?', rules: ids, stands: a0 !== undefined, notes: [],
-        line: a0 === undefined ? R`v^{2} = \frac{\bar{G}\bar{m}}{\bar{R}}` : LAW, beneath: a0 === undefined ? [] : [R`v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = ${f(a0, 3)}\,\bar{c}H_{0}`],
+        line: a0 === undefined ? R`v^{2} = \frac{\bar{G}\bar{m}}{\bar{R}}` : LAW, beneath: a0 === undefined ? [] : [R`v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = ${f(a0r, 4)} \aside{steps a tick²}`],
         says: a0 === undefined ? 'Kepler: the vacuum doesn\'t grow, so nothing is held' : 'Newton where the pull is strong, and flat where it is weak',
         steps: [
           { kind: 'theorem', because: 'gravity.newton', eq: R`g = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, says: 'what pulls something going round it', work: [LAW], notes: [], derive: 'gravity.newton' },

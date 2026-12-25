@@ -204,7 +204,9 @@ class Lowering {
       if (name === 'momentum') return { is: 'momentum', s: x.s }
       if (name === 'moves') return { is: 'truth', text: `moves[${x.s}] > 0` }
       if (name === 'move') { this.moving = x.s; return { is: 'none' } }
-      // what it stands of its step (/S.v sets it, of 1024): a tick spent going is one not spent standing, and only standing does it send
+      // what it stands of its step (/S.v sets it, of 1024): a tick spent going is one not spent standing, and only standing does it send.
+      // Read as Source.standing, m/√(m² + p²), a coin a tick - not as Source.spare's `!stepped` taken tick by tick, which would make it
+      // send on 1 - (steps a tick) of its ticks: 1 - β along an axis, more along a longer way (fixer 6, round 5 hole 6; the user's pick)
       if (name === 'spare') return { is: 'truth', text: `quotient(rnd(${this.next()}, ${x.s}), 2097152) < stand[${x.s}]` }
     }
     if (x.is === 'world' && name === 'ticks') return { is: 'number', text: 'tick' }
@@ -810,7 +812,7 @@ owed_p[s * 3 + i] = owed_p[s * 3 + i] - whole * 4096
 was_p[s * 3 + i] = momentum[s * 3 + i]
 })
 `
-/** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. */
+/** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. Its speed is counted in steps a tick, as a ray's (G/c): a step is FINE places where space has places finer than a step (`ways`), so at β = 1 it would go as far a tick as a ray does. */
 function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel, readings?: Readings): Kernel[] {
   return [
     // what it stands of its step is set here and read by /S.1 the tick after (`spare`): its rays go a step a tick, p/√(m² + p²)
@@ -831,9 +833,9 @@ py = quotient(py * fine, cut)
 pz = quotient(pz * fine, cut)
 size := max(1, root(m * m + px * px + py * py + pz * pz))
 stand[s] = quotient(m * 1024, size)
-advance[s * 3] = advance[s * 3] + quotient(px * 1024, size)
-advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * 1024, size)
-advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * 1024, size)
+advance[s * 3] = advance[s * 3] + quotient(px * 1024 * FINE, size)
+advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * 1024 * FINE, size)
+advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * 1024 * FINE, size)
 most = 0
 ties := 0
 Array.range(WAYS).for(d => {
@@ -945,7 +947,7 @@ landing[n] = 0
     K(`${name}_last`, 'points', 'k := into[n]\nif k >= 0 {\nif newest[k] == folded_at[n] + 1 {\nlast[k] = max(last[k], n + 1)\n}\n}'),
     // A body held up does not save the steps it could not take: it waits with no more than a step's worth of each way's advance
     // (else, held long enough, it would have earned a longer way than its heading and step aside onto it). And a tick it waits is a
-    // tick it stands: it sends on all of it, as a body that did not step does (Source.spare: not stepped), not on m/√(m² + p²).
+    // tick it stands: it sends on all of it, as Source.standing has it for a body that goes nowhere (β = 0), not on m/√(m² + p²) of what it carries.
     K(`${name}_moved`, 'sources', `if blocked[s] == 1 {
 stand[s] = 1024
 reach := 1

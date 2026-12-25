@@ -1,7 +1,7 @@
 import { Language, packed, tab, type Kind, type Run } from './Language.ts'
 import type { Kernel } from '../physics/Kernel.ts'
 
-const CONST = new Set(['P', 'W', 'S', 'WAYS'])
+const CONST = new Set(['P', 'W', 'S', 'WAYS', 'FINE'])
 export class Rust extends Language {
   readonly id = 'rs'; readonly name = 'Rust'; readonly extension = 'rs'; readonly how = 'rustc -O run.rs && ./run'
   protected named(name: string) { return CONST.has(name) ? name : name === 'seed' ? 'SEED' : name === 'tick' ? 'x.tick' : name }
@@ -21,7 +21,7 @@ export class Rust extends Language {
     const kernels = [...run.begin, ...run.passes]
     return `// ${run.title}\n${run.source.split('\n').map(x => `// ${x}`.trimEnd()).join('\n')}
 #![allow(unused, non_snake_case)]
-const P: i32 = ${run.P}; const W: i32 = ${run.W}; const S: i32 = ${run.S}; const WAYS: i32 = ${run.WAYS}; const SEED: i32 = ${run.seed}; const TICKS: i32 = ${run.ticks};
+const P: i32 = ${run.P}; const W: i32 = ${run.W}; const S: i32 = ${run.S}; const WAYS: i32 = ${run.WAYS}; const FINE: i32 = ${run.FINE ?? 1}; const SEED: i32 = ${run.seed}; const TICKS: i32 = ${run.ticks};
 struct World { tick: i32, ${run.lists.map(l => `${l.name}: Vec<i32>`).join(', ')} }
 
 /// Each number is what it differs from the one W before it, and how often that repeats.

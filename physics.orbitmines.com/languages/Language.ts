@@ -6,7 +6,7 @@ import type { Kernel } from '../physics/Kernel.ts'
 export type Kind = 'whole' | 'real' | 'truth'
 /** A whole run, to be written out: everything a program needs to give the same world by itself. */
 export type Run = {
-  title: string, source: string, P: number, W: number, S: number, WAYS: number, seed: number, ticks: number
+  title: string, source: string, P: number, W: number, S: number, WAYS: number, /** places to a step */ FINE?: number, seed: number, ticks: number
   /** The lists that start with something in them, and how long each is. */
   lists: { name: string, length: number, values?: Int32Array }[]
   begin: Kernel[], passes: Kernel[], hashed: string[], counted: string[]

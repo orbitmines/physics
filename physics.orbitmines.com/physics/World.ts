@@ -120,7 +120,7 @@ export class World {
     if (this.of.trade_of) this.of.trade_of.set(tradesOf(this.space).flat().slice(0, this.of.trade_of.length)); this.of.across.set(this.space.across); this.of.opposite.set(this.space.opposite); this.of.unit.set(this.space.unit); this.of.offset.set(this.space.offset)
 
     const js = new JavaScript(), all: { kernel: Kernel, rule: number }[] = [...this.lowered.begin.map(kernel => ({ kernel, rule: -1 })), ...this.lowered.passes.flatMap((p, rule) => p.kernels.map(kernel => ({ kernel, rule })))]
-    const names = Object.keys(this.of), code = `'use strict'; const P = ${P}, W = ${W}, S = ${this.S}, WAYS = ${this.space.WAYS}, seed = ${setup.seed | 0}; let tick = 0
+    const names = Object.keys(this.of), code = `'use strict'; const P = ${P}, W = ${W}, S = ${this.S}, WAYS = ${this.space.WAYS}, FINE = ${this.space.fine ?? 1}, seed = ${setup.seed | 0}; let tick = 0
 ${names.map(n => `const ${n} = lists.${n}`).join('\n')}\n${draws ? COUNTING('').replace(/function rnd\(.*/, 'const rnd = draws') : COUNTING('')}\n${all.map(x => js.kernel(x.kernel)).join('\n')}
 return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', ')}] }`
     const made = new Function('lists', 'draws', code)(this.of, draws) as { set: (t: number) => void, rnd: (k: number, i: number) => number, runs: (() => void)[] }
@@ -264,10 +264,10 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     if (this.pass) throw new Error('In the middle of a tick')
     if (this.events.some(e => e.tick > this.tick)) throw new Error('What is still to be done by hand can\'t be written out yet: run past it first')
     if (this.tick) throw new Error('A run is written out from its start')
-    const { P, W, WAYS } = this.space
+    const { P, W, WAYS } = this.space, FINE = this.space.fine ?? 1
     const all = { ...this.layout, ...this.fixedLayout }
     return {
-      title: clean(title).replace(/\n/g, ' '), source: clean(write.theory(this.setup.theory)), P, W, S: this.S, WAYS, seed: this.setup.seed | 0, ticks,
+      title: clean(title).replace(/\n/g, ' '), source: clean(write.theory(this.setup.theory)), P, W, S: this.S, WAYS, FINE, seed: this.setup.seed | 0, ticks,
       lists: Object.entries(all).map(([name, l]) => ({ name, length: l.length, ...(this.of[name].some(x => x) ? { values: this.of[name].slice() } : {}) })),
       begin: this.lowered.begin, passes: this.lowered.passes.flatMap(p => p.kernels), hashed: HASHED, counted: ['active', 'folds', 'met', 'made'],
     }

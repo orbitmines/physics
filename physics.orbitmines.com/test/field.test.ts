@@ -55,3 +55,40 @@ test('space grows alike on the rays and the field: the room made, the folds, the
   assert(Math.abs(folds / P / T / taken - 1) < .15, `folds: rays ${folds / P / T}, field ${taken}`)
   assert(Math.abs(made / wdark - 1) < .1, `creations: rays ${made}, field ${wdark}`)
 })
+
+// CONTACT (round 5, holes 7): what a body does when its step is another body's is the user's choice (fixes 4: (a) hand on what it
+// carries along the step, (b) lose it, (c) trade places); no rule says yet. These are the acceptance tests for whichever is picked:
+// skipped until then, run with CONTACT=1 (as todo, so they report without failing the suite).
+const CONTACT = process.env.CONTACT === '1', contact = 'the contact rule is the user\'s choice (round 5 hole 7; fixes 4: hand on, lose, or trade places)'
+const contactOpts = CONTACT ? { todo: contact } : { skip: contact }
+test('a body resting on another does not charge up, and does not shoot off when the other is taken away', contactOpts, () => {
+  for (const nu of [false, true]) {
+    const w = new World({ theory: theory('G'), space: { geometry: 'EVEN24', size: [16, 16, 16], ends: ['closed', 'closed', 'closed'] }, events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '.197869' },
+      sources: [{ name: 'A', points: { at: ['-1,0,0'] }, bright: '.25', moves: true, mass: 2000 }, { name: 'B', points: { at: ['0,0,0', '0,1,0', '0,-1,0', '0,0,1', '0,0,-1'] }, bright: '1', moves: false }] })
+    const f = new Field(w, !nu), p = () => Math.hypot(w.of.momentum[0], w.of.momentum[1], w.of.momentum[2])
+    f.run(100); const p100 = p(); f.run(300); const p400 = p()
+    // held up, what it carries settles: no more after 400 ticks than after 100 (now 7 → 30 with ν off, 45 → 292 with ν on)
+    assert.ok(p400 <= 1.05 * p100 + 2, `ν ${nu ? 'on' : 'off'}: |p| ${p100} at 100, ${p400} at 400`)
+    for (let n = 0; n < w.space.P; n++) if (w.of.source[n] === 1) w.of.source[n] = -1
+    const x0 = w.space.at[w.of.body_head[0] * 3]; f.run(20)
+    // let go, it falls from rest: at most a step in 20 ticks at this pull (now 4 steps with ν on)
+    assert.ok(Math.abs(w.space.at[w.of.body_head[0] * 3] - x0) <= 1, `ν ${nu ? 'on' : 'off'}: went ${w.space.at[w.of.body_head[0] * 3] - x0} steps in 20 ticks`)
+  }
+})
+test('a dilute gas of bodies does not jam: bodies that meet trade what they carry and go on', contactOpts, () => {
+  const N = 10, M = 2000; let h = 7; const rnd = () => { h = (h * 1103515245 + 12345) & 0x7fffffff; return h / 0x7fffffff }
+  const sources: Setup['sources'] = [], used = new Set<string>()
+  for (let k = 0; k < 40; k++) {
+    let pts: string[] = []
+    for (let tries = 0; tries < 50; tries++) { const x = Math.floor(rnd() * N) - 5, y = Math.floor(rnd() * N) - 5, z = Math.floor(rnd() * N) - 5; pts = k % 2 ? [`${x},${y},${z}`, `${x},${y + 1 > 4 ? y - 1 : y + 1},${z}`] : [`${x},${y},${z}`]; if (pts.every(p => !used.has(p))) break }
+    if (!pts.every(p => !used.has(p))) continue; pts.forEach(p => used.add(p))
+    sources.push({ name: `B${k}`, points: { at: pts }, bright: '.1', moves: true, mass: M, momentum: [0, 1, 2].map(() => Math.round((rnd() * 2 - 1) * 3000)) as [number, number, number] })
+  }
+  for (const level of ['rays', 'field'] as const) {
+    const w = new World({ theory: theory('G'), space: { geometry: 'EVEN24', size: [N, N, N], ends: ['closed', 'closed', 'closed'] }, events: [], readings: AS_WRITTEN, seed: 3, start: { lit: '.197869' }, sources })
+    const f = level === 'field' ? new Field(w, true) : undefined, S = sources.length; let blocked = 0
+    for (let t = 1; t <= 300; t++) { if (f) f.run(1); else w.run(1); if (t > 200) for (let s = 0; s < S; s++) if (w.of.blocked[s]) blocked++ }
+    // 6% of the points filled: most body-ticks free to go (now 94% blocked on the rays, 97% on the field)
+    assert.ok(blocked / (100 * S) < .5, `${level}: ${(blocked / (100 * S) * 100).toFixed(0)}% of body-ticks held up over ticks 200-300`)
+  }
+})

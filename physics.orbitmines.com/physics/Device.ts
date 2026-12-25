@@ -47,7 +47,7 @@ export class Device {
       reals = tail
     }
     if (Math.max(world.state.byteLength, fixed.byteLength) > gpu.limits.maxStorageBufferBindingSize || (reals?.byteLength ?? 0) > gpu.limits.maxBufferSize) return null
-    const { P, W, WAYS } = world.space, S = world.S, text = new WebGPU().text(what.kernels.map(k => k.kernel), { P, W, S, WAYS }, places)
+    const { P, W, WAYS } = world.space, FINE = world.space.fine ?? 1, S = world.S, text = new WebGPU().text(what.kernels.map(k => k.kernel), { P, W, S, WAYS, FINE }, places)
     const module = gpu.createShaderModule({ code: text }), info = await module.getCompilationInfo(), bad = info.messages.find(m => m.type === 'error')
     if (bad) throw new Error(`The rules don't compile for this graphics card: ${bad.message} \`${text.split('\n')[bad.lineNum - 1]?.trim()}\``)
     const layout = gpu.createBindGroupLayout({ entries: [{ binding: 0, visibility: 4, buffer: { type: 'storage' } }, { binding: 1, visibility: 4, buffer: { type: 'read-only-storage' } }, { binding: 2, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true } }, ...(reals ? [{ binding: 3, visibility: 4, buffer: { type: 'storage' as const } }] : []), ...(split ? [{ binding: 4, visibility: 4, buffer: { type: 'storage' as const } }] : [])] })
@@ -60,7 +60,7 @@ export class Device {
     // known to be best for this card and these kernels, ticks a little way in time each kernel, and those that take long are
     // tried at each size, the fastest kept (`timed`).
     const kernels = what.kernels.map(k => k.kernel), keys = kernels.map(k => `${gpu.adapterInfo?.description ?? ''} ${P} ${W} ${k.name} ${text.length}`), known = keys.map(k => TUNED.get(k) ?? 64)
-    const modules = (size: number, which: number[]) => { const g = new WebGPU(); for (const i of which) g.sizes[kernels[i].name] = size; return size === 64 ? module : gpu.createShaderModule({ code: g.text(which.map(i => kernels[i]), { P, W, S, WAYS }, places) }) }
+    const modules = (size: number, which: number[]) => { const g = new WebGPU(); for (const i of which) g.sizes[kernels[i].name] = size; return size === 64 ? module : gpu.createShaderModule({ code: g.text(which.map(i => kernels[i]), { P, W, S, WAYS, FINE }, places) }) }
     const sized = (size: number, which: number[]) => { const m = modules(size, which); return Promise.all(which.map(i => dispatch(kernels[i], m, size))) }
     const pipelines: Dispatch[] = []; for (const size of new Set(known)) { const which = kernels.map((_, i) => i).filter(i => known[i] === size); (await sized(size, which)).forEach((d, k) => { pipelines[which[k]] = d }) }
     gpu.pushErrorScope('out-of-memory'); gpu.pushErrorScope('validation')

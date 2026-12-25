@@ -50,6 +50,8 @@ export type Space = {
   calm?: Float32Array
   /** How long a step is in the numbers of `at`. */
   step: number
+  /** How many places there are to a step (`ways` with `fine`; 1 on a lattice): a ray's step, and so what a body's speed is counted in. */
+  fine: number
   key: (n: number) => string, index: (key: string) => number
 }
 export const MOST = 6_000_000
@@ -121,7 +123,7 @@ function grid(setup: SpaceSetup): Space {
   for (let r = 0; r < across.length; r++) if (across[r] >= 0 && (across[across[r]] !== r || across[r] === r)) across[r] = -1
   const length = Math.hypot(...exact[0]), keys = (n: number) => { const [x, y, z] = where(order[n]); return `${x},${y},${z}` }
   const out: Space = {
-    setup, D, P, W, WAYS: W, at, drawn: at, across, opposite, extra: false, spread: 1, step: length / fine, key: keys,
+    setup, D, P, W, WAYS: W, at, drawn: at, across, opposite, extra: false, spread: 1, step: length / fine, fine, key: keys,
     unit: Int32Array.from(exact.flatMap(v => { const l = Math.hypot(...v); return v.map(c => Math.round(c / l * 256)) })), offset: Int32Array.from(ways.flat()),
     index: key => { const [x, y, z] = key.split(',').map(Number); if (![x, y, z].every((c, i) => Number.isInteger(c) && c >= low[i] && c < low[i] + size[i])) return -1; return id[cell(x, y, z)] },
   }
@@ -175,7 +177,7 @@ function graph(setup: SpaceSetup): Space {
   }
   const degree = new Int32Array(P); for (const [a, b] of edges) { degree[a]++; degree[b]++ }
   const W = Math.max(2, ...degree); if (W > 256) throw new Error('A point has at most 256 ways')
-  const s: Space = { setup, D, P, W, WAYS: 0, at, drawn: at, across: new Int32Array(P * W).fill(-1), opposite: new Int32Array(P * W), unit: new Int32Array(P * W * 3), offset: new Int32Array(P * W * 3), extra: true, spread: 1, step: 1, key: n => names[n], index: k => known.get(k) ?? -1 }
+  const s: Space = { setup, D, P, W, WAYS: 0, at, drawn: at, across: new Int32Array(P * W).fill(-1), opposite: new Int32Array(P * W), unit: new Int32Array(P * W * 3), offset: new Int32Array(P * W * 3), extra: true, spread: 1, step: 1, fine: 1, key: n => names[n], index: k => known.get(k) ?? -1 }
   const used = new Int32Array(P)
   for (const [a, b] of edges) { const r = a * W + used[a]++, o = b * W + used[b]++; s.across[r] = o; s.across[o] = r }
   straight(s); s.drawn = drawn(s); return s

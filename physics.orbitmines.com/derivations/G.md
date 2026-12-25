@@ -214,16 +214,18 @@ s\paren{.25} = 0.877, \quad s\paren{1} = 0.487
 \frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}
 ```
 
-**its rays go a step a tick, and what of that goes along with it is not left for standing; only standing does it send: its clock runs at √(1 − β²)**
+**its rays go a step a tick, and what of that goes along with it is not left for standing; only standing does it send: its clock runs at √(1 − β²). What it sends is a little less again: walking into its own rays ahead, it lights some ways already lit (G/S.1 lights only a dark way)**
 
 1. **rule** · /S.v Transport: `v = p / \sqrt{m^{2} + p^{2}}` - how fast a body goes for what it carries, m its own rays and p what it was pushed by: of the step its rays take a tick, p/√(m² + p²) goes along
 2. **rule** · /S.1 Emission: `\rho \leftarrow \rho + \varepsilon (1 - \rho)` - a body sends on what it stands of its step: what goes along is not left for standing
 3. **computed** · what it stands of the step: `\frac{d\tau}{dt} = \frac{m}{\sqrt{m^{2} + p^{2}}} = \sqrt{1 - v^{2}}` - going and standing are the two parts of one step, at right angles  
    `\paren{\frac{m}{\sqrt{m^{2} + p^{2}}}}^{2} + \paren{\frac{p}{\sqrt{m^{2} + p^{2}}}}^{2} = 1`
-4. **computed** · a body going, on the field, only movement, emission and transport on: `0.88 \aside{at} \beta = 0.447, \quad 0.686 \aside{at} \beta = 0.707, \quad 0.428 \aside{at} \beta = 0.894` - what it sends over what it sends held, beside √(1 − β²)  
+4. **computed** · a body going along x, on the field, only movement, emission and transport on: what it stands of its step: `0.8936 \aside{at} \beta = 0.447, \quad 0.707 \aside{at} \beta = 0.707, \quad 0.4463 \aside{at} \beta = 0.894` - m/√(m² + p²), to the rounding of a 1024th  
+   `\sqrt{1 - 0.447^{2}} = 0.8944`; `\sqrt{1 - 0.707^{2}} = 0.7071`; `\sqrt{1 - 0.894^{2}} = 0.4472`
+5. **computed** · and what it sends, over what it sends held: `0.88 \aside{at} \beta = 0.447, \quad 0.686 \aside{at} \beta = 0.707, \quad 0.428 \aside{at} \beta = 0.894` - below √(1 − β²) by 1.6%, 3%, 4.3%, more the faster it goes: with no noise on the field this is no scatter but its own rays ahead, lit already where it would light them; so the clock is √(1 − β²) of what it stands, not exactly of what it sends  
    `\sqrt{1 - 0.447^{2}} = 0.894`; `\sqrt{1 - 0.707^{2}} = 0.707`; `\sqrt{1 - 0.894^{2}} = 0.447`
-5. **theorem** · dynamics.clock: `0.882 \pm 0.03, \quad 0.666 \pm 0.05, \quad 0.433 \pm 0.04` - and on the rays: the same
-6. **computed** · with β = v: `\frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}`
+6. **theorem** · dynamics.clock: `0.882 \pm 0.03, \quad 0.666 \pm 0.05, \quad 0.433 \pm 0.04` - and on the rays: the same
+7. **computed** · with β = v: `\frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}` - of what it stands; what it sends falls short of that by its own rays ahead
 
 ## gravity.fall
 
@@ -296,11 +298,11 @@ A\paren{r_{s}} = 0, \quad b_{c} = \frac{3\sqrt{3}}{2}r_{s}
 *By how much does a body keep the vacuum it meets from growing, in a world with nothing else in it?*
 
 ```
-\frac{a_{0}}{\bar{c}H} = 1 - \chi
-\frac{a_{0}}{\bar{c}H} = 0.062
+a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c} = 0.01558 \aside{steps a tick²}
+\frac{a_{0}}{\bar{c}H\paren{t}} = \paren{1 - \chi}\paren{1 + g_{+}t} = 0.062·\paren{1 + 0.754\,t}
 ```
 
-**a₀ = 0.062 c H, H the empty vacuum's own growth**
+**a₀ = 0.01558 steps a tick², the same at every tick. Against the world's growth as a share of what is there - the rate a recession reads - it rises with the world's age in ticks: it is 0.062 c H only at the start. A tick has no length the rules give, so neither has a₀/c̄H₀**
 
 1. **rule** · /2 Creation: `L_{d} = (1 - \rho(x, d)) (1 - \rho(x, -d)) \aside{the line dark here} \quad T_{d} = (1 - \rho(x + d, d)) (1 - \rho(x - d, -d)) \aside{both rays it would light dark}` - creation is tried at every point; where a line is lit it is blocked, and where it fires a point is handed back  
    `\Pi = \prod_{d}  (1 - L_{d} (1 - T_{d})) - \prod_{d}  (1 - L_{d}) \aside{no line blocks it, and one is dark}`; `\rho(x \pm  d, \pm d) \leftarrow \rho + \Pi L_{d} T_{d} / (1 - L_{d} (1 - T_{d}))`; `\text{space} \leftarrow \text{space} + \Pi \aside{a point handed back}`
@@ -308,26 +310,29 @@ A\paren{r_{s}} = 0, \quad b_{c} = \frac{3\sqrt{3}}{2}r_{s}
 3. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - a fold moves the swallowed point's space into the point that holds it, and a meeting takes two rays, not a point: nothing takes room back, so space gains g₊ a point a tick (the rays count the same, to a few percent)  
    `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
 4. **computed** · room is made in D directions at once: `\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}` - a growth of points is a growth of volume, V ∝ L^D: as a length, a D-th of it
-5. **computed** · what a body can keep from growing: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}` - what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes before folds take any back, as a length
-6. **computed** · and the world as a whole: `H = \frac{g_{+}}{D}` - grows at the same room, as a length: a point a tick, read per point (a point that holds more makes no more: G/2 fires once on a point)
-7. **computed** · so: `\frac{a_{0}}{\bar{c}H} = 1 - 0.938 = 0.062` - per point, at any time. As a share of the space already there H is not constant: every point gains g₊ a tick whatever it holds, so space grows as 1 + g₊t and H falls as 1/(Dt) - the rules give a coasting world, not a constant H
+5. **computed** · what a body can keep from growing: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c} = 0.01558` - what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes, as a length, a tick. Nothing takes that room back, and it is read at the body, where it is the same every tick
+6. **computed** · and the world as a whole: `V\paren{t} = V_{0}\paren{1 + g_{+}t}, \quad H\paren{t} = \frac{1}{D}\frac{\dot{V}}{V} = \frac{g_{+}}{D\paren{1 + g_{+}t}}` - every point gains g₊ a tick whatever it holds (G/2 fires once on a point, and a point that holds more makes no more), so space grows by the same amount each tick, and as a share of what is there ever less: H falls as 1/(Dt)  
+   `\text{after } 36 \text{ ticks a point holds } 31.07: \quad \frac{g_{+}}{D·31.07} = 0.008085 \aside{a tick, against} \frac{g_{+}}{D} = 0.2512 \aside{per point}`
+7. **computed** · so: `\frac{a_{0}}{\bar{c}H\paren{t}} = \paren{1 - \chi}\paren{1 + g_{+}t}` - 0.062 only at t = 0, where H is the per-point rate g₊/D; then it grows with the age counted in ticks. a₀/c̄H₀ would need the world's age in ticks, and the rules leave a tick's length open  
+   `0.062 \aside{at} t = 0, \quad 0.155 \aside{at} t = 2, \quad 0.529 \aside{at} t = 10, \quad 18.8 \aside{at} t = 400`
+8. **computed** · the world these rules make: `L \propto \paren{1 + g_{+}t}^{1/D} \to t^{1/D}, \quad q = -\frac{\ddot{L}L}{\dot{L}^{2}} \to D - 1 = 2, \quad t_{0} = \frac{1}{DH_{0}}` - it slows down as it grows, toward H = 0: q = +2 where q₀ ≈ −0.55 is measured, and it is a third of 1/H₀ old. A world that keeps one H would need a point to create once for each point it stands for, which G/2 does not do
 
-## a0.measured
+## a0.measured (does not stand)
 
 *And in the world we measure, with matter in it?*
 
 ```
-a_{0}|_{H = H_{empty}/\sqrt{\Omega_{\Lambda}}} = 0.0543\,\bar{c}H_{0}
-a_{0} = 3.69e-11 \aside{m/s² at} H_{0} = 70
+\frac{H\paren{t}}{H_{empty}\paren{t}} = \frac{r\paren{1 + g_{+}t}}{1 + r\,g_{+}t} \to 1, \quad r = \frac{g_{+,matter}}{g_{+}}
 ```
 
-**matter makes the world grow faster, and a₀ grows with it, but more slowly: a₀ is dynamic**
+**not derived. Matter makes each point grow faster (r), but as a share of the space there - the rate a recession reads - the extra fades as 1/t, so "H = H_empty/√Ω_Λ" fixes no amount of matter after the first ticks, and the a₀/c̄H₀ read where it holds per point is no ratio the rules make. What stands is a₀ against the empty vacuum's, by how much matter there is**
 
-1. **theorem** · a0.empty: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}` - a₀ = 0.062 c H with nothing else there
-2. **computed** · an eighth of the points a body: `\frac{H}{H_{empty}}, \quad \frac{a_{0}}{a_{0,empty}}, \quad \frac{a_{0}}{\bar{c}H} \aside{by how many rays a point}` - matter sends rays the vacuum makes room from: the world grows faster, and the vacuum a body meets changes too  
+1. **theorem** · a0.empty: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}` - a₀ = 0.01558 steps a tick² with nothing else there
+2. **computed** · an eighth of the points a body: `r, \quad \frac{a_{0}}{a_{0,empty}}, \quad \frac{a_{0}}{\bar{c}g_{+}/D} \aside{by how many rays a point, all per point}` - matter sends rays the vacuum makes room from: each point grows faster, and the vacuum a body meets changes too  
    `0.075: \quad 1.03, \quad 1.008, \quad 0.0607`; `0.15: \quad 1.061, \quad 1.017, \quad 0.0594`; `0.3: \quad 1.125, \quad 1.034, \quad 0.057`; `0.45: \quad 1.191, \quad 1.053, \quad 0.0548`; `0.6: \quad 1.259, \quad 1.074, \quad 0.0529`; `0.75: \quad 1.33, \quad 1.096, \quad 0.0511`; `0.9: \quad 1.401, \quad 1.121, \quad 0.0496`
-3. **computed** · our world grows 1/√Ω_Λ faster than its vacuum alone would (Ω_Λ 0.685, measured): `\frac{H}{H_{empty}} = \frac{1}{\sqrt{\Omega_{\Lambda}}} = 1.208 \Rightarrow \frac{a_{0}}{\bar{c}H_{0}} = 0.0543` - how much matter there is, is the one thing taken from measurement  
-   `0.49 \aside{rays a point}, \quad \frac{a_{0}}{a_{0,empty}} = 1.058`
+3. **computed** · where r = 1/√Ω_Λ = 1.208 (Ω_Λ 0.685, measured): the ratio of the rates a recession would read: `1.208 \aside{at} t = 0, \quad 1.074 \aside{at} t = 2, \quad 1.021 \aside{at} t = 10, \quad 1.002 \aside{at} t = 100, \quad 1.001 \aside{at} t = 400` - it is 1/√Ω_Λ only at t = 0. Read there, the per-point table gives 0.49 rays a point and a₀/a₀,empty = 1.058 - but at no later tick does the world grow 1/√Ω_Λ faster than its vacuum alone
+
+not derived: H/H_empty = 1/√Ω_Λ is read per point, and no recession reads a per-point rate; as a share of the space there the ratio goes to 1 as 1/t
 
 ## gravity.newton
 
@@ -336,7 +341,7 @@ a_{0} = 3.69e-11 \aside{m/s² at} H_{0} = 70
 ```
 F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}
 F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}
-\bar{G} = 0.000446 \aside{a tick}, \quad a_{0} = 0.0543\,\bar{c}H_{0}
+\bar{G} = 0.000446 \aside{a tick}, \quad a_{0} = 0.01558 \aside{steps a tick²}
 \bar{m}, \bar{R} \aside{as each was when it sent, at least} \bar{R} \aside{ticks back}
 ```
 
@@ -356,7 +361,7 @@ F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\b
 9. **computed** · so, as sent: `F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}` - g_N = Ḡ m̄ / R², what it is sent
 10. **rule** · /S.v Transport: `v = p / \sqrt{m^{2} + p^{2}}` - a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets  
    `h \leftarrow h - \frac{h}{HOLD} + \Delta p`; `p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`
-11. **theorem** · a0.measured: `a_{0} = 0.0543\,\bar{c}H_{0}` - the room the vacuum it meets would make
+11. **theorem** · a0.empty: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c} = 0.01558 \aside{steps a tick²}` - the room the vacuum it meets would make, read at the body. In steps and ticks only: the rules give no tick length to take it to m/s², and a₀/c̄H₀ is not fixed by them (a0.empty)
 12. **computed** · held, with |h| = m̄ g_N: `g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}` - what it is pushed by, and on top what it holds let go
 13. **computed** · ν over ν + 1: `\nu = \frac{a_{0}}{g_{N}\paren{1 + \nu}} = \frac{a_{0}}{g} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}` - what it holds is what it is pulled by: the whole pull sits again in its own place
 14. **computed** · put in again, and again: `g = g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \ldots}}}}} = g_{N}\paren{1 + \frac{a_{0}}{recur}}` - acceleration driving more acceleration: each held pull adds to the next
@@ -370,7 +375,7 @@ F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\b
 
 ```
 g^{2} = g_{N}·g + g_{N}·a_{0}
-v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = 0.0543\,\bar{c}H_{0}
+v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = 0.01558 \aside{steps a tick²}
 ```
 
 **Newton where the pull is strong, and flat where it is weak**
@@ -465,7 +470,7 @@ F_{in} + F_{out} = \frac{1}{2}F_{on}
 0.71 < \beta_{*} < 0.89
 ```
 
-**no: it pushes itself along the way it goes, on the rays (0.0596 ± 0.0009 a tick, the other way when it goes the other way) as on the field (0.0847), and in the settled vacuum too: 0.146 ± 0.03 on the rays, 0.0348 on the field; faster than β* it pushes itself back, so a body left alone is driven to β***
+**no: it pushes itself along the way it goes, on the rays (0.0596 ± 0.0009 a tick, the other way when it goes the other way) as on the field (0.0847), and in the settled vacuum too: 0.146 ± 0.03 on the rays, 0.0348 on the field - the same way, but 4.2 times as much on the rays (4σ apart); faster than β* it pushes itself back, so a body left alone is driven to β***
 
 1. **theorem** · heading.kept: `\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0` - what the body gains, the rays round it lose: nothing is made, it is traded
 2. **rule** · /S.1 Emission: `\rho \leftarrow \rho + \varepsilon (1 - \rho)` - what it sends it sends every way alike, and is pushed back by each: with only movement, emission and transport on, it gains nothing at any speed
@@ -600,10 +605,10 @@ F_{in} + F_{out} = \frac{1}{2}F_{on}
 \rho = 0 \aside{and} \rho = 1 \aside{stay: nothing to remake, and the beat}
 ```
 
-**yes: from a fiftieth lit to nine tenths, the field comes to ρ∞ = 0.197869 and the rays to their own 0.1989 within a few ticks; all dark stays dark, and all lit stays all lit - every way meets, every point is remade**
+**yes: from a fiftieth lit to nine tenths, the field comes to ρ∞ = 0.197869 and the rays to their own 0.1989 within a few ticks; the rays end between 0.1984 and 0.1996, up to 3σ apart from start to start by their own errors of 3 seeds, so whether they forget their start entirely is not resolved; all dark stays dark, and all lit stays all lit - every way meets, every point is remade**
 
 1. **theorem** · vacuum.occupancy: `\rho' = F\paren{\rho}, \quad F\paren{\rho_{\infty}} = \rho_{\infty}`
-2. **computed** · every start, even; the field after 40 ticks, the rays over ticks 40 to 80 (3 seeds, box 12): `0.02: 0.19787, \quad 0.1996 \pm 0.0002; \quad 0.1: 0.19787, \quad 0.1986 \pm 0.0002; \quad 0.35: 0.19787, \quad 0.1984 \pm 0.0004; \quad 0.5: 0.19787, \quad 0.1989 \pm 0.0006; \quad 0.7: 0.19787, \quad 0.1995 \pm 0.0007; \quad 0.9: 0.19787, \quad 0.1994 \pm 0.0003` - one fixed point between nought and one, and every start falls into it
+2. **computed** · every start, even; the field after 40 ticks, the rays over ticks 40 to 80 (3 seeds, box 12): `0.02: 0.19787, \quad 0.1996 \pm 0.0002; \quad 0.1: 0.19787, \quad 0.1986 \pm 0.0002; \quad 0.35: 0.19787, \quad 0.1984 \pm 0.0004; \quad 0.5: 0.19787, \quad 0.1989 \pm 0.0006; \quad 0.7: 0.19787, \quad 0.1995 \pm 0.0007; \quad 0.9: 0.19787, \quad 0.1994 \pm 0.0003` - one fixed point between nought and one: on the field every start falls into it; on the rays every start comes within a few thousandths of it
 3. **exact** · all lit: `\rho = 1 \Rightarrow S^{-} = 1, \quad L_{d} = 1 \Rightarrow S^{+} = 1` - every edge has both its ways lit, so every ray meets (G/1); then every line is dark, so every point lights them all again (G/2): the beat, on both levels (1, 1)
 4. **exact** · all dark: `\rho = 0 \Rightarrow \Pi = \prod_{d}\paren{1 - L_{d}\paren{1 - T_{d}}} - \prod_{d}\paren{1 - L_{d}} = 0` - creation needs a line dark and its neighbours dark with none blocking: with everything dark every line blocks every other the same way, and nothing is ever made
 
@@ -639,7 +644,7 @@ D = 0.82 \aside{steps² a tick}, \quad \frac{\Gamma\paren{2k}}{\Gamma\paren{k}} 
 P_{x}\paren{t} = P_{x}\paren{0}, \quad \rho\paren{P} > \rho_{\infty}
 ```
 
-**no: a wind keeps every bit of its heading on both levels, so a vacuum going one way goes on going; and it is lit more than one at rest (0.1981 against 0.1979 at a = 0.3, 0.2014 against 0.1979 at a = 0.8; on the rays 0.1997 ± 0.0004 against 0.1999, 0.2021 ± 0.0004 against 0.1999): a vacuum at rest is the one with the least lit, and so a frame of its own**
+**no: a wind keeps every bit of its heading on both levels, so a vacuum going one way goes on going; and on the field it is lit more than one at rest (0.1981 against 0.1979 at a = 0.3, 0.2014 against 0.1979 at a = 0.8), which the rays cannot tell from their noise (0.1997 ± 0.0004 against 0.1999 ± 0.0005, 0.2021 ± 0.0004 against 0.1999 ± 0.0005): on the field a vacuum at rest is the one with the least lit, and so a frame of its own**
 
 1. **theorem** · heading.kept: `\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0` - no body, so the rays' heading alone
 2. **computed** · ρ∞(1 + 0.3 ûₓ), 40 ticks: `P_{x}: 0.023883 \to 0.023883 \aside{field}, \quad 0.023912 \to 0.023912 \aside{rays}`  

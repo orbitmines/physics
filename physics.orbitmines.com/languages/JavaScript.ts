@@ -25,7 +25,7 @@ export class JavaScript extends Language {
   file(run: Run) {
     const kernels = [...run.begin, ...run.passes]
     return `// ${run.title}\n${run.source.split('\n').map(x => `// ${x}`.trimEnd()).join('\n')}
-const P = ${run.P}, W = ${run.W}, S = ${run.S}, WAYS = ${run.WAYS}, seed = ${run.seed}, ticks = ${run.ticks}
+const P = ${run.P}, W = ${run.W}, S = ${run.S}, WAYS = ${run.WAYS}, FINE = ${run.FINE ?? 1}, seed = ${run.seed}, ticks = ${run.ticks}
 let tick = 0
 function unpacked(text${this.typed && ': string'}, length${this.typed}) {
   const out = new Int32Array(length), xs = text.split(' ').map(Number); let i = 0

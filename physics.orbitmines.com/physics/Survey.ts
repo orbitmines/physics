@@ -229,7 +229,7 @@ export function surveyTheorems(sv: Surveyed[], ids: string[], ruleStep: (id: str
     const small = coasts.find(x => x.level === 'field' && x.rules === 'all' && x.N === 20 && x.q === .5), ro = at('rays', 'own', .5), rn = at('rays', 'own', -.5), fo = at('field', 'own', .5), ra = at('rays', 'all', .5), fa = at('field', 'all', .5)
     const own = !!ro && !!rn && !!fo && ro.gain > 5 * ro.err && rn.gain < -5 * rn.err && fo.gain > 0
     const anti = !!mirror && !!half && Math.abs(mirror.gain + half.gain) <= 1e-6 * Math.abs(half.gain) + 1e-9
-    const allSays = ra && fa ? (Math.abs(ra.gain) > 3 * ra.err ? (Math.sign(ra.gain) === Math.sign(fa.gain) ? `and in the settled vacuum too: ${f(ra.gain, 3)} ± ${f(ra.err, 1)} on the rays, ${f(fa.gain, 3)} on the field` : `but in the settled vacuum the rays go the other way: ${f(ra.gain, 3)} ± ${f(ra.err, 1)} against the field's ${f(fa.gain, 3)}`) : `in the settled vacuum the rays can't tell yet: ${f(ra.gain, 3)} ± ${f(ra.err, 1)} against the field's ${f(fa.gain, 3)}`) : ''
+    const allSays = ra && fa ? (Math.abs(ra.gain) > 3 * ra.err ? (Math.sign(ra.gain) === Math.sign(fa.gain) ? `and in the settled vacuum too: ${f(ra.gain, 3)} ± ${f(ra.err, 1)} on the rays, ${f(fa.gain, 3)} on the field${Math.abs(ra.gain - fa.gain) > 3 * ra.err ? ` - the same way, but ${f(ra.gain / fa.gain, 2)} times as much on the rays (${f(Math.abs(ra.gain - fa.gain) / ra.err, 2)}σ apart)` : ''}` : `but in the settled vacuum the rays go the other way: ${f(ra.gain, 3)} ± ${f(ra.err, 1)} against the field's ${f(fa.gain, 3)}`) : `in the settled vacuum the rays can't tell yet: ${f(ra.gain, 3)} ± ${f(ra.err, 1)} against the field's ${f(fa.gain, 3)}`) : ''
     const stands = own && anti && pos.length > 0 && pos[0].gain > 0
     out.push({
       id: 'dynamics.selfpush', about: R`\frac{dp}{dt}`, asks: 'A body going, held by nothing and with nothing else there: does it keep its momentum?', rules: ids, stands, notes: [],
@@ -256,13 +256,16 @@ export function surveyDynamics(lv: Levels, rhoInf: number, ids: string[]): Found
   if (st?.length) {
     const inner = st.filter(x => x.from > 0 && x.from < 1), full = st.find(x => x.from === 1)
     const ok = inner.every(x => Math.abs(x.field - rhoInf) < 1e-4 && Math.abs(x.rays - settled) < Math.max(4 * x.err, .004)) && (!full || Math.abs(full.field - 1) < 1e-9 && Math.abs(full.rays - 1) < 1e-9)
+    // how far apart the rays' ends are, from start to start, in their own errors (a few seeds each: a rough σ)
+    const apart = Math.max(0, ...inner.flatMap(a => inner.map(b => Math.abs(a.rays - b.rays) / Math.max(1e-9, Math.hypot(a.err, b.err))))), lo = Math.min(...inner.map(x => x.rays)), hi = Math.max(...inner.map(x => x.rays))
+    const raysSay = apart > 3 ? `; the rays end between ${f(lo, 4)} and ${f(hi, 4)}, up to ${f(apart, 2)}σ apart from start to start by their own errors of 3 seeds, so whether they forget their start entirely is not resolved` : ''
     out.push({
       id: 'dynamics.attractor', about: R`\rho_{\infty}`, asks: 'Does the vacuum come to the same fifth from wherever it starts, on both levels?', rules: ids, stands: ok, notes: [],
       line: R`\rho\paren{0} \in \paren{0, 1} \Rightarrow \rho\paren{t} \to \rho_{\infty}`, beneath: [R`\rho = 0 \aside{and} \rho = 1 \aside{stay: nothing to remake, and the beat}`],
-      says: ok ? `yes: from a fiftieth lit to nine tenths, the field comes to ρ∞ = ${f(rhoInf, 6)} and the rays to their own ${f(settled, 4)} within a few ticks; all dark stays dark, and all lit stays all lit - every way meets, every point is remade` : 'not from every start',
+      says: ok ? `yes: from a fiftieth lit to nine tenths, the field comes to ρ∞ = ${f(rhoInf, 6)} and the rays to their own ${f(settled, 4)} within a few ticks${raysSay}; all dark stays dark, and all lit stays all lit - every way meets, every point is remade` : 'not from every start',
       steps: [
         { kind: 'theorem', because: 'vacuum.occupancy', eq: R`\rho' = F\paren{\rho}, \quad F\paren{\rho_{\infty}} = \rho_{\infty}`, says: '', work: [], notes: [], derive: 'vacuum.occupancy' },
-        { kind: 'computed', because: 'every start, even; the field after 40 ticks, the rays over ticks 40 to 80 (3 seeds, box 12)', eq: inner.map(x => R`${x.from}: ${f(x.field, 5)}, \quad ${f(x.rays, 4)} \pm ${f(x.err, 1)}`).join(R`; \quad `), says: 'one fixed point between nought and one, and every start falls into it', work: [], notes: [] },
+        { kind: 'computed', because: 'every start, even; the field after 40 ticks, the rays over ticks 40 to 80 (3 seeds, box 12)', eq: inner.map(x => R`${x.from}: ${f(x.field, 5)}, \quad ${f(x.rays, 4)} \pm ${f(x.err, 1)}`).join(R`; \quad `), says: apart > 3 ? 'one fixed point between nought and one: on the field every start falls into it; on the rays every start comes within a few thousandths of it' : 'one fixed point between nought and one, and every start falls into it', work: [], notes: [] },
         { kind: 'exact', because: 'all lit', eq: R`\rho = 1 \Rightarrow S^{-} = 1, \quad L_{d} = 1 \Rightarrow S^{+} = 1`, says: 'every edge has both its ways lit, so every ray meets (G/1); then every line is dark, so every point lights them all again (G/2): the beat, on both levels' + (full ? ` (${f(full.field, 6)}, ${f(full.rays, 6)})` : ''), work: [], notes: [] },
         { kind: 'exact', because: 'all dark', eq: R`\rho = 0 \Rightarrow \Pi = \prod_{d}\paren{1 - L_{d}\paren{1 - T_{d}}} - \prod_{d}\paren{1 - L_{d}} = 0`, says: 'creation needs a line dark and its neighbours dark with none blocking: with everything dark every line blocks every other the same way, and nothing is ever made', work: [], notes: [] },
       ],
@@ -291,10 +294,11 @@ export function surveyDynamics(lv: Levels, rhoInf: number, ids: string[]): Found
   const wd = lv.winds
   if (wd?.length) {
     const kept = wd.every(w => Math.abs(w.field.px - w.field.px0) <= 1e-4 * Math.abs(w.field.px0) && w.rays.px === w.rays.px0), denser = wd.every(w => w.field.rho > w.still.field)
+    const raysDenser = wd.every(w => w.rays.rho - w.still.rays > 2 * Math.hypot(w.rays.err, w.still.err))
     out.push({
       id: 'dynamics.wind', about: R`P_{x}`, asks: 'A vacuum going one way as a whole: does it come to rest?', rules: ids, stands: kept && denser, notes: [],
       line: R`P_{x}\paren{t} = P_{x}\paren{0}, \quad \rho\paren{P} > \rho_{\infty}`,
-      says: kept ? `no: a wind keeps every bit of its heading on both levels, so a vacuum going one way goes on going; and it is lit more than one at rest (${wd.map(w => `${f(w.field.rho, 4)} against ${f(w.still.field, 4)} at a = ${w.a}`).join(', ')}; on the rays ${wd.map(w => `${f(w.rays.rho, 4)} ± ${f(w.rays.err, 1)} against ${f(w.still.rays, 4)}`).join(', ')}): a vacuum at rest is the one with the least lit, and so a frame of its own` : 'it does not keep its heading',
+      says: kept ? `no: a wind keeps every bit of its heading on both levels, so a vacuum going one way goes on going; and on the field it is lit more than one at rest (${wd.map(w => `${f(w.field.rho, 4)} against ${f(w.still.field, 4)} at a = ${w.a}`).join(', ')}), ${raysDenser ? 'and on the rays too' : 'which the rays cannot tell from their noise'} (${wd.map(w => `${f(w.rays.rho, 4)} ± ${f(w.rays.err, 1)} against ${f(w.still.rays, 4)} ± ${f(w.still.err, 1)}`).join(', ')}): on the field a vacuum at rest is the one with the least lit, and so a frame of its own` : 'it does not keep its heading',
       steps: [
         { kind: 'theorem', because: 'heading.kept', eq: R`\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0`, says: 'no body, so the rays\' heading alone', work: [], notes: [], derive: 'heading.kept' },
         ...wd.map(w => ({ kind: 'computed' as const, because: `ρ∞(1 + ${w.a} ûₓ), 40 ticks`, eq: R`P_{x}: ${f(w.field.px0, 5)} \to ${f(w.field.px, 5)} \aside{field}, \quad ${f(w.rays.px0, 5)} \to ${f(w.rays.px, 5)} \aside{rays}`, says: '', work: [R`\rho = ${f(w.field.rho, 4)} \aside{field, against} ${f(w.still.field, 4)} \aside{at rest}, \quad ${f(w.rays.rho, 4)} \pm ${f(w.rays.err, 1)} \aside{rays, against} ${f(w.still.rays, 4)} \pm ${f(w.still.err, 1)}`], notes: [] })),

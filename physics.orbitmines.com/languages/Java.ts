@@ -15,7 +15,7 @@ export class Java extends Language {
     const kernels = [...run.begin, ...run.passes], ind = (x: string) => tab(x)
     return `// ${run.title}\n${run.source.split('\n').map(x => `// ${x}`.trimEnd()).join('\n')}
 public class Run {
-  static final int P = ${run.P}, W = ${run.W}, S = ${run.S}, WAYS = ${run.WAYS}, seed = ${run.seed}, ticks = ${run.ticks};
+  static final int P = ${run.P}, W = ${run.W}, S = ${run.S}, WAYS = ${run.WAYS}, FINE = ${run.FINE ?? 1}, seed = ${run.seed}, ticks = ${run.ticks};
   static int tick = 0;
 ${run.lists.map(l => `  static int[] ${l.name} = new int[${Math.max(1, l.length)}];`).join('\n')}
 

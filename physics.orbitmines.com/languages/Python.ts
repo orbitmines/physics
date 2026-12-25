@@ -18,7 +18,7 @@ export class Python extends Language {
     const kernels = [...run.begin, ...run.passes]
     return `# ${run.title}\n${run.source.split('\n').map(x => `# ${x}`.trimEnd()).join('\n')}
 import json
-P, W, S, WAYS, seed, ticks = ${run.P}, ${run.W}, ${run.S}, ${run.WAYS}, ${run.seed}, ${run.ticks}
+P, W, S, WAYS, FINE, seed, ticks = ${run.P}, ${run.W}, ${run.S}, ${run.WAYS}, ${run.FINE ?? 1}, ${run.seed}, ${run.ticks}
 tick = 0
 
 

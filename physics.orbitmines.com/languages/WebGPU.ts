@@ -29,8 +29,8 @@ export class WebGPU extends Language {
     const size = this.sizes[k.name] ?? 64
     return `@compute @workgroup_size(${size}) fn ${k.name}(@builtin(global_invocation_id) id: vec3u) {\n  let ${as} = i32(id.x + id.y * ${ROW * size}u);\n  if (${as} >= ${to}) { return; }\n${tab(this.statement(k.body))}\n}`
   }
-  head(c: { P: number, W: number, S: number, WAYS: number }, real = false, more = false) {
-    return `const P: i32 = ${c.P}; const W: i32 = ${c.W}; const S: i32 = ${c.S}; const WAYS: i32 = ${c.WAYS};
+  head(c: { P: number, W: number, S: number, WAYS: number, FINE?: number }, real = false, more = false) {
+    return `const P: i32 = ${c.P}; const W: i32 = ${c.W}; const S: i32 = ${c.S}; const WAYS: i32 = ${c.WAYS}; const FINE: i32 = ${c.FINE ?? 1};
 struct Now { tick: i32, seed: i32, a: i32, b: i32 }
 @group(0) @binding(0) var<storage, read_write> S_: array<atomic<i32>>;
 @group(0) @binding(1) var<storage, read> C: array<i32>;
@@ -41,7 +41,7 @@ fn root(x: i32) -> i32 { if (x < 2) { return x; } var a = x; var b = x / 2 + 1; 
 `
   }
   /** Every kernel, its lists where `places` has them. */
-  text(kernels: Kernel[], c: { P: number, W: number, S: number, WAYS: number }, places: Places) {
+  text(kernels: Kernel[], c: { P: number, W: number, S: number, WAYS: number, FINE?: number }, places: Places) {
     this.places = places
     const kinds = Object.values(places).some(p => p.buffer === 'F'), more = Object.values(places).some(p => p.buffer === 'H')
     this.reals = new Set(Object.entries(places).filter(([, p]) => p.buffer === 'F' || p.buffer === 'H').map(([n]) => n))

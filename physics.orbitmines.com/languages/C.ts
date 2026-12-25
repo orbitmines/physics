@@ -11,7 +11,7 @@ export class C extends Language {
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
-enum { P = ${run.P}, W = ${run.W}, S = ${run.S}, WAYS = ${run.WAYS}, seed = ${run.seed}, ticks = ${run.ticks} };
+enum { P = ${run.P}, W = ${run.W}, S = ${run.S}, WAYS = ${run.WAYS}, FINE = ${run.FINE ?? 1}, seed = ${run.seed}, ticks = ${run.ticks} };
 static int tick = 0;
 ${run.lists.map(l => `static int32_t ${l.name}[${Math.max(1, l.length)}];`).join('\n')}
 
