@@ -966,3 +966,5 @@ one which is dynamic, since this thing is actually dynamic right?"
 - The "pushed by its own rays" reading (/S.v: pushed toward the folds its own rays take part in) and creation in proportion to the
   space a point holds (/2, a constant H), after both were explained: "Verify everything still works only after verificatrion can
   you put them in"
+
+- **Hydrogen, what the sending is for (2026-12-25):** "Yes that sending: the emission pattern is the thing which puts in the Hydrogen that was the point, the point was figuring out what produces that pattern." The sending carries hydrogen in by design; the open question is what in the rules makes a nucleus send that pattern.
