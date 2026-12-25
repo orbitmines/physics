@@ -117,7 +117,8 @@ export class Field {
     // trades as Kernel.ts makes them (a start, a stride prime to their number, a direction, a coin each): λ_N is the heading a ray
     // keeps, Σ o_after·o_before / Σ o_before²; and of what it does not keep, 1/N is its own share of the point's heading, which no
     // trade takes from the point. keep_N = λ_N + (1 − λ_N)/N, written once for the lattice.
-    const mixes = ts.some(t => t.does === 'trade') && K1.length > 1
+    // On a space with joins or parts (`extra`: a point's ways are its own) the rays trade nothing (World.ts tradesOf), so neither does the field.
+    const trades = !s.extra && ts.some(t => t.does === 'trade'), mixes = trades && K1.length > 1
     if (mixes) this.extra.trade_keep = keeps(s)
     // Φ and φ, as a kernel counts them (Zelen and Severo, to 1e-7): written into a variable, `out`
     const pdf = (z: string) => `(0.3989422804 * exp(0 - (${z}) * (${z}) / 2))`
@@ -219,7 +220,7 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         if (readings.folds === 'standing points' && T === 1) kernels.push({ name: `${name}_back`, over: 'points', rule: t.rule, text: `if source[n] < 0 {\na := away[n]\nh := a / max(real(0.000001), 1 - a)\naway[n] = max(real(0), a - dark[n] * (a + (1 - a) * (1 - exp(0 - h))))\n}` })
         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `none := dark[quotient(r, W)]\n${K1.map(i => t.lit[i + 1] ? `f${i}[r] = f${i}[r] + ${num(t.lit[i + 1])} * none` : '').filter(Boolean).join('\n')}\nheld[r] = held[r] * (1 - none)` })
       }
-      if (t.does === 'trade') {
+      if (t.does === 'trade' && trades) {
         // The trades keep how many rays a point has (N) and where they head (P), and every one of them is tried each tick in an order
         // that is no one's: they shuffle a point's rays over every way of holding N rays one a way with heading P alike. A way then
         // holds a ray as many ways do with one there at all - ρ_d = 1 / (1 + e^(a + b·o_d)), a and b such that the ρ add up to N and

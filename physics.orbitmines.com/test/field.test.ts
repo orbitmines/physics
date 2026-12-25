@@ -161,3 +161,15 @@ test('the S hold holds what a body meets, not what it is pushed back by for what
   assert([0, 1, 2].some(i => w.of.momentum[i] !== 0), 'a body that sends more one way is pushed back')
   assert([0, 1, 2].every(i => w.of.momentum[i] === w.of.was_p[i]), `the hold would take in ${[0, 1, 2].map(i => w.of.momentum[i] - w.of.was_p[i])}`)
 })
+test('on a space with joins or parts the field trades nothing, as the rays do not, and keeps the rays\' vacuum', () => {
+  // World.ts tradesOf: a point whose ways are its own (`extra`) has no trades, so /t is nothing on the rays. The field's trade kernel
+  // read the ways' offsets as point 0's there; it must not run either.
+  const G = theory('G'), t = G.rules.findIndex(r => r.id === '/t'), lit = (a: ArrayLike<number>) => { let x = 0; for (let i = 0; i < a.length; i++) x += a[i]; return x / a.length }
+  const at = (events: Setup['events']) => setup('G', { space: { geometry: 'EVEN24', size: [10, 10, 10], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' }, events })
+  assert.ok(new Field(new World(at([]))).kernels.some(k => k.rule === t), 'the plain space has no trade on the field')
+  const s = at([{ tick: 0, edit: { do: 'join', from: '-4,0,0', to: '4,1,0' } }, { tick: 0, edit: { do: 'part', from: '0,0,0', to: '1,0,0' } }])
+  const f = new Field(new World(s)); assert.ok(f.world.space.extra, 'the edits made no space of its own ways')
+  assert.deepEqual(f.kernels.filter(k => k.rule === t).map(k => k.kernel.name), [], 'the field still trades')
+  f.run(60); const rays = [1, 2, 3, 4].map(seed => { const w = new World({ ...s, seed }); w.run(60); return lit(w.of.active) }), mean = rays.reduce((a, b) => a + b) / rays.length
+  assert.ok(Math.abs(lit(f.of.f0) - mean) / mean < .03, `lit ${lit(f.of.f0)} on the field against ${mean} on the rays`)
+})
