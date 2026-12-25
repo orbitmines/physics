@@ -1,0 +1,26 @@
+--- a/physics.orbitmines.com/session/Galaxies.ts
++++ b/physics.orbitmines.com/session/Galaxies.ts
+@@ -20,7 +20,9 @@
+ /** The baryons' speed at a row, Newton's: gas, disc and bulge at their mass-to-light. */
+ /**
+  * What these rules make of the baryons' pull: a body holds what it meets and lets it go in pairs, g² = g_N g + g_N a0, with a0
+- * worked out from the rules' own vacuum (Derivation.ts law: the share of creation it leaves, at its gross growth, a0 = .165 c H0).
++ * from the rules' own vacuum, (1 - χ) g₊ / 3 steps a tick² (a0.empty). Here it is taken to m/s² as Derivation.ts `law` gives it,
++ * a0cH · c H0 (.0543 now): that SI link is not derived (a0.measured stands false; the rules give no tick length), so the fits
++ * here test the ν form with a picked a0, not the rules' a0.
+  */
+ let current: Law = LAW
+ /** The law the panels draw: the session's rules' (Sky.ts lawNow), G's own until it is worked out. Every run is made again when it changes. */
+--- a/physics.orbitmines.com/session/Discs.ts
++++ b/physics.orbitmines.com/session/Discs.ts
+@@ -18,8 +18,8 @@
+ import numbers from '../derivations/G.json' with { type: 'json' }
+ 
+ const G_KPC = 4.30091e-6, KMS_PER_KPC_MYR = 1.0227e-3, G_RULES = lawOf(numbers as Numbers)?.G ?? NaN, M_RULES = 24
+-// a0 in the rules' own units (steps a tick a tick): A H, H the vacuum's growth a tick (Derivation.ts `law`)
+-const V = (numbers as Numbers).vacuum, A0_RULES = (lawOf(numbers as Numbers)?.a0cHempty ?? 0) * Math.max(0, V.grows ?? 0) / 3 // a0 / c H with H the net growth a tick (a third of the room: room is volume), c a step a tick
++// a0 in the rules' own units (steps a tick a tick): (1 - χ) g₊ / 3, what the S hold reads next to a body (Derivation.ts a0.empty)
++const V = (numbers as Numbers).vacuum, A0_RULES = (lawOf(numbers as Numbers)?.a0cHempty ?? 0) * Math.max(0, V.grows ?? 0) / 3 // (1 - χ) times the room made a point a tick, g₊ (nothing takes it back), a third of it (room is volume), c a step a tick
+ const { curves: T, names } = SPARC
+ 
+ /** A disc of stars on the law, stepped (leapfrog) as it is first asked for, its frames kept. */

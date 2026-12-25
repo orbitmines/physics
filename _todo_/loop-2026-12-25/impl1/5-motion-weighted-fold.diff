@@ -1,0 +1,9 @@
+diff --git a/physics.orbitmines.com/physics/Field.ts b/physics.orbitmines.com/physics/Field.ts
+index 9bb21729..e7d67bb8 100644
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -6,3 +6,3 @@
+ import { equation, kinds, tables, type Table } from './Reading.ts'
+-import { HOLD, MASS, HELD_MOST, PAIRED, type Kernel } from './Kernel.ts'
++import { HOLD, MASS, HELD_MOST, PAIRED, FOLD_W, type Kernel } from './Kernel.ts'
+ import { World, tradesOf, type Layout, type Setup } from './World.ts'

@@ -1,0 +1,9 @@
+c3 hold off bA .3 | B  1 pts M 0.024 (weighs 0.0234) b 1.00e-3: F -1.084e-7  a=F/m -4.624e-6  dark 0.000e+0  alone -2.04e-11
+c3 hold off bA .3 | B  1 pts M 0.24 (weighs 0.2383) b 1.00e-2: F -1.082e-6  a=F/m -4.543e-6  dark 0.000e+0  alone -1.61e-10
+c3 hold off bA .3 | B  1 pts M 0.96 (weighs 0.9609) b 4.00e-2: F -4.316e-6  a=F/m -4.491e-6  dark 0.000e+0  alone -8.66e-10
+c3 hold off bA .3 | B 19 pts M 0.024 (weighs 0.0234) b 5.26e-5: F -1.010e-7  a=F/m -4.309e-6  dark 0.000e+0  alone 1.28e-10
+c3 hold off bA .3 | B 19 pts M 0.24 (weighs 0.2383) b 5.26e-4: F -1.008e-6  a=F/m -4.232e-6  dark 0.000e+0  alone 1.26e-9
+c3 hold off bA .3 | B 19 pts M 0.96 (weighs 0.9609) b 2.11e-3: F -4.013e-6  a=F/m -4.176e-6  dark 0.000e+0  alone 5.05e-9
+c3 hold off bA .3 | B 81 pts M 0.024 (weighs 0.0234) b 1.23e-5: F -9.812e-8  a=F/m -4.187e-6  dark 0.000e+0  alone -4.76e-10
+c3 hold off bA .3 | B 81 pts M 0.24 (weighs 0.2383) b 1.23e-4: F -9.806e-7  a=F/m -4.115e-6  dark 0.000e+0  alone -4.75e-9
+c3 hold off bA .3 | B 81 pts M 0.96 (weighs 0.9609) b 4.94e-4: F -3.912e-6  a=F/m -4.071e-6  dark 0.000e+0  alone -1.91e-8

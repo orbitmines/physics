@@ -1,0 +1,217 @@
+diff --git a/physics.orbitmines.com/interface/Rules.tsx b/physics.orbitmines.com/interface/Rules.tsx
+index 2f554e96..132486af 100644
+--- a/physics.orbitmines.com/interface/Rules.tsx
++++ b/physics.orbitmines.com/interface/Rules.tsx
+@@ -123,3 +123,4 @@ export const SAYS: Record<keyof Readings, [string, Record<string, string>]> = {
+   keeps: ['A body keeps', { 'what it meets': 'what it meets, let go in pairs', nothing: 'nothing it meets' }],
+-  holds: ['A way holds', { one: 'one ray', many: 'as many as come', xor: 'one, two are none' }], carried: ['A body whose point is folded', { 'goes along': 'goes along', stays: 'holds it back', 'goes along and keeps going': 'goes along, keeps going', 'is pushed': 'stays whole, pushed where it sank' }], meets: ['Two rays meet', { 'across an edge': 'facing across an edge', 'on a point too': 'also landing on one point' }],
++  sends: ['A body that steps sends', { 'what it stands of its step': 'as often as it stands, every way', 'every way but its step': 'every way but along its step' }],
++  holds: ['A way holds', { one: 'one ray', many: 'as many as come', xor: 'one, two are none' }], carried: ['A body whose point is folded', { 'goes along': 'goes along', stays: 'holds it back', 'goes along and keeps going': 'goes along, keeps going', 'is pushed': 'stays whole, pushed where it sank', 'is pushed by what it sends': 'stays whole, pushed where what it sends is swallowed' }], meets: ['Two rays meet', { 'across an edge': 'facing across an edge', 'on a point too': 'also landing on one point' }],
+   lights: ['A body lights', { 'its points': 'its own points', 'all it holds': 'all it holds' }], folds: ['What folds', { 'standing points': 'standing points', 'all it holds': 'all a point holds' }], grows: ['Creation with nothing to give back', { yes: 'makes space', no: 'does not' }],
+diff --git a/physics.orbitmines.com/physics/Field.ts b/physics.orbitmines.com/physics/Field.ts
+index 9bb21729..e7d67bb8 100644
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -184,3 +188,3 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
+         kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more\nfresh[n] = more\nlost[n] = lost[n] + gone` })
+-        if (readings.carried === 'is pushed') {
++        if (readings.carried === 'is pushed' || readings.carried === 'is pushed by what it sends') {
+           // A body whose point is folded stays whole and is handed the way to where its point sank (Kernel.ts swallow, G/S.v
+@@ -191,3 +195,8 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
+           // `body_next`, kept as the body steps): on the graphics card many points adding to one body at once lost some.
+-          kernels.push({ name: `${name}_sinks`, over: 'points', rule: t.rule, text: `px := real(0)\npy := real(0)\npz := real(0)\nga := real(0)\nif source[n] >= 0 {\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nif source[quotient(o, W)] != source[n] {\nk := ${readings.folds === 'standing points' && T === 1 ? 'taken[r] / 2' : 'aim[r] / 4'}\nu := ${s.extra ? 'r' : 'd'}\npx = px + k * real(offset[u * 3])\npy = py + k * real(offset[u * 3 + 1])\npz = pz + k * real(offset[u * 3 + 2])\nga = ga + max(k, 0 - k) * real(max(offset[u * 3], 0 - offset[u * 3]) + max(offset[u * 3 + 1], 0 - offset[u * 3 + 1]) + max(offset[u * 3 + 2], 0 - offset[u * 3 + 2]))\n}\n}\n})\n}\npushp[n * 3] = px\npushp[n * 3 + 1] = py\npushp[n * 3 + 2] = pz\npushg[n] = ga` })
++          // By what it sends (`carried: 'is pushed by what it sends'`, G/S.v): of each fold on its ways to points not its own, as much as the ray
++          // there is the body's own - what its point sent there, and what its points behind it along that line sent, come through it (it is
++          // transparent, G/S.2): 1 - (1 - sent)^depth. Its sends go onto dark ways only (G/S.1), so of what is lit there now, f, the
++          // body's is that share of the dark it found, (1 - f) / (1 - sent) of a way. A body that sends nothing is pushed by nothing.
++          const own = readings.carried !== 'is pushed by what it sends' ? '' : `c3r := r\nsd := real(0)\nif on[b] > 0 & gate[b * W + d] > 0 {${spareOf('b', s.extra ? 'r' : 'd')}\nsd = real(bright[b * W + d]) / 2147483647.5 * sp\n}\npw := 1 - sd\nx2 := opposite[r]\nArray.range(32).for(j => {\nif x2 >= 0 {\no3 := across[x2]\nif o3 >= 0 {\nif source[quotient(o3, W)] == b {\npw = pw * (1 - sd)\nx2 = opposite[o3]\n} else {\nx2 = -1\n}\n} else {\nx2 = -1\n}\n}\n})\nsh := 1 - pw\nfr := ${K1.map(i => `f${i}[c3r]`).join(' + ')}\nmine := sh * max(real(0), 1 - fr) / max(real(0.000001), 1 - sh)\ne := fr > real(0.000001) ? min(fr, mine) / fr : real(0)\n`
++          kernels.push({ name: `${name}_sinks`, over: 'points', rule: t.rule, text: `px := real(0)\npy := real(0)\npz := real(0)\nga := real(0)\nif source[n] >= 0 {\nb := source[n]\nvx := real(0)\nvy := real(0)\nvz := real(0)\nif moves[b] > 0 {\nqx := real(momentum[b * 3]) * ${MASS}\nqy := real(momentum[b * 3 + 1]) * ${MASS}\nqz := real(momentum[b * 3 + 2]) * ${MASS}\nqm := real(mass[b])\nqs := sqrt(qm * qm + qx * qx + qy * qy + qz * qz)\nif qs > 0 {\nvx = qx / qs\nvy = qy / qs\nvz = qz / qs\n}\n}\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nif source[quotient(o, W)] != source[n] {\nu := ${s.extra ? 'r' : 'd'}\nol := sqrt(real(offset[u * 3] * offset[u * 3] + offset[u * 3 + 1] * offset[u * 3 + 1] + offset[u * 3 + 2] * offset[u * 3 + 2]))\n${own}k := ${readings.carried === 'is pushed by what it sends' ? 'e * taken[c3r] / 2' : readings.folds === 'standing points' && T === 1 ? 'taken[r] / 2' : 'aim[r] / 4'} * (1 - ${FOLD_W} * (vx * real(offset[u * 3]) + vy * real(offset[u * 3 + 1]) + vz * real(offset[u * 3 + 2])) / max(real(0.000001), ol))\npx = px + k * real(offset[u * 3])\npy = py + k * real(offset[u * 3 + 1])\npz = pz + k * real(offset[u * 3 + 2])\nga = ga + max(k, 0 - k) * real(max(offset[u * 3], 0 - offset[u * 3]) + max(offset[u * 3 + 1], 0 - offset[u * 3 + 1]) + max(offset[u * 3 + 2], 0 - offset[u * 3 + 2]))\n}\n}\n})\n}\npushp[n * 3] = px\npushp[n * 3 + 1] = py\npushp[n * 3 + 2] = pz\npushg[n] = ga` })
+           // S holds what it meets (spec/answers.md 2026-12-23): each tick it keeps half of what it held and takes in the push it met,
+@@ -269,11 +280,15 @@ Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n]
+         const is = (chosen: Record<string, number>) => theory.carried.map(f => `choose_${f}[s * W + d] * (1 - 2 * flip_${f}[s * W + d]) == ${chosen[f]}`).join(' & ') || '1 == 1'
++        // What a body may send on a way: none where it steps along it this tick (Kernel.ts `spare`, the rule's `_aim` worked it out).
++        const spare = (u: string) => spareOf('s', u)
++        // ... and it is pushed back by what it sends (G/S.1 `s.momentum = s.momentum - x.ray.along`): as often as a send there recoils,
++        // which is read off the rule for each thing that may stand on the way already (`kick`: G/S.1 recoils on every send, onto a dark
++        // way or a lit one, so it is 1 wherever it may send). Read before the send, off the ways as they stood. That is 0 for a body that sends alike every way and
++        // stands in an even vacuum, and not 0 for one that sends more one way (a beam). Gathered per body along its own list of
++        // points, as the push is, so no two threads write one number, and handed to its momentum the same tick, every whole step of it,
++        // as the rays hand it (a send's recoil does not wait as the push does).
++        const at = t.own ? 'q' : T === 1 ? 'qa' : ''
++        if (at && JSON.stringify(theory.rules[t.rule]?.body ?? '').includes('"momentum"')) kernels.push({ name: `${name}_recoil`, over: 'sources', rule: t.rule, text: `k := body_head[s]\nrx := real(0)\nry := real(0)\nrz := real(0)\nArray.range(body_size[s]).for(i => {\nif k >= 0 {\nif on[s] > 0 {\nArray.range(W).for(d => {\nq := k * W + d\n${t.own ? '' : 'qq := across[q]\nqa := qq >= 0 ? opposite[max(qq, 0)] : -1\n'}if gate[s * W + d] > 0 & ${at} >= 0 {\nu := ${s.extra ? 'q' : 'd'}${spare('u')}\nkick := real(0)\n${K1.map(i => `x${i} := f${i}[max(${at}, 0)]`).join('\n')}\nx := max(real(0), 1 - (${K1.map(i => `x${i}`).join(' + ')}))\n${t.by.map(({ chosen, kick }) => `if ${is(chosen)} {\nkick = ${terms(kick.map((k, x): [number, string] => [k, x ? `x${x - 1}` : 'x']))}\n}`).join('\n')}\nsent := real(bright[s * W + d]) / 2147483647.5 * sp * kick\nrx = rx - sent * real(offset[u * 3])\nry = ry - sent * real(offset[u * 3 + 1])\nrz = rz - sent * real(offset[u * 3 + 2])\n}\n})\n}\nk = body_next[k]\n}\n})\n${([['x', 0], ['y', 1], ['z', 2]] as const).map(([c, i]) => owe(`s * 3 + ${i}`, `r${c}`, c)).join('\n')}\nArray.range(3).for(i => {\nArray.range(W).for(j => {\nw := 0\nif push[s * 3 + i] >= 1 {\nw = 1\n}\nif push[s * 3 + i] <= -1 {\nw = -1\n}\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})\n})` })
+         kernels.push({ name, over: 'rays', rule: t.rule, text: `b := opposite[r]\n${t.own ? `Array.range(1).for(k => {\nq := r\npart := real(1)` : T === 1 ? `Array.range(1).for(k => {\nq := across[b]\npart := real(1)` : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}
+-if q >= 0 {\nm := quotient(max(q, 0), W)\ns := source[m]\nif s >= 0 {\nd := q - m * W\nif on[s] > 0 & gate[s * W + d] > 0 {\nsent := part * real(bright[s * W + d]) / 2147483647.5 * real(stand[s]) / 1024\n${K1.map(i => `x${i} := f${i}[r]`).join('\n')}\nx := max(real(0), 1 - (${K1.map(i => `x${i}`).join(' + ')}))
++if q >= 0 {\nm := quotient(max(q, 0), W)\ns := source[m]\nif s >= 0 {\nd := q - m * W\nif on[s] > 0 & gate[s * W + d] > 0 {${spare(s.extra ? 'q' : 'd')}\nsent := part * real(bright[s * W + d]) / 2147483647.5 * sp\n${K1.map(i => `x${i} := f${i}[r]`).join('\n')}\nx := max(real(0), 1 - (${K1.map(i => `x${i}`).join(' + ')}))
+ ${t.by.map(({ chosen, after }) => `if ${is(chosen)} {\n${K1.map(i => `f${i}[r] = x${i} * (1 - sent) + sent * (${terms(after.map((row, x): [number, string] => [row[i + 1], x ? `x${x - 1}` : 'x']))})`).join('\n')}\n}`).join('\n')}\n}\n}\n}\n})` })
+-        // ... and it is pushed back by what it sends (G/S.1 `s.momentum = s.momentum - x.ray.along`): on the rays every send
+-        // recoils, onto a dark way or a lit one and at the edge of a box too, so on the mean a body is handed -Σ sent·heading over the ways it sends on. That is
+-        // 0 for a body that sends alike every way, and not 0 for one that sends more one way (a beam): the field has it as well.
+-        // Gathered per body along its own list of points, as the push is, so no two threads write one number, and handed to its
+-        // momentum the same tick, every whole step of it, as the rays hand it (a send's recoil does not wait as the push does).
+-        if (JSON.stringify(theory.rules[t.rule]?.body ?? '').includes('"momentum"')) kernels.push({ name: `${name}_recoil`, over: 'sources', rule: t.rule, text: `k := body_head[s]\nrx := real(0)\nry := real(0)\nrz := real(0)\nArray.range(body_size[s]).for(i => {\nif k >= 0 {\nif on[s] > 0 {\nArray.range(W).for(d => {\nq := k * W + d\nif gate[s * W + d] > 0 {\nsent := real(bright[s * W + d]) / 2147483647.5 * real(stand[s]) / 1024\nu := ${s.extra ? 'q' : 'd'}\nrx = rx - sent * real(offset[u * 3])\nry = ry - sent * real(offset[u * 3 + 1])\nrz = rz - sent * real(offset[u * 3 + 2])\n}\n})\n}\nk = body_next[k]\n}\n})\n${([['x', 0], ['y', 1], ['z', 2]] as const).map(([c, i]) => owe(`s * 3 + ${i}`, `r${c}`, c)).join('\n')}\nArray.range(3).for(i => {\nArray.range(W).for(j => {\nw := 0\nif push[s * 3 + i] >= 1 {\nw = 1\n}\nif push[s * 3 + i] <= -1 {\nw = -1\n}\nmomentum[s * 3 + i] = momentum[s * 3 + i] + w\npush[s * 3 + i] = push[s * 3 + i] - real(w)\n})\n})` })
+       }
+diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
+index d463d7ed..66cb4c0b 100644
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -17,3 +17,3 @@ export type Readings = {
+   /** What a body on a point does when that point is folded into another. */
+-  carried: 'goes along' | 'stays' | 'goes along and keeps going' | 'is pushed'
++  carried: 'goes along' | 'stays' | 'goes along and keeps going' | 'is pushed' | 'is pushed by what it sends'
+   /** Which ways a body lights: its own points', or also those of every point folded into it. */
+@@ -28,7 +28,10 @@ export type Readings = {
+   keeps: 'what it meets' | 'nothing'
++  /** Which ways a body that steps sends on (Source `spare`): on all, as often as it stands (m/√(m² + p²), a coin a tick), or on every
++   * way but those along its step, on the ticks it steps (the user, 2026-12-25; a rocket: it is pushed along its step, β/12 a tick on EVEN24). */
++  sends: 'what it stands of its step' | 'every way but its step'
+ }
+-export const AS_WRITTEN: Readings = { holds: 'one', carried: 'is pushed', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge', keeps: 'what it meets' }
++export const AS_WRITTEN: Readings = { holds: 'one', carried: 'is pushed by what it sends', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge', keeps: 'what it meets', sends: 'what it stands of its step' }
+ export const READINGS: { [K in keyof Readings]: Readings[K][] } = {
+-  holds: ['one', 'many', 'xor'], carried: ['goes along', 'stays', 'goes along and keeps going', 'is pushed'], lights: ['its points', 'all it holds'],
+-  folds: ['standing points', 'all it holds'], grows: ['yes', 'no'], meets: ['across an edge', 'on a point too'], keeps: ['what it meets', 'nothing'],
++  holds: ['one', 'many', 'xor'], carried: ['is pushed by what it sends', 'goes along', 'stays', 'goes along and keeps going', 'is pushed'], lights: ['its points', 'all it holds'],
++  folds: ['standing points', 'all it holds'], grows: ['yes', 'no'], meets: ['across an edge', 'on a point too'], keeps: ['what it meets', 'nothing'], sends: ['what it stands of its step', 'every way but its step'],
+ }
+@@ -48,2 +51,4 @@ export function lists(theory: Theory): Record<string, Shape> {
+   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
++  // Which body's own ray stands on a way of its points (`own_ray`, the body + 1): what it lit there, or what came through it from its points behind (G/S.v by what it sends)
++  if (/"emits"/.test(says)) Object.assign(out, { own_ray: ray, own_was: ray, lit_before: ray })
+   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
+@@ -508,2 +529,6 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K:
+   const body = `${before}\nif ${where} {\n${l.out.join('\n') || '0'}\n}`
++  // a rule that asks which way a body steps this tick (`spare`) has that worked out first, over the sources
++  if (l.aims) out.push(K(`${name}_aim`, 'sources', aiming()))
++  const marks = readings.carried === 'is pushed by what it sends' && JSON.stringify(rule).includes('"emits"')
++  if (marks) out.push(K(`${name}_own0`, 'rays', 'own_was[r] = own_ray[r]\nlit_before[r] = active[r]'))
+ 
+@@ -573,2 +598,6 @@ came[n * W + d] = 0
+     K(`${name}_return`, 'points', `density[n] = density[n] - lose[n]\nlose[n] = 0\nif returning[n] == 1 {\ninto[n] = -1\nreturning[n] = 0\n}`))
++  // The rays a body's points hold that are its own (G/S.v, by what it sends): what it lit this pass, where the way was dark, and what
++  // came straight on from its point behind along that way where that ray was its own (it is transparent: its inner points' rays go
++  // through it). Kept on the body's own points, from one tick to the next: no ray carries an owner, and it is forgotten a step out.
++  if (marks) out.push(K(`${name}_own`, 'rays', `n := quotient(r, W)\ns := source[n]\nv := 0\nif s >= 0 & active[r] > 0 {\nif lit_before[r] == 0 {\nv = s + 1\n} else {\nb := across[opposite[r]]\nif b >= 0 {\nif source[quotient(b, W)] == s & own_was[b] == s + 1 {\nv = s + 1\n}\n}\n}\n}\nown_ray[r] = v`))
+   if (l.touched.folds) out.push(...swallow(name, readings, K))
+@@ -586,2 +615,55 @@ came[n * W + d] = 0
+ 
++/**
++ * MOTION-WEIGHTED FOLD (the user, 2026-12-25, of round 2's reading: "This should be case probably right to get proper
++ * movement/bending, for sources!"). A body is pushed toward the point a fold of its point sinks into (G/S.v), at 1 − w β·û of a step,
++ * û the way it is pushed and β how it goes (p/√(m² + p²)): a body going meets more folds ahead than behind, and this weight takes
++ * that out, so a body going through the vacuum is pushed by it no more than one standing (no self-push, no drag). w is FOLD_W.
++ * Kept in 1/4096 of a step (`fold_p`) and handed on whole once the pass is over (`_pushed`). At rest it is the whole step, at once.
++ * w = .57 is where a BRIGHT body (b .25, round 2) coasts; judged where ordinary bodies are, dim (spec/dim-bodies.md), it is 0: at
++ * b .001 and .01, hand mass 4000, p 80 on the field, dp/dt along its way is -6e-5 and +2e-4 at w 0, -1.7e-4 and +9e-5 at .1, -6.8e-4
++ * and -4.3e-4 at .57, -1.2e-3 and -9e-4 at 1 (hold off; as it was, -9e-5 and -8e-5). Any w > 0 drags a dim body: what drags it is
++ * the folds' push on what it does not send (the dark push, critic explore1), which no weight by motion takes out. Pushed by what it
++ * sends (as written now) the dark push is gone, and w still does not help: b .001, hand mass 4000, p 80, dp/dt 3.2e-5 and -4.5e-4
++ * (hold off, on) at w 0 against 3.0e-5 and -1.2e-3 at .57. So w is 0 and the weight is no rule (the c0 reading `is pushed` only).
++ */
++export const FOLD_W = 0
++const folded = (body: string, d: string) => `ux := 0 - offset[UNIT(r, ${d}) * 3]
++uy := 0 - offset[UNIT(r, ${d}) * 3 + 1]
++uz := 0 - offset[UNIT(r, ${d}) * 3 + 2]
++wt := 4096
++if moves[${body}] > 0 {
++s := ${body}
++px := momentum[s * 3] * ${MASS}
++py := momentum[s * 3 + 1] * ${MASS}
++pz := momentum[s * 3 + 2] * ${MASS}
++most := max(max(mass[s], max(px, 0 - px)), max(max(py, 0 - py), max(pz, 0 - pz)))
++fine := max(1, quotient(20000, max(1, most)))
++cut := max(1, quotient(most, 20000))
++m := quotient(mass[s] * fine, cut)
++px = quotient(px * fine, cut)
++py = quotient(py * fine, cut)
++pz = quotient(pz * fine, cut)
++size := max(1, root(m * m + px * px + py * py + pz * pz))
++ul := max(1, root((ux * ux + uy * uy + uz * uz) * 1048576))
++bu := quotient(quotient((px * ux + py * uy + pz * uz) * 1024, size) * 1024, ul)
++wt = 4096 - quotient(${Math.round(FOLD_W * 1000)} * bu * 4, 1000)
++}
++fold_p[${body} * 3] = fold_p[${body} * 3] + ux * wt
++fold_p[${body} * 3 + 1] = fold_p[${body} * 3 + 1] + uy * wt
++fold_p[${body} * 3 + 2] = fold_p[${body} * 3 + 2] + uz * wt`
++/**
++ * PUSHED BY WHAT IT SENDS (G/S.v, `carried: 'is pushed by what it sends'`). A fold its own ray takes part in pushes a body half a step
++ * toward where that ray went, either end of the edge: its point's ray on the way to a point not its own, met there and folded. Which
++ * of the two points sinks is even, so half a step a fold (kept in 1/4096 of a step, `fold_p`). Its own ray: what it lit, or what came
++ * through it (`own_ray`, kept on its points). A body that sends nothing is pushed by nothing, and one that sends a little is pushed
++ * as little: what it is pushed by is what it sends, which is its mass.
++ */
++const ownFold = ['r', 'across[r]'].map((a, k) => `a${k} := ${a}
++x${k} := quotient(a${k}, W)
++y${k} := quotient(across[a${k}], W)
++s${k} := source[x${k}]
++if s${k} >= 0 & source[y${k}] != s${k} & own_ray[a${k}] == s${k} + 1 {
++e${k} := a${k} - x${k} * W
++${['', ' + 1', ' + 2'].map((c, i) => `fold_p[s${k} * 3${c}] = fold_p[s${k} * 3${c}] + offset[UNIT(a${k}, e${k}) * 3${c}] * 2048`).join('\n')}
++}`).join('\n')
+ /** Two points fold where each went with the other: the offer with the highest coin on both (World.settle, Vertex.choice). */
+@@ -600,5 +682,5 @@ free := 1
+ if body >= 0 {
+-${readings.carried === 'stays' ? 'free = 0' : readings.carried === 'is pushed' ? `free = 0\nif source[u] != body {\ndd := r - quotient(r, W) * W\nmomentum[body * 3] = momentum[body * 3] - offset[UNIT(r, dd) * 3]\nmomentum[body * 3 + 1] = momentum[body * 3 + 1] - offset[UNIT(r, dd) * 3 + 1]\nmomentum[body * 3 + 2] = momentum[body * 3 + 2] - offset[UNIT(r, dd) * 3 + 2]\n}` : 'if moves[body] == 0 | source[u] >= 0 {\nfree = 0\n}'}
++${readings.carried === 'stays' ? 'free = 0' : readings.carried === 'is pushed' ? `free = 0\nif source[u] != body {\ndd := r - quotient(r, W) * W\n${folded('body', 'dd')}\n}` : readings.carried === 'is pushed by what it sends' ? 'free = 0' : 'if moves[body] == 0 | source[u] >= 0 {\nfree = 0\n}'}
+ }
+-if free == 1 {
++${readings.carried === 'is pushed by what it sends' ? ownFold : ''}if free == 1 {
+ landing[n] = v + 1
+@@ -607,2 +689,7 @@ landing[n] = v + 1
+ }`),
++    ...(readings.carried === 'is pushed' || readings.carried === 'is pushed by what it sends' ? [K(`${name}_pushed`, 'sources', `Array.range(3).for(i => {
++whole := quotient(fold_p[s * 3 + i], 4096)
++momentum[s * 3 + i] = momentum[s * 3 + i] + whole
++fold_p[s * 3 + i] = fold_p[s * 3 + i] - whole * 4096
++})`)] : []),
+     K(`${name}_fold`, 'points', `v := landing[n] - 1
+diff --git a/physics.orbitmines.com/physics/Reading.ts b/physics.orbitmines.com/physics/Reading.ts
+index 8dcfb1b6..fb09024d 100644
+--- a/physics.orbitmines.com/physics/Reading.ts
++++ b/physics.orbitmines.com/physics/Reading.ts
+@@ -187,2 +188,3 @@ export function equation(theory: Theory, readings: Readings = AS_WRITTEN): { rul
+       const fold = pairs((a, b) => t.fold[a][b]), grow = pairs((a, b) => t.own[a][b] + t.beyond[a][b]), dark = pairs((a, b) => t.behind[a][b][0]), litBehind = pairs((a, b) => t.behind[a][b][1])
++      if (fold && readings.carried === 'is pushed by what it sends') lines.push(`p ← p + ½ Σ_d e_d ΔF(x, d) d̂, over the ways from a body's points to points not its own: the folds its own rays take part in, e_d the share of the ray there that it sent (or its points behind it sent, through it)`)
+       if (fold && readings.carried === 'is pushed') lines.push(`p ← p + ½ Σ_d ΔF(x, d) d̂, over the ways from a body's points to points not its own: the half of each fold taken there that is its point sinking`)
+diff --git a/physics.orbitmines.com/physics/theories/G.ray b/physics.orbitmines.com/physics/theories/G.ray
+index ca4f0a3c..ef029709 100644
+--- a/physics.orbitmines.com/physics/theories/G.ray
++++ b/physics.orbitmines.com/physics/theories/G.ray
+@@ -1,2 +1,2 @@
+-/* G, the gravity theory, in the words the editor knows. This gives the rules' names and their wording; what a rule does is its lowering, readings AS_WRITTEN: Kernel.ts on the rays, Field.ts on the field. /S.v is `x.move`, which no Ray here defines: the push per fold (`carried: 'is pushed'`), the S hold and its ν (`keeps: 'what it meets'`), the mass a body weighs (World.ts), FINE, stand and contact are that lowering's, not words of this file. (The physics repository's implementation/physics.ray/theories/G/G.ray is an older theory, BCC8 with /4 and no /t: not these rules.) */
++/* G, the gravity theory, in the words the editor knows. This gives the rules' names and their wording; what a rule does is its lowering, readings AS_WRITTEN: Kernel.ts on the rays, Field.ts on the field. /S.v is `x.move`, which no Ray here defines: the push per fold of its own rays (`carried: 'is pushed by what it sends'`), the S hold and its ν (`keeps: 'what it meets'`), the mass a body weighs (World.ts), FINE and contact are that lowering's, not words of this file. (The physics repository's implementation/physics.ray/theories/G/G.ray is an older theory, BCC8 with /4 and no /t: not these rules.) */
+ G: Theory = class {
+@@ -24,3 +24,3 @@ G: Theory = class {
+ 
+-  /* a body sends on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and it is pushed back by what it sends */
++  /* a body sends on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
+   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+@@ -34,3 +36,4 @@ G: Theory = class {
+ 
+-  /* a body is pushed toward what would swallow its points, and goes a step once it has earned one */
++  /* a body is pushed toward where what it sends is swallowed - each fold its own ray takes part in, a step off its points, pushes it half a step that way; its own rays are those it lit, and those its points behind lit that came through it (it is transparent) - and goes a step once it has earned one: what pushes it is what it sends, which is its mass */
++  /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */
+   rule /S.v "Transport" (x: Source{moves}) => x.move
+diff --git a/physics.orbitmines.com/physics/theories/XOR+XOR.ray b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+index 0e2dab22..a47c20e4 100644
+--- a/physics.orbitmines.com/physics/theories/XOR+XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+@@ -48,2 +51,4 @@ G_XOR_XOR: Theory = class {
+ 
++  /* a body is pushed toward where what it sends is swallowed - each fold its own ray takes part in, a step off its points, pushes it half a step that way; its own rays are those it lit, and those its points behind lit that came through it (it is transparent) - and goes a step once it has earned one: what pushes it is what it sends, which is its mass */
++  /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */
+   rule /S.v "Transport" (x: Source{moves}) => x.move
+diff --git a/physics.orbitmines.com/physics/theories/XOR.ray b/physics.orbitmines.com/physics/theories/XOR.ray
+index 94da2904..79809ed0 100644
+--- a/physics.orbitmines.com/physics/theories/XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR.ray
+@@ -37,3 +37,3 @@ G_XOR: Theory = class {
+ 
+-  /* a body sends on what it stands of its step, at the polarity it gives that way, and is pushed back by what it sends */
++  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
+   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+@@ -48,3 +50,4 @@ G_XOR: Theory = class {
+ 
+-  /* a body is pushed toward what would swallow its points, and goes a step once it has earned one */
++  /* a body is pushed toward where what it sends is swallowed - each fold its own ray takes part in, a step off its points, pushes it half a step that way; its own rays are those it lit, and those its points behind lit that came through it (it is transparent) - and goes a step once it has earned one: what pushes it is what it sends, which is its mass */
++  /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */
+   rule /S.v "Transport" (x: Source{moves}) => x.move

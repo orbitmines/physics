@@ -1,0 +1,79 @@
+diff -ru orig/physics/Field.ts new2/physics/Field.ts
+--- a/physics.orbitmines.com/physics/Field.ts	2026-12-25 11:52:54.563056657 +0100
++++ b/physics.orbitmines.com/physics/Field.ts	2026-12-25 11:53:30.067592666 +0100
+@@ -174,14 +174,21 @@
+         // A fold moves a point's space into the point that holds it, so space is not lost by folding (World: `density` of the holder);
+         // only what meets is counted as lost.
+         kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more\nfresh[n] = more\nlost[n] = lost[n] + gone` })
+-        if (readings.carried === 'is pushed') {
++        if (readings.carried === 'is pushed' || readings.carried === 'is pushed by what it sends') {
+           // A body whose point is folded stays whole and is handed the way to where its point sank (Kernel.ts swallow, G/S.v
+           // `sinks`). An edge from a body's point to a point not the body's folds at the rate the meeting table gives, and which
+           // of the two holds the other is even: half of it is the body's point sinking along that way. The mean is kept as a real
+           // number, and handed to the body's momentum a whole step at a time (one a tick at most, the rest waits), so what it is given is the mean.
+           // Each point keeps its own share (`pushp`) and each body gathers its points' after, along its own list of them (`body_head`,
+           // `body_next`, kept as the body steps): on the graphics card many points adding to one body at once lost some.
+-          kernels.push({ name: `${name}_sinks`, over: 'points', rule: t.rule, text: `px := real(0)\npy := real(0)\npz := real(0)\nga := real(0)\nif source[n] >= 0 {\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nif source[quotient(o, W)] != source[n] {\nk := ${readings.folds === 'standing points' && T === 1 ? 'taken[r] / 2' : 'aim[r] / 4'}\nu := ${s.extra ? 'r' : 'd'}\npx = px + k * real(offset[u * 3])\npy = py + k * real(offset[u * 3 + 1])\npz = pz + k * real(offset[u * 3 + 2])\nga = ga + max(k, 0 - k) * real(max(offset[u * 3], 0 - offset[u * 3]) + max(offset[u * 3 + 1], 0 - offset[u * 3 + 1]) + max(offset[u * 3 + 2], 0 - offset[u * 3 + 2]))\n}\n}\n})\n}\npushp[n * 3] = px\npushp[n * 3 + 1] = py\npushp[n * 3 + 2] = pz\npushg[n] = ga` })
++          // A body is pushed by what it sends (G/S.v, the reading 'is pushed by what it sends'): toward the folds its own rays take part
++          // in. Its ray on the way a step on from a point of its own, (m, d), meets what faces it there; of that fold, the share of the
++          // ray that is the body's: what its points along the line behind sent (the body is transparent, G/S.2, so a ray its inner points
++          // sent comes out here too: 1 - (1 - sent)^depth), over what is lit there. A dark body sends nothing and is pushed by nothing;
++          // a dim one is pushed in proportion to what it sends, which is its mass (gravity.mass), so passive mass is inertial mass.
++          const own = readings.carried === 'is pushed by what it sends' ? `sn := source[n]\nq2 := opposite[o]\nf2 := ${K1.map(i => `f${i}[q2]`).join(' + ')}\nsd := on[sn] > 0 & gate[sn * W + d] > 0 ? real(bright[sn * W + d]) / 2147483647.5 * real(stand[sn]) / 1024 : real(0)\npw := 1 - sd\nx2 := opposite[r]\nArray.range(32).for(j => {\nif x2 >= 0 {\no3 := across[x2]\nif o3 >= 0 {\nif source[quotient(o3, W)] == sn {\npw = pw * (1 - sd)\nx2 = opposite[o3]\n} else {\nx2 = -1\n}\n} else {\nx2 = -1\n}\n}\n})\nsd = 1 - pw\nmine := sd * max(real(0), 1 - f2) / max(real(0.000001), 1 - sd)\nk := f2 > real(0.000001) ? min(f2, mine) * taken[q2] / f2 / 2 : real(0)`
++            : `k := ${readings.folds === 'standing points' && T === 1 ? 'taken[r] / 2' : 'aim[r] / 4'}`
++          kernels.push({ name: `${name}_sinks`, over: 'points', rule: t.rule, text: `px := real(0)\npy := real(0)\npz := real(0)\nga := real(0)\nif source[n] >= 0 {\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nif source[quotient(o, W)] != source[n] {\n${own}\nu := ${s.extra ? 'r' : 'd'}\npx = px + k * real(offset[u * 3])\npy = py + k * real(offset[u * 3 + 1])\npz = pz + k * real(offset[u * 3 + 2])\nga = ga + max(k, 0 - k) * real(max(offset[u * 3], 0 - offset[u * 3]) + max(offset[u * 3 + 1], 0 - offset[u * 3 + 1]) + max(offset[u * 3 + 2], 0 - offset[u * 3 + 2]))\n}\n}\n})\n}\npushp[n * 3] = px\npushp[n * 3 + 1] = py\npushp[n * 3 + 2] = pz\npushg[n] = ga` })
+           // S holds what it meets (spec/answers.md 2026-12-23): each tick it keeps half of what it held and takes in the push it met,
+           // so what it holds is twice the push it meets on the mean. Let go in pairs at the vacuum it meets, it is handed the part
+           // past Newton on top: g = g_N (1/2 + sqrt(1/4 + a0 / g_N)), g_N the held mean over its mass, a0 what that vacuum would
+diff -ru orig/physics/Kernel.ts new2/physics/Kernel.ts
+--- a/physics.orbitmines.com/physics/Kernel.ts	2026-12-25 11:52:54.379059062 +0100
++++ b/physics.orbitmines.com/physics/Kernel.ts	2026-12-25 11:53:39.166473760 +0100
+@@ -15,7 +15,7 @@
+   /** What a way holds when a second ray comes onto it. */
+   holds: 'one' | 'many' | 'xor'
+   /** What a body on a point does when that point is folded into another. */
+-  carried: 'goes along' | 'stays' | 'goes along and keeps going' | 'is pushed'
++  carried: 'goes along' | 'stays' | 'goes along and keeps going' | 'is pushed' | 'is pushed by what it sends'
+   /** Which ways a body lights: its own points', or also those of every point folded into it. */
+   lights: 'its points' | 'all it holds'
+   /** Whose edges fold: standing points only, or any edge of what a point holds. */
+@@ -29,7 +29,7 @@
+ }
+ export const AS_WRITTEN: Readings = { holds: 'one', carried: 'is pushed', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge', keeps: 'what it meets' }
+ export const READINGS: { [K in keyof Readings]: Readings[K][] } = {
+-  holds: ['one', 'many', 'xor'], carried: ['goes along', 'stays', 'goes along and keeps going', 'is pushed'], lights: ['its points', 'all it holds'],
++  holds: ['one', 'many', 'xor'], carried: ['goes along', 'stays', 'goes along and keeps going', 'is pushed', 'is pushed by what it sends'], lights: ['its points', 'all it holds'],
+   folds: ['standing points', 'all it holds'], grows: ['yes', 'no'], meets: ['across an edge', 'on a point too'], keeps: ['what it meets', 'nothing'],
+ }
+ 
+@@ -598,7 +598,7 @@
+ body := source[v]
+ free := 1
+ if body >= 0 {
+-${readings.carried === 'stays' ? 'free = 0' : readings.carried === 'is pushed' ? `free = 0\nif source[u] != body {\ndd := r - quotient(r, W) * W\nmomentum[body * 3] = momentum[body * 3] - offset[UNIT(r, dd) * 3]\nmomentum[body * 3 + 1] = momentum[body * 3 + 1] - offset[UNIT(r, dd) * 3 + 1]\nmomentum[body * 3 + 2] = momentum[body * 3 + 2] - offset[UNIT(r, dd) * 3 + 2]\n}` : 'if moves[body] == 0 | source[u] >= 0 {\nfree = 0\n}'}
++${readings.carried === 'stays' ? 'free = 0' : readings.carried === 'is pushed' || readings.carried === 'is pushed by what it sends' ? `free = 0\nif source[u] != body {\ndd := r - quotient(r, W) * W\nmomentum[body * 3] = momentum[body * 3] - offset[UNIT(r, dd) * 3]\nmomentum[body * 3 + 1] = momentum[body * 3 + 1] - offset[UNIT(r, dd) * 3 + 1]\nmomentum[body * 3 + 2] = momentum[body * 3 + 2] - offset[UNIT(r, dd) * 3 + 2]\n}` : 'if moves[body] == 0 | source[u] >= 0 {\nfree = 0\n}'}
+ }
+ if free == 1 {
+ landing[n] = v + 1
+diff -ru orig/physics/Reading.ts new2/physics/Reading.ts
+--- a/physics.orbitmines.com/physics/Reading.ts	2026-12-25 11:53:20.225721282 +0100
++++ b/physics.orbitmines.com/physics/Reading.ts	2026-12-25 11:53:30.099592248 +0100
+@@ -185,6 +185,7 @@
+       every.forEach((_, s) => { if (rest.includes(s)) return; const from = rest.flatMap(a => rest.filter(b => t.after[a + 1][b + 1][s + 1] > 1e-9).map(b => `${share(t.after[a + 1][b + 1][s + 1])}${rho(a)} ${rho(b, true)}`)); if (from.length) lines.push(`${rho(s)} ← ${from.join(' + ')}`) })
+       const pairs = (f: (a: number, b: number) => number) => { const xs = rest.flatMap(a => rest.map(b => ({ a, b, w: f(a + 1, b + 1) }))).filter(x => x.w > 1e-9); return xs.length === rest.length ** 2 && xs.every(x => Math.abs(x.w - xs[0].w) < 1e-9) ? `${share(xs[0].w)}${any} ${any.replace('ρ', 'ρ̄')}` : xs.map(x => `${share(x.w)}${rho(x.a)} ${rho(x.b, true)}`).join(' + ') }
+       const fold = pairs((a, b) => t.fold[a][b]), grow = pairs((a, b) => t.own[a][b] + t.beyond[a][b]), dark = pairs((a, b) => t.behind[a][b][0]), litBehind = pairs((a, b) => t.behind[a][b][1])
++      if (fold && readings.carried === 'is pushed by what it sends') lines.push(`p ← p + ½ Σ_d e_d ΔF(m, d) d̂, over the ways a step off a body's points: the folds its own rays take part in, e_d the share of the ray there that it sent`)
+       if (fold && readings.carried === 'is pushed') lines.push(`p ← p + ½ Σ_d ΔF(x, d) d̂, over the ways from a body's points to points not its own: the half of each fold taken there that is its point sinking`)
+       if (fold) lines.push(`F ← F + ${fold}`); if (grow) lines.push(`space ← space + ${grow}, at either point`); if (dark) lines.push(`space behind ← space + ${wrap(dark)}${litBehind ? '' : ` (1 − ${any} behind)`}`)
+     }
+diff -ru orig/physics/theories/G.ray new2/physics/theories/G.ray
+--- a/physics.orbitmines.com/physics/theories/G.ray	2026-12-25 11:52:54.520057219 +0100
++++ b/physics.orbitmines.com/physics/theories/G.ray	2026-12-25 11:53:30.099592248 +0100
+@@ -32,6 +32,6 @@
+     }
+   }
+ 
+-  /* a body is pushed toward what would swallow its points, and goes a step once it has earned one */
++  /* a body is pushed toward where what it sends is swallowed - the folds its own rays take part in, as much of each as the ray there is its own (it is transparent, so what its inner points sent comes out too) - and goes a step once it has earned one: what is pushed is what it sends, which is its mass */
+   rule /S.v "Transport" (x: Source{moves}) => x.move
+ }

@@ -1,0 +1,2 @@
+c0 hold off R 6: a -3.1235e-6  a R^2 -1.124e-4  sqrt(|a| .0156) 2.207e-4
+c0 hold off R 8: a -2.1312e-6  a R^2 -1.364e-4  sqrt(|a| .0156) 1.823e-4

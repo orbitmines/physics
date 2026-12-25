@@ -1,0 +1,59 @@
+✔ the equation of G is read off its rules (167.920539ms)
+✔ every rule has its pictures (876.874254ms)
+✔ from the same start, the rays are what the field says (5060.757407ms)
+✔ G alone beats in the field too (264.568616ms)
+✔ the settled vacuum of G: the rays are what the field says (14889.671591ms)
+✔ space grows alike on the rays and the field: the room made, the folds, the creations, and nothing taken back (2464.201156ms)
+✖ a body pressed against another does not charge up: it steps round it, and lets go of nothing it stored (38725.933778ms)
+✔ a dilute gas of bodies does not jam: bodies that meet step round each other, and none shares a point (8494.275084ms)
+✔ two bodies thrown at each other turn round each other where they touch, and keep what they carry together (781.26757ms)
+✔ a body of many points weighs what it sends: what crosses a far shell is as much a unit of mass for one point as for 19 or 81 (58918.920133ms)
+✖ a body's push keeps every pull it is given, however near a whole step what it is owed already is (699.297998ms)
+﹣ a body pulls with what it weighs at every brightness and size: what crosses a far shell per unit of mass is one number (0.238161ms) # what a bright body pulls with per unit of mass is a rule choice (round 8 hole 2; gravity.equivalence)
+✔ the S hold holds what a body meets, not what it is pushed back by for what it sends (27.875478ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 10
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 131802.572581
+
+✖ failing tests:
+
+test at test/field.test.ts:63:1
+✖ a body pressed against another does not charge up: it steps round it, and lets go of nothing it stored (38725.933778ms)
+  AssertionError [ERR_ASSERTION]: ν on: |p| at most 4.123105625617661 over ticks 50-100, 15.842979517754861 over 300-400
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/impl1-wt/physics.orbitmines.com/test/field.test.ts:73:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/field.test.ts:129:1
+✖ a body's push keeps every pull it is given, however near a whole step what it is owed already is (699.297998ms)
+  AssertionError [ERR_ASSERTION]: owed 0: given 0, kept 0
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/impl1-wt/physics.orbitmines.com/test/field.test.ts:138:5)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

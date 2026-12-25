@@ -1,0 +1,37 @@
+/* G, the gravity theory, in the words the editor knows: these are the rules (the physics repository's implementation/physics.ray/theories/G/G.ray, where they began, is gone from its main). */
+G: Theory = class {
+  name = "G"
+
+  rule /1 "Annihilation" | σ (x: 1 Edge{active}) => {
+    a := x.initial.ray
+    b := x.terminal.ray
+    a.deactivate
+    b.deactivate
+    /* each ray leaves the point behind it, where the way behind it is dark */
+    a.behind.leaving.grow if !(a.behind.active)
+    b.behind.leaving.grow if !(b.behind.active)
+    a.vertex.fold(b.vertex)
+  }
+
+  /* straight on, onto the same way of the point across, landing when the pass is over: where no point is there yet it makes the room, and past the edge of a box it is gone */
+  rule /c "Movement" | σ (x: Ray{active}) => x.hand(x.steps)
+
+  /* two lit ways of a point for two dark ones with the same sum, at random: the heading kept, the rays refracted */
+  rule /t "Refraction" | ν (x: Vertex) => x.trade
+
+  /* a point lights the rays a step on along every line dark at it, both ways - and where it lit them it is handed back a point */
+  rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
+
+  /* a body sends on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and it is pushed back by what it sends */
+  rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+    s := x.vertex.source
+    out := x.ray
+    if out != None {
+      out.activate
+      s.momentum = s.momentum - x.ray.along
+    }
+  }
+
+  /* a body is pushed toward where what it sends is swallowed - the folds its own rays take part in, as much of each as the ray there is its own (it is transparent, so what its inner points sent comes out too) - and goes a step once it has earned one: what is pushed is what it sends, which is its mass */
+  rule /S.v "Transport" (x: Source{moves}) => x.move
+}

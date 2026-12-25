@@ -1,0 +1,99 @@
+diff -ru orig/physics/Field.ts new/physics/Field.ts
+--- a/physics.orbitmines.com/physics/Field.ts	2026-12-25 11:52:54.563056657 +0100
++++ b/physics.orbitmines.com/physics/Field.ts	2026-12-25 11:52:54.721054592 +0100
+@@ -172,8 +172,10 @@
+ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\naim[r] = 2 * (${table((x, y) => t.fold[x][y])})` })
+         // Room made behind a point is made at the point there: it is gathered from the ways that lead to it.
+         // A fold moves a point's space into the point that holds it, so space is not lost by folding (World: `density` of the holder);
+-        // only what meets is counted as lost.
+-        kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more\nfresh[n] = more\nlost[n] = lost[n] + gone` })
++        // only what meets is counted as lost. Every point of space a point stands for makes room as a point does (G/2: it expands
++        // on all its ways), so the room made is in proportion to the space there: space grows by the same share every tick, a constant H.
++        // `fresh` stays the room a point of space makes (what the hold's a0 reads), so a0 / c H = 1 - A at every age.
++        kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more * space[n]\nfresh[n] = more\nlost[n] = lost[n] + gone` })
+         if (readings.carried === 'is pushed') {
+           // A body whose point is folded stays whole and is handed the way to where its point sank (Kernel.ts swallow, G/S.v
+           // `sinks`). An edge from a body's point to a point not the body's folds at the rate the meeting table gives, and which
+diff -ru orig/physics/Kernel.ts new/physics/Kernel.ts
+--- a/physics.orbitmines.com/physics/Kernel.ts	2026-12-25 11:52:54.379059062 +0100
++++ b/physics.orbitmines.com/physics/Kernel.ts	2026-12-25 11:52:54.739054357 +0100
+@@ -49,7 +49,7 @@
+   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
+   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
+   for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
+-  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'body_next', 'body_next_new']) out[x] = point
++  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'dens0', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'body_next', 'body_next_new']) out[x] = point
+   Object.assign(out, { momentum: { over: 'source', each: 3 }, hold_p: { over: 'source', each: 3 }, was_p: { over: 'source', each: 3 }, owed_p: { over: 'source', each: 3 }, room_s: { over: 'source', each: 2 }, advance: { over: 'source', each: 3 }, moved: source, stand: source, going: source, blocked: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
+   return out
+ }
+@@ -75,7 +75,7 @@
+ /** The words a rule may use of each thing: for the editor to offer, and for a model to read. */
+ export const WORDS: Record<string, Record<string, string>> = {
+   Edge: { 'initial, terminal': 'the two ends that meet; which is which is drawn', active: 'a ray stands at both ends' },
+-  Boundary: { ray: 'the ray it ends', vertex: 'the point', across: 'the end facing it', emits: 'a source here lights this way now', active: 'its ray is there', grow: 'one more point of space on the other side: made where there is none' },
++  Boundary: { ray: 'the ray it ends', vertex: 'the point', across: 'the end facing it', emits: 'a source here lights this way now', active: 'its ray is there', grow: 'as many more points of space on the other side as it stands for: made where there is none' },
+   Ray: {
+     active: 'it is there', activate: 'light it', deactivate: 'it goes dark', vertex: 'the point it stands on', exit: 'which way it goes', leaving: 'the end it leaves by', facing: 'the ray coming the other way over the same edge',
+     behind: 'the ray straight behind it at the same point', steps: 'where one step straight on lands', 'hand(to)': 'it steps onto another ray, arriving', turns: 'straight on, or onto a folded way at the weight of its folds, trading ways',
+@@ -84,7 +84,7 @@
+   },
+   Vertex: {
+     neutral: 'nothing stands on it, no source and no ray', busy: 'something does', vacuum: 'no source stands on it', alive: 'it is not folded into another', rays: 'every way out of it', source: 'the body here', density: 'how many points it stands for',
+-    unfold: 'forget its folds and hand back a point it holds, or make room', trade: 'two of its lit ways traded for two dark ones with the same sum, each such trade on an even coin: heading kept, rays refracted', lights_around: 'lights the rays a step on along every line dark here, both ways - all of them, or none where one is lit already; where rays carry a polarity, the two of a line carry opposite ones', 'fold(b)': 'remember which way b was, and offer to take it in', grow: 'one more point of space here', folds: 'how many folds it remembers', was: 'as it stood when the tick began: `x.was.neutral`, `x.was.rays`',
++    unfold: 'forget its folds and hand back a point it holds, or make room: as many points again as it stands for', trade: 'two of its lit ways traded for two dark ones with the same sum, each such trade on an even coin: heading kept, rays refracted', lights_around: 'lights the rays a step on along every line dark here, both ways - all of them, or none where one is lit already; where rays carry a polarity, the two of a line carry opposite ones', 'fold(b)': 'remember which way b was, and offer to take it in', grow: 'as many more points of space here as it stands for', folds: 'how many folds it remembers', was: 'as it stood when the tick began: `x.was.neutral`, `x.was.rays`',
+   },
+   rays: { 'each.activate, each.deactivate': 'all of them', 'each.polarity = …': 'the same for all', 'filter(r => …)': 'some of them', 'count, some(r => …), every(r => …)': 'how many; whether', 'map(r => …).sum': 'added up', 'for(r => …)': 'one after the other' },
+   Source: { 'choose("polarity")(exit)': 'what it was told for that way', momentum: 'what it carries', move: 'it goes a step once it has earned one', moves: 'it is not held' },
+@@ -271,8 +271,8 @@
+           if (this.readings.grows === 'yes') {
+             const way = this.fresh(); this.out.push(`${way} := -1`)
+             this.loop(x.n, (_, r) => { const q = this.hold(`across[${r}]`); this.when(`${way} < 0 & ${q} >= 0`, () => { const m = this.point(q); this.when(`there[${m}] != 1`, () => this.out.push(`${way} = ${m}`)) }) })
+-            this.out.push(`if ${way} >= 0 {\nthere[${way}] = 2\n} else {\ndensity[${x.n}] = density[${x.n}] + 1\n}`)
+-          } else this.out.push(`density[${x.n}] = density[${x.n}] + 1`)
++            this.out.push(`if ${way} >= 0 {\nthere[${way}] = 2\n} else {\ndensity[${x.n}] = density[${x.n}] + dens0[${x.n}]\n}`)
++          } else this.out.push(`density[${x.n}] = density[${x.n}] + dens0[${x.n}]`)
+         })
+         this.out.push(`if ${back} >= 0 {\nreturning[${back}] = 1\n} else {\n${body}\n}`, `made[${x.n}] = made[${x.n}] + 1`, `made_at[${x.n}] = tick + 1`)
+         return
+@@ -302,7 +302,7 @@
+   /** A point of space on the other side of a way: made where there is none yet (2: it stands when the pass is over, so nothing in the pass sees it), one more where there is. */
+   private room(m: string) { this.makes = true; this.out.push(`if there[${m}] != 1 {\nthere[${m}] = 2\n} else {\n${this.grown(m)}\n}`) }
+   /** One more point of space at m: held by whatever holds m as well, all the way up (`density` counts all a point holds). */
+-  private grown(m: string) { const k = this.fresh(); return `grew_n[${m}] = grew_n[${m}] + 1\n${k} := ${m}\nArray.range(64).for(i => {\nif ${k} >= 0 {\ndensity[${k}] = density[${k}] + 1\n${k} = into[${k}]\n}\n})` }
++  private grown(m: string) { const k = this.fresh(), g = this.fresh(); return `grew_n[${m}] = grew_n[${m}] + 1\n${g} := dens0[${m}]\n${k} := ${m}\nArray.range(64).for(i => {\nif ${k} >= 0 {\ndensity[${k}] = density[${k}] + ${g}\n${k} = into[${k}]\n}\n})` }
+   land(r: string, to: string) {
+     this.makes = true; this.touched.lands = true
+     this.when(`${to} >= 0`, () => {
+@@ -902,7 +902,7 @@
+     // so neither the list of bodies nor the order of the ways decides it (nothing is written twice, every machine gives the
+     // same), and a body steps only where it has all its landings.
+     // the room made this tick is read; the next tick counts anew
+-    K(`${name}_room`, 'points', 'grew_n[n] = 0'),
++    K(`${name}_room`, 'points', 'grew_n[n] = 0\ndens0[n] = density[n]'),
+     K(`${name}_claim`, 'points', `best := 0
+ top := -1
+ Array.range(W).for(e => {
+diff -ru orig/physics/theories/G.ray new/physics/theories/G.ray
+--- a/physics.orbitmines.com/physics/theories/G.ray	2026-12-25 11:52:54.520057219 +0100
++++ b/physics.orbitmines.com/physics/theories/G.ray	2026-12-25 11:52:54.740054344 +0100
+@@ -19,7 +19,7 @@
+   /* two lit ways of a point for two dark ones with the same sum, at random: the heading kept, the rays refracted */
+   rule /t "Refraction" | ν (x: Vertex) => x.trade
+ 
+-  /* a point lights the rays a step on along every line dark at it, both ways - and where it lit them it is handed back a point */
++  /* a point lights the rays a step on along every line dark at it, both ways - and where it lit them it is handed back a point; with none to hand back it makes room, as much as all the space it stands for, since every point of that space expands on its ways: space grows by a share of itself, a constant H */
+   rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
+ 
+   /* a body sends on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and it is pushed back by what it sends */
+diff -ru orig/physics/World.ts new/physics/World.ts
+--- a/physics.orbitmines.com/physics/World.ts	2026-12-25 11:52:54.450058134 +0100
++++ b/physics.orbitmines.com/physics/World.ts	2026-12-25 11:52:54.740054344 +0100
+@@ -163,7 +163,7 @@
+ 
+   private begin() {
+     const { P, W, WAYS, at, D } = this.space, { of } = this, { theory, sources, start } = this.setup, flat = D < 3
+-    of.into.fill(-1); of.source.fill(-1); of.density.fill(1); of.gate.fill(1)
++    of.into.fill(-1); of.source.fill(-1); of.density.fill(1); of.dens0.fill(1); of.gate.fill(1)
+     const there = this.setup.space.there?.trim() ? selected(this.space, { where: this.setup.space.there }) : undefined
+     for (let n = 0; n < P; n++) of.there[n] = this.space.holes?.[n] ? 0 : there ? there[n] : 1
+     const least = (f: string) => Math.min(...theory.fields.find(x => x.name === f)!.values), most = (f: string) => Math.max(...theory.fields.find(x => x.name === f)!.values)

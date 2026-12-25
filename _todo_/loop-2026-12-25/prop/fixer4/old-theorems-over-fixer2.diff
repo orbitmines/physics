@@ -1,0 +1,49 @@
+--- a/physics.orbitmines.com/gen/site.ts	2026-12-25 07:19:29.356315822 +0100
++++ b/physics.orbitmines.com/gen/site.ts	2026-12-25 07:19:42.977126997 +0100
+@@ -2,7 +2,8 @@
+  * What the article (orbitmines.com/physics) loads from @orbitmines/physics, beside the runs: the notation its lines are set in
+  * (gen/notation/: the old package's Notation, kept as it was so every line renders 1-1), the theorems as a registry it looks up
+  * (theorems.ts, from physics/Derivation.ts on derivations/<theory>.json), and the films (films/<id>/, made by gen/visuals.mjs).
+- * Theorems the article still cites that the editor doesn't derive yet are the old setup's (gen/notation/old.json), marked so.
++ * Theorems the article still cites that the editor doesn't derive yet are the old setup's (gen/notation/old.json): marked so, and
++ * never standing, since they were derived on rules G no longer has.
+  */
+ import { existsSync, readFileSync, readdirSync } from 'node:fs'
+ import { join } from 'node:path'
+@@ -20,6 +21,19 @@
+   standingFor: (x.standing ?? []).map(t => ({ name: t.name, is: t.is, because: t.because })), parts: (x.parts ?? []).map(t => ({ part: t.part, is: t.is, because: t.because })),
+ })
+ 
++const OLD = 'derived on the old G (BCC8, ARRIVAL /4, CREATION on a neutral point, the old TRANSPORT, emission gated on not moving), not on these rules'
++/** Old theorems the current rules contradict, and the run that shows it. */
++const AGAINST: Record<string, string> = {
++  'gravity.sign': 'on these rules the force is not always toward a source: it pushes apart within ~2 steps (force.short), and a dark body is pushed away (about .004 of b)',
++  'rotation.flat': 'its a0 = σFρ²ω(2 − 2ρ)/(D(2n_f + 1)) is the old closure; a0 here is a0.empty / a0.measured',
++  'gravity.coincidence': 'its a0 = vH_Λ, 1/(1 + DEG) of cH_Λ, is read off ρ∞ on BCC8; a0 here is a0.empty / a0.measured',
++  'gravity.schwarzschild': 'these rules hold the clock as A and the ruler as A too (B = A, γ = −1): not B = 1/A',
++  'gravity.einstein': 'these rules give B = A, not B = 1/A: light is not bent toward a mass by 2 r_s/b',
++  'gravity.shadow': 'rests on B = 1/A, which these rules do not give (B = A)',
++  'gravity.bending': 'on these rules light diffuses and turns away from a mass, not toward it',
++  'gravity.doppler': 'the Doppler shift the old runs read was the box (fixes 2), and emission is no longer gated on not moving',
++}
++
+ export function site(put: (path: string, text: string) => void, d: string) {
+   const registry: Record<string, Record<string, Proved>> = {}
+   for (const f of readdirSync(join(here, 'derivations')).filter(f => f.endsWith('.json'))) {
+@@ -27,8 +41,15 @@
+     const n = JSON.parse(readFileSync(join(here, 'derivations', f), 'utf8')) as Numbers
+     registry[name] = Object.fromEntries(theorems(read.theory(readFileSync(ray, 'utf8')), n).map(x => [x.id, proved(name, x)]))
+   }
++  // The old setup's theorems were derived on rules G no longer has (BCC8's eight exits, ARRIVAL /4, CREATION on a neutral point,
++  // the old TRANSPORT and the emission gated on not moving): none stands on the current rules, whatever it said then. They are
++  // kept for the story (spec/answers.md 2026-12-23: "only if it makes sense to keep them story-wise"), never as standing. Those
++  // the current rules contradict say so, with the run that does.
+   const old = JSON.parse(readFileSync(join(here, 'gen/notation/old.json'), 'utf8')) as Record<string, Proved>
+-  for (const [id, x] of Object.entries(old)) if (!registry.G?.[id]) (registry.G ??= {})[id] = { ...x, about: `the old setup's, not derived again by the editor yet${x.about ? ` - ${x.about}` : ''}`, old: true }
++  for (const [id, x] of Object.entries(old)) if (!registry.G?.[id]) (registry.G ??= {})[id] = {
++    ...x, standing: false, missing: [OLD, ...(AGAINST[id] ? [AGAINST[id]] : [])], old: true,
++    about: `the old setup's, derived on rules G no longer has${AGAINST[id] ? ', and the current rules contradict it' : ''}${x.about ? ` - ${x.about}` : ''}`,
++  }
+   const head = readFileSync(join(here, 'gen/notation/head.txt'), 'utf8')
+   put(`${d}/theorems.ts`, `${head}export const PROVED: Registry = ${JSON.stringify(registry)};\n${readFileSync(join(here, 'gen/notation/tail.txt'), 'utf8')}`)
+   put(`${d}/notation.ts`, readFileSync(join(here, 'gen/notation/notation.ts'), 'utf8'))

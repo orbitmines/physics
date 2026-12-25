@@ -1,0 +1,58 @@
+✔ a theory reads back as it was written (122.641284ms)
+✔ a lone ray steps once a tick (68.033789ms)
+✔ G alone beats: every edge meets, every point is made again (329.046005ms)
+✔ on twenty-four ways the trades melt the beat: about a fifth lit, a body in it (16022.920991ms)
+✔ the density is what is held, always (405.782051ms)
+✔ a world is taken over where it was left (526.426347ms)
+✖ two bodies after one point: a draw has it, not the list, and they never share a point (12305.385366ms)
+▶ every language gives the same world
+  ✔ G in js (2122.026811ms)
+  ✔ G in ts (2066.800166ms)
+  ✔ G in py (2007.890446ms)
+  ✔ G in c (2467.774825ms)
+  ✔ G in cpp (1929.496809ms)
+  ✔ G in rs (8946.103809ms)
+  ✔ XOR in js (1381.696929ms)
+  ✔ XOR in ts (1313.389511ms)
+  ✔ XOR in py (3311.66612ms)
+  ✔ XOR in c (2495.117592ms)
+  ✔ XOR in cpp (1985.174552ms)
+  ✔ XOR in rs (7368.237273ms)
+  ✔ XOR+XOR in js (773.090192ms)
+  ✔ XOR+XOR in ts (1086.000168ms)
+  ✔ XOR+XOR in py (3832.644885ms)
+  ✔ XOR+XOR in c (3008.508283ms)
+  ✔ XOR+XOR in cpp (4131.095203ms)
+  ✔ XOR+XOR in rs (8260.493494ms)
+✔ every language gives the same world (10494.653433ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 25
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41408.391317
+
+✖ failing tests:
+
+test at test/world.test.ts:43:1
+✖ two bodies after one point: a draw has it, not the list, and they never share a point (12305.385366ms)
+  AssertionError [ERR_ASSERTION]: the same body has the point on every seed
+  
+  3 !== 2
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/impl1-wt/physics.orbitmines.com/test/world.test.ts:56:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,6 @@
+b 0.001 mass 4000 p 80 hold off: dp/dt along x -6.419e-5
+b 0.001 mass 4000 p 80 hold on: dp/dt along x -5.875e-2
+b 0.01024 mass 4000 p 80 hold off: dp/dt along x 1.968e-4
+b 0.01024 mass 4000 p 80 hold on: dp/dt along x -5.526e-2
+b 0.001 mass 4000 p 400 hold off: dp/dt along x 6.922e-4
+b 0.001 mass 4000 p 400 hold on: dp/dt along x 6.819e-2

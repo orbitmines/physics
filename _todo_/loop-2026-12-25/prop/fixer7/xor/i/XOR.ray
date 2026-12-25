@@ -1,0 +1,55 @@
+/* G^XOR: G, every ray with a polarity. Opposite ones meet as G's do; alike ones turn back, and space grows between them. */
+Boundary += {
+  polarity: -1 | 1
+  bounced: boolean
+}
+
+G_XOR: Theory = class {
+  name = "G^XOR"
+  carried = ["polarity"]
+
+  rule /M.1 "Annihilation and turning" | σ (x: 1 Edge{active}) => {
+    a := x.initial.ray
+    b := x.terminal.ray
+    if a.polarity == b.polarity {
+      /* alike: both turn back, and the point between them is made room for */
+      a.bounced = 1
+      b.bounced = 1
+      a.leaving.grow
+    } else {
+      /* opposite: as G's, each leaves the point behind it where the way behind is dark */
+      a.deactivate
+      b.deactivate
+      a.behind.leaving.grow if !(a.behind.active)
+      b.behind.leaving.grow if !(b.behind.active)
+      a.vertex.fold(b.vertex)
+    }
+  }
+
+  /* straight on, or back the way it came if it turned; landing when the pass is over */
+  rule /c "Movement" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steps)
+
+  /* two lit ways of a point for two dark ones with the same sum, at random, each keeping its polarity */
+  rule /t "Refraction" | ν (x: Vertex) => x.trade
+
+  /* a point lights the rays a step on along every line dark at it, both ways, as an opposite pair - and is handed back a point */
+  rule /M.2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
+
+  /* a body sends on what it stands of its step, at the polarity it gives that way, and is pushed back by what it sends: onto a way lit at the other polarity the two are neither and are gone, as landing has it; onto one lit alike it stays one */
+  rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+    s := x.vertex.source
+    out := x.ray
+    if out != None {
+      if out.active & out.polarity != s.choose("polarity")(x.ray.exit) {
+        out.deactivate
+      } else {
+        out.activate
+        out.polarity = s.choose("polarity")(x.ray.exit)
+      }
+      s.momentum = s.momentum - x.ray.along
+    }
+  }
+
+  /* a body is pushed toward what would swallow its points, and goes a step once it has earned one */
+  rule /S.v "Transport" (x: Source{moves}) => x.move
+}

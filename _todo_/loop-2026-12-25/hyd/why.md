@@ -1,0 +1,110 @@
+# Why do the nucleus's sendings give hydrogen's shapes?
+
+The short answer is that most of it does not come from the rules yet. Here is the split.
+
+- **The angular part is derived.** Integer l, 2l+1 values of m, and the Y_lm shapes come from one property of the rules: they treat every way alike. They have nothing to do with hydrogen.
+- **The radial part is half derived.** The rules have a ladder of radial shapes with 0, 1, 2, 3, ... sign changes, so the node count n−l−1 is an integer the rules supply. But the nodes on that ladder are evenly spaced, about one step apart. Hydrogen's nodes spread out, which takes an attractive 1/r term the medium does not have.
+- **Sizes and energies are not derived.** The radial scale of each state is set by hand in gen/orbitals.ts. Sizes do not grow as n². The medium has no discrete spectrum, so nothing plays the part of E ∝ −1/n².
+- The sendings themselves show no hydrogen structure. They are mostly the period's fundamental tone, with 2 or 4 sign changes a period, whatever n and l are. They are what the least-squares fit needs in order to put R_nl's nodes where it was told to put them.
+
+Data: gen/orbitals/R_*.json (48 ways, fine 2, 41³, open ends, G^XOR+XOR, start lit .2), plus four new CPU runs at 29³ (below).
+Scripts: /tmp/claude-1000/s/682900924797/scratchpad/hyd/py/*.py and js/*.mjs.
+
+---
+
+## 1. What the rules do with a sending: screened diffusion, measured
+
+I Fourier-transformed G(r,τ) in τ at the period's tones (ω = 2πk/20). Each tone then rolls out as one damped wave, e^{-κr}/r, with a complex wavenumber κ fitted between r = 1.5 and 6.5:
+
+| l | tone 0 (steady) decay | tone 1: decay / phase per step | Im κ²/ω (tones 1–4) |
+|---|---|---|---|
+| 0 | 0.29 | 0.66 / 0.67 | 2.8, 2.3, 1.9, 3.2 |
+| 1 | 0.43 | 0.76 / 0.59 | 2.85, 2.72, 2.78, 2.92 |
+| 2 | 0.60 | 0.82 / 0.52 | 2.71, 2.61, 2.60, 2.63 |
+
+Im κ² ∝ ω, the same constant for every l: that is diffusion, with D ≈ 0.36 steps²/tick. The steady decay 0.29 gives the screening length ℓ ≈ 3.4 steps, which matches what was found before (hydrogen-scale-is-screening). At l > 0 the steady decay is larger only because the fit window includes the l(l+1)/r² rise.
+
+So for a small sending, the cloud obeys ∂φ/∂t = D∇²φ − kφ + (what the nucleus sends), with k ≈ 0.03/tick. **That is the Schrödinger equation in imaginary time with a flat potential.** The rules supply the "kinetic" part (D plays ħ/2m) and a uniform loss k. They supply no 1/r. Everything below follows from this.
+
+## 2. Angular part: derived from isotropy
+
+A linear medium that treats all directions alike maps each Y_lm onto itself (Schur's lemma). Its eigenvalue depends on l and not on m. So the |Y_lm|·sign patterns are the medium's own angular modes, l is an integer, and there are 2l+1 m's per l. That is derived, but from isotropy alone. Any isotropic rule would give it.
+
+Measured gain at the nucleus edge (r 0.8–1.3, steady, relative to l=0): l=0 1.00, l=1 0.45, l=2 0.26, l=3 0.058. Higher l is screened faster.
+
+The 48 ways at fine 2 are golden-angle directions snapped to integer vectors (42 distinct ones). They are isotropic only up to l ≈ 3: the self-overlaps of Y_lm on the ways are within ±6% for l ≤ 2 and ±22% at l=3, and the leak into other (l,m) reaches up to 0.3. The m-degeneracy is broken by the same amount: l=1 gives 0.448 (m=0, along the hemisphere axis z) against 0.398 (m=1), 11% apart. l=2 gives 0.260 against 0.225, 14% apart. The ways' z axis is special.
+
+What isotropy does not give is hydrogen's l ≤ n−1, and the same energy for every l at a given n. Both need the 1/r potential's extra symmetry (SO(4)).
+
+## 3. Radial part: an integer ladder, but with evenly spaced nodes
+
+I took the SVD of the period-response operator A (S → strobed F). Its modes are ordered by node count. Mode k has k radial sign changes (0, 1, 2, 3, 4) for every l, and the singular values fall by a factor of about 3–4 per added node:
+
+| l | σ1/σ0 | σ2/σ0 | σ3/σ0 | σ4/σ0 |
+|---|---|---|---|---|
+| 0 | 0.32 | 0.11 | 0.035 | 0.010 |
+| 1 | 0.24 | 0.072 | 0.023 | 0.0077 |
+| 2 | 0.18 | 0.044 | 0.012 | 0.0035 |
+
+This is the oscillation property of a smooth positive kernel. It means the rules do supply an integer count of radial nodes, the analogue of n−l−1. Each extra node costs about ×3–4 in field, which is why the films lose the outer nodes.
+
+The node positions are not hydrogen's. The modes put their nodes about one step apart: l=0 at 1.25 and 2.2, then 1.22, 2.07 and 3.25, almost independent of the period (P = 6 to 60). Hydrogen's nodes spread out: 3s has its nodes at 1.9 and 7.1 a0 (ratio 3.7), and 4s at 1.87, 6.6 and 15.5 a0 (ratios 3.5 and 8.3). The spreading comes from the local wavelength growing with r in a 1/r well. A flat medium cannot do it.
+
+A diffusive medium also cannot carry many visible nodes. With κ² = (k + iω)/D, arg κ ≤ 45°, so Re κ ≥ Im κ. Between two nodes the wave falls at least e^{-π} ≈ 1/23. Measured at tone 1, l=0: half a wavelength is 4.7 steps, and the wave falls e^{-0.66·4.7} = 1/22 across it. That is the "radial nodes only near the nucleus" result from hydrogen-from-emission, now explained. It holds for any period and any sending.
+
+## 4. The fitted sendings: no n, l structure
+
+| state | sign changes / period | power in fundamental | radial scale used | implied a0 (= 2·scale/n) |
+|---|---|---|---|---|
+| 1s | 4 | 0.52 | 1.50 | 3.0 |
+| 2s | 4 | 0.82 | 0.90 | 0.90 |
+| 2p | 2 | 0.58 | 0.75 | 0.75 |
+| 3s | 4 | 0.82 | 1.42 | 0.95 |
+| 3p | 2 | 0.65 | 0.45 | 0.30 |
+| 3d | 2 | 0.53 | 0.50 | 0.33 |
+| 4s | 4 | 0.89 | 1.92 | 0.96 |
+| 4p | 4 | 0.51 | 0.65 | 0.33 |
+| 4d | 2 | 0.16 | 0.30 | 0.15 |
+| 4f | 2 | 0.48 | 0.375 | 0.19 |
+
+- The sign changes are 4 for s and 2 for most others. They do not track n−l−1, and the dominant tone is the fundamental for nearly every state.
+- **The radial scale is an input.** gen/orbitals.ts sets `scale = INNER/firstnode` (first node at 1.8 steps) or `PEAK/(2n)` for nodeless states. The implied a0 ranges from 0.15 to 3.0 steps, where hydrogen has one a0. 4f's peak sits about twice as far out as 1s's edge, where hydrogen has 16×. Every state is squeezed inside the screening length ℓ ≈ 3.4.
+- The fit target is F/E = R_nl, with the rules' own fall-off E divided out. The outer nodes (3s at 6.7, 4p at 4.7) live in a field that is down 10⁻²–10⁻³ there, so dividing amplifies them.
+
+- Every state uses the same period, P = 20. In this medium the radial wavelength goes as √P (about 2.1√P steps, since ω ≈ 2Dk_r² for ω ≫ k). If the timing were picked so that each state's shells had hydrogen's sizes (spacing ∝ n), the periods would have to go as n², so the frequencies as 1/n². That is hydrogen's energy law, but only as the image of its size law through the medium's dispersion ω ∝ k_r², the same as E = ħ²k²/2m. Neither law is fixed by the rules.
+
+So, read honestly, the sending carries the radial form R_nl (through the inverse of G) and the scale (through INNER and PEAK). The rules carry it out and decide how much of it survives.
+
+## 5. Self-consistency: the linear return map picks tones and Y_lm, not hydrogen
+
+Suppose the nucleus sends what arrives back at it, S → G₀ ∗ S over the period. In a time-invariant linear medium that map is circulant, so its self-reproducing sendings are the single tones e^{2πikτ/P}. Together with isotropy, the self-reproducing patterns are Y_lm × tone, for every P and k. The return gains at the nucleus edge, relative to steady l=0:
+
+| l \ tone | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| 0 | 1.000 | 0.688 | 0.549 | 0.471 | 0.424 |
+| 1 | 0.448 | 0.419 | 0.387 | 0.360 | 0.340 |
+| 2 | 0.260 | 0.256 | 0.248 | 0.241 | 0.235 |
+| 3 (m=2) | 0.058 | 0.058 | 0.057 | 0.056 | 0.055 |
+
+The gains are smooth and monotone. Nothing singles out a set of (n, l) and no two levels are equal. The strongest self-reproducing sending is steady and isotropic. Its cloud is e^{-r/ℓ}/r: nodeless and exponential like 1s, with a size ℓ ≈ 3.4 steps that the rules set. But r²ψ² is then e^{-2r/ℓ}, which has no peak at a0. Hydrogen's 1s has one.
+
+## 6. Does the nucleus make the well? (CPU runs, 29³)
+
+INJECTION_RESULTS
+
+## 7. What would make it hydrogen: the one missing term
+
+In imaginary time, hydrogen is ∂ψ/∂t = D∇²ψ − (k − g/r)ψ. That is the rules' medium plus a loss that falls near the nucleus as g/r, an attractive "potential". With it:
+
+- the bound modes decay more slowly than the bulk, at λ_n = k − g²/(4D n²). They are discrete and go as 1/n². A sending's afterglow ends up in them, longest-lived first (1s).
+- a0 = 2D/g, and node and shell radii grow as n², with hydrogen's node spacing.
+- the l-degeneracy at fixed n comes out, and so does l ≤ n−1.
+
+So in this picture the user's "timing is free" would stop mattering. Any sending would decay into the same discrete set of shapes, and the set would be hydrogen's. That would be a real derivation of quantization, sizes and energies.
+
+If the well is the nucleus's own screened field, g e^{-r/ℓ}/r, the states that exist are limited. Critical screening lengths (computed in py/yuk.py, a0 = 1): 1s binds when ℓ > 0.84 a0, 2s when ℓ > 3.25, 2p 4.54, 3s 7.25, 3p 8.87, 3d 10.95, 4s 12.9, 4f 20.1. With ℓ ≈ 3.4 steps, holding all twelve states would need a0 < 0.17 steps, smaller than the ways can resolve. An atom with a0 of several steps needs ℓ ≫ 100 steps. That is the unscreening already flagged in hydrogen-scale-is-screening (holds:'many' for carried fields). A screened well would also bind 2s before 2p, so it breaks hydrogen's l-degeneracy, a checkable signature.
+
+## Not done / open
+
+- The injection runs only test linear response around one steady nucleus (bright .25, l=0, 29³, 50 ticks after the pulse). A full self-consistent loop, where the cloud changes what the nucleus sends, is not built.
+- The SVD and tone fits use the 41³ files, which have open ends at r = 10. The late-time decay rates per l (0.037, 0.065, ~0.12 per tick) are the box's lowest modes. They are separable in r and ordered like the zeros of j_l, with an effective sphere radius of about 11.5. They are not states of the medium.

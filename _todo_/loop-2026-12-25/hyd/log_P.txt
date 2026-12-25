@@ -1,0 +1,14 @@
+file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-wt/physics.orbitmines.com/ray/Program.ts:248
+  if (text.length > 100_000) throw new Error('Too long to read')
+                                   ^
+
+Error: Too long to read
+    at whole (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-wt/physics.orbitmines.com/ray/Program.ts:248:36)
+    at Object.program (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-wt/physics.orbitmines.com/ray/Program.ts:254:30)
+    at kernel (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-wt/physics.orbitmines.com/physics/Kernel.ts:480:35)
+    at K (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-wt/physics.orbitmines.com/physics/Kernel.ts:488:67)
+    at lower (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-wt/physics.orbitmines.com/physics/Kernel.ts:494:88)
+    at new World (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-wt/physics.orbitmines.com/physics/World.ts:110:20)
+    at file:///tmp/claude-1000/s/682900924797/scratchpad/hyd/js/bg.mjs:8:11
+
+Node.js v26.13.1

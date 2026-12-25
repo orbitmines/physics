@@ -1,0 +1,13 @@
+✔ the vacuum is worked out from the rules, and the closed form says the same (559.871348ms)
+✔ every rule keeps the total heading, to the last ray (613.739918ms)
+✔ the box's images are Newton's in a wrapped box (4.035083ms)
+✔ every theorem of G stands, and every step that opens one opens one that is there (398.651305ms)
+✔ Newton's G is the same at two distances, once the box is taken out (258.40207ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2314.633421

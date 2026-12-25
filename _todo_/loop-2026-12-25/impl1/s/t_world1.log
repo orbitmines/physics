@@ -1,0 +1,65 @@
+✔ a theory reads back as it was written (34.075511ms)
+✔ a lone ray steps once a tick (21.708094ms)
+✔ G alone beats: every edge meets, every point is made again (135.399885ms)
+✔ on twenty-four ways the trades melt the beat: about a fifth lit, a body in it (10634.591254ms)
+✔ the density is what is held, always (285.880769ms)
+✔ a world is taken over where it was left (243.703957ms)
+✖ two bodies after one point: a draw has it, not the list, and a body held up sends on all its tick (1959.316293ms)
+▶ every language gives the same world
+  ✔ G in js (1478.337769ms)
+  ✔ G in ts (1457.055329ms)
+  ✔ G in py (1435.386374ms)
+  ✔ G in c (1846.804982ms)
+  ✔ G in cpp (1863.402614ms)
+  ✔ G in rs (6455.91276ms)
+  ✔ XOR in js (899.563861ms)
+  ✔ XOR in ts (857.898703ms)
+  ✔ XOR in py (2270.556162ms)
+  ✔ XOR in c (2773.918797ms)
+  ✔ XOR in cpp (1937.291689ms)
+  ✔ XOR in rs (5529.6553ms)
+  ✔ XOR+XOR in js (487.642871ms)
+  ✔ XOR+XOR in ts (683.699528ms)
+  ✔ XOR+XOR in py (3029.01736ms)
+  ✔ XOR+XOR in c (2471.52008ms)
+  ✔ XOR+XOR in cpp (2306.360294ms)
+  ✔ XOR+XOR in rs (5713.94407ms)
+✔ every language gives the same world (7151.675021ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 25
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20831.426398
+
+✖ failing tests:
+
+test at test/world.test.ts:43:1
+✖ two bodies after one point: a draw has it, not the list, and a body held up sends on all its tick (1959.316293ms)
+  AssertionError [ERR_ASSERTION]: seed 1: held up, 915,915
+  + actual - expected
+  
+    [
+  +   915,
+  +   915
+  -   1024,
+  -   1024
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/impl1-wt/physics.orbitmines.com/test/world.test.ts:54:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 915, 915 ],
+    expected: [ 1024, 1024 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+done

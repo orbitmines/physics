@@ -1,0 +1,21 @@
+--- a/AGENTS.md	2026-12-25 07:01:44.378555618 +0100
++++ b/AGENTS.md	2026-12-25 07:01:44.399555299 +0100
+@@ -29,6 +29,7 @@
+ | `languages/` | Generated packages (TS, Python, C++, C#, Go, Java, Julia, Lean, R, Ruby, Rust, Swift, Wolfram) + `VERSION` |
+ | `tests/` | Generated suites, one per language, from every `dynamically assert` |
+ | `theorems/`, `visuals/`, `data/` | Generated, language-independent outputs used by the write-up at orbitmines.com/physics |
++| | `theorems/` is the **old G** (implementation/physics.ray/theories/G/G.ray: BCC8, ARRIVAL /4, /S.2 Attenuation, 33dad5bc, 2026-12-18), not the trade-model G the editor runs since 2026-12-22: none of it stands on the current rules (the editor's derivations/G.md does) |
+ | `_todo_/` | Scratch/dev reports — not part of the generated tree |
+ 
+ Projects are folders with a `.project.ray`; scope is directory-derived, there are no imports.
+--- a/README.md	2026-12-25 07:01:44.378555618 +0100
++++ b/README.md	2026-12-25 07:01:44.400555284 +0100
+@@ -28,7 +28,7 @@
+ 
+ ([languages](./languages/)) The generated libraries for interacting with the theories for each specific programming language.
+ 
+-([theorems](./theorems/), [visuals](./visuals/), [data](./data/)) A list of theorems and visuals derived from the theories, and external data, used for the write-up @ [orbitmines.com/physics](https://orbitmines.com/physics).
++([theorems](./theorems/), [visuals](./visuals/), [data](./data/)) A list of theorems and visuals derived from the theories, and external data, used for the write-up @ [orbitmines.com/physics](https://orbitmines.com/physics). The theorems there are the old G's (BCC8, ARRIVAL /4), derived before the editor's trade-model G (2026-12-22); the current ones are the editor's `derivations/G.md`.
+ 
+ *The entire point of the setup is that **everything** inside it follows from the rule definitions. The specified dynamics, whether run on CPU or GPU, run on a lattice or derived continuous model. That is why you'll find machinery to automatically derive all of that from the discrete rule definitions inside the theories. ([G.ray for instance](./implementation/physics.ray/theories/G/G.ray)). Subsequent edits to those theories, will thus downstream result in dynamics changes in the models that actually run based on those definitions.*
+ 

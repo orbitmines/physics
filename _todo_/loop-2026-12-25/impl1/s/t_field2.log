@@ -1,0 +1,41 @@
+✔ the equation of G is read off its rules (89.768503ms)
+✔ every rule has its pictures (501.521913ms)
+✔ from the same start, the rays are what the field says (3123.096478ms)
+✔ G alone beats in the field too (304.653462ms)
+✔ the settled vacuum of G: the rays are what the field says (18343.859935ms)
+✔ space grows alike on the rays and the field: the room made, the folds, the creations, and nothing taken back (5396.768899ms)
+✖ a body resting on another does not charge up, and does not shoot off when the other is taken away (33772.074489ms)
+✔ a dilute gas of bodies does not jam: bodies that meet step round each other, and none shares a point (18936.94022ms)
+✔ two bodies thrown at each other turn round each other where they touch, and keep what they carry together (2166.554607ms)
+✔ a body of many points weighs what it sends: what crosses a far shell is as much a unit of mass for one point as for 19 or 81 (167458.720214ms)
+✔ a body's push keeps every pull it is given, however near a whole step what it is owed already is (6455.036392ms)
+﹣ a body pulls with what it weighs at every brightness and size: what crosses a far shell per unit of mass is one number (0.224403ms) # what a bright body pulls with per unit of mass is a rule choice (round 8 hole 2; gravity.equivalence)
+✔ the S hold holds what a body meets, not what it is pushed back by for what it sends (76.460956ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 257009.781862
+
+✖ failing tests:
+
+test at test/field.test.ts:63:1
+✖ a body resting on another does not charge up, and does not shoot off when the other is taken away (33772.074489ms)
+  AssertionError [ERR_ASSERTION]: ν off: |p| at most 7 over ticks 50-100, 105 over 300-400
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/impl1-wt/physics.orbitmines.com/test/field.test.ts:71:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

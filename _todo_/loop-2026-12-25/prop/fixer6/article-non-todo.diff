@@ -1,0 +1,20 @@
+--- a/orbitmines.com/src/routes/Physics.tsx
++++ b/orbitmines.com/src/routes/Physics.tsx
+@@ -525,7 +525,7 @@
+               ['proved', 'gravity.shielding', 'A body on the line between two others takes from their pull, 0.52 of its brightness while it\'s dim and 32% at brightness 1. Off the line it takes none. Gravity is screened, as in Majorana\'s absorption.'],
+               ['proved', 'gravity.phase', 'Two bodies sending every other tick pull each other only when the second sends R − 1 ticks after the first: at even distances on opposite ticks, at odd ones on the same. The pull is in the beat.'],
+               ['proved', 'gravity.waves', 'When a source swings its sending, its pull on average follows, but the swing itself is lost within about a quarter of a period in steps. No wave is sent on. That\'s at odds with LIGO.'],
+-              ['proved', 'dynamics.selfpush', 'A body going, with nothing else around, pushes itself along, on the rays (53σ with only its own rays, 4.4 times the field\'s in the settled vacuum) and on the field. Above a speed between 0.71 and 0.89 it pushes itself back. So bodies left alone are driven to that speed.'],
++              ['proved', 'dynamics.selfpush', 'A body going, with nothing else around, pushes itself along, on the rays (66σ with only its own rays, 4.2 times the field\'s in the settled vacuum, 4σ apart) and on the field. Above a speed between 0.71 and 0.89 it pushes itself back. So bodies left alone are driven to that speed.'],
+               ['proved', 'dynamics.attractor', 'From any start between all dark and all lit, both levels come to the same fifth. All dark stays dark and all lit stays all lit (the beat).'],
+               ['proved', 'dynamics.wave', 'A swing in how much of the vacuum is lit is made up within one tick on both levels. What\'s left is the heading, which spreads (as k²) rather than travels.'],
+               ['proved', 'dynamics.wind', 'A vacuum going one way as a whole keeps every bit of its heading, on both levels, and it\'s lit more than one at rest. So the vacuum at rest is a frame of its own.'],
+@@ -537,7 +537,7 @@
+               ['measured', 'a ball\'s mass', 'A dim ball\'s mass is its points\' (0.066-0.074 a point, from 1 to 343 points). A bright one\'s inside counts about half: 3.4 a point against 4.3 for its shell.'],
+               ['measured', 'the ways', 'ρ∞ depends on the number of ways only, not on the dimension. The gap between the rays and the field shrinks as the ways grow (0.08 at 2, 0.04 at 6, 0.01 at 12, 0.0003 at 24).'],
+               ['open', 'beams', 'A beam sent one way fills the box\'s cross-section within about 12 steps, and on the field its flux falls off along it, about as e<Sup>−d/18</Sup>, even after 400 ticks of settling. On the rays it\'s too noisy to say yet. That bears on whether light goes straight.'],
+-              ['open', 'Hubble tension', 'H grows with the matter where it\'s measured (a0.measured), so a denser neighbourhood reads a higher H. Ours is measured to be less dense than average, so the sign is the wrong way round for the tension.'],
++              ['open', 'Hubble tension', 'Each point grows faster where there is matter, but as a share of the space there that fades as 1/t (a0.measured), so these rules give no lasting local difference in H to compare with the tension.'],
+               ['proved', 'em.steer', 'The vacuum\'s polarity noise turns every charge on almost every pass (98% on the rays, 97% on the field), so charges diffuse rather than coast.'],
+               ['proved', 'em.keep', 'Refraction keeps a share of where the polarity heads: 0.88, 0.44 and 0.31 at ρ = 0.05, 0.2 and 0.4, derived from one point\'s trades.'],
+               ['proved', 'em.cloud', 'A nucleus\'s polarity in the vacuum is a screened field, e^(−R/ℓ)/R, with ℓ ≈ 8.7 steps (XOR) and 4.2 (XOR+XOR). The levels agree within 10%.'],

@@ -1,0 +1,6 @@
+b 0.001 mass sent p 1 hold off: dp/dt along x 1.847e-3
+b 0.001 mass sent p 1 hold on: dp/dt along x 1.730e-3
+b 0.01 mass sent p 10 hold off: dp/dt along x 1.847e-2
+b 0.01 mass sent p 10 hold on: dp/dt along x 1.729e-2
+b 0.001 mass 4000 p 80 hold off: dp/dt along x 2.970e-5
+b 0.001 mass 4000 p 80 hold on: dp/dt along x -1.170e-3

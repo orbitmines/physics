@@ -1,0 +1,60 @@
+diff --git a/physics.orbitmines.com/physics/Reading.ts b/physics.orbitmines.com/physics/Reading.ts
+index 8dcfb1b6..fb09024d 100644
+--- a/physics.orbitmines.com/physics/Reading.ts
++++ b/physics.orbitmines.com/physics/Reading.ts
+@@ -57,3 +57,3 @@ export type Meeting = { does: 'meet', rule: number, /** after[a][b]: what stands
+ export type Making = { does: 'make', rule: number, lit: number[], grows: number, /** A point a source stands on makes too. */ sources: boolean, /** Only where nothing stood when the tick began as well (`was`). */ then: boolean }
+-export type Sending = { does: 'send', rule: number, /** it lights its own ray, not the one a step on */ own?: boolean, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][] }[] }
++export type Sending = { does: 'send', rule: number, /** it lights its own ray, not the one a step on */ own?: boolean, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][], /** kick[before]: how often it is pushed back by a send there (G/S.1's recoil), on the mean. */ kick: number[] }[] }
+ export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][] }
+@@ -105,4 +105,5 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
+         const p = patch(small(theory, readings, { sources: [{ points: { at: ['0,0,0'] }, bright: 'x > 0', polarity: String(chosen.polarity ?? 1), charge: String(chosen.charge ?? 0) }] })), s = p.world.space, r = s.index('0,0,0') * 2 + (s.unit[0] > 0 ? 0 : 1), to = words.includes('steps') ? s.opposite[s.across[r]] : r, after: number[][] = []
+-        for (let x = 0; x <= K; x++) { const row = zero(K + 1); p.each(i, m, () => p.put(to, x ? every[x - 1] : null), w => { row[of(p.got(to))] += w }); after.push(row) }
+-        by.push({ chosen, after })
++        const kick = zero(K + 1), o = [0, 1, 2].map(j => s.offset[(s.extra ? r : r % s.W) * 3 + j]), oo = o.reduce((a, x) => a + x * x, 0) || 1
++        for (let x = 0; x <= K; x++) { const row = zero(K + 1); p.each(i, m, () => p.put(to, x ? every[x - 1] : null), w => { row[of(p.got(to))] += w; kick[x] -= w * o.reduce((a, c, j) => a + c * p.world.of.momentum[j], 0) / oo }); after.push(row) }
++        by.push({ chosen, after, kick })
+       }
+diff --git a/physics.orbitmines.com/physics/theories/G.ray b/physics.orbitmines.com/physics/theories/G.ray
+index ca4f0a3c..ef029709 100644
+--- a/physics.orbitmines.com/physics/theories/G.ray
++++ b/physics.orbitmines.com/physics/theories/G.ray
+@@ -29,3 +29,5 @@ G: Theory = class {
+     if out != None {
+-      out.activate
++      if !(out.active) {
++        out.activate
++      }
+       s.momentum = s.momentum - x.ray.along
+diff --git a/physics.orbitmines.com/physics/theories/XOR+XOR.ray b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+index 0e2dab22..a47c20e4 100644
+--- a/physics.orbitmines.com/physics/theories/XOR+XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+@@ -37,2 +37,3 @@ G_XOR_XOR: Theory = class {
+ 
++  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
+   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+@@ -41,5 +42,7 @@ G_XOR_XOR: Theory = class {
+     if out != None {
+-      out.activate
+-      out.polarity = s.choose("polarity")(x.ray.exit)
+-      out.charge = s.choose("charge")(x.ray.exit)
++      if !(out.active) {
++        out.activate
++        out.polarity = s.choose("polarity")(x.ray.exit)
++        out.charge = s.choose("charge")(x.ray.exit)
++      }
+       s.momentum = s.momentum - x.ray.along
+diff --git a/physics.orbitmines.com/physics/theories/XOR.ray b/physics.orbitmines.com/physics/theories/XOR.ray
+index 94da2904..79809ed0 100644
+--- a/physics.orbitmines.com/physics/theories/XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR.ray
+@@ -42,4 +42,6 @@ G_XOR: Theory = class {
+     if out != None {
+-      out.activate
+-      out.polarity = s.choose("polarity")(x.ray.exit)
++      if !(out.active) {
++        out.activate
++        out.polarity = s.choose("polarity")(x.ray.exit)
++      }
+       s.momentum = s.momentum - x.ray.along

@@ -1,0 +1,1 @@
+c3 hold off bA .2 bB .01 beta 0.243 path y -4..: from A, going: Fx -5.413e-7 Fy 8.098e-8 | at rest on the path: Fx -5.219e-7 Fy 5.401e-12 | extra radial -1.939e-8 = 0.037 of the pull; selfpush alone Fy 2.112e-5

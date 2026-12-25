@@ -1,0 +1,32 @@
+diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
+index 3d67caad..6f4cc192 100644
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -205,7 +205,8 @@ class Lowering {
+       if (name === 'moves') return { is: 'truth', text: `moves[${x.s}] > 0` }
+       if (name === 'move') { this.moving = x.s; return { is: 'none' } }
+       // what it stands of its step (/S.v sets it, of 1024): a tick spent going is one not spent standing, and only standing does it send
+-      if (name === 'spare') return { is: 'truth', text: `quotient(rnd(${this.next()}, ${x.s}), 2097152) < stand[${x.s}]` }
++      // Source.spare = !stepped: read the tick after /S.v stepped it (/S.1 comes first), so a tick spent going is one not spent sending
++      if (name === 'spare') return { is: 'truth', text: `moved[${x.s}] == 0` }
+     }
+     if (x.is === 'world' && name === 'ticks') return { is: 'number', text: 'tick' }
+     return this.no(`"${name}" is not something ${x.is === 'edge' ? 'an edge' : `a ${x.is}`} has here`)
+@@ -830,7 +831,6 @@ px = quotient(px * fine, cut)
+ py = quotient(py * fine, cut)
+ pz = quotient(pz * fine, cut)
+ size := max(1, root(m * m + px * px + py * py + pz * pz))
+-stand[s] = quotient(m * 1024, size)
+ advance[s * 3] = advance[s * 3] + quotient(px * 1024, size)
+ advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * 1024, size)
+ advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * 1024, size)
+@@ -958,7 +958,9 @@ Array.range(3).for(i => {
+ advance[s * 3 + i] = max(0 - 1024 * reach, min(1024 * reach, advance[s * 3 + i]))
+ })
+ }
++stand[s] = 1024
+ if going[s] > 0 & blocked[s] == 0 {
++stand[s] = 0
+ moved[s] = going[s]
+ h := across[body_head[s] * W + going[s] - 1]
+ if h >= 0 {

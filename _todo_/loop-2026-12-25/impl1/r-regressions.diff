@@ -1,0 +1,68 @@
+diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
+index d463d7ed..66cb4c0b 100644
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -617,5 +704,5 @@ r := pick[n] - 1
+ d := r - quotient(r, W) * W
+-momentum[body * 3] = momentum[body * 3] - quotient(offset[UNIT(r, d) * 3] * mass[body], ${MASS})
+-momentum[body * 3 + 1] = momentum[body * 3 + 1] - quotient(offset[UNIT(r, d) * 3 + 1] * mass[body], ${MASS})
+-momentum[body * 3 + 2] = momentum[body * 3 + 2] - quotient(offset[UNIT(r, d) * 3 + 2] * mass[body], ${MASS})
++momentum[body * 3] = momentum[body * 3] - quotient(offset[UNIT(r, d) * 3] * quotient(mass[body], 256), ${MASS / 256})
++momentum[body * 3 + 1] = momentum[body * 3 + 1] - quotient(offset[UNIT(r, d) * 3 + 1] * quotient(mass[body], 256), ${MASS / 256})
++momentum[body * 3 + 2] = momentum[body * 3 + 2] - quotient(offset[UNIT(r, d) * 3 + 2] * quotient(mass[body], 256), ${MASS / 256})
+ ` : ''}source[v] = -1
+@@ -805,8 +892,10 @@ g := root(hx * hx + hy * hy + hz * hz)
+ nu := 0
+-if g > 0 & weighs[s] > 0 {
++if g > 0 & mass[s] > 0 {
+ t := quotient(a0 * 4096, g)
+-part := quotient(t, ${MASS})
++wh := quotient(mass[s], 65536) * quotient(65536, ${MASS})
++wl := mass[s] - quotient(mass[s], 65536) * 65536
++t8 := quotient(t, 256)
+ r := ${HELD_MOST}
+-if part < quotient(${HELD_MOST}, weighs[s]) {
+-r = part * weighs[s] + quotient((t - part * ${MASS}) * weighs[s], ${MASS})
++if (wh == 0 | t < quotient(${HELD_MOST}, max(1, wh))) & (wl == 0 | t8 < quotient(${HELD_MOST}, max(1, wl))) {
++r = min(${HELD_MOST}, t * wh + quotient(t8 * wl, quotient(${MASS}, 256)) + quotient((t - t8 * 256) * quotient(wl, 256), quotient(${MASS}, 256)))
+ }
+@@ -873,10 +965,16 @@ pace = min(pace, reach)
+ })
++il := root(ix * ix + iy * iy + iz * iz)
++if il > pace {
++ix = quotient(ix * pace, il)
++iy = quotient(iy * pace, il)
++iz = quotient(iz * pace, il)
++}
+ }
+-advance[s * 3] = advance[s * 3] + quotient(px * pace, size)
+-advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * pace, size)
+-advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * pace, size)
+-most = 0
++ax := advance[s * 3] + ix
++ay := advance[s * 3 + 1] + iy
++az := advance[s * 3 + 2] + iz
++${write ? 'advance[s * 3] = ax\nadvance[s * 3 + 1] = ay\nadvance[s * 3 + 2] = az\n' : ''}most = 0
+ ties := 0
+ Array.range(WAYS).for(d => {
+-along := advance[s * 3] * offset[d * 3] + advance[s * 3 + 1] * offset[d * 3 + 1] + advance[s * 3 + 2] * offset[d * 3 + 2]
++along := ax * offset[d * 3] + ay * offset[d * 3 + 1] + az * offset[d * 3 + 2]
+ stepsq := 1024 * (offset[d * 3] * offset[d * 3] + offset[d * 3 + 1] * offset[d * 3 + 1] + offset[d * 3 + 2] * offset[d * 3 + 2])
+diff --git a/physics.orbitmines.com/test/field.test.ts b/physics.orbitmines.com/test/field.test.ts
+index a0bb1158..9e47ceb2 100644
+--- a/physics.orbitmines.com/test/field.test.ts
++++ b/physics.orbitmines.com/test/field.test.ts
+@@ -7,2 +7,3 @@ import { Field } from '../physics/Field.ts'
+ import { cases, equation } from '../physics/Reading.ts'
++import { MASS } from '../physics/Kernel.ts'
+ const theory = (name: string) => read.theory(readFileSync(new URL(`../physics/theories/${name}.ray`, import.meta.url), 'utf8'))
+@@ -100,3 +128,3 @@ test('a body of many points weighs what it sends: what crosses a far shell is as
+     for (let n = 0; n < s.P; n++) { const R = Math.hypot(s.at[n * 3], s.at[n * 3 + 1], s.at[n * 3 + 2]); if (R >= 8 && R < 10) for (let d = 0; d < s.W; d++) for (const sp of f.species) o += f.of[sp.name][n * s.W + d] }
+-    return { o, m: w.of.mass[0] / 256 }
++    return { o, m: w.of.mass[0] / MASS }
+   }
+@@ -125,3 +153,3 @@ test('a body pulls with what it weighs at every brightness and size: what crosse
+     for (let n = 0; n < s.P; n++) { const R = Math.hypot(s.at[n * 3], s.at[n * 3 + 1], s.at[n * 3 + 2]); if (R >= 8 && R < 10) for (let d = 0; d < s.W; d++) for (const sp of f.species) o += f.of[sp.name][n * s.W + d] }
+-    return { o, m: w.of.mass[0] / 256 }
++    return { o, m: w.of.mass[0] / MASS }
+   }, none = shell('r < .5', '0').o, per = (where: string, b: string) => { const x = shell(where, b); return (x.o - none) / x.m }, dim = per('r < .5', '.02')
