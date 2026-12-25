@@ -963,3 +963,6 @@ one which is dynamic, since this thing is actually dynamic right?"
   really internalize that in your search also, write it down in the repo." (written down: spec/dim-bodies.md)
 - Hydrogen: "the whole point of Hydrogen was to properly derive it. But IS THE ONLY THING THE SENDING PATTERN OF WHERE IT SENDS
   THE rays, if the dynamics comes from the vacuum properly, it is derived."
+- The "pushed by its own rays" reading (/S.v: pushed toward the folds its own rays take part in) and creation in proportion to the
+  space a point holds (/2, a constant H), after both were explained: "Verify everything still works only after verificatrion can
+  you put them in"
