@@ -602,6 +602,111 @@ Questions:
 2. Should "up" come from outside? Nothing found brings the nucleus's + back: no rejoin reading, and no + shell beyond adding what it brings. Should a nucleus be lifted only by what is sent into it, or is a restoring mechanism still missing?
 3. Should the dark landing get a coin for which dark way (it agrees best rays-to-field), or is bounce enough?
 
+## 14. Landing permuted again, why a + nucleus holds, and the way up
+
+The user's answers (spec/answers.md, "Nucleus landing, going up, dark coin"):
+- Bounce or merge: "Permute further".
+- Going up: "Nucleus in this case is incredibly positively charged right? But still stable in some sense. That might be an hint, get inspired by literature for searching for it".
+- The dark landing's coin: "Permute".
+
+Rays (World) throughout unless marked field. Cut: one fold cuts (13.2), no rejoin unless said. Patches: `Kernel.s13.diff` plus the coin landing (`darkc`, below; the current Kernel.ts in the scratch worktree). Data for the elements agent: `levels_by_graph.json`.
+
+### 14.1 The dark landing with a coin
+`darkc`: the alike ray the merge would drop goes onto one of the point's dark ways, picked by the rules' tie idiom (reservoir: the k-th dark way replaces the pick when rnd(·) % k == 0). The field's `dark` already spreads it over the dark ways in proportion, which is the coin's average.
+
+| | merge | bounce | darkc (rays) / dark (field) |
+|---|---|---|---|
+| settled vacuum, rays | .1255 | .1258 | .1259 |
+| + ball on the rays, net after 1 / 10 ticks (of ~6000) | 4053 / 1170 | 5688 / 1896 | 6069 / 1773 |
+| cloud, rays, r 1.2 / 2.2 / 3.2 | .015 / .0051 / .0018 | .013 / .0047 / .0019 | .017 / .0052 / .0023 |
+| cloud, field, r 1.2 / 2.2 / 3.2 | .011 / .0033 / .0012 | .016 / .0063 / .0030 | .014 / .0052 / .0022 |
+| field / rays at r 2–3 | 0.65 | 1.3–1.6 | 1.0 |
+
+- The coin keeps polarity as well as bounce does: it is the best in the first tick.
+- **It is the only landing whose cloud agrees with the field at r ≥ 2** (within the rays' noise). The merge is 35% under, bounce 30–60% over.
+
+### 14.2 Levels across nucleus sizes, electron strengths and landings
+S³ nuclei from the elements agent's polytopes.py (its `poly`, `graph`), glued in the same way as the 600-cell:
+- the **24-cell** (24 points, 8 links each), electron shell at r 2.1;
+- the **600-cell** (120 points, 12 links each), shell at r 2.7;
+- the **120-cell** (600 points, 4 links each), 21³ box, shell at r 3.8.
+
+Electron: every way of the shell lit (one electron's worth for the 600-cell), or one way in three (EK = 3). Steps between window levels of more than 3σ, per seed:
+
+| landing | 24-cell, full electron | 600-cell, full | 600-cell, weak | 120-cell, full | 120-cell, weak |
+|---|---|---|---|---|---|
+| merge | 2, 2, 2 | 2, 2, 2 | **3, 3, 3** | 1, 1 | 2, 2 |
+| bounce | 1, 2, 1 | 2, 2, 2 | **3, 3, 3** | 1, 1 | 2, 2 |
+| darkc | 1, 2, 1 | 1, 2, 2 | **3, 3, 3** | 1, 1 | 2, 2 |
+
+- Levels on the 600-cell with the weak electron: merge 1440 / ~830 / ~450 / ~200, bounce 1450 / ~780 / ~350 / ~100, darkc 1470 / ~830 / ~370 / ~120.
+- **The 600-cell is the size that steps.** The 24-cell holds too little (192 lit) to step more than once or twice before the noise. The 120-cell, with 4 links a point, cascades after the first electron: the window drifts by ±200, then it floors.
+- **The landing barely matters for the levels.** With the weak electron all three give four levels in every seed. With the full electron the merge keeps more above zero.
+- **Field:** the averaged cut (probability = that tick's folds) gives no levels under any landing. The nucleus is gone by tick 85 (merge 376 → 33 → 0, bounce 234 → 111 → 0, dark 43 → 0). **The levels are an effect of whole, discrete folds.** The field's expectation erodes the links continuously, so rays and field disagree on the nucleus whatever the landing.
+- **Survivor: darkc.**
+  - It ties bounce on levels and keeps polarity like bounce.
+  - It is the only one that agrees with the field on the cloud.
+  - Unlike `dark` without a coin, it adds no order of ways.
+  - Bounce is a close second.
+
+### 14.3 Why a + nucleus holds: the literature, and what plays each role here
+Measured on the rays with no cutting (CUT=off), 600-cell, no electron. Content on the nucleus's own ways at t 10 / 40 / 80 / 120:
+
+| start | merge | bounce |
+|---|---|---|
+| all ways lit | 1440 / 1440 / 1440 / 1440 | – |
+| one way in 2 lit | 404 / 216 / 216 / 216 | 746 / 464 / 463 / 462 |
+| one way in 4 lit | 138 / 40 / 38 / 37 | 248 / 99 / 98 / 98 |
+| one in 4, charge 0 | 272 / 238 / 233 / 231 | – |
+| one in 4, a + source (bright .2) at x = 3.2 | 151 / 55 / 61 / 67 | – |
+
+- **Whatever is left after the first ~20 ticks stays.** There is no common "stable charge" it returns to: 1440, 462, 216, 98 and 37 all hold. The stability is neutral, not restoring.
+- Charge makes it leak more: 37 held with charge, 231 without.
+- A + source outside feeds it, slowly: +0.15 a tick.
+
+The ideas, what each says, and what plays its part here:
+- **Earnshaw (1842)**, Trans. Camb. Phil. Soc. 7, 97: no static arrangement of charges under inverse-square forces is stable. **Here:** the nucleus is not held by a static balance of forces at all. No force holds the + rays in. They stay because they move on closed lines. So Earnshaw doesn't apply, for the same reason it doesn't apply to orbits or currents.
+- **Poincaré stresses** (Poincaré 1906, Rend. Circ. Mat. Palermo 21, 129): the classical electron needs a non-electromagnetic stress to hold it together against its own repulsion. **Here:** that role is played by **the space itself**, the joins that close the S³. It is a structure that is not polarity and that keeps the + in. Cutting links is removing that stress, which is why each electron that cuts lowers the nucleus a level.
+- **Liquid drop and the semi-empirical mass formula** (von Weizsäcker 1935, Z. Phys. 96, 431; Bethe & Bacher 1936, Rev. Mod. Phys. 8, 82): volume and surface terms against Coulomb repulsion. **Here:** the "surface" is the nucleus points' lattice ways, where charge steering can turn a ray out (the charge-1 leak in the table), and the "volume" is the closed S³ ways. There is no Coulomb term inside: alike rays only bounce, which keeps them on their circles. So the drop has a surface loss and no internal repulsion.
+- **Bohr–Wheeler fissility** (Bohr & Wheeler 1939, Phys. Rev. 56, 426): past a size, repulsion beats surface tension, and a small kick splits the nucleus. **Here:** the 120-cell (600 points, 4 links) cascades under one electron, while the 600-cell steps. So there is a size (or links per point) past which one perturbation runs away. That is the analogue, measured in 14.2. It is not a law yet.
+- **Shell model magic numbers** (Mayer 1949, Phys. Rev. 75, 1969; Haxel, Jensen & Suess 1949, Phys. Rev. 75, 1766): closed shells are extra stable. **Here:** the S³ families 1, 4, 9, 16, 25 (Fock) are the shells. The ground level is pure (1,0,0), and the cut levels mix (13.2), so no closed-shell effect is seen yet.
+- **Skyrmions and topological charge** (Skyrme 1961, Proc. R. Soc. A 260, 127): a configuration is stable because a winding number can't change smoothly. **Here:** the closed great circles carry rays round for ever: what is on them is kept, and only a change of the graph (a cut) or a turn (steering) moves it. That matches the neutral stability measured: a conserved quantity, not an energy minimum.
+- **Q-balls** (Coleman 1985, Nucl. Phys. B 262, 263): a lump stable because it carries a conserved charge, and losing it costs more than holding it. **Here:** the + on the closed ways is conserved except at cuts and steering turns, so the nucleus is a Q-ball-like object. But nothing makes holding cheaper than leaving, so it doesn't refill. That is the difference from a Q-ball.
+- **Penning and Paul traps, the Kapitza pendulum and ponderomotive forces** (Penning 1936, Physica 3, 873; Paul 1990, Rev. Mod. Phys. 62, 531; Kapitza 1951, Zh. Eksp. Teor. Fiz. 21, 588): charges confined dynamically by a magnetic field or a fast-oscillating one. **Here:** charge steering is the rules' qv × B. If it confined like a Penning trap, charged nuclei would hold more. They hold less (37 against 231), so in this geometry the steering is a leak, not a trap.
+- **The Bennett pinch** (Bennett 1934, Phys. Rev. 45, 890): a current's own magnetic field squeezes it. **Here:** the same test says no self-pinch. The nucleus's polarity field steers its own charged rays out of it.
+- **Wheeler's geons** (Wheeler 1955, Phys. Rev. 97, 511): a lump held by its own field in curved space. **Here:** the closest match. The nucleus is held by the shape of its space (closed lines), not by a force. Like a geon, it is only neutrally stable and leaks where it touches the outside.
+
+**So what holds a + nucleus is the closed space (with bounce keeping alike rays on their circles), and nothing else.**
+- Not the vacuum's pressure: the vacuum passes through on its own ways and has no net sign.
+- Not charge steering: it is a leak.
+- Hence the neutral stability. **There is no restoring mechanism inside the rules,** so the same mechanism gives no way back up.
+
+### 14.4 The way up
+600-cell, merge, one electron at t 24 (down to ~400), then 200 ticks. Content on the nucleus ways, t 40–60 → t 200–220:
+
+| | seed 1 | seed 2 |
+|---|---|---|
+| no rejoin, + source at x = 3.2 | 399 → 381 | 422 → 383 |
+| creation rejoins both ends, + source | 432 → 398 | 492 → 466 |
+| creation rejoins both ends, no source | 462 → 430 | 421 → 387 |
+
+- **No reading brings the nucleus back up.** The source's slow feeding (+0.15 a tick at 37, 14.3) is lost in the leak at ~400. Rejoining restores links (≈660 against ≈575) but not content.
+- What would be needed, by the literature above, is something that makes holding + cheaper than leaving: a Q-ball's binding, or a liquid drop's surface tension. Or a trap that confines charge rather than leaking it.
+- **None of these is in the rules.** The one thing a nucleus can do is keep what it has, which is what the levels show.
+
+### 14.5 Visuals (pics/)
+- `rays_darkc_ladder_form.webm` and `rays_darkc_ladder_strip.png` (ticks 20, 30, 50, 58, 75, 95, 115 and 138): the survivor (darkc), 600-cell, weak electrons at 24, 60 and 100, four levels.
+- Counted, white-blue, every tick from t 4, no blank frames, drawn from the nucleus's own ways.
+- Frames: ~/Desktop/orbitmines/scratch-hyd-pics/dladder/.
+
+### 14.6 Survivors, and questions only the user can answer
+- **Landing: darkc** (14.1–14.2). **Nucleus: the 600-cell.** **Cut: one fold. Rejoin: none.**
+- No way up exists in the rules (14.3–14.4).
+
+Questions:
+1. Should something make holding + cheaper than leaving, as the literature's stable lumps all have? For example, a + ray on a closed line of the nucleus is not turned out by steering. Or is a nucleus that only keeps what it has the intended picture, with "up" always coming from outside?
+2. The levels exist on the rays only. The field's averaged cut erodes the nucleus away. Should the field follow the rays here (cut the expected number of whole links), or is the field not meant to describe a nucleus?
+
 ## References (what each says, and what we used it for)
 - **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
 - **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).
@@ -620,3 +725,4 @@ Questions:
 - **Hyperspherical harmonics** (Avery, Hyperspherical Harmonics: Applications in Quantum Theory, Kluwer 1989; Bander & Itzykson 1966, Rev. Mod. Phys. 38, 330): the S³ basis C^{l+1}_{n−1−l}(cos χ) sin^l χ Y_lm, which carries hydrogen's (n, l, m) on Fock's sphere. Used to label the settled states (12.3).
 - **Self-organised criticality and threshold avalanches** (Bak, Tang & Wiesenfeld 1987, PRL 59, 381): local thresholds give stopping cascades, and without them it is all or nothing. That is the picture behind why θ is what lets a cut-down graph settle (12.2).
 - **Franck–Hertz experiment** (Franck & Hertz 1914, Verh. Dtsch. Phys. Ges. 16, 457): electrons that hit atoms lose energy only in discrete steps, so they move the atom between its levels. It is the real-world analogue of "each electron steps the nucleus down a level" in 13.2, and the reason "up" (absorption) is a separate question in 13.3.
+- **Earnshaw (1842)**, **Poincaré (1906)**, **von Weizsäcker (1935) / Bethe & Bacher (1936)**, **Bohr & Wheeler (1939)**, **Mayer (1949) / Haxel, Jensen & Suess (1949)**, **Coleman (1985, Q-balls)**, **Penning (1936) / Paul (1990) / Kapitza (1951)**, **Bennett (1934)**: stability against self-repulsion. Section 14.3 gives what each says and what plays its role for a + nucleus of closed space (with Skyrme 1961 and Wheeler 1955, listed above).

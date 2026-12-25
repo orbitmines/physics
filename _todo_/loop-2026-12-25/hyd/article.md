@@ -85,3 +85,13 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] It only goes down. The links can come back: a creation at the ends joins them again, and so can the ways going dark. But what the nucleus held doesn't come back with them. Its sign was taken by the electrons, and the vacuum around it has no sign to give. So inside matter the space can heal, but what fills it has to come from outside.
 
 [TODO] <span className="bp5-text-muted">Letting the second alike ray turn back, instead of merging, changes almost nothing around it. The vacuum stays as dense, the clouds a little wider. But a nucleus then loses its sign faster under the electrons, and it's gone after two of them instead of four. And the levels it steps through are the round state first, then mixtures. They aren't hydrogen's states yet.</span>
+
+---
+
+# [TODO] paragraphs: why a + nucleus holds (follow the ones above)
+
+[TODO] A nucleus is all + and packed tight, and still it holds. Why? Not because anything pushes it together. Its rays go round closed circles, and alike rays meeting just turn back onto them. Whatever is on those circles stays. Light it fully and it keeps all of it. Light half and it keeps a part, and that part stays too. It doesn't go back to one particular amount. It just keeps what it has.
+
+[TODO] That's also why it doesn't come back up. An electron cuts some of its circles, and the + on them is gone. Nothing inside pulls + back in. Its own charge turns rays out, not in. The vacuum around it has no sign to give. A + source next to it feeds it a little, but the leak takes more. The stable lumps physics knows each have something that makes holding cheaper than leaving. These rules don't have that yet.
+
+[TODO] <span className="bp5-text-muted">The size matters. A nucleus of 24 points holds too little to step more than once. One of 600 points, linked only four ways, falls apart after the first electron. The 3-sphere of 120 points steps down cleanly, a level for each electron, whichever way the alike rays land. And it only steps on the rays themselves, where a fold is a whole event. Averaged out, the cuts just wear the nucleus away.</span>
