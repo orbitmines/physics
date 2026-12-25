@@ -4,6 +4,7 @@ The short answer is that most of it does not come from the rules yet. Here is th
 
 - **The angular part is derived.** Integer l, 2l+1 values of m, and the Y_lm shapes come from one property of the rules: they treat every way alike. They have nothing to do with hydrogen.
 - **The radial part is half derived.** The rules have a ladder of radial shapes with 0, 1, 2, 3, ... sign changes, so the node count n−l−1 is an integer the rules supply. But the nodes on that ladder are evenly spaced, about one step apart. Hydrogen's nodes spread out, which takes an attractive 1/r term the medium does not have.
+- **The nucleus does not make a well. It makes a sink.** I measured this on the CPU at 29³ with a steady nucleus at brightness .02 (dim), .1 and .5 (bright), against the bare vacuum. Near the nucleus the vacuum loses a pulse *faster* than it does far away, for both signs. The late-time loss rate rises from .0610/tick (vacuum) to .0614, .0626 and .0675/tick (alike sign) or .0666 (opposite sign), roughly linear in brightness. The extra loss sits on the nucleus's own points: +2.2·b per tick at r < .8. A sending of the alike sign also sees a weak barrier where the nucleus holds its polarity (Movement's ++→+ merge): ≈ +.003/tick at b .1, out to r ≈ 5. Neither sign gets an attractive 1/r or Yukawa term, so g < 0. The measured well binds none of hydrogen's states, and every sending decays into the open box's lowest mode, the same shape whatever its timing. Hydrogen is not derived on the rules as written.
 - **Sizes and energies are not derived.** The radial scale of each state is set by hand in gen/orbitals.ts. Sizes do not grow as n². The medium has no discrete spectrum, so nothing plays the part of E ∝ −1/n².
 - The sendings themselves show no hydrogen structure. They are mostly the period's fundamental tone, with 2 or 4 sign changes a period, whatever n and l are. They are what the least-squares fit needs in order to put R_nl's nodes where it was told to put them.
 
@@ -90,7 +91,28 @@ The gains are smooth and monotone. Nothing singles out a set of (n, l) and no tw
 
 ## 6. Does the nucleus make the well? (CPU runs, 29³)
 
-INJECTION_RESULTS
+Method (js/common.mjs, js/mkdelta.mjs, js/exp.mjs, py/exp.py, py/well.py). One world per run: 48 ways, fine 2, open ends, start lit .2, carried 'goes along', G^XOR+XOR. A steady nucleus (r < .7, polarity +, brightness b = 0, .02, .1, .5) runs 41 ticks and its state is saved. Then I added ε = .2 times one tick's sending, δ± = C±(41) − O(41), where C± is the nucleus sending once at tick 40 with sign ± and O is the bare vacuum. I ran on to tick 90 and subtracted the unperturbed run. The result is the exact linear response of the vacuum to one sending, on top of a nucleus that keeps sending. The b = 0 case is the free response.
+
+**Late-time loss rate of a sending's net polarity (t 70→90, whole box):**
+
+| nucleus b | alike sign (+) | opposite sign (−) |
+|---|---|---|
+| 0 (vacuum) | .0610 | .0610 |
+| .02 (dim) | .0614 | .0613 |
+| .1 | .0626 | .0623 |
+| .5 (bright) | .0675 | .0666 |
+
+The shift is +.02·b at b ≤ .1 and +.013·b at .5. It is positive for both signs, so the nucleus makes the vacuum lose a sending faster, not slower. (The .061 itself is the 29³ box's lowest mode, not the bulk loss.)
+
+**Where the extra loss sits.** I inverted ∂_tφ = D∇²φ − (k₀ + V(r))φ shell by shell (D = .36, t 48–62, 0.4-wide shells) and subtracted the vacuum:
+- On the nucleus's own points (r ≈ .6): V = +.041, +.22, +1.35/tick at b = .02, .1, .5, i.e. ≈ +2.2–2.7·b. The nucleus absorbs what reaches it, both signs alike, so it acts as a sink.
+- Just outside (r ≈ 1.0): V ≈ −.007, −.029, −.038. This scales with the D used in the inversion (−.022 at D = .28, −.036 at D = .44), so it is mostly a curvature artefact next to the sink. Taken at face value it is still far too weak to bind. A shell of depth .03, width .4 at r = 1 has strength V₀wR/D ≈ .03, where about 1 is needed.
+- Further out (r 2.5–5.5), the alike sign sees more loss than the opposite: +.003/tick at b .1 and +.008–.012 at b .5. That is about .8–1.4 per tick per unit of held polarity. This is the ++→+ merge in Movement losing alike rays faster where the nucleus holds its sign. It is a barrier for the alike sign, and for the opposite sign nothing (|V| < .002).
+- The nucleus holds its polarity as e^(−r/ℓ)/r with ℓ ≈ 2.5 steps in this box (3.4 in the 41³ files). Its polarity excess at r = 1.1 is .003 (b .02), .012 (b .1), .051 (b .5). Its total ray excess is gone by r ≈ 1.1.
+
+**So g < 0 (repulsive) for both signs, and there is no Yukawa or 1/r well to fit.** By py/yuk.py, the measured well binds zero states: not 1s, and none of the twelve. A sending's afterglow has the same shape with and without the nucleus out to r ≈ 6 (vacuum and dim profiles at t 60 agree within 2–7%). The bright nucleus only hollows the middle (2.9e-4 → 4e-5 at r = .2). Whatever the timing, everything ends in the box's lowest mode. The timing is not washed out into hydrogen.
+
+What this means: on the rules as written (XOR+XOR, field level), the vacuum around a nucleus has no state of its own to fall into. Hydrogen's shapes appear only because the sending writes them in. To derive hydrogen, some rule has to make the vacuum lose *less* near the nucleus, for the sign opposite to it, as 1/r over many steps. Nothing in Movement, meetings, refraction or creation does that now. The only loss that depends on sign (the alike merge) pushes the other way.
 
 ## 7. What would make it hydrogen: the one missing term
 
@@ -106,5 +128,5 @@ If the well is the nucleus's own screened field, g e^{-r/ℓ}/r, the states that
 
 ## Not done / open
 
-- The injection runs only test linear response around one steady nucleus (bright .25, l=0, 29³, 50 ticks after the pulse). A full self-consistent loop, where the cloud changes what the nucleus sends, is not built.
+- The well runs are l = 0 only, at 29³ and 50 ticks after the sending, on the field level (not the rays). A full self-consistent loop, where the cloud changes what the nucleus sends, is not built. An l = 1 or l = 2 sending would see the same V(r), since V comes from the steady l = 0 nucleus.
 - The SVD and tone fits use the 41³ files, which have open ends at r = 10. The late-time decay rates per l (0.037, 0.065, ~0.12 per tick) are the box's lowest modes. They are separable in r and ordered like the zeros of j_l, with an effective sphere radius of about 11.5. They are not states of the medium.
