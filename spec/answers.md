@@ -968,3 +968,10 @@ one which is dynamic, since this thing is actually dynamic right?"
   you put them in"
 
 - **Hydrogen, what the sending is for (2026-12-25):** "Yes that sending: the emission pattern is the thing which puts in the Hydrogen that was the point, the point was figuring out what produces that pattern." The sending carries hydrogen in by design; the open question is what in the rules makes a nucleus send that pattern.
+
+- **Hydrogen, a nucleus with structure (2026-12-25):** asked what a nucleus is if an electron (a polarized region) changes the atom's state by its pressure, the user answered:
+  - Nucleus: "I think the 3rd one [a small region of non-trivial space] but test all of them. Im thinking the rules are the same, just there is no "source rules" because there wouldnt be a source anymore".
+  - Electron: one electron's worth of − polarity, added once; "always want a visual for this in the same way the hydrogen visuals look".
+  - Pressure: only what the rules already do (opposite meet, alike turn back).
+  - What proves it: a few distinct stable arrangements, an electron or light making it jump, states that look like hydrogen's, the emission pattern coming out: "each is a step in the right direction".
+  - Reference the existing physics ideas used, in the notes, for future reference.
