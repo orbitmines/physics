@@ -980,3 +980,4 @@ one which is dynamic, since this thing is actually dynamic right?"
   - Approved to go in: contact, send only onto a dark way (recoil kept), motion-weighted fold off, the mass unit, the continuous floor, the speed cap only near c, the coins keyed by first point.
   - A (pushed by its own folds): allowed, only once it fixes everything.
   - Decision 2: the body can't send along its step only on the ticks it steps; on every other tick it sends every way. Test whether its self-acceleration is how the rotation curves fall out.
+- **Rotation curves, where they come from (2026-12-25, restated):** "No the rotation curve effect would come from the vacuum without rays on it expanding into the boundary hence the root. Properly try to be consistent instead of forgetting stuff we previously handled." Not from a body's self-acceleration (decision 2) nor from the vacuum's energy transfer.
