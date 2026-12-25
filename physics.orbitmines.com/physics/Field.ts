@@ -45,10 +45,10 @@ export class Field {
     // min(1, |B|): over B ~ N(μ, σ²), E[min(1, |B|)] = ∫₀¹ P(|B| > t) dt (Maxwell's, off centre). Where to: c = q d̂ × B, and the
     // rule takes the way most along d̂ with c on its side; over the angle of B round d̂ (the projected normal) into STEER angles,
     // each angle's way written once for the lattice (steer_to). Both charges at once: towp, towm, and `stp`/`stm` their sums.
-    let WT = 1, FROM = 1
+    let WT = 1, FROM = 1, TIE = 1
     const STEER = 36
     if (noisy) {
-      const W3 = s.W, to = new Int32Array(W3 * STEER * 2), basis = new Float32Array(W3 * 6), cs = new Float32Array(STEER * 2), u = (d: number) => [0, 1, 2].map(i => s.unit[d * 3 + i] / 256.0001)
+      const W3 = s.W, to = new Int32Array(W3 * STEER * 2), basis = new Float32Array(W3 * 6), cs = new Float32Array(STEER * 2), u = (d: number) => [0, 1, 2].map(i => s.unit[d * 3 + i] / 256.0001), tied: number[][] = Array.from({ length: W3 * STEER * 2 }, () => [])
       for (let k = 0; k < STEER; k++) { cs[k * 2] = Math.cos(2 * Math.PI * (k + .5) / STEER); cs[k * 2 + 1] = Math.sin(2 * Math.PI * (k + .5) / STEER) }
       for (let d = 0; d < W3; d++) {
         const v = u(d), a = Math.abs(v[0]) < .9 ? [1, 0, 0] : [0, 1, 0], cr = (x: number[], y: number[]) => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]
@@ -59,8 +59,11 @@ export class Field {
           const B = [0, 1, 2].map(i => cs[k * 2] * e1[i] + cs[k * 2 + 1] * e2[i]), c = cr(v, B).map(x => q * x)
           let best = -9, side = 0, pick = d
           for (let e = 0; e < W3; e++) { const w = u(e), over = w[0] * c[0] + w[1] * c[1] + w[2] * c[2], along = w[0] * v[0] + w[1] * v[1] + w[2] * v[2]
-            if (e !== d && over > 0.0001 && (along > best + 0.001 || (along > best - 0.001 && over > side))) { best = along; side = over; pick = e } }
+            if (e !== d && over > 0.0001 && (along > best + 0.001 || (along > best - 0.001 && over > side + 0.0001))) { best = along; side = over; pick = e } }
           to[(d * 2 + qi) * STEER + k] = pick
+          // the ways as good as it, along and round alike (on EVEN24 the two ways along each axis): the rule splits them evenly
+          if (pick !== d) for (let e = 0; e < W3; e++) { const w = u(e), over = w[0] * c[0] + w[1] * c[1] + w[2] * c[2], along = w[0] * v[0] + w[1] * v[1] + w[2] * v[2]
+            if (e !== d && Math.abs(along - best) < 0.001 && Math.abs(over - side) < 0.0001) tied[(d * 2 + qi) * STEER + k].push(e) }
         }
       }
       Object.assign(this.extra, { steer_to: to, steer_basis: basis, steer_cs: cs })
@@ -68,10 +71,12 @@ export class Field {
       // from (one of WT, in the order of the way they go to, -1 where it stays), and `steer_from` lists, for each way steered
       // onto, the ways it comes from in their order with the slot it is in (FROM of them, -1 past the last). Every other
       // way's share is nought, so only these are kept (`tow`): WT of towp a ray, then WT of towm.
-      const into: number[][] = [...Array(W3)].map(() => []), slot = new Int32Array(W3 * STEER * 2).fill(-1)
-      for (let d = 0; d < W3; d++) into[d] = [...new Set(to.subarray(d * 2 * STEER, (d * 2 + 2) * STEER))].filter(e => e !== d).sort((a, b) => a - b)
+      // A node split between TIE ways keeps a slot for each (`steer_slot`, TIE a node, -1 past the last), each a 1/TIE share.
+      TIE = Math.max(1, ...tied.map(x => x.length))
+      const into: number[][] = [...Array(W3)].map(() => []), slot = new Int32Array(W3 * STEER * 2 * TIE).fill(-1)
+      for (let d = 0; d < W3; d++) into[d] = [...new Set(tied.slice(d * 2 * STEER, (d * 2 + 2) * STEER).flat())].filter(e => e !== d).sort((a, b) => a - b)
       WT = Math.max(1, ...into.map(x => x.length))
-      for (let d = 0; d < W3; d++) for (let k = 0; k < STEER * 2; k++) { const e = to[d * 2 * STEER + k]; if (e !== d) slot[d * 2 * STEER + k] = into[d].indexOf(e) }
+      for (let d = 0; d < W3; d++) for (let k = 0; k < STEER * 2; k++) tied[d * 2 * STEER + k].forEach((e, j) => { slot[(d * 2 * STEER + k) * TIE + j] = into[d].indexOf(e) })
       const from: [number, number][][] = [...Array(W3)].map(() => [])
       for (let e = 0; e < W3; e++) into[e].forEach((d, j) => from[d].push([e, j]))
       FROM = Math.max(1, ...from.map(x => x.length)); const list = new Int32Array(W3 * FROM * 2).fill(-1)
@@ -118,7 +123,7 @@ sp := sqrt(max(real(0.000001), px / 2))\nk2 := sqrt(b1 * b1 + b2 * b2) / sp\nc1 
 ${[...Array(WT).keys()].map(j => `tp${j} := real(0)\ntm${j} := real(0)`).join('\n')}
 sum := real(0)\nArray.range(${STEER}).for(k => {\nct := steer_cs[k * 2] * c1 + steer_cs[k * 2 + 1] * c2\nst2 := max(real(0), 1 - ct * ct)\nkc := k2 * ct\n${phi('zd', 'kc')}
 g := exp(0 - k2 * k2 / 2) + kc * 2.5066283 * zd * exp(0 - k2 * k2 * st2 / 2)\nsum = sum + g
-ep := steer_slot[(d * 2) * ${STEER} + k]\nem := steer_slot[(d * 2 + 1) * ${STEER} + k]\n${[...Array(WT).keys()].map(j => `if ep == ${j} {\ntp${j} = tp${j} + g\n}\nif em == ${j} {\ntm${j} = tm${j} + g\n}`).join('\n')}\n})
+${TIE > 1 ? `np_ := real(0)\nnm_ := real(0)\nArray.range(${TIE}).for(j => {\nif steer_slot[((d * 2) * ${STEER} + k) * ${TIE} + j] >= 0 {\nnp_ = np_ + 1\n}\nif steer_slot[((d * 2 + 1) * ${STEER} + k) * ${TIE} + j] >= 0 {\nnm_ = nm_ + 1\n}\n})\n` : ''}Array.range(${TIE}).for(j => {\nep := steer_slot[((d * 2) * ${STEER} + k) * ${TIE} + j]\nem := steer_slot[((d * 2 + 1) * ${STEER} + k) * ${TIE} + j]\n${[...Array(WT).keys()].map(j => `if ep == ${j} {\ntp${j} = tp${j} + g${TIE > 1 ? ' / np_' : ''}\n}\nif em == ${j} {\ntm${j} = tm${j} + g${TIE > 1 ? ' / nm_' : ''}\n}`).join('\n')}\n})\n})
 sp_ := real(0)\nsm_ := real(0)\n${[...Array(WT).keys()].map(j => `tp${j} = sum > 0 ? turn * tp${j} / sum : real(0)\ntm${j} = sum > 0 ? turn * tm${j} / sum : real(0)\nsp_ = sp_ + tp${j}\nsm_ = sm_ + tm${j}\ntow[r * ${TW} + ${j}] = tp${j}\ntow[r * ${TW} + ${WT + j}] = tm${j}`).join('\n')}\nstp[r] = sp_\nstm[r] = sm_\n${K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n')}\n${pk('r', 'p')} = sp_\n${pk('r', 'm')} = sm_`
     const copy = (name: string, rule: number, more = '') => kernels.push({ name: `${name}_done`, over: 'rays', rule, text: K1.map(i => `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') + more })
     const sum = (n: string) => K1.map(i => `${n}${i}[r]`).join(' + ')

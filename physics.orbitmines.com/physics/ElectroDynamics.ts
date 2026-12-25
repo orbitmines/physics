@@ -58,8 +58,10 @@ export type Shared = { rho: number, shared: number, own: number }
 export function sharedField(theory: Theory, rho = .25, K = 60000): Shared {
   const w = new World({ theory, space: EVEN(4), events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '0' }, sources: [] } as Setup), s = w.space, W = s.W
   const U = (d: number) => [s.unit[d * 3], s.unit[d * 3 + 1], s.unit[d * 3 + 2]], coin = hash(12345)
-  const target = (d: number, q: number, B: number[]) => { const v = U(d).map(x => x / 256), c = [v[1] * B[2] - v[2] * B[1], v[2] * B[0] - v[0] * B[2], v[0] * B[1] - v[1] * B[0]].map(x => x * q)
-    let best = -1e9, side = 0, to = d; for (let e = 0; e < W; e++) { if (e === d) continue; const u = U(e), over = u[0] * c[0] + u[1] * c[1] + u[2] * c[2], along = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]; if (over > 0 && (along > best + .256 || (along > best - .256 && over > side))) { best = along; side = over; to = e } } return to }
+  // as Kernel.ts steered has it, in its whole numbers: the most along the ray, then the most round it, and ways alike in both split evenly
+  const target = (d: number, q: number, B: number[]) => { const v = U(d), c = [v[1] * B[2] - v[2] * B[1], v[2] * B[0] - v[0] * B[2], v[0] * B[1] - v[1] * B[0]].map(x => x * q)
+    let best = -1e9, side = 0, to = d, ties = 0; for (let e = 0; e < W; e++) { if (e === d) continue; const u = U(e), over = u[0] * c[0] + u[1] * c[1] + u[2] * c[2], along = u[0] * v[0] + u[1] * v[1] + u[2] * v[2]; if (!(over > 0)) continue
+      if (along > best || (along === best && over > side)) { best = along; side = over; to = e; ties = 1 } else if (along === best && over === side && Math.floor(coin() * ++ties) === 0) to = e } return to }
   const sample = () => Array.from({ length: W }, () => { if (coin() >= rho) return null; const p = coin() < .5 ? 1 : -1, u = coin(); return { p, q: u < .25 ? -1 : u < .75 ? 0 : 1 } })
   const Bof = (cfg: ReturnType<typeof sample>, d: number) => { const B = [0, 0, 0]; for (let e = 0; e < W; e++) { const x = cfg[e]; if (e !== d && x) { const u = U(e); for (let i = 0; i < 3; i++) B[i] += x.p * u[i] } } return B }
   let a = 0, b = 0, lit = 0
