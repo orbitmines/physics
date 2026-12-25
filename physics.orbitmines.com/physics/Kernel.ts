@@ -54,7 +54,9 @@ export function lists(theory: Theory): Record<string, Shape> {
   return out
 }
 /** What never changes in a run: the space, and what the sources were told. */
-export const FIXED: Record<string, 'ray' | 'way' | 'source' | 'source way'> = { across: 'ray', opposite: 'ray', unit: 'way', offset: 'way', bright: 'source way', mass: 'source', moves: 'source' }
+// `weighs` is what a body sends a tick, in 1/MASS of a ray, even where a mass is given by hand (`mass`): the rules have one mass, and a
+// hand mass is a picture's way to slow a body down, so only stepping reads it; the hold reads what it sends (g_N = |h| / m, gravity.newton).
+export const FIXED: Record<string, 'ray' | 'way' | 'source' | 'source way'> = { across: 'ray', opposite: 'ray', unit: 'way', offset: 'way', bright: 'source way', mass: 'source', weighs: 'source', moves: 'source' }
 export const fixed = (theory: Theory) => ({ ...FIXED, ...Object.fromEntries(theory.carried.map(f => [`choose_${f}`, 'source way' as const])) })
 
 /** What the vacuum makes in opposite pairs, where the rays carry it: a polarity (G^XOR). A charge is open (Electro readings). */
@@ -479,21 +481,21 @@ const kernel = (name: string, over: Kernel['over'], text: string, extra: boolean
 }
 
 export type Lowered = { passes: Pass[], begin: Kernel[] }
-/** `extra`: points have ways of their own beside the lattice's. `flat`: space has two dimensions or fewer. */
-export function lower(theory: Theory, readings: Readings, { extra = false, flat = false, when = [] as string[], begins = [] as string[], trades = [] as number[][] } = {}): Lowered {
+/** `extra`: points have ways of their own beside the lattice's. `flat`: space has two dimensions or fewer. `dims`: how many it has (the hold's share of room for a length, Kernel.ts holding). */
+export function lower(theory: Theory, readings: Readings, { extra = false, flat = false, dims = 3, when = [] as string[], begins = [] as string[], trades = [] as number[][] } = {}): Lowered {
   for (const f of theory.fields) if (!/^[a-z]\w*$/.test(f.name) || NAMES.has(f.name) || /^(v\d|arriving_|put_|wrote_|choose_)/.test(f.name)) throw new Unknown(`A ray's "${f.name}" is taken already`)
   for (const c of theory.carried) if (!theory.fields.some(f => f.name === c)) throw new Unknown(`"${c}" is carried, but \`Boundary += { }\` does not say what it is`)
   const K = (name: string, over: Kernel['over'], text: string) => kernel(name, over, text, extra, flat)
   const was = { read: false }
   const passes = theory.rules.map((rule, i): Pass => {
-    try { return { rule, kernels: rulePass(theory, readings, rule, i, K, was, trades) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
+    try { return { rule, kernels: rulePass(theory, readings, rule, i, K, was, trades, dims) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
   })
   // `begins`: what a source does at the start of each tick besides, as a kernel's text (a scripted source's plan: World.ts).
   const begin = [...(was.read ? [K('remembered', 'rays', 'was[r] = active[r]')] : []), K('begin', 'sources', ['on[s] = 1', ...when.map((w, s) => w ? `if s == ${s} {\non[s] = ${w} ? 1 : 0\n}` : ''), ...begins.map((b, s) => b ? `if s == ${s} {\n${b}\n}` : '')].filter(Boolean).join('\n'))]
   return { passes, begin }
 }
 
-function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: (name: string, over: Kernel['over'], text: string) => Kernel, was = { read: false }, trades: number[][] = []): Kernel[] {
+function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: (name: string, over: Kernel['over'], text: string) => Kernel, was = { read: false }, trades: number[][] = [], dims = 3): Kernel[] {
   const out: Kernel[] = [], name = `rule${i}`
   const at = { Edge: 'r', Ray: 'r', Boundary: 'r', Vertex: 'n', Source: 's', World: 's' }[rule.over]
   if (!at || rule.over === 'World') throw new Unknown(`A rule is about each Edge, Ray, Boundary, Vertex or Source, not ${rule.over}`)
@@ -532,7 +534,7 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
   }
   else if (l.turning) out.push(K(name, 'points', turn(theory, l)))
   else if (l.keeping) out.push(...keep(l, name, K))
-  else if (l.moving) out.push(...move(theory, name, where, K, readings))
+  else if (l.moving) out.push(...move(theory, name, where, K, readings, dims))
   else if (rule.over === 'Edge') out.push(K(name, 'rays', `o := across[r]\nif o > r {\nif there[quotient(r, W)] == 1 & there[quotient(o, W)] == 1 {\nflip := rnd(${(i + 1) * 16 + FLIP}, r) % 2\na := flip == 0 ? r : o\nb := flip == 0 ? o : r\n${body}\n}\n}`))
   else if (rule.over === 'Source') out.push(K(name, 'sources', body))
   else out.push(K(name, rule.over === 'Vertex' ? 'points' : 'rays', `if there[${rule.over === 'Vertex' ? 'n' : 'quotient(r, W)'}] == 1 {\n${body}\n}`))
@@ -755,17 +757,19 @@ keep_dest[r] = 0`),
 /**
  * What a body holds of what it meets (/S.v, as Field.ts _pushed has it): a source is an aggregate, it keeps what it is pushed by
  * over HOLD ticks (the mean of it, h) and, over as long, how often creation fires at the points next to it and how often room is
- * made there: a0 is the one times the other, a third (as the field has it, wdark fresh / 3), and is pushed on by ν h, ν = √(1/4 + a0 m / |h|) − 1/2: g² = g_N g + g_N a0. The
+ * made there: a0 is the one times the other, over the space's D (as the field has it, wdark fresh / D: a reading, room made
+ * shared alike over D lengths, a0.empty), and is pushed on by ν h, ν = √(1/4 + a0 m / |h|) − 1/2: g² = g_N g + g_N a0. The
  * same on both levels, in whole numbers here (×4096). A source holds for as long as it takes the fold kicks to average out.
  * What it meets is what it is pushed by, not what it is pushed back by for what it sends (/S.1's recoil: the field's store has
- * only the folds' push), and m is what it weighs as it steps, in 1/MASS of a ray (g_N = |h| / m, as `move` reads a speed off it).
+ * only the folds' push), and m is what it sends a tick, in 1/MASS of a ray (`weighs`; g_N = |h| / m, gravity.newton): the same as what it
+ * weighs as it steps (`mass`), unless a picture gives that by hand.
  */
 export const HOLD = 256
 /** A mass in whole numbers: how often a body sends a ray a tick, in 1/MASS of a ray (World.ts), so a body that sends less than one a tick weighs what it sends. */
 export const MASS = 256
 /** The most a0 m / g the hold reads, ×4096: as far as whole numbers of 32 bits go (ν ≤ 698). It is no rule's: both levels stop there, so they agree. */
 export const HELD_MOST = 2000000000
-const holding = `k := body_head[s]
+const holding = (dims: number) => `k := body_head[s]
 seen := 0
 fired := 0
 grew := 0
@@ -789,7 +793,7 @@ k = body_next[k]
 })
 room_s[s * 2] = room_s[s * 2] - quotient(room_s[s * 2], ${HOLD}) + quotient(fired * 4096, max(1, seen))
 room_s[s * 2 + 1] = room_s[s * 2 + 1] - quotient(room_s[s * 2 + 1], ${HOLD}) + quotient(grew * 4096, max(1, seen))
-a0 := quotient(quotient(room_s[s * 2], ${HOLD}) * quotient(room_s[s * 2 + 1], ${HOLD}), 4096 * 3)
+a0 := quotient(quotient(room_s[s * 2], ${HOLD}) * quotient(room_s[s * 2 + 1], ${HOLD}), 4096 * ${dims})
 Array.range(3).for(i => {
 kick := momentum[s * 3 + i] - was_p[s * 3 + i]
 hold_p[s * 3 + i] = hold_p[s * 3 + i] - quotient(hold_p[s * 3 + i], ${HOLD}) + max(-64, min(64, kick)) * 4096
@@ -799,12 +803,12 @@ hy := max(-26000, min(26000, quotient(hold_p[s * 3 + 1], ${HOLD})))
 hz := max(-26000, min(26000, quotient(hold_p[s * 3 + 2], ${HOLD})))
 g := root(hx * hx + hy * hy + hz * hz)
 nu := 0
-if g > 0 & mass[s] > 0 {
+if g > 0 & weighs[s] > 0 {
 t := quotient(a0 * 4096, g)
 part := quotient(t, ${MASS})
 r := ${HELD_MOST}
-if part < quotient(${HELD_MOST}, mass[s]) {
-r = part * mass[s] + quotient((t - part * ${MASS}) * mass[s], ${MASS})
+if part < quotient(${HELD_MOST}, weighs[s]) {
+r = part * weighs[s] + quotient((t - part * ${MASS}) * weighs[s], ${MASS})
 }
 if r < 523000 {
 nu = root(4096 * (1024 + r)) - 2048
@@ -827,15 +831,15 @@ owed_p[s * 3 + i] = owed_p[s * 3 + i] - whole * 4096
 was_p[s * 3 + i] = momentum[s * 3 + i]
 })
 `
-/** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. Its speed is counted in steps a tick, as a ray's (G/c): a step is FINE places where space has places finer than a step (`ways`), so at β = 1 it would go as far a tick as a ray does. */
-function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel, readings?: Readings): Kernel[] {
+/** A body goes a whole step once it has earned one: its momentum over what it weighs and carries, a tick (Source.velocity). Both are taken as finely as whole numbers of 32 bits hold them. Its speed is counted in steps a tick, as a ray's (G/c): a step is FINE places where space has places finer than a step (`ways`), so at β = 1 it would go as far a tick as a ray does. There a way, once rounded to places, may be shorter than a step, and a ray goes one way a tick (G/c), so along the way nearest its heading a body goes no farther a tick than a ray on that way does (`pace`): it never outruns light along its way. On a lattice every way is a step or longer, and `pace` is a step. */
+function move(theory: Theory, name: string, where: string, K: (name: string, over: Kernel['over'], text: string) => Kernel, readings?: Readings, dims = 3): Kernel[] {
   return [
     // what it stands of its step is set here and read by /S.1 the tick after (`spare`): its rays go a step a tick, p/√(m² + p²)
     // of it goes along, and m/√(m² + p²) is left for standing - a tick spent going is one not spent sending
     K(name, 'sources', `moved[s] = 0
 going[s] = 0
 blocked[s] = 0
-${readings?.keeps === 'nothing' ? '' : holding}if ${where} {
+${readings?.keeps === 'nothing' ? '' : holding(dims)}if ${where} {
 px := momentum[s * 3] * ${MASS}
 py := momentum[s * 3 + 1] * ${MASS}
 pz := momentum[s * 3 + 2] * ${MASS}
@@ -848,9 +852,29 @@ py = quotient(py * fine, cut)
 pz = quotient(pz * fine, cut)
 size := max(1, root(m * m + px * px + py * py + pz * pz))
 stand[s] = quotient(m * 1024, size)
-advance[s * 3] = advance[s * 3] + quotient(px * 1024 * FINE, size)
-advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * 1024 * FINE, size)
-advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * 1024 * FINE, size)
+pace := 1024 * FINE
+if FINE > 1 {
+closest := 0
+Array.range(WAYS).for(d => {
+toward := px * offset[d * 3] + py * offset[d * 3 + 1] + pz * offset[d * 3 + 2]
+o2 := offset[d * 3] * offset[d * 3] + offset[d * 3 + 1] * offset[d * 3 + 1] + offset[d * 3 + 2] * offset[d * 3 + 2]
+if toward > 0 {
+c := quotient(toward * 512, max(1, root(o2 * 1024)))
+reach := min(1024 * FINE, root(o2 * 1048576))
+if c > closest {
+closest = c
+pace = reach
+} else {
+if c == closest {
+pace = min(pace, reach)
+}
+}
+}
+})
+}
+advance[s * 3] = advance[s * 3] + quotient(px * pace, size)
+advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * pace, size)
+advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * pace, size)
 most = 0
 ties := 0
 Array.range(WAYS).for(d => {

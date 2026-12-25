@@ -261,6 +261,15 @@ export function tex(line: string): string {
   }).join(' \\quad ')
 }
 
+/** Each body reads ν off its own mass and its own held push (/S.v), so a held pair of unequal bodies is not pushed alike (critic round 8 #1). */
+const THIRD_NOT_HELD = 'not pulled alike once held: each body reads ν off its own mass and what it holds, so two unequal bodies are handed unequal pushes on top (b .25 against b .02 at 6: the pair gains .6 of the larger push a tick) and momentum is not kept; Newton\'s alike holds only for the pull as sent'
+/**
+ * No run of the code puts one body round another (fixes 7, hole 5: a bright ball and a point, field, hold off and on, box 28 and 36,
+ * up to 1700 ticks, a point of the rules' own mass and one slowed by a hand mass): it falls in and sticks, or wanders off with its
+ * speed and angular momentum growing. The nearest, a dim point slowed 100 times with the hold off, goes half round at R 7.7-8.3 and
+ * spirals out as its speed doubles (|p| 2 -> 3.9 by t 1300). So the held pull and v²/R = g stand on algebra alone, and say so.
+ */
+const ORBIT_NOT_RUN = 'not run: no orbit in the code - no run puts one body round another (on the field, with the S hold off or on, B falls in and sticks, or goes at most half round and spirals out gaining speed), so the held pull on a body going round is algebra on /S.v, and v²/R = g is Kepler\'s, taken, not run'
 /** The theorems, each an equation composed step by step from the rules' own lines; the numbers only where a run gives them. */
 export function theorems(theory: Theory, n: Numbers): Found[] {
   const ids = theory.rules.map(r => r.id), vac = ids.filter(id => !/^\/S/.test(id)), out: Found[] = [], W = n.vacuum.DEG
@@ -487,18 +496,18 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
         })
       }
       const v = n.vacuum, lw = law(n), a0 = lw?.a0cH, e0 = lw?.a0cHempty, now = lw?.now
-      // a0 in the rules' own units, steps a tick²: what the S hold reads next to a body (Field.ts _pushed, wdark fresh / 3)
+      // a0 in the rules' own units, steps a tick²: what the S hold reads next to a body (Field.ts _pushed, wdark fresh / D), D = 3 in the derivation's space (EVEN24)
       const g = v.grown ?? NaN, Dn = 3, a0r = (1 - (v.blocked ?? NaN)) * g / Dn, atAge = (t: number) => (1 - (v.blocked ?? NaN)) * (1 + g * t)
       const A0 = R`a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c}`
       if (e0 !== undefined) out.push({
         id: 'a0.empty', about: R`a_{0}`, asks: 'By how much does a body keep the vacuum it meets from growing, in a world with nothing else in it?', rules: vac, stands: true, notes: [],
         line: R`${A0} = ${f(a0r, 4)} \aside{steps a tick²}`, beneath: [R`\frac{a_{0}}{\bar{c}H\paren{t}} = \paren{1 - \chi}\paren{1 + g_{+}t} = ${f(e0, 3)}·\paren{1 + ${f(g, 3)}\,t}`],
-        says: `a₀ = ${f(a0r, 4)} steps a tick², the same at every tick. Against the world's growth as a share of what is there - the rate a recession reads - it rises with the world's age in ticks: it is ${f(e0, 3)} c H only at the start. A tick has no length the rules give, so neither has a₀/c̄H₀`,
+        says: `a₀ = ${f(a0r, 4)} steps a tick², the same at every tick: the room per point the vacuum would make at the body, a D-th of it for a length (a reading). It is not c times the rate the world grows at: against that rate, as a share of what is there - the one a recession reads - it rises with the world's age in ticks, and it is ${f(e0, 3)} c H only at the start, where the per-point rate is all there is. A tick has no length the rules give, so neither has a₀/c̄H₀`,
         steps: [
           ruleStep('/2', 'creation is tried at every point; where a line is lit it is blocked, and where it fires a point is handed back'),
           { kind: 'computed', because: 'the settled vacuum', eq: R`\chi = ${f(v.blocked)}, \quad g_{+} = ${f(v.grown ?? NaN)}`, says: 'χ the share of creation it blocks itself; g₊ the room it makes a point a tick', work: [], notes: [] },
           ruleStep('/1', 'a fold moves the swallowed point\'s space into the point that holds it, and a meeting takes two rays, not a point: nothing takes room back, so space gains g₊ a point a tick (the rays count the same, to a few percent)'),
-          { kind: 'computed', because: 'room is made in D directions at once', eq: R`\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}`, says: 'a growth of points is a growth of volume, V ∝ L^D: as a length, a D-th of it', work: [], notes: [] },
+          { kind: 'reading', because: 'room read as made in D directions at once', eq: R`\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}`, says: 'a growth of points read as a growth of volume, V ∝ L^D, shared alike over D lengths: as a length, a D-th of it. No rule reads a distance off the room made (creation makes it one line at a time, and nothing reads `density` as length), so this is a reading, not a count: all of it on the one length (1) would make a₀ D times as large, and the flat speed D^¼ times', work: [], notes: [] },
           { kind: 'computed', because: 'what a body can keep from growing', eq: R`${A0} = ${f(a0r, 4)}`, says: 'what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes, as a length, a tick. Nothing takes that room back, and it is read at the body, where it is the same every tick', work: [], notes: [] },
           { kind: 'computed', because: 'and the world as a whole', eq: R`V\paren{t} = V_{0}\paren{1 + g_{+}t}, \quad H\paren{t} = \frac{1}{D}\frac{\dot{V}}{V} = \frac{g_{+}}{D\paren{1 + g_{+}t}}`, says: 'every point gains g₊ a tick whatever it holds (G/2 fires once on a point, and a point that holds more makes no more), so space grows by the same amount each tick, and as a share of what is there ever less: H falls as 1/(Dt)', work: v.held !== undefined && v.age !== undefined ? [R`\text{after } ${f(v.age, 3)} \text{ ticks a point holds } ${f(v.held, 4)}: \quad \frac{g_{+}}{D·${f(v.held, 4)}} = ${f(g / (Dn * v.held), 4)} \aside{a tick, against} \frac{g_{+}}{D} = ${f(g / Dn, 4)} \aside{per point}`] : [], notes: [] },
           { kind: 'computed', because: 'so', eq: R`\frac{a_{0}}{\bar{c}H\paren{t}} = \paren{1 - \chi}\paren{1 + g_{+}t}`, says: `${f(e0, 3)} only at t = 0, where H is the per-point rate g₊/D; then it grows with the age counted in ticks. a₀/c̄H₀ would need the world's age in ticks, and the rules leave a tick's length open`, work: [R`${[0, 2, 10, 400].map(t => R`${f(atAge(t), 3)} \aside{at} t = ${t}`).join(R`, \quad `)}`], notes: [] },
@@ -519,7 +528,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
         })
       }
       out.push({
-        id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [],
+        id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [ORBIT_NOT_RUN, THIRD_NOT_HELD],
         line: a0 === undefined ? NEWTON : R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, beneath: [...(a0 === undefined ? [] : [R`F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}`]), R`\bar{G} = ${f(Gm, 3)} \aside{a tick}, \quad a_{0} = ${f(a0r, 4)} \aside{steps a tick²}`, ...(n.offs?.length ? [R`\bar{m}, \bar{R} \aside{as each was when it sent, at least} \bar{R} \aside{ticks back}`] : [])],
         says: `each pulled toward the other alike, as m m' / R² G = ${f(Gm, 3)} a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak`,
         steps: [
@@ -537,7 +546,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
           ruleStep('/S.v', 'a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets', [R`h \leftarrow h - \frac{h}{HOLD} + \Delta p`, R`p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`]),
           ...(a0 === undefined ? [] : [
             { kind: 'theorem' as const, because: 'a0.empty', eq: R`a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c} = ${f(a0r, 4)} \aside{steps a tick²}`, says: 'the room the vacuum it meets would make, read at the body. In steps and ticks only: the rules give no tick length to take it to m/s², and a₀/c̄H₀ is not fixed by them (a0.empty)', work: [], notes: [], derive: 'a0.empty' },
-            { kind: 'computed' as const, because: 'held, with |h| = m̄ g_N', eq: R`g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}`, says: 'what it is pushed by, and on top what it holds let go', work: [], notes: [] },
+            { kind: 'computed' as const, because: 'held, with |h| = m̄ g_N (algebra on /S.v: not run on a body going round)', eq: R`g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}`, says: 'what it is pushed by, and on top what it holds let go', work: [], notes: [] },
             { kind: 'computed' as const, because: 'ν over ν + 1', eq: R`\nu = \frac{a_{0}}{g_{N}\paren{1 + \nu}} = \frac{a_{0}}{g} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}`, says: 'what it holds is what it is pulled by: the whole pull sits again in its own place', work: [], notes: [] },
             { kind: 'computed' as const, because: 'put in again, and again', eq: R`g = g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \ldots}}}}} = g_{N}\paren{1 + \frac{a_{0}}{recur}}`, says: 'acceleration driving more acceleration: each held pull adds to the next', work: [], notes: [] },
             { kind: 'computed' as const, because: 'times g', eq: R`g^{2} = g_{N}·g + g_{N}·a_{0}`, says: 'where g_N is far above a₀ that\'s g_N, Newton, and the solar system doesn\'t change; where it\'s far below, g = √(g_N a₀)', work: [R`g^{2} = g_{N}^{2}\paren{1 + \nu}^{2} = g_{N}^{2}\paren{1 + \nu} + g_{N}^{2}\paren{\nu + \nu^{2}} = g_{N}g + g_{N}a_{0}`], notes: [] },
@@ -547,12 +556,12 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
       })
       const LAW = R`g^{2} = g_{N}·g + g_{N}·a_{0}`
       out.push({
-        id: 'rotation.curve', about: R`g`, asks: 'How fast does something go round a body, by how far out it is?', rules: ids, stands: a0 !== undefined, notes: [],
+        id: 'rotation.curve', about: R`g`, asks: 'How fast does something go round a body, by how far out it is?', rules: ids, stands: false, notes: [`not derived: ${ORBIT_NOT_RUN.replace(/^not run: /, '')}`],
         line: a0 === undefined ? R`v^{2} = \frac{\bar{G}\bar{m}}{\bar{R}}` : LAW, beneath: a0 === undefined ? [] : [R`v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = ${f(a0r, 4)} \aside{steps a tick²}`],
         says: a0 === undefined ? 'Kepler: the vacuum doesn\'t grow, so nothing is held' : 'Newton where the pull is strong, and flat where it is weak',
         steps: [
           { kind: 'theorem', because: 'gravity.newton', eq: R`g = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, says: 'what pulls something going round it', work: [LAW], notes: [], derive: 'gravity.newton' },
-          { kind: 'computed', because: 'going round', eq: R`\frac{v^{2}}{\bar{R}} = g \to \frac{\sqrt{\bar{G}\bar{m}a_{0}}}{\bar{R}} \Rightarrow v^{4} = \bar{G}·\bar{m}·a_{0}`, says: 'R drops out: the speed stops falling', work: [], notes: [] },
+          { kind: 'reading', because: 'going round, as Kepler has it (not run: no orbit in the code)', eq: R`\frac{v^{2}}{\bar{R}} = g \to \frac{\sqrt{\bar{G}\bar{m}a_{0}}}{\bar{R}} \Rightarrow v^{4} = \bar{G}·\bar{m}·a_{0}`, says: 'R drops out: the speed stops falling', work: [], notes: [] },
         ],
       })
     }

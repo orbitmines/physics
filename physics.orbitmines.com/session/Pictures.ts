@@ -52,6 +52,8 @@ const slab = (n: number, z = 9): SpaceSetup => ({ geometry: 'EVEN24', size: [n, 
  * a momentum is whole and a body of a quarter of a ray a tick could not carry one. The rules move them from there.
  */
 const K = 3, MOVING = 4000
+/** Rounded alike either way (Math.round takes -20.5 to -20 and 20.5 to 21), so a pair launched opposite carries no net momentum. */
+const whole = (x: number) => Math.sign(x) * Math.round(Math.abs(x))
 const plane = (n: number): SpaceSetup => ({ geometry: 'SQUARE8', size: [n, n, 1], ends: ['open', 'open', 'open'] })
 /** A number as the rules' formulas read it: digits, never an exponent. */
 const plain = (x: number) => x.toFixed(Math.max(0, 6 - Math.floor(Math.log10(Math.abs(x) || 1)))).replace(/0+$/, '').replace(/\.$/, '')
@@ -63,9 +65,9 @@ const plain = (x: number) => x.toFixed(Math.max(0, 6 - Math.floor(Math.log10(Mat
 const K3 = 1
 /** On the plane, as the old films were (the inner solar system: too wide for a cube yet). */
 const point2 = (name: string, x: number, y: number, mass: number, v?: number[]): SourceSetup => ({ name, points: { at: [`${Math.round(x * K)},${Math.round(y * K)},0`] }, bright: plain(mass / 8),
-  ...(v ? { moves: true, mass: MOVING, momentum: [Math.round(v[0] * MOVING), Math.round(v[1] * MOVING), 0] as [number, number, number] } : {}) })
+  ...(v ? { moves: true, mass: MOVING, momentum: [whole(v[0] * MOVING), whole(v[1] * MOVING), 0] as [number, number, number] } : {}) })
 const point = (name: string, x: number, y: number, mass: number, v?: number[]): SourceSetup => ({ name, points: { at: [`${Math.round(x * K3)},${Math.round(y * K3)},0`] }, bright: plain(mass / 24),
-  ...(v ? { moves: true, mass: MOVING, momentum: [Math.round(v[0] * MOVING), Math.round(v[1] * MOVING), 0] as [number, number, number] } : {}) })
+  ...(v ? { moves: true, mass: MOVING, momentum: [whole(v[0] * MOVING), whole(v[1] * MOVING), 0] as [number, number, number] } : {}) })
 const panelLook2 = (ticks: number, frames: number, burn: number, view: [number, number], extra: Partial<PanelLook> = {}) => ({ film: { kind: 'panel' as const, K, ticks: ticks * K, frames, burn: burn * K, view, ...extra }, points: 'lit' as const, rays: 'no' as const })
 const panelLook = (ticks: number, frames: number, burn: number, view: [number, number], extra: Partial<PanelLook> = {}) => ({ film: { kind: 'panel' as const, K: K3, ticks: ticks * K3, frames, burn: burn * K3, view, ...extra }, points: 'lit' as const, rays: 'no' as const })
 const M_OLD = 0.24576

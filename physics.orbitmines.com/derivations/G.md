@@ -302,14 +302,14 @@ a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c} = 0.01558 \aside{steps a tick
 \frac{a_{0}}{\bar{c}H\paren{t}} = \paren{1 - \chi}\paren{1 + g_{+}t} = 0.062·\paren{1 + 0.754\,t}
 ```
 
-**a₀ = 0.01558 steps a tick², the same at every tick. Against the world's growth as a share of what is there - the rate a recession reads - it rises with the world's age in ticks: it is 0.062 c H only at the start. A tick has no length the rules give, so neither has a₀/c̄H₀**
+**a₀ = 0.01558 steps a tick², the same at every tick: the room per point the vacuum would make at the body, a D-th of it for a length (a reading). It is not c times the rate the world grows at: against that rate, as a share of what is there - the one a recession reads - it rises with the world's age in ticks, and it is 0.062 c H only at the start, where the per-point rate is all there is. A tick has no length the rules give, so neither has a₀/c̄H₀**
 
 1. **rule** · /2 Creation: `L_{d} = (1 - \rho(x, d)) (1 - \rho(x, -d)) \aside{the line dark here} \quad T_{d} = (1 - \rho(x + d, d)) (1 - \rho(x - d, -d)) \aside{both rays it would light dark}` - creation is tried at every point; where a line is lit it is blocked, and where it fires a point is handed back  
    `\Pi = \prod_{d}  (1 - L_{d} (1 - T_{d})) - \prod_{d}  (1 - L_{d}) \aside{no line blocks it, and one is dark}`; `\rho(x \pm  d, \pm d) \leftarrow \rho + \Pi L_{d} T_{d} / (1 - L_{d} (1 - T_{d}))`; `\text{space} \leftarrow \text{space} + \Pi \aside{a point handed back}`
 2. **computed** · the settled vacuum: `\chi = 0.938, \quad g_{+} = 0.7537` - χ the share of creation it blocks itself; g₊ the room it makes a point a tick
 3. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - a fold moves the swallowed point's space into the point that holds it, and a meeting takes two rays, not a point: nothing takes room back, so space gains g₊ a point a tick (the rays count the same, to a few percent)  
    `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
-4. **computed** · room is made in D directions at once: `\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}` - a growth of points is a growth of volume, V ∝ L^D: as a length, a D-th of it
+4. **reading** · room read as made in D directions at once: `\frac{\dot{L}}{L} = \frac{1}{D}\frac{\dot{V}}{V}` - a growth of points read as a growth of volume, V ∝ L^D, shared alike over D lengths: as a length, a D-th of it. No rule reads a distance off the room made (creation makes it one line at a time, and nothing reads `density` as length), so this is a reading, not a count: all of it on the one length (1) would make a₀ D times as large, and the flat speed D^¼ times
 5. **computed** · what a body can keep from growing: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c} = 0.01558` - what it meets of creation that the vacuum does not block itself, 1 − χ (with matter in it χ moves with it: a0.measured), at the room that makes, as a length, a tick. Nothing takes that room back, and it is read at the body, where it is the same every tick
 6. **computed** · and the world as a whole: `V\paren{t} = V_{0}\paren{1 + g_{+}t}, \quad H\paren{t} = \frac{1}{D}\frac{\dot{V}}{V} = \frac{g_{+}}{D\paren{1 + g_{+}t}}` - every point gains g₊ a tick whatever it holds (G/2 fires once on a point, and a point that holds more makes no more), so space grows by the same amount each tick, and as a share of what is there ever less: H falls as 1/(Dt)  
    `\text{after } 36 \text{ ticks a point holds } 31.07: \quad \frac{g_{+}}{D·31.07} = 0.008085 \aside{a tick, against} \frac{g_{+}}{D} = 0.2512 \aside{per point}`
@@ -362,14 +362,17 @@ F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\b
 10. **rule** · /S.v Transport: `v = p / \sqrt{m^{2} + p^{2}}` - a source is an aggregate: it holds what it is pushed by over HOLD ticks, and is pushed on by what it holds, let go in pairs at the vacuum it meets  
    `h \leftarrow h - \frac{h}{HOLD} + \Delta p`; `p \leftarrow p + \nu·h, \quad \nu = \sqrt{\frac{1}{4} + \frac{a_{0}\bar{m}}{|h|}} - \frac{1}{2}`
 11. **theorem** · a0.empty: `a_{0} = \paren{1 - \chi}·\frac{g_{+}}{D}·\bar{c} = 0.01558 \aside{steps a tick²}` - the room the vacuum it meets would make, read at the body. In steps and ticks only: the rules give no tick length to take it to m/s², and a₀/c̄H₀ is not fixed by them (a0.empty)
-12. **computed** · held, with |h| = m̄ g_N: `g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}` - what it is pushed by, and on top what it holds let go
+12. **computed** · held, with |h| = m̄ g_N (algebra on /S.v: not run on a body going round): `g = g_{N}\paren{1 + \nu}, \quad \nu\paren{\nu + 1} = \frac{a_{0}}{g_{N}}` - what it is pushed by, and on top what it holds let go
 13. **computed** · ν over ν + 1: `\nu = \frac{a_{0}}{g_{N}\paren{1 + \nu}} = \frac{a_{0}}{g} \Rightarrow g = g_{N}\paren{1 + \frac{a_{0}}{g}}` - what it holds is what it is pulled by: the whole pull sits again in its own place
 14. **computed** · put in again, and again: `g = g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \frac{a_{0}}{g_{N}\paren{1 + \ldots}}}}} = g_{N}\paren{1 + \frac{a_{0}}{recur}}` - acceleration driving more acceleration: each held pull adds to the next
 15. **computed** · times g: `g^{2} = g_{N}·g + g_{N}·a_{0}` - where g_N is far above a₀ that's g_N, Newton, and the solar system doesn't change; where it's far below, g = √(g_N a₀)  
    `g^{2} = g_{N}^{2}\paren{1 + \nu}^{2} = g_{N}^{2}\paren{1 + \nu} + g_{N}^{2}\paren{\nu + \nu^{2}} = g_{N}g + g_{N}a_{0}`
 16. **computed** · on a body of mass m̄': `F_{g} = \bar{m}'·g = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}` - the force, with the whole of it in its own place
 
-## rotation.curve
+not run: no orbit in the code - no run puts one body round another (on the field, with the S hold off or on, B falls in and sticks, or goes at most half round and spirals out gaining speed), so the held pull on a body going round is algebra on /S.v, and v²/R = g is Kepler's, taken, not run
+not pulled alike once held: each body reads ν off its own mass and what it holds, so two unequal bodies are handed unequal pushes on top (b .25 against b .02 at 6: the pair gains .6 of the larger push a tick) and momentum is not kept; Newton's alike holds only for the pull as sent
+
+## rotation.curve (does not stand)
 
 *How fast does something go round a body, by how far out it is?*
 
@@ -382,7 +385,9 @@ v^{4} = \bar{G}·\bar{m}·a_{0} \aside{far out, with} a_{0} = 0.01558 \aside{ste
 
 1. **theorem** · gravity.newton: `g = \frac{\bar{G}·\bar{m}}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}` - what pulls something going round it  
    `g^{2} = g_{N}·g + g_{N}·a_{0}`
-2. **computed** · going round: `\frac{v^{2}}{\bar{R}} = g \to \frac{\sqrt{\bar{G}\bar{m}a_{0}}}{\bar{R}} \Rightarrow v^{4} = \bar{G}·\bar{m}·a_{0}` - R drops out: the speed stops falling
+2. **reading** · going round, as Kepler has it (not run: no orbit in the code): `\frac{v^{2}}{\bar{R}} = g \to \frac{\sqrt{\bar{G}\bar{m}a_{0}}}{\bar{R}} \Rightarrow v^{4} = \bar{G}·\bar{m}·a_{0}` - R drops out: the speed stops falling
+
+not derived: no orbit in the code - no run puts one body round another (on the field, with the S hold off or on, B falls in and sticks, or goes at most half round and spirals out gaining speed), so the held pull on a body going round is algebra on /S.v, and v²/R = g is Kepler's, taken, not run
 
 ## gravity.superposition
 
@@ -470,14 +475,14 @@ F_{in} + F_{out} = \frac{1}{2}F_{on}
 0.71 < \beta_{*} < 0.89
 ```
 
-**no: it pushes itself along the way it goes, on the rays (0.0596 ± 0.0009 a tick, the other way when it goes the other way) as on the field (0.0847), and in the settled vacuum too: 0.146 ± 0.03 on the rays, 0.0348 on the field - the same way, but 4.2 times as much on the rays (4σ apart); faster than β* it pushes itself back, so a body left alone is driven to β***
+**no: it pushes itself along the way it goes, on the rays (0.0596 ± 0.0009 a tick, the other way when it goes the other way) as on the field (0.0847), in the settled vacuum the rays can't tell yet: 0.0268 ± 0.01 against the field's 0.0348; faster than β* it pushes itself back, so a body left alone is driven to β***
 
 1. **theorem** · heading.kept: `\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0` - what the body gains, the rays round it lose: nothing is made, it is traded
 2. **rule** · /S.1 Emission: `\rho \leftarrow \rho + \varepsilon (1 - \rho)` - what it sends it sends every way alike, and is pushed back by each: with only movement, emission and transport on, it gains nothing at any speed
 3. **rule** · /1 Annihilation: `\rho \leftarrow \rho (1 - \bar{\rho})` - a body is pushed toward the folds its rays take part in. Going, it sends a step a tick while it goes β of one: its rays bunch up ahead and thin out behind (the Doppler shift, gravity.metric), so more of them meet ahead  
    `p \leftarrow p + \frac{1}{2} \sum_{d}  \Delta F(x, d) \hat{d}, over the ways from a body's points to points not its own \aside{the half of each fold taken there that is its point sinking}`; `F \leftarrow F + 1/2 \rho \bar{\rho}`; `\text{space behind} \leftarrow \text{space} + \rho \bar{\rho} (1 - \rho behind)`
 4. **computed** · its own rays only, from a dark start, box of 16, brightness 1, β = 0.447: `0.0596 \pm 0.0009 \aside{rays}, \quad -0.0593 \pm 0.001 \aside{rays, going the other way}, \quad 0.0847 \aside{field}` - a tick, along its way: the rays, 8 seeds of 2000 ticks, push it along as the field does, by less  
-   `0.146 \pm 0.03 \aside{rays,} 0.0348 \aside{field, every rule on, in the settled vacuum}`
+   `0.0268 \pm 0.01 \aside{rays,} 0.0348 \aside{field, every rule on, in the settled vacuum}`
 5. **computed** · every rule on, the settled vacuum, box of 32, brightness .25, on the field: `\beta = -0.45: -0.0077, \quad \beta = 0.24: 0.0065, \quad \beta = 0.45: 0.0077, \quad \beta = 0.71: 0.0026, \quad \beta = 0.89: -0.0018` - in a box of 20 it is 0.007697 against 0.007693: not its own rays come round the box. It goes the other way at the other speed to the last digit
 6. **computed** · so: `\frac{dp}{dt}\paren{\beta} = -\frac{dp}{dt}\paren{-\beta}, \quad \frac{dp}{dt}\paren{\beta_{*}} = 0` - a body at rest stays at rest, but one going is driven toward β*, from below and from above: there is a speed the rules prefer, and it is not nought. Newton's first law holds only at rest
 

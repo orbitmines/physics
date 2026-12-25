@@ -107,7 +107,7 @@ export class World {
       if (!s.plan?.length) return this.timed(s); const sign = (d: number) => d < this.space.WAYS ? Math.sign(this.space.unit[d * 3]) : 0, all = 2147483647
       void all; return [`Array.range(W).for(d => {\ngate[s * W + d] = 0\n})`, ...s.plan.map((p, t) => { const on = [...Array(W).keys()].filter(d => (sign(d) > 0 && p.includes('+')) || (sign(d) < 0 && p.includes('-'))); return on.length ? `if tick == ${t} {\n${on.map(d => `gate[s * W + ${d}] = 1`).join('\n')}\n}` : '' })].filter(Boolean).join('\n')
     })
-    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, when, begins, trades: tradesOf(this.space) })
+    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, dims: D, when, begins, trades: tradesOf(this.space) })
 
     let at = 0; const each = { ray: P * W, point: P, source: this.S, 'source way': this.S * W }
     for (const [name, shape] of Object.entries(lists(theory))) { const length = each[shape.over] * shape.each; this.layout[name] = { at, length }; at += length }
@@ -183,13 +183,14 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     // A body's mass is how often it sends a ray a tick (the Physics page: "mass is simply how many of these rays we're able to emit
     // from a source ... how often per tick we would emit a ray"): the chance of each way out of it, summed over every way of every point
     // of it. /S.1 lights the ways that lead into the body as well, and a source is transparent (G/S.2: "its inner body works the exact
-    // same as the vacuum"), so what it sends inward goes through and out the far side. A mass given by hand stands instead.
+    // same as the vacuum"), so what it sends inward goes through and out the far side. A mass given by hand stands instead for how
+    // it steps (`mass`); what it sends (`weighs`) is kept beside it, for the hold (Kernel.ts holding).
     // Each body's points as a list, first to last, which it carries along as it steps (Kernel.ts move): what is gathered over a body goes over its own points only.
     of.body_head.fill(-1); of.body_next.fill(-1); of.body_size.fill(0)
     for (let n = P - 1; n >= 0; n--) { const k = of.source[n]; if (k >= 0) { of.body_next[n] = of.body_head[k]; of.body_head[k] = n; of.body_size[k]++ } }
     const sends = new Float64Array(sources.length)
-    for (let n = 0; n < P; n++) { const k = of.source[n]; if (k < 0 || sources[k].mass != null) continue; for (let d = 0; d < W; d++) sends[k] += of.bright[k * W + d] / 2147483647 }
-    sources.forEach((s, k) => { if (s.mass == null) of.mass[k] = Math.min(20000 * MASS, Math.round(sends[k] * MASS)) })
+    for (let n = 0; n < P; n++) { const k = of.source[n]; if (k < 0) continue; for (let d = 0; d < W; d++) sends[k] += of.bright[k * W + d] / 2147483647 }
+    sources.forEach((s, k) => { of.weighs[k] = Math.min(20000 * MASS, Math.round(sends[k] * MASS)); if (s.mass == null) of.mass[k] = of.weighs[k] })
     // One of a crowd goes at the speed it was laid with: p = m v / √(1 - v²), as the step rule (Kernel.ts move) reads a speed off a momentum.
     sources.forEach((s, k) => { const v = s.velocity; if (!v) return; const q = Math.min(.999, Math.hypot(...v)), g = 1 / Math.sqrt(1 - q * q), u = Math.hypot(...v) || 1; v.forEach((x, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(of.mass[k] / MASS * g * q * x / u))) }) })
     // what a body was laid with is not a push it met (Kernel.ts holding)
