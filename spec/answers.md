@@ -936,3 +936,17 @@ one which is dynamic, since this thing is actually dynamic right?"
   A = 1 - r_s/r → ruler B = 1/A → light 2 r_s/b → shadow.)
 - Old theorems the article cites but the editor doesn't derive: "Only if it makes sense to keep them story-wise".
 - gravity.pull film (15,669 ticks on 81³): "Keep old webm".
+
+## 2026-12-25: answers on the critic/fixer loop's open choices
+
+- Contact (a body's step is onto another body): "For all current simulations we dont have this defined. So it should default to
+  try to keep the two around but then just quickly rotate aroound eachother."
+- Sending while stepping (Source `spare = !stepped` vs the coin): "It can only not send in the direction(s) of movement, since it
+  would send it to the step on itself."
+- Two light speeds on EVEN24 (axis 1, face diagonal √2): "THat's an issue which should be fixed, probably by moving to another
+  lattice no? Because that''s not physical, also figure out how this would be fixed on the lattice"
+- XOR emission onto an already-lit way: "Isnt this something that shouldnt be able to happen? on a lit way I mean"
+- Motion-weighted fold (removes the hold's drag): "This should be case probably right to get proper movement/bending, for sources!"
+- gen/orbitals/measure.mjs: "You can commit that yes." (committed, editor 321fd51a)
+- Article: "You can always replace the AI generated things ([TODO]) anything that doesnt start with that dont edit it but mark it
+  in a file somewhere for me to edit later." (non-[TODO] items: _todo_/article-edits.md)
