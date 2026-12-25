@@ -1000,3 +1000,4 @@ one which is dynamic, since this thing is actually dynamic right?"
   - Bounce or merge for the nucleus? "Permute further".
   - Where does "up" come from? "Nucleus in this case is incredibly positively charged right? But still stable in some sense. That might be an hint, get inspired by literature for searching for it"
   - A coin for the dark landing? "Permute".
+- **Nucleus way up (2026-12-25):** holding favoured, or a nucleus keeps only what it has and up comes from outside? "Permute both". (The field must follow the rays' nucleus levels: standing discrete = continuum rule.)
