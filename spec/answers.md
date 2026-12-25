@@ -1001,3 +1001,5 @@ one which is dynamic, since this thing is actually dynamic right?"
   - Where does "up" come from? "Nucleus in this case is incredibly positively charged right? But still stable in some sense. That might be an hint, get inspired by literature for searching for it"
   - A coin for the dark landing? "Permute".
 - **Nucleus way up (2026-12-25):** holding favoured, or a nucleus keeps only what it has and up comes from outside? "Permute both". (The field must follow the rays' nucleus levels: standing discrete = continuum rule.)
+
+- **Elements (2026-12-25):** one twin 3-sphere for all elements, or a space per element? "Permute both". Spin (the factor 2)? "Permute". What makes the poles costlier? "Find it in the rules". Is `data "..."` confirmed Ray syntax? "Not yet" (stays "to confirm" in implementation/README.md).
