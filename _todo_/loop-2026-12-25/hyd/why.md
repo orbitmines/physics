@@ -934,6 +934,119 @@ Questions only the user can answer:
 2. With hand-back the nucleus has a ladder: down one rung per electron, held between, back up only to the room left. Is "back up to the room, not the top" the intended picture? Or should the room itself come back (rejoin, 13.x)?
 3. The field can't follow a part-emptied nucleus without correlations between ways. Should the field get a measured correlation for whole rays on closed lines, as Dynamics.ts does for /t? Or is the nucleus judged on the rays alone?
 
+## 17. A measured correlation for the field, room back, and Ray words for hand-back
+
+- **Asked** (coordinator, 2026-12-25): the field follows the rays as "field per pass + measured correlations" (Dynamics.ts). Give it the correlation of whole rays on closed lines, then check the hand-back ladder: EK 3, about 1440 → 1370 → 1260 → 1050 → 800 → 630, including the later electrons' dents.
+- **The user** (spec/answers.md, "Hand-back in Ray, room back, noisy fix"):
+  - "Add them to Ray": propose spellings and don't edit README or .ray. See hyd/ray-words.md.
+  - Room back: "Permute".
+  - Noisy fix: "Wait".
+- **Result.**
+  - I found no correlation on closed lines that the field could carry to close the gap.
+  - I located two other things the field misses.
+  - The field does not reproduce the ladder.
+  - Nothing new is ready for main: no main17.diff, and main16.diff is unchanged.
+
+### 17.1 Where the field and the rays part, measured on an ensemble
+Tools (8–12 seeds of the rays in lockstep, hand-back on, no cut, EK 3):
+- `js/ens.mjs`: per pass, the rays' mean; the field run from each seed's own whole-ray state, ⟨F(n)⟩; and the field run from the seeds' mean state, F(⟨n⟩).
+- `js/bvar.mjs`: the spread of B on the rays against the independent-ways spread.
+- `js/lmcorr.mjs`: two ways at one point lit together.
+- `js/frommean.mjs`: the rays' mean state given to a field, then both run on.
+
+(A first version built each field on the running world itself. A field's passes write into its world's lists, so the rays went wrong. Each field now has a world of its own.)
+
+**1. The correlation asked for is small, and doesn't change the steering.**
+- Two closed ways at one nucleus point are positively correlated: mean pair correlation 0.11 (t 27) to 0.21 (t 50).
+- But B's spread on the rays is what independent ways give: ratio 0.96–1.13 for closed ways only, 1.01–1.11 for all ways, t 27–80.
+- So carrying it in the steering's noise changes nothing. LINEVAR (16.1) was the strongest form of this, a line's two ways perfectly together, and it changed nothing.
+
+**2. The noisy kernel itself misses an electron's hit.**
+- At t 27, the first tick the electron reaches the nucleus, take a whole-ray state.
+- Rays /c: closed-way + 1439 → 1389–1391. Old expected-B kernel: 1390.1–1390.2. Noisy kernel: 1437–1439.
+- The new kernel's rows match a direct search of the rule in all 28 332 cases tested. So it is the kernel's method, not its tables.
+- The noisy kernel is also off from sharp states on a plain space. From one whole-ray state (9³ box, a + ball, an electron shell), |field − rays| summed is 3687 for the noisy kernel, with 9 sign flips. The expected-B kernel on the joined space gives 106 and 0. With joins and the noisy kernel: 2412, with 50 flips.
+- The noisy kernel is built for smeared states (em.steer), where B's spread is real. From whole rays its Gauss-quadrature turn and its spread of angles are not exact.
+
+**3. From the rays' own mean state, the field still parts within a few ticks.**
+Closed-way +, 8 seeds' mean given to the field:
+
+| from | tick | rays | field, old kernel | field, noisy |
+|---|---|---|---|---|
+| t 25 | 27 | 1419 | 1419.1 | 1435 |
+| | 33 | 1412 | 1403 | 1425 |
+| | 39 | 1404 | 1370 | 1379 |
+| t 61 | 63 | 1370 | 1344 | 1369 |
+| | 69 | 1352 | 1271 | 1355 |
+| | 75 | 1338 | 1117 | 1353 |
+
+- The old kernel gets the hit exactly, then drains.
+- The noisy one is late, then flat.
+- In both, − stays on the nucleus's lattice ways that the rays clear. For example, from t 25 at t 39: rays 98, old 132, noisy 115.
+
+**4. The correlation that is there.**
+- On the rays, − on a point's lattice ways and dark closed ways at the same point are anti-correlated: E[dark closed · −]/(E[dark closed] E[−]) = 0.62 (t 27) to 0.83 (t 40), and 0.75–0.83 after the second electron.
+- In words: on the rays a − doesn't sit beside a dark closed way. It gets steered in at once. The field puts it there at the full product.
+- + on closed ways against − on lattice ways is ~1.00–1.03, so independent.
+- **This is the measured correlation a closure would have to carry.** It is a pair moment per point (− on lattice × dark on closed), with its own update each pass. That is a new state in the field, not a factor. It is not built.
+
+### 17.2 The ladder on the field: not reproduced
+EK 3, electrons at 24, 60, 100, 140 and 180, hand-back on, closed-way net:
+
+| | 40 | 60 | 80 | 100 | 120 | 140 | 160 | 180 | 200 | 220 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| rays, no cut (3 seeds) | 1387–1410 | 1392–1406 | 1316–1325 | 1317–1336 | 1193–1233 | 1198–1252 | 972–1105 | 968–1121 | 834–949 | 845–933 |
+| field noisy, no cut | 1373 | 1378 | 1371 | 1371 | 1371 | 1371 | 1371 | 1371 | | |
+| field old, no cut | 1382 | 1376 | 1361 | 1356 | 1301 | 1118 | 635 | 640 | 644 | 644 |
+| rays, cut (2 seeds) | 1365–1387 | 1357–1381 | 1249–1268 | 1236–1278 | 1041–1059 | 1027–1100 | 762–864 | 759–864 | 607–642 | 617–643 |
+| field noisy, probability cut | 1371 | 1356 | 1340 | 1337 | 1334 | 1332 | 1331 | 1331 | | |
+| field old, probability cut | 1378 | 1355 | 1339 | 1336 | 1333 | 1334 | 1333 | 1334 | 1331 | 1332 |
+
+- The noisy field ignores every electron after the first. From the rays' mean at t 61 it does take the second electron's dent (17.1, part 3), so its own state has drifted by then.
+- The old field takes little until t 110, then falls to ~640, which is hand-back's level on an empty closed space (16.3).
+- No row steps the way the rays do.
+- (Noisy rows: t 180 is the last tick written so far.)
+
+### 17.3 Room back, permuted with hand-back (rays, cut on a fold, EK 3, 2 seeds)
+Closed-way content / links left, just before each electron:
+
+| rejoin | 59 | 99 | 139 | 179 | 219 |
+|---|---|---|---|---|---|
+| none (creation as written) | 1357–1381 / 706–707 | 1236–1278 / 677–696 | 1027–1100 / 657–661 | 759–864 / 592–614 | 617–643 / 537–548 |
+| both ends dark (pointsdark) | identical to none: it never fires | | | | |
+| a creation at both ends (made2), also what "hand-back lights both ends" amounts to, since hand-back fires with every creation at a point with closed ways | 1381–1382 / 711–715 | 1242–1332 / 713–714 | 1096–1265 / 709–710 | 897–1009 / 685–693 | 622–731 / 652–664 |
+| a creation at either end (made1, "creation per link") | 1397–1400 / 720 | 1294–1330 / 720 | 1181–1269 / 719–720 | 863–1058 / 718 | 673–869 / 710–717 |
+| the link's two ways dark (linkdark) | 1378–1389 / 720 | 1302–1321 / 720 | 1099–1208 / 719 | 869–872 / 717–719 | 683–749 / 719 |
+
+- **Corrects 16.3.** The rungs are not set by the room left.
+  - made1 and linkdark give the room back almost whole (710–720 links), and the nucleus still steps down with every electron by about as much.
+  - Between electrons it holds flat (made1 at t 80 against t 99: 1292 against 1294) and **never climbs back toward the top.**
+  - What hand-back does is keep each rung from draining (without it the nucleus drains between electrons, 16.3). It is not a refill.
+- The rungs stay distinct within a run. Across seeds they spread more as electrons add up (made1 at t 219: 673 against 869).
+- **No survivor gives "up".** made1 and linkdark lose least per electron.
+- The one climb anywhere is from below: an empty closed space fills to ~530 (16.3). The level hand-back drives toward is about 530–640, so a nucleus above it holds and one below it would rise.
+  - Not yet tested: a nucleus taken below that level (EK 1's floor was 250–300 with room cut to 260–400) with room back (made1), to see if it rises.
+
+### 17.4 Ray words for hand-back
+`hyd/ray-words.md` proposes three spellings each for:
+- a closed way: `joined`, `closed`, `own`;
+- k of n on a coin: `list.drawn(k)`, `draw(k, list)`, or the long form with the existing `random.below`, `drop`, `concat` and `take`;
+- the smaller of two: `a.min(b)`, `[a, b].least`, or the ternary.
+
+Hand-back is written out in three full sets, with six questions to confirm. README.md and the .ray files are not edited.
+
+### 17.5 What stands
+- The field doesn't follow the rays on a part-emptied nucleus, for two located reasons:
+  - The noisy kernel is not exact from whole-ray states. At an electron's arrival it misses the hit that the expected-B kernel gets exactly.
+  - The field keeps − beside the dark closed ways that the rays fill at once. That is the measured anti-correlation 0.62–0.83. Carrying it needs a per-point pair moment.
+- Hand-back on the rays gives distinct, held rungs, down by electrons. Room back doesn't make them climb.
+- main16.diff is unchanged. Per the user ("Wait"), it stays held until the field follows the rays.
+
+Questions only the user can answer:
+1. Should the field get the new state that carrying this correlation needs: a per-point pair moment of "− on a lattice way" × "a dark closed way", updated every pass? Or should the nucleus be judged on the rays?
+2. On edited spaces, the expected-B steering is exact from whole rays and the noisy one is not. Should the noisy kernel stay off there after all, keeping the old behaviour, and section 16.1's diff be dropped?
+3. "Up" exists only below hand-back's own level (~530–640). Is a nucleus that is held at each rung, steps down by electrons and climbs only from below that level the picture? Or must something lift it above?
+
 ## References (what each says, and what we used it for)
 - **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
 - **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).
@@ -955,3 +1068,4 @@ Questions only the user can answer:
 - **Earnshaw (1842)**, **Poincaré (1906)**, **von Weizsäcker (1935) / Bethe & Bacher (1936)**, **Bohr & Wheeler (1939)**, **Mayer (1949) / Haxel, Jensen & Suess (1949)**, **Coleman (1985, Q-balls)**, **Penning (1936) / Paul (1990) / Kapitza (1951)**, **Bennett (1934)**: stability against self-repulsion. Section 14.3 gives what each says and what plays its role for a + nucleus of closed space (with Skyrme 1961 and Wheeler 1955, listed above).
 - **Mean-field (independent-site) closure and its failure at correlated states:** e.g. Kardar, *Statistical Physics of Fields* (2007), ch. 4; for lattice gases, the pair (Bethe/Kikuchi) approximation, Kikuchi, Phys. Rev. 81, 988 (1951). Used in 16.1 to name why the field, which keeps one chance per way, matches the rays pass by pass from a sharp state but not over many ticks. Fixing it needs a pair-level (correlation) closure.
 - **Liquid-drop and shell refilling** (von Weizsäcker 1935, Z. Phys. 96, 431; Bohr and Wheeler 1939, Phys. Rev. 56, 426): a nucleus's binding grows with its volume, so it holds what its room allows. Used in 16.3 as the picture for hand-back's "refills to the room left".
+- **Pair (second-moment) closures for reaction–diffusion on lattices:** Matsuda, Ogita, Sasaki and Satō, Prog. Theor. Phys. 88, 1035 (1992), "Statistical mechanics of population: the lattice Lotka–Volterra model". The pair approximation carries ⟨n_i n_j⟩ alongside ⟨n_i⟩ where independence fails. Used in 17.1 for the form a carried correlation would take: a per-point pair moment with its own update.

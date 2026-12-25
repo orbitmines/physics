@@ -115,3 +115,9 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] It only climbs back up as far as the room it has left. Each electron cuts a few of its circles, and those don't come back. So the ladder is set by the room, not by a fixed charge. And a closed space with nothing put on it fills itself: out of the vacuum alone it gathers about a third of the + it could hold.
 
 [TODO] <span className="bp5-text-muted">The averaged version, the field, doesn't follow this yet. Starting from the same rays, a single step of the field matches the rays almost exactly. But over many ticks it only remembers how likely each way is to be lit, not which rays are lit together. That is exactly what decides whether a half-emptied nucleus holds. So the rays step down and hold, while the field either drains away or ignores the later electrons.</span>
+
+# [TODO] paragraphs: the averaged version and the room (follow the ones above)
+
+[TODO] The averaged version still can't follow a nucleus that has been hit. Two things go wrong. Its smoothed-out steering misses the moment an electron lands. And it lets an electron's charge sit right next to empty room on the nucleus, where a real ray would be pulled in at once. On the rays those two never sit together. That pairing is what the averaged version would have to remember, and right now it can't.
+
+[TODO] Giving the nucleus its room back doesn't lift it either. With the cut circles rejoined, an electron still takes it down a step, and it stays there. What giving back does is stop it from leaking away between electrons. It only climbs when it starts empty: a closed space with nothing on it fills itself to a fixed level and holds.
