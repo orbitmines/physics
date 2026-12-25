@@ -975,3 +975,8 @@ one which is dynamic, since this thing is actually dynamic right?"
   - Pressure: only what the rules already do (opposite meet, alike turn back).
   - What proves it: a few distinct stable arrangements, an electron or light making it jump, states that look like hydrogen's, the emission pattern coming out: "each is a step in the right direction".
   - Reference the existing physics ideas used, in the notes, for future reference.
+
+- **Pending changes, approval (2026-12-25):** "2. is no sending in the direction of motion WHEN IT IS MOVING, every tick it doesnt it can send. A body can be pushed by its own folds that's fine. Only if it actually fixes everything. isnt this how the rotation curves will fall out? Other than that the obvious fixes can go in. Theyre all changes to how a source behaves right so that's allowed, Just dont introduce assumptions in the code"
+  - Approved to go in: contact, send only onto a dark way (recoil kept), motion-weighted fold off, the mass unit, the continuous floor, the speed cap only near c, the coins keyed by first point.
+  - A (pushed by its own folds): allowed, only once it fixes everything.
+  - Decision 2: the body can't send along its step only on the ticks it steps; on every other tick it sends every way. Test whether its self-acceleration is how the rotation curves fall out.
