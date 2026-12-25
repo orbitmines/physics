@@ -1,0 +1,52 @@
+✔ the equation of G is read off its rules (538.479364ms)
+✔ every rule has its pictures (1359.838322ms)
+✔ from the same start, the rays are what the field says (9373.450526ms)
+✔ G alone beats in the field too (505.199915ms)
+✔ the settled vacuum of G: the rays are what the field says (19510.227997ms)
+✔ space grows alike on the rays and the field: the room made, the folds, the creations, and nothing taken back (4282.544679ms)
+✔ a body pressed against another does not charge up: it steps round it, and lets go of nothing it stored (64798.345981ms)
+✔ a dilute gas of bodies does not jam: bodies that meet step round each other, and none shares a point (13952.324246ms)
+✔ two bodies thrown at each other turn round each other where they touch, and keep what they carry together (1464.661156ms)
+✔ a body of many points weighs what it sends: what crosses a far shell is as much a unit of mass for one point as for 19 or 81 (101572.718874ms)
+✔ a body's push keeps every pull it is given, however near a whole step what it is owed already is (3945.815136ms)
+﹣ a body pulls with what it weighs at every brightness and size: what crosses a far shell per unit of mass is one number (0.202686ms) # what a bright body pulls with per unit of mass is a rule choice (round 8 hole 2; gravity.equivalence)
+✔ the S hold holds what a body meets, not what it is pushed back by for what it sends (74.751969ms)
+✔ on a space with joins or parts the field trades nothing, as the rays do not, and keeps the rays' vacuum (3839.384001ms)
+✔ a creation at a point with closed ways hands its + to them and its − to the lattice, on the rays and on the field (6352.291906ms)
+✔ what a creation hands its own rays is read off the rule, whatever it says: the other way round, the closed ways gather − (6165.321628ms)
+✔ a theory reads back as it was written (68.319437ms)
+✔ a lone ray steps once a tick (22.654708ms)
+✔ G alone beats: every edge meets, every point is made again (188.047297ms)
+✔ on twenty-four ways the trades melt the beat: about a fifth lit, a body in it (12894.745054ms)
+✔ the density is what is held, always (290.418178ms)
+✔ a world is taken over where it was left (325.604545ms)
+✔ two bodies after one point: a draw has it, not the list, and they never share a point (8147.182064ms)
+▶ every language gives the same world
+  ✔ G in js (1647.537545ms)
+  ✔ G in ts (1615.89588ms)
+  ✔ G in py (1572.85916ms)
+  ✔ G in c (3180.531852ms)
+  ✔ G in cpp (2409.646079ms)
+  ✔ G in rs (5865.564862ms)
+  ✔ XOR in js (1092.930123ms)
+  ✔ XOR in ts (1050.150122ms)
+  ✔ XOR in py (3830.366747ms)
+  ✔ XOR in c (1272.81358ms)
+  ✔ XOR in cpp (1894.458956ms)
+  ✔ XOR in rs (6597.07125ms)
+  ✔ XOR+XOR in js (568.374458ms)
+  ✔ XOR+XOR in ts (1109.066681ms)
+  ✔ XOR+XOR in py (3723.403742ms)
+  ✔ XOR+XOR in c (2433.225801ms)
+  ✔ XOR+XOR in cpp (1477.737904ms)
+  ✔ XOR+XOR in rs (7283.961718ms)
+✔ every language gives the same world (8913.378802ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 238698.820398
+EXIT 0

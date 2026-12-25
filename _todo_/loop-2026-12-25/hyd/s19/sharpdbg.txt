@@ -1,0 +1,28 @@
+after /M.1: |A-B| summed 0.000
+flip at 78 21 rays 1 field -1.00 rays came from 3769 [ 76, 45, -1, 1 ] lit before at r 1 1 sources into point [
+  [ 59, 44, 1, 1 ],
+  [ 60, 47, 1, 1 ],
+  [ 76, 21, 1, 1 ],
+  [ 231, 26, -1, 0 ],
+  [ 239, 28, 1, 1 ],
+  [ 240, 24, -1, 0 ]
+]
+flip at 152 30 rays -1 field 1.00 rays came from 11899 [ 242, 41, 0, 0 ] lit before at r 1 1 sources into point [
+  [ 133, 44, 1, 1 ],
+  [ 222, 36, -1, 0 ],
+  [ 305, 26, 1, 1 ],
+  [ 314, 24, 1, 1 ]
+]
+flip at 169 7 rays -1 field 1.00 rays came from 4845 [ 98, 43, -1, 1 ] lit before at r 1 -1 sources into point [ [ 86, 13, 1, 1 ], [ 267, 38, 1, 0 ], [ 331, 24, -1, 1 ] ]
+flip at 315 26 rays 1 field -1.00 rays came from 22974 [ 468, 42, 0, 0 ] lit before at r 1 1 sources into point [ [ 317, 45, -1, 0 ], [ 398, 37, 1, 1 ], [ 477, 24, 1, 1 ] ]
+flip at 486 0 rays -1 field 1.00 rays came from 15900 [ 324, 24, 1, 1 ] lit before at r 1 1 sources into point [ [ 325, 4, 1, 1 ] ]
+flip at 639 1 rays 1 field -1.00 rays came from 23469 [ 478, 47, 0, 0 ] lit before at r 1 1 sources into point [
+  [ 477, 0, 1, 1 ],
+  [ 478, 1, -1, 0 ],
+  [ 478, 4, 1, 1 ],
+  [ 621, 19, -1, 0 ],
+  [ 621, 47, -1, 0 ],
+  [ 641, 45, 1, 1 ]
+]
+|A-rays| 1035 |B-rays| 1035 |A-B| 0
+[]

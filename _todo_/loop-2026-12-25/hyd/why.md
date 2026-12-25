@@ -1216,6 +1216,64 @@ What is left: every pair correlation measured (§17, §18 and here) is within ab
 - In hyd/: main19.diff (editor: Program.ts `~`, Kernel.ts words and lowering with the native hand-back removed, Reading.ts `hand`, Field.ts gate, XOR+XOR.ray set A, field.test.ts hand-back test) and ray19.diff (physics worktree: Number.ray, Space.ray, runtime.ts and generated `joined`).
 - In s19/: the probe, long and charge runs, and nbcorr.txt.
 
+## 20. Steering over the noise made exact, and the field reading hand-back from the rule
+
+### 20.1 Where the noisy kernel is inexact from whole rays
+
+From a whole-ray state at t6, one /M.1 and one /c pass, joined space with electrons (js/sharpplain.mjs and js/sharpens.mjs).
+
+**Against one ray run**, the noisy kernel has 50 sign flips and the old expected-B kernel none. A breakdown by point (js/sharpwhere.mjs) shows all 50 flips on ordinary lattice points of the edited space. The two points with joins have none. So the flips are not in the joined-way rows: they are the lattice tables' own inexactness.
+
+**Against one run, a flip is a weak test.** A ray run is one draw of its coins, while the field is the expectation over them. The fair test is the field against the rays' mean over 24 seeds from the same state:
+
+| kernel | Σ abs(field − rays' mean) | rays off by > 0.75 |
+|---|---|---|
+| old, expected B (joined space) | 58 | 13 |
+| noisy, 36 angle bins (joined space) | 2390 | 2319 |
+| noisy, 36 angle bins (plain space, as on main) | 3664 | 1812 |
+| noisy with exact steering at every point (scratch, XSALL) | 999 | 973 |
+
+**What the bins do.** The noisy kernel puts the direction of B round the ray into 36 angle bins, and its turn chance is a 6-point quadrature in |B|. From whole rays (no spread) both become staircases.
+
+**The exact steering** (scratch, Field.exactnoise.scratch.diff):
+- B is taken at Gauss–Hermite nodes over its mean and spread: 3 along the ray and 5 × 5 across it.
+- At each node the rule's own choice is taken over the point's ways (the way most along, with c = q d × B on its side, ties split evenly), with turn chance min(1, abs(B)).
+- Where the spread is nought, every node is the mean, which is the rule itself.
+- A fine sweep of B (2880 angles) collects every way the choice can reach, so none of the mass is dropped.
+
+This takes the error from 2390 to 999. But even with steering exact at every point, 973 rays are still off, against the old kernel's 13. So the rest is not in the steering. It lies in the noisy path's gathering of the steered rays: arrivals added one by one through the two-ray landing table, and the straight-on share taken as 1 − Σ turned. I did not find the step that breaks.
+
+**Status:** the noisy kernel is still not exact from whole rays. Its error is about 20× the old kernel's, which is close to exact (13 off). The fix stays in scratch and is not in main20.diff. The ladder gate is therefore not reached on a corrected noisy kernel. On the old kernel the field ladder stands as in §17–18: no cut, it holds to t110 and then falls to about 640; with the cut, flat at about 1333. So hand-back is not yet through its gate. I did not run the field version of the "+ on its own ways with room back" lift, since the ladder already fails.
+
+### 20.2 The field reads hand-back from the rule
+
+The field's hand-back no longer spots `drawn` and `joined`. Reading.ts `handing` reads the lines under `if x.lights_around`, word by word:
+- **sets:** `x.rays ~ (r => …)` or `.filter(…)`. A set is a conjunction of `r.joined`, `r.active` and `r.ahead != None`, each either as written or negated;
+- **counts:** `S.length` and numbers, joined by `min`, +, − and ×;
+- **draws:** `S.drawn(k)`;
+- **effects:** `D.each.activate`, and `D.each.<field> = <number>`.
+
+Anything else stops it with a NoField error naming the line, as the other readings do.
+
+From that description the field (Field.ts) builds its kernels for any rule written in these words:
+- each set's count at a point, as an exact Poisson-binomial distribution over its rays;
+- each draw's chance for a ray of its set, Σ over the counts of P · min(k, count) / E[count];
+- each drawn set's gain, into the kind of ray its fields name.
+
+The set-up is fixed, so when no draw can take a ray anywhere (any space with no joined ways) nothing is added.
+
+**Checks:**
+- **Same numbers as the old form.** On the ring, the field's closed-way + is 5.836149, as in main19 (whose hand-coded form this replaces); the hash differs only by rounding.
+- **New test.** The rule with its polarities swapped (closed ways −, lattice ways +) is read correctly by the field: the closed ways gather − on both the rays and the field.
+- **Unedited spaces** are bit-identical to main: XOR+XOR rays 9202e880…, field 73f94ccd…; G rays 6ac67048…, field 7a6b5c3b….
+- **Editor tests:** 42 tests, 41 pass, 0 fail, 1 skipped.
+- **Language:** ray19.diff is unchanged (no new words).
+
+### 20.3 Files
+- In hyd/: main20.diff (editor, uncommitted in hyd-main) and Field.exactnoise.scratch.diff (scratch).
+- In s19/: sharpens0.txt and sharpens1.txt, bit20.log and tests20.log.
+- Scripts in js/: sharpens.mjs, sharpwhere.mjs, sharpab.mjs and sharpdbg.mjs.
+
 ## References (what each says, and what we used it for)
 - **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
 - **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).

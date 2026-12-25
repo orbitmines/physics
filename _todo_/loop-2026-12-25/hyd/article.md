@@ -129,3 +129,5 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] Nothing sent toward the nucleus from outside lifts it: a cloud of plus charge, of minus, or plain light, early or late, weak or strong. What does lift it is plus charge put on the nucleus's own circles, once it has its room back. Then it climbs to wherever it was put, even to full, and stays there. Each level holds, including the ones it is lifted to.
 
 [TODO] The rays the nucleus hands back keep no charge. Give them one, on either side or both, and they get steered off the nucleus, which is gone within one or two electrons.
+
+[TODO] The averaged version now reads what a point hands its own circles straight from the rule's words, whatever they say. But it still can't follow a nucleus that has been hit. Its estimate of where charge goes, once it is steered, is close to exact only in its plain form, and that plain form is the one that misses the nucleus's steps.
