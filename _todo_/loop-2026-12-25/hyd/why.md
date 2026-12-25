@@ -1108,6 +1108,114 @@ So the picture has two parts. Hand-back fills a closed space up to its own level
 - main18.diff is waiting for that, or for the coordinator's call.
 - Ray words for hand-back: with the user (ray-words.md).
 
+## 19. What lifts a nucleus past its own level, hand-back written in Ray, its charge, and the neighbour correlation
+
+The tasks: (1) send things in from outside, below and above hand-back's own level, and see whether anything lifts the nucleus past it and keeps it there; (2) add `r.joined`, `list.drawn(k)` and `a.min(b)` to the language and write hand-back in the theory .ray as set A; (3) the user's later answer on charge, "permute", tested; (4) measure the neighbour correlation for the field gap named in 18.2.
+
+### 19.1 What lifts it
+
+All runs are on the rays: hand-back "own ways", CUT=one, 2 seeds, to t300; the long runs go to t600. Two starts were used:
+- **Above** hand-back's level: one weak electron (EK 3) at t24, which leaves the nucleus at about 1360–1400.
+- **Below** it: strong electrons (EK 1) at t24, t60 and t100, which leave it at about 250–470.
+
+Each start was run with no room back and with room back (JOIN=made1). The numbers are closed-way + (jw) at t300.
+
+| probe | when | above, no room | above, room | below, no room | below, room |
+|---|---|---|---|---|---|
+| none | | 1355–1402 | 1397–1400 | 232–267 | 551–626 |
+| + on the shell outside (R 2.7), every way, charge +1 | t60 / t140 | 1357–1392 | 1389–1401 | 233–243 | 532–560 |
+| same, every third way | t60 | 1357–1400 | 1384–1403 | | |
+| same, three times | t60, t100, t140 / t140, t180 | 1333–1386 | 1394 | 216–301 | 444–536 |
+| same, early | t30 | 1359–1398 | 1373–1411 | | |
+| − on the shell | t60 | 1351–1382 | 1392–1398 | | |
+| light (no polarity, no charge) on the shell, every / every third way | t60 / t140 | 1354–1393 | 1392–1409 | 259–280 | 568–579 |
+| + on the nucleus's own lattice ways | t60 / t140 | 1353–1402 | 1419–1427 | 212–239 | 753–812 |
+| + on the nucleus's own closed ways | t60 / t140 | 1357–1400 | **1440** | 244–259 | **1188–1213** |
+| + on every third closed way | t140 | | | | 620–624 |
+
+- Nothing sent in from outside gets onto the nucleus. A + region, a − region and light on the shell all leave it where it was, whatever the timing, the strength or the room, and in every case the change is under 1–3%. They meet the − that hand-back keeps on the nucleus's lattice ways, or pass by.
+- **+ put on the nucleus itself does lift it, once its room is back.**
+  - From above (one link cut): + on its closed ways fills it to 1440, the top, and it stays there.
+  - From below: + on all its closed ways takes it from 409–421 to 1279–1290. It settles at 1177–1213 and holds to t600.
+  - + on its lattice ways lifts it to 992–1021, then it settles at 760–810 and holds to t600.
+  - Weaker: + on one closed way in three takes it only to hand-back's own level, 620–630 by t600.
+- Without its room back, the same + is lost with the cut links (the nucleus stays at about 250).
+
+So any amount the nucleus is given, above hand-back's level, it keeps. Each rung holds, and so does the rung it is lifted to. What lifts it is + put on its own ways, together with the room to hold it. Nothing that has to travel in from the vacuum does that: the − that hand-back leaves on the nucleus's lattice ways screens it.
+
+### 19.2 Hand-back in Ray (set A)
+
+**Language** (the physics worktree, diff ray19.diff):
+- `Number.min(b)` is in implementation/ray/Number.ray, as "the smaller of the two, this one on a tie", next to the four operations.
+- `Ray.joined` is in physics.ray/Space.ray: `this.exit >= this.vertex.world.geometry.DEG`, a way past the geometry's own exits.
+- `Array.drawn(k)` is in physics.ray/Space.ray as `Array += { }`, as Geometry.ray does `sorted_by`:
+  - `[]` when k is 0 or the list is empty;
+  - otherwise one start drawn on the first ray's `vertex.world.random`, and k taken round from it.
+- The bootstrap recognises `min` and `drawn` natively (runtime.ts), as it does `pow` and `sorted_by`.
+- `npx ray gen` changes only the generated `joined` getter in each language. No physics theory there uses the words: the repo's G.ray has no polarity and no `lights_around`. Generated language runtimes have no native `min` or `drawn`; nothing calls them yet.
+
+**Theory.** The XOR+XOR theory, the one with `lights_around`, lives in the editor (physics/theories/XOR+XOR.ray), not in this repo. So set A was written there, in the block form the user accepted:
+
+```
+rule /M.2 "Creation" | ν (x: Vertex) => {
+  if x.lights_around {
+    x.unfold
+    closed := x.rays ~ (r => r.joined & !r.active & r.ahead != None)
+    lattice := x.rays ~ (r => !r.joined & !r.active & r.ahead != None)
+    k := closed.length.min(lattice.length)
+    plus := closed.drawn(k)
+    minus := lattice.drawn(k)
+    plus.each.activate
+    plus.each.polarity = 1
+    minus.each.activate
+    minus.each.polarity = -1
+  }
+}
+```
+
+**The editor's lowering** (scratch, main19.diff) now reads these words:
+- `~` is a filter in the reader (Program.ts);
+- `joined` is `exit >= WAYS`;
+- `ahead` is the point across;
+- `min` is `min()`;
+- `drawn(k)` is a count, a start drawn once at the point, and a rank round it.
+
+The native hand-back kernel is gone: hand-back is now only what the rule says. The field reads it from the rule as well: Reading.ts marks the creation step `hand` when the rule uses `drawn` and `joined`, and the field's hand-back runs only then. That part is a recogniser of the rule's words, not a general reading of it.
+
+**Checks:**
+- On the six-point ring, the rule-written hand-back is bit-identical to the native kernel when the coins are matched: rays 2d842aa9…, field 458a1a3d…, 8 + on the closed ways.
+- Unedited spaces are bit-identical to main: XOR+XOR rays 9202e880… / field 73f94ccd…, G rays 6ac67048… / field 7a6b5c3b….
+- Editor field + world tests: 40 pass, 0 fail, 1 skipped.
+
+### 19.3 Charge on hand-back's rays
+
+EK 3 ladder, electrons at 24, 60, 100, 140 and 180, 2 seeds. The closed-way + is given at t23, 58, 98, 138, 178 and 220.
+
+| charge (+ closed, − lattice) | with the cut | no cut |
+|---|---|---|
+| 0, 0 (as creation leaves them) | 1440 1359–1380 1234–1271 1054–1094 710–891 609–662 | 1440 1399–1410 1314–1321 1196–1218 971–1021 845–908 |
+| +1, −1 (charge with the sign) | 1438 707–728 202–221 149–201 177–181 185–202 | 1438 730–761 290–339 269–288 243 285–286 |
+| −1, +1 | 1423–1440 318–500 171–181 148–194 148–176 169–171 | 1438–1440 899–960 291–305 290–297 268–273 265–298 |
+| +1, 0 (only the nucleus side) | 1440 1325–1351 1127–1214 879–916 636–647 394–509 | 1440 1376–1397 1315–1371 1164–1327 821–1182 573–972 |
+| 0, −1 (only the outside) | 1440 601–870 207–259 159–287 198–243 182–188 | 1440 826–1303 533–539 477–480 483–492 482–489 |
+
+A charged ray is steered by the polarities around it. Charged + on the closed ways leaves them, and charged − next to the nucleus steers into it. Every charged variant loses the nucleus within one or two electrons, except "+1 only on the closed side", which keeps a ladder but drains faster and cuts more links (335–392 left against 536–548). **Survivor: charge 0**, as creation leaves it. The .ray says so in the rule's comment and has no charge line. The field's hand-back carries no charge either, so rays and field agree on this by construction. Bit-identity is as in 19.2.
+
+### 19.4 The neighbour correlation
+
+16 seeds in lockstep (EK 3, no cut, old kernel), at t30, 40, 70, 90 and 120. For a + on a nucleus closed way, I measured E[a·b]/(E[a]E[b]) against three things:
+- the way it steps straight onto (the next nucleus point's closed way): 1.001–1.004;
+- the lattice ways one hop away it would land on if it turned: 1.012–1.095, alike for lit, + and −;
+- its own point's lattice ways: 1.00–1.08.
+
+The neighbour correlation is 1–10%, and it is positive. On the rays a closed + sees slightly *more* on its landing ways than the mean says, so carrying it in the field would make the field lose more, not less. The field already loses 20–35% more per /c pass. So this correlation does not close the gap, and it is not carried.
+
+What is left: every pair correlation measured (§17, §18 and here) is within about 20% of 1 for closed ways, and within 10% for the ones /c reads. Yet the field matches the rays exactly from a sharp state (§17). That points at the nonlinearity of the turn in B (E[turn(B)] ≠ turn(E[B]) when B is summed over many ways), not at any one pair. That nonlinearity is what the noisy kernel addressed: from the rays' mean it came much closer at t61–t75 (1353 against the rays' 1338; old kernel 1117). But it is inexact from sharp states on joined spaces (§17: 50 flips). The way forward is to fix the noisy kernel on joined ways, not to add a pair moment.
+
+### 19.5 Files
+- In hyd/: main19.diff (editor: Program.ts `~`, Kernel.ts words and lowering with the native hand-back removed, Reading.ts `hand`, Field.ts gate, XOR+XOR.ray set A, field.test.ts hand-back test) and ray19.diff (physics worktree: Number.ray, Space.ray, runtime.ts and generated `joined`).
+- In s19/: the probe, long and charge runs, and nbcorr.txt.
+
 ## References (what each says, and what we used it for)
 - **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
 - **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).

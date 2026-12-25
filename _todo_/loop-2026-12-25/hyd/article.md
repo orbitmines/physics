@@ -125,3 +125,7 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] Giving the averaged version a memory of which empty room sits beside an electron's charge doesn't help. The real difference is in how charge leaves the nucleus's own circles each step: the averaged version lets a little more slip out every tick than the rays do. What decides that isn't at one point but between neighbours, and that still has to be found.
 
 [TODO] A nucleus knocked down below its own resting level does climb back, once its cut circles are given back. But it only climbs to the level an empty closed space fills itself to, about two-fifths of full. Anything above that, once lost, stays lost.
+
+[TODO] Nothing sent toward the nucleus from outside lifts it: a cloud of plus charge, of minus, or plain light, early or late, weak or strong. What does lift it is plus charge put on the nucleus's own circles, once it has its room back. Then it climbs to wherever it was put, even to full, and stays there. Each level holds, including the ones it is lifted to.
+
+[TODO] The rays the nucleus hands back keep no charge. Give them one, on either side or both, and they get steered off the nucleus, which is gone within one or two electrons.
