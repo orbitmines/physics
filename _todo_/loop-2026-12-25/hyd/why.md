@@ -230,6 +230,8 @@ js/nuc.mjs, field level, CPU, 17³ box, 48 ways fine 2, G^XOR+XOR, start lit .2,
 
 ### 10.2 Findings, in the order asked
 
+> **Correction (section 11.1).** The S³ rows below are wrong as "the rules". Most of the loss came from the field's trade (/t), which the discrete World does not do on an edited space at all (`tradesOf` returns [] when the space has joins), and which there reads the offsets of point 0's ways. With /t off, as the World has it, the all-lit S³ holds its 1440 real rays (12 links × 120 points; the other 5760 of the "7200" were on ways it doesn't have) with no loss. See 11.1.
+
 **1. Stable arrangements: none. The only settled state is the vacuum.**
 
 Net + held by the nucleus, ticks 20 → 30:
@@ -284,6 +286,120 @@ Two things the rules don't do, written as plain wording rather than .ray, since 
 - These are drawn by a port of session/Orbital.ts (planeOf, counted, RAMP) in py/counted.py, from the y = 0 plane dumped by js/nuc.mjs. ψ is the net polarity minus the twin, not divided by a fall-off, and the nucleus is not cut out.
 - An editor preset `hydrogen.pressure` (plain-space nucleus plus electron, orbital view 'cloud', panel 'counted', every 1, from 20) is in my scratch worktree's session/Presets.ts only. It is not type-checked or run in the editor. The S³ version can't be a preset, because straight on along its joins has to come from its 4D geometry.
 
+## 11. Held polarity, and what the electron does to it
+
+The user's answers (spec/answers.md, "Nucleus polarity and the electron's action"): (a) "Keep both when alike land". (b) "I think both, you can try to isolate each piece of the expected dynamics and see if you can figure out what needs to happen. Perhaps we need a rule for how that nontrivial space is shaped in this interaction in some sense."
+
+Setup, unless said otherwise: js/nuc.mjs and js/snap.mjs, field level, CPU, 13³ box, 48 ways fine 2, G^XOR+XOR, start lit .2, no sources. Nucleus lit + at tick 4, electron (− on the r = 2.7 shell, one electron's worth) at tick 24 and again at 40 or 75. Unlit twin subtracted. /t off on every edited space (11.1).
+
+### 11.0 `holds: 'many'` on the field, and what it costs
+Field.ts refused anything but 'one' for carried fields. Implemented in my scratch worktree only (patch: `Field.many.diff`):
+- A way holds a count of each kind, not a probability. Movement adds the arrivals instead of merging them (the ++ → + table is skipped), and the [0, 1] clamps on what moves and on what the trade keeps are dropped.
+- Every other rule (meeting, creation, emission, the trade) reads a way holding more than one as one ray of its mix: the counts divided by their sum. Its outcome is then scaled back by that count. **This is a reading I chose, not the rules': the rules never say what a meeting does with two rays on one way.** It is the smallest one that leaves 'one' exactly as it was wherever a way holds at most one.
+- On the discrete rays (Kernel.ts) 'many' already exists for theories without carried fields. Doing it for carried ones means a way stores a list of rays, so it was not cheap, and I didn't do it.
+
+Cost:
+
+| | one | many |
+|---|---|---|
+| settled vacuum ρ (lit per way, middle of a 17³ box, t 30–60) | .12890 | .12923 (+0.26%) |
+| steady + source (bright .1): held polarity at r 1.2 / 2.2 / 3.2 | .0094 / .0022 / .0008 | .0101 / .0023 / .0008 |
+| fall-off length fitted on r 1–3.6 | 1.65 | 1.68 |
+
+- So 'many' hardly moves the vacuum or em.cloud's reach. A source's cloud holds 2–8% more near it. Merges are rare in the dim vacuum, since a way holds .13 on average.
+- **Dim-body laws: not checked.** They run on G (one kind, no carried fields), where 'many' already has a meaning, and my change doesn't touch that path.
+- 'many' alone does not save a plain + ball. Half-life is ~4 ticks against ~3 with 'one': 99 → 12 → 2.5 at t 10/20/30 against 75 → 4.5 → 0.4. What empties it is transport, not merging: it is a lump of rays in an open box, and they leave.
+
+### 11.1 Piece 1: does a sourceless nucleus hold? The S³ does, by being sealed
+Net + on the 120 nucleus points, /t off:
+
+| | t 10 | 20 | 40 | 60 |
+|---|---|---|---|---|
+| S³, one | 1441.4 | 1440.0 | 1440.0 | 1440.0 |
+| S³, many | 1441.8 | 1440.1 | 1440.0 | 1440.0 |
+| plain, one | 75 | 4.5 | .04 | 0 |
+| plain, many | 99 | 12.4 | .61 | .05 |
+
+- **The S³ holds for ever, with either reading, and its pattern is exactly uniform** (100% in the n = 1 family). That is not because it is strong. It is because it is **sealed**. Its rays sit on the 12 joined ways, and with charge 0 no rule moves a ray between those and the 48 lattice ways at the same points:
+  - movement keeps a ray on its way;
+  - a meeting only faces the ray across the same link, so S³ rays only ever face S³ rays;
+  - alike S³ rays facing each other bounce, so the closed great circles just keep them going round.
+- The vacuum flows through the same points on the lattice ways and never touches it. A sealed box of light: it holds, and nothing can reach it.
+- Per-rule trace (js/perrule*.mjs, js/tradecheck.mjs). The decay reported in section 10 came from the field's /t on an edited space. That is a trade the World never does there, run on offsets that don't belong to those ways (the offsets are per ray on an edited space, and the trade kernel reads `offset[d*3]`, which is point 0's). **That is a discrepancy in the editor's Field. I did not fix it in main.** On an unedited box, /t keeps the ray count (−5 of ~4400 in a pass).
+
+### 11.2 Piece 2: charge steering alone (meeting switched off as a probe)
+- Switching off /M.1 also switches off the alike bounce, since both are in M.1. Without the bounce nothing holds at all: S³ 352 → 110 → −79 at t 10/20/30, plain 0 → 18 → −12.
+- So the probe "charge without the polarity meeting" can't be run on these rules. **The meeting is what holds the nucleus, as well as what cancels it.** The electron (charge 1) then reaches an empty space.
+
+### 11.3 Piece 3: the polarity meeting alone, with many
+- With charge 0, the electron passes straight through the sealed S³. Net on the nucleus points dips to 1234 at t 25 and 1335 at t 26, which is the electron's own − crossing those points on lattice ways. It is back to 1438.9 by t 28 and to 1440.0 by t 39, still 100% uniform.
+- The second electron at t 40 repeats this to the digit. **The electron does nothing to it.**
+
+### 11.4 Piece 4: both together (charge 1 on nucleus and electron, many)
+- **With charge, the nucleus is no longer sealed.** Its own steering turns the rays lit on its lattice ways onto the S³ ways. It settles at 4106.5, about 2.85 per way. That is only possible with 'many'; with 'one' it stays at 1440.
+- That settled state is a **two-tick cycle** between two patterns, both 96–97% uniform, with 1.4% or 2.9% in the n = 3 family (×9). It holds for as long as it was run (120 ticks) without an electron.
+- The electron at t 24 knocks it down: 4106 → 3908, then a partial rebound to 3996 at t 28. After that it **leaks steadily** (−8 to −10 a tick: 3986 at t 30, 3909 at t 40) and never settles again. The second electron does the same again (3692 → 3874, then a leak, 3732 at t 60).
+- The pattern moves towards n = 3 (2.4–3.6%) and the higher families, but slowly and continuously.
+- **So: the electron reshapes it, but not discretely.** There are no new settled states, only a wound that keeps bleeding.
+
+### 11.5 Piece 5: what is missing, and a prototype
+**What's missing is a way for the electron to change the nucleus's space itself.**
+- Sealed, the space holds and can't be touched.
+- Open (through charge), it can be touched but has nowhere discrete to go. Its only states are the one it has and slow loss.
+- In snap-through (Thompson & Hunt), the discrete states are **distinct shapes of the structure**. Here the structure is the graph.
+
+**Proposed wording (not .ray; I have not checked the syntax against implementation/README.md):** *"Where opposite rays meet and fold on a link of the nucleus's space, the link is parted."*
+- It is local: one link, read off a meeting that is already there (M.1's fold), using nothing but the fold's own count.
+- It is made from an existing event, so it adds no new pressure. **What it adds is that the space is a thing the rules write, not only read**: a fold writes a `part`, as the editor's `part` edit does.
+- Its converse, "a creation across a parted pair joins it back", is the natural partner but was not tried.
+
+**Prototype** (js/snap.mjs):
+- After each tick, the folds on each S³ link (the `held` it gained that tick, minus the twin's) are summed over both ends. If they exceed θ, both ends of the link are cut (`across = −1`) in both worlds. That is the same as a `part` edit, done at runtime, since the World applies structural edits only when it is built.
+- θ is the one free number. In the discrete rules one fold would part the link, which on the field means θ ≈ an expected fold count. I ran θ = .5, .1, .05 and .02.
+
+Results (many, charge 1, electrons at t 24 and 75):
+
+| θ | state A (before) | after electron 1 | settled? | after electron 2 |
+|---|---|---|---|---|
+| .5 | 720 links, 4106 | 719–718 links, leaks as in 11.4 | no | – |
+| .1 | 720 links, 4106 | **481 links, 745** (t 50–74 within 0.5%) | **yes** | 439 links, 0 (gone) |
+| .05 | 720 links, 4106 | **425 links, 271** (t 50–74 exactly) | **yes** | 394 links, 0 (gone) |
+| .02 | 720 links, 4106 | cascade to 362 links, 0 | gone | – |
+| .1, no electron | 720 links, 4106 for 120 ticks | – | – | – |
+| .1, 'one' | 720 links, 1440 | 666 links, → 0 | gone | – |
+| .1, plain ball | no links to part; gone by t 40 | – | – | – |
+
+- **A jump to a distinct settled arrangement appears (θ .05–.1)**, and only the electron triggers it.
+- The new state is a different graph (481 or 425 of 720 links) holding a different pattern.
+  - θ .1: 28% uniform, 25% n = 3, 3% n = 4 family; 52 of 120 points hold more than 1.
+  - θ .05: 13% uniform, 33% n = 3.
+  - It is steady for the 25 ticks it was watched.
+- But:
+  - **it falls one way only.** Each jump loses most of the nucleus: 82% or 93%.
+  - **The second electron doesn't move it to a third state. It erases it.** So it is not a ladder, and nothing takes it back up.
+  - **It sends nothing.** Outside the nucleus, the difference from the twin is +0.55 total in state B, so there is no emission pattern at all.
+  - **The states don't look like hydrogen's.** B is a ragged, off-centre lump, uniform plus n = 3, set by which links happened to part.
+
+Against the success criteria:
+- A few distinct stable arrangements: **two** (A, and one B per θ), only with the prototype rule.
+- An electron makes it jump: **yes, once.**
+- The states look like hydrogen's: **no.**
+- The emission pattern comes out: **no.**
+
+What would make the jump reversible and the ladder longer is the converse rule (creation rejoins a parted pair). That would let a nucleus that has been cut grow its links back towards A, and would give the possibility of "lifting" by light. It is untested.
+
+### 11.6 Visuals (pics/)
+- `s3_jump_form.webm`: the S³ nucleus with the snap rule (θ = .1), counted, white-blue, every tick from t 4 (the first tick with a picture) to 120.
+  - Shows: the lit nucleus (A), the first electron, the settled off-centre state B (t 50–74), the second electron, and the end.
+- `s3_jump_strip.png`: ticks 22, 30, 40, 60, 74, 80, 90 and 110.
+  - The last two frames are the empty state. Each frame is scaled to its own maximum (the counted look), so near-zero leftovers show as texture there. They are 10⁴ times fainter than A.
+- Per-tick frames: ~/Desktop/orbitmines/scratch-hyd-pics/jump/.
+
+### 11.7 Questions only the user can answer
+1. **May the nucleus's space be written by the rules?** That means a fold on a link of the non-trivial space parts it. If so, should a creation across a parted pair join it back? Without some rule like this, the nucleus is either sealed (untouchable) or leaks, and never jumps.
+2. **What should two rays on one way do when they meet?** Under 'many' I read them as one ray of their mix, scaled by the count, so they meet as one. Should they meet one by one instead?
+3. **On an edited space, should there be a trade?** The World does none (tradesOf), but the Field does one, on point 0's offsets. Which is meant? This decides whether a sourceless S³ decays (section 10) or holds (11.1).
+
 ## References (what each says, and what we used it for)
 - **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
 - **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).
@@ -296,3 +412,6 @@ Two things the rules don't do, written as plain wording rather than .ray, since 
 - **Wheeler (1955)**, Phys. Rev. 97, 511, "Geons": a lump held together by its own field's energy in curved space. Used for the "nucleus of space holding its own rays" setup of 9–10. Under these rules the geon leaks in a few ticks.
 - **Snap-through and buckling multistability** (e.g. Thompson & Hunt, Elastic Instability Phenomena, 1984): a structure under load with a few stable shapes jumps between them past a threshold. Used as the target behaviour for "the nucleus gives way to the electron by collapsing to another state". It needs elastic pressure and a held structure, and neither is present (10.3).
 - **Faraday waves and pattern selection** (Faraday 1831; Edwards & Fauve 1994, J. Fluid Mech. 278, 123): a driven medium picks a few discrete patterns. Used as the analogue for a driven nucleus (section 8, the told source) picking modes. The rules' response has no resonance (8.1), so nothing is picked.
+- **Bose–Einstein occupation** (Bose 1924, Z. Phys. 26, 178; Einstein 1924, Sitzungsber. Preuss. Akad.): a mode can hold any number of quanta. This is the physics reading of `holds: 'many'` (11.0), as against the one-per-way (Pauli-like) reading the field had.
+- **Fibre-bundle and bond-breaking models** (Peirce 1926, J. Textile Inst. 17, T355; Daniels 1945, Proc. R. Soc. A 183, 405; review Hansen, Hemmer & Pradhan, The Fiber Bundle Model, 2015): links that break past a load threshold, with load shed onto the rest, give avalanches that either stop at a new stable state or run to total failure. That is exactly the θ behaviour in 11.5: .05–.1 stops, .02 runs away.
+- **Dynamic graphs as space**: Quantum Graphity (Konopka, Markopoulou & Smolin 2006, hep-th/0611197) and the Wolfram model (Wolfram 2020, Complex Systems 29, 107). In both, the links of space switch on and off by local rules, and geometry is what settles. Used for the proposal that a fold writes a `part` (11.5): the space is written by the rules, not only read.

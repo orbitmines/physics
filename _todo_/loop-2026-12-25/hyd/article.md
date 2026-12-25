@@ -51,3 +51,17 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] It doesn't hold. A + region loses its rays in a few ticks: alike rays landing on one way keep only one, and that empties anything crowded with one sign. The closed 3-sphere loses it faster than plain space, since its closed circles bring the rays back onto themselves. Then the electron. Where it meets the nucleus the two simply cancel, opposite rays meeting, and the dark ring in the film is where they do. Send a second electron later, and it does exactly what the first did, to four digits. Nothing was left to remember the first.
 
 [TODO] That's what the rules' pressure is. The one push they have, alike rays turning back, only acts between the same sign. Between + and − there's only cancelling. So a − region can't push a nucleus into another shape. It can only take it away. A nucleus without a source needs two things the rules don't have yet: something that keeps its polarity, and a push between opposites that isn't annihilation. The charge, which turns rays rather than meeting them, is the obvious place to look.
+
+---
+
+# [TODO] paragraphs: when alike rays keep both (follow the ones above)
+
+[TODO] Now let two alike rays landing on one way both stay. That hardly changes the vacuum: it's about a quarter of a percent denser, and a nucleus's cloud reaches as far as before. It doesn't save a + lump in plain space either. Its rays just walk away. But it shows that the little 3-sphere never needed it. Its rays run on its own links, and with nothing to turn them, no rule moves one off. The vacuum runs through the same points on other ways and never touches it. So it holds for ever, and for the same reason it can't be reached: an electron goes straight through and leaves it as it was.
+
+[TODO] Give the rays charge and it opens. The nucleus turns rays onto its links and keeps more there than one a way. Then it sits, ticking between two patterns. An electron knocks some of it out, and from then on it keeps leaking. It changes, but it changes smoothly, and it never settles again. There's nothing for it to jump to.
+
+[TODO] What it would jump to is a different shape of the space. So let the meeting write the space: where a − meets a + on one of the nucleus's links, that link is cut. That's one link at a time, made from a meeting that already happens. Then an electron cuts the nucleus down to about two thirds of its links, and it settles there, holding a new pattern. That's a jump between two states, and only the electron makes it.
+
+[TODO] <span className="bp5-text-muted">But it only goes down. Each jump loses most of the nucleus. A second electron doesn't take it on to a third state, it ends it. The new state sends nothing, and it doesn't look like hydrogen. A way back up would be the opposite rule, where a creation across a cut joins it again. That hasn't been tried.</span>
+
+[TODO] <span className="bp5-text-muted">Correction to the paragraphs above: the 3-sphere nucleus didn't fade because of the rules. It faded because the field made a trade there that the rays never make. Without it, the 3-sphere holds.</span>
