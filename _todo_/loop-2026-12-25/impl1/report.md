@@ -12,6 +12,64 @@
   - `2b-clock-theorem-for-sends-reading.diff`: gravity.clock written for decision 2's reading.
   - `B.diff`: the constant-H prototype, behind an env flag `CREATE=all`.
 
+
+**Update (second pass): what is committed.** Editor main 322ac933 has contact, the dark-way-only send with its recoil kept, the coin keys, r1 (the mass unit only), r2 and r3, with w removed from the code. 637f4656 adds no field trade on edited spaces. Not in: A, B, the `sends` reading, and r1's "the hold reads the hand mass". That last part caused the selfpush gap and a 290× hold drag. See "Verification for approval" below; it supersedes the Verdict table where they differ.
+
+## Verification for approval (2026-12-25, second pass)
+
+Committed to editor main as **322ac933** and pushed: contact, dark way only with the recoil kept, coin keys, r1 (the unit only), r2, r3, and w removed (`approved.diff`). A, B and the `sends` reading are not in it. Tests: 43 pass, 1 skipped. Theorems: 34/37 stand. Every number below compares the same setup before (base 8f2a94f9 = main's physics) and after.
+
+| Change | The issue (finding or answer, file) | Symptom before → after, same setup | Holds | Verdict |
+|---|---|---|---|---|
+| 1 contact | round 5 hole 7 (critic-findings); user: "keep the two around but then just quickly rotate around eachother" (spec/answers.md 2026-12-25 #1) | dilute gas, body-ticks held up: 94% rays / 97% field → ~4% (test < 15%). Pressed against B: held up every tick, \|p\| 7→30 (ν off), 45→292 (ν on) → held ≤ 3 ticks running, \|p\| bounded, let-go ≤ +3. Thrown at each other: shared a point → never; momentum sum exact; turn ≥ 90° | world 26/26, field tests pass (approved tree 43/44, 1 skip as before); theorems 34/37 stand, as before; ρ .19786909, unchanged | fixes |
+| 2 sends reading ("no send along its step on ticks it steps") | user #4 and its correction ("WHEN IT IS MOVING, every tick it doesnt it can send") | field, hold off, against the coin: extra dp/dt = 2·b·β exactly (b .001: +4.0e-5 at β .02, +2.0e-4 at .1, +9.0e-4 at .45; b .01, β .02: +4.0e-4). dβ/dt ∝ β: runaway, e-folds every 12 ticks when mass = what it sends, at every b | dim-body laws: fails (a dim body accelerates itself); variant "the back way's send (and recoil) is left out too": thrust gone (b .001 β .1: 5.634e-4 vs coin 5.639e-4; b .01 β .02: −6.15e-5 vs −6.21e-5) but it is an added rule (the way straight back is not "the direction of movement") | doesn't (as worded); the back-way variant would, not shipped |
+| 4 dark way only, recoil kept | critic r9 / user #6 ("shouldnt be able to happen"); fixer7 xor-emission-i/ii | lit way relit (XOR: polarity overwritten by a send) → a lit way takes nothing. The no-recoil variant pushes a body away from a bright one (+7.6e-5); with recoil kept the pull is the base's: −8.2e-7 vs −8.37e-7 (b .001), −9.5e-6 vs −9.6e-6 (b .01) | G identical (lighting a lit way was a no-op); em.steer 97→98%, em.cloud ℓ 4.63→5.44 (XOR+XOR) | fixes |
+| 5 w (motion-weighted fold) | user #8 ("for sources!") | b .001, hand mass 4000, p 80, field, hold off: any w > 0 adds drag (w .1: −1.7e-4, .57: −6.8e-4, 1: −1.15e-3, against −9.1e-5 base). Removed from the code entirely (user: no free knobs): the push is the base's whole step | same as base | doesn't fix (removed) |
+| r1 mass unit 1/65536 | critic r9 hole 1 (dim body weighed 0 under 1/512 a tick) | b .001 point: weighs 0 at MASS 256 below 1/512 → 0.024 (to 1/65536). The second part, "ν reads the hand mass", is NOT in: it makes a hand-mass body (b .001, mass 4000, p 80, hold on) drag at −5.9e-2 against −2.0e-4 (290×); ν keeps reading what it sends | tests pass with ν on `weighs` | fixes (unit); the hand-mass ν part doesn't |
+| r2 continuous floor | critic r9 (the cliff floor); fixer 9 | lone body at rest: g 1.0e-9 held against ε = UNIT·Σpushg 1.2e-8 → no hold (both); the floor goes to 0 smoothly (ν(g−ε)(g−ε)/g) instead of a step. ε is the f32 round-off (2^-24 a chance), no free constant | rest bodies (b .01024 at 8): hold on 300/300 ticks | fixes |
+| r3 speed cap | critic r9 (cap bit everywhere on fine spaces) | caps the step increment at the nearest way's reach only when it exceeds it; a lattice (every way ≥ a step) is never touched: EVEN24 runs bit-identical | world 26/26 | fixes |
+| order keys | world swap test failed when stand and tie coins were keyed by body index | swap test: different results with A,B listed B,A → identical on 4 seeds, wins.size ≥ 2 | world test | fixes |
+| A as a reading | critic explore1 (the dark push) | dim limit, field, hold off: a dim point falls at the same a at every b to 2% (−1.09/−1.07/−1.00e-5 at b .001/.01/.04); dark push exactly 0 (c0: a b .001 point fell at 0.09 of a b .01 one; 19/81-point bodies were pushed away). Coasting β≈1: 4.2e-4 → 3.9e-8; hand mass drag 9.1e-5 → 3.7e-7. Rays ≈ field own folds .2557 vs .2587 | as default: 31 of 37 stand (force.short, gravity.superposition, gravity.phase stop); extended bodies fall 16% slower (see (b)) | partly (not applied) |
+| A on as default | same | as above; G .000446 → .000454 | 3 theorems open (b); selfpush rays/field .232 vs .0225 | partly — not ready |
+| B constant H | user: "creation in proportion to held space" | H on the rays .2510 → .28–.45 while the field stays .2512; free points' space-weighted growth 1.0–1.65 vs field .754; int32 overflow at t ≈ 30 | rays ≠ field | doesn't |
+| field trade on edited spaces (637f4656) | user: "No trade there, fix the field" (spec/answers.md) | EVEN24 box 10, one join + one part: the field ran /t (field2_pack, field2) reading point 0's offsets, while the rays had no trades → no /t kernel on the field; lit after 60 ticks: field .1929 → .1899, rays .1934 (4 seeds) | field + world tests 39/39 (+1 skip); new test | fixes |
+| EVEN30 (option, not default) | user #5 (light's speed differs by way) | on the space: EVEN24 speeds 1 and 1.414 a tick; 4th moment max/min 1.000 (step as is), 1.497 with a 1/ℓ hop. EVEN30 (axes once, face diagonals twice): 1.221 as is, 1.000 with the hop. Front a tick, both: axis 1.000, face diagonal 1.414, body diagonal 1.155. G's vacuum on EVEN30 (rays, box 12, 40 ticks): lit .160–.171 against EVEN24 .193–.198 | EVEN30 is isotropic only with the 1/ℓ hop, which is a rule change to light (not made); as is it is worse than EVEN24 | doesn't (alone) |
+
+### (a) dynamics.selfpush, rays against field (settled vacuum, N 16, b 1, q .5, every rule, 1000 ticks, 8 seeds; field .0348)
+
+Each change reverted on its own, rays level (8 seeds, ± is the seed error):
+
+| reverted | rays |
+|---|---|
+| nothing (all.diff) | .223 ± .063 |
+| r1's "the hold reads the hand mass" (back to what it sends) | **.0296 ± .011** |
+| r3 (speed cap) | .223 ± .063 (bit-identical: EVEN24 has FINE 1, the cap never bites) |
+| the coin key (body index again) | .100 ± .035 |
+
+- The gap is r1's hand-mass part. The coast body has a hand mass of 2000. Once the hold read that mass, a0·m/g grew 10⁵× and ν multiplied what it met.
+- That part is left out of the commit. On the committed tree the theorem reads .0296 ± .01 against .0348, as it did before (.0268 ± .01).
+- The coin key moves the rays by a draw (.223 → .100 is 2σ). That is a reseed, not a law.
+
+### (b) A on: the three theorems
+
+- **force.short, proposed rewrite** (not applied). As written it fits a short-range push between two bodies at R 6 and 8 and reads ℓ_F off it. Under A a dark body is pushed by nothing, by design, so that fit has nothing to read (ℓ_F = NaN). Proposal: *force.short: "what is left of the force between two bodies once the pull is taken out"*, measured as F(R) − γ(R)·images(R) at R = 4, 6, 8 (both at .04, box 20, the box's copies taken out as gravity.newton does). It stands if the residue is within its error at every R (no short force), and gives ℓ_F if one is found. Under c0 it would show the dark push; under A it should be 0.
+- **gravity.superposition and gravity.phase: the 16% extended-body deficit.** A dim B, field, hold off, A b .3 at R 8 (box 20) and R 10 (box 28): a = F/m is −1.09e-5 / −9.35e-6 / −9.04e-6 for 1 / 19 / 81 points (box 20), −8.08e-6 / −7.10e-6 / −6.79e-6 (box 28). So 19 points: 14% and 12% short; 81 points: 17% and 16% short. The gap does not shrink with the box, nor grow with the body (a radius 2.5 ball and a radius 6.5 ball at 8 away lose the same). A finite-size or a box-copy effect would scale with size or box. This one is a fixed share, so it is how A counts an extended body's own rays: its inner points' rays leave through its surface and count as its own only as 1 − (1 − sent)^depth. Rays and field agree on it (own folds .2557 vs .2587), so it is not a discretisation of one level against the other. Read as physics it means a body of many points falls slower than a point of the same mass: a weak-equivalence violation of the reading, not a result. gravity.phase moves because under A the push sits on B's own rays' folds and no longer waits R − 1 ticks for A's rays.
+- So A cannot go in as default yet: superposition fails by the same 13–16% everywhere.
+
+### (c) Presets, one at a time
+
+- All 126 presets ran once on the CPU, two at a time, each in its own process (`s/preone.ts`, as test/presets.ts does it: built from the preset, run 3 ticks, or 1 tick above 100,000 points, then read as a moment; up to 40 min each).
+- **No failures: 126/126 ok.** The slowest were hydrogen.n4l0m0 (725 s), n4l1m0 (709 s) and n3l2m0 (680 s). The list is in `s/pre/results.txt`.
+- They ran on the all.diff tree (impl1-wt). The committed tree is that tree minus A, `sends`, w and the hand-mass ν, all of which are off by default or touch only the hold's m. So the same kernels run, except the hold reads `weighs`.
+
+### (d) Older proposals (prop/)
+
+- **fixer6 spare-not-stepped** (Source.spare = !stepped: sends nothing on a tick it steps): superseded. The user picked the coin (Kernel.ts comment, round 5 hole 6). Decision 2's correction is a third reading ("every tick it doesnt it can send"; on step ticks only the step's way is left out), and that reading runs away (above). Nothing in it is missing.
+- **fixer7 xor-emission-i** (a send onto the other polarity annihilates; charges add on a like way): superseded by decision 4 (a lit way takes nothing, nor a polarity). **xor-emission-ii** (dark only, recoil only on a dark send): superseded by decision 4 as approved, which keeps the recoil on every send; ii's no-recoil version pushes bodies away (+7.6e-5). Nothing missing.
+- **fixer9 G-ray-Sv-wording**: not superseded and not in. It writes out /S.v's lowering in words: the half-fold push, the recoil, the hold (keeps all but a 256th, ν = √(1/4 + a0 m/|h|) − 1/2, ν ≤ 698, a0 off the vacuum it meets), and the step. Two of its phrases are out of date: "the other waits" (now contact: it steps round) and "unless it is given a mass" (the hold reads what it sends, also for a hand mass). Its other fixer9 parts (pushl compensated sum) are in main already.
+
+---
+
 ## Verdict: what is in by default
 
 | item | as written in all.diff | why |

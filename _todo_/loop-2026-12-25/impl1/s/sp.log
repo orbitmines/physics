@@ -1,0 +1,4 @@
+none {"survey":"coast","level":"rays","N":16,"b":"1","q":0.5,"rules":"all","gain":0.22274999999999998,"err":0.06327060646822616}
+X_R1 {"survey":"coast","level":"rays","N":16,"b":"1","q":0.5,"rules":"all","gain":0.029625000000000002,"err":0.011467247614713082}
+X_R3 {"survey":"coast","level":"rays","N":16,"b":"1","q":0.5,"rules":"all","gain":0.22274999999999998,"err":0.06327060646822616}
+X_KEY {"survey":"coast","level":"rays","N":16,"b":"1","q":0.5,"rules":"all","gain":0.1,"err":0.034707965327037786}
