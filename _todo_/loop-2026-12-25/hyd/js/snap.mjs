@@ -28,6 +28,7 @@ const pick = nuc === 'hemi' ? assign.filter((p, v) => X4[v][3] > 1e-9) : nuc ===
 const ev = []
 if (nuc !== 'none') ev.push({ tick: tl, edit: { do: 'light', points: { at: pick.map(n => s0.key(n)) }, polarity: nuc === 'minus' ? -1 : 1, charge: +(process.env.QN ?? 0), ...(process.env.FRAC ? { ways: `i - ${process.env.FRAC} * floor(i / ${process.env.FRAC}) == 0` } : {}) } })
 if (+te) ev.push({ tick: +te, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: +(process.env.QE ?? 0) } })
+for (const tx of (process.env.MORE ?? '').split(',').filter(Boolean)) ev.push({ tick: +tx, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: +(process.env.QE ?? 0) } })
 if (+t2) ev.push({ tick: +t2, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: +(process.env.QE ?? 0) } })
 const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: 1, start: { lit: '.2' }, sources: [] })
   const s = w.space
@@ -45,21 +46,33 @@ const netAt = (f, q) => { let v = 0; for (let e = 0; e < W; e++) for (let i = 0;
 const Ys = [(x, y, z) => 1, (x, y, z) => z, (x, y, z) => x, (x, y, z) => y, (x, y, z) => (3 * z * z - 1) / 2, (x, y, z) => x * z, (x, y, z) => y * z, (x, y, z) => x * x - y * y, (x, y, z) => x * y]
 const cell = [], wsum = Ys.map(() => new Float64Array(NB)); for (let q = 0; q < P; q++) { const x = s.at[q * 3], y = s.at[q * 3 + 1], z = s.at[q * 3 + 2], r = Math.hypot(x, y, z); if (r < 1.6 || r >= RM) continue; const b = Math.floor(r / RM * NB), ys = Ys.map(Y => Y(x / r, y / r, z / r)); cell.push([q, b, ys]); ys.forEach((v, k) => wsum[k][b] += v * v) }
 const rows = {}, t0 = performance.now(), dumpT = new Set((process.env.DUMP ?? '').split(',').filter(Boolean).map(Number)), plane = [...Array(P).keys()].filter(q => Math.abs(s.at[q * 3 + 1]) < .3), dump = { at: plane.map(q => [s.at[q * 3], s.at[q * 3 + 2]]), ticks: {} }
-const rulesN = theory.rules.map(r => r.id ?? r.name), THETA = +(process.env.THETA ?? .5), lastH = {}, lastHO = {}
+const rulesN = theory.rules.map(r => r.id ?? r.name), THETA = +(process.env.THETA ?? .5), lastH = {}, lastHO = {}, EVENTS = process.env.EVENTS === '1', gone = new Map(), key = (r, o) => Math.min(r, o) * 1e7 + Math.max(r, o)
+let stuck = 0
+let seedR = +(process.env.SEED ?? 7); const rng = () => { seedR |= 0; seedR = seedR + 0x6D2B79F5 | 0; let x = Math.imul(seedR ^ seedR >>> 15, 1 | seedR); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296 }
 let links = G.E.length
 for (let t = 1; t <= +until; t++) { if (process.env.TRACE && t >= tl && t <= tl + 3) { for (let p = 0; p < rulesN.length; p++) { A.f.step(); O.f.step(); let a = 0, b = 0; for (const q of idx) { a += netAt(A.f, q) - netAt(O.f, q); for (let e = 0; e < W; e++) for (let i = 0; i < names.length; i++) b += A.f.of[names[i]][q * W + e] - O.f.of[names[i]][q * W + e] } console.error(`t${t} after ${String(rulesN[p]).padEnd(5)} nucleus net ${a.toFixed(1).padStart(8)} rays ${b.toFixed(1).padStart(8)}`) } } else { A.f.run(1); O.f.run(1) }
   { // SNAP (prototype): a fold on a link of the nucleus parts it - the link's two ends are cut, in both worlds
     const held = A.f.of.held, heldO = O.f.of.held, acr = A.w.of.across, acrO = O.w.of.across, cut = []
     for (const p of idx) for (let d = s0.W; d < W; d++) { const r = p * W + d, o = acr[r]; if (o < 0 || o < r) continue
       const fo = (held[r] - (lastH[r] ?? 0)) + (held[o] - (lastH[o] ?? 0)) - ((heldO[r] - (lastHO[r] ?? 0)) + (heldO[o] - (lastHO[o] ?? 0)))
-      if (fo > THETA && t > tl) cut.push([r, o, fo]) }
+      if (t <= tl) continue
+      if (EVENTS ? rng() < Math.min(1, held[r] - (lastH[r] ?? 0) + held[o] - (lastH[o] ?? 0)) : fo > THETA) cut.push([r, o, fo]) }
+    if (EVENTS && t > tl) { const dk = A.f.of.dark, back = []
+      const litw = (x) => names.reduce((a, nm) => a + (Number.isFinite(A.f.of[nm][x]) ? A.f.of[nm][x] : 0), 0)
+      if (process.env.REJ === 'link') { for (const [r, o] of gone.values()) if (rng() < Math.max(0, 1 - litw(r)) * Math.max(0, 1 - litw(o))) back.push([r, o]) } else for (const [r, o] of gone.values()) if (rng() < (process.env.REJ === 'either' ? 1 - (1 - dk[Math.floor(r / W)]) * (1 - dk[Math.floor(o / W)]) : dk[Math.floor(r / W)] * dk[Math.floor(o / W)])) back.push([r, o])
+      if (process.env.DBG && gone.size && t % 5 == 0) { let a = 0, mx = 0; for (const [r, o] of gone.values()) { a += litw(r) + litw(o); mx = Math.max(mx, litw(r), litw(o)) } console.error('dbg', t, gone.size, 'mean lit on cut ways', (a / gone.size / 2).toFixed(3), 'max', mx.toFixed(3), 'dark max', Math.max(...idx.map(p => dk[p])).toExponential(2)) }
+      for (const [r, o] of back) { acr[r] = o; acr[o] = r; acrO[r] = o; acrO[o] = r; gone.delete(key(r, o)) }
+      if (back.length) { links += back.length; console.error(tag, 't', t, 'rejoined', back.length, 'links; now', links) } }
+    for (const [r, o] of cut) gone.set(key(r, o), [r, o])
+    if (process.env.ZERO === '1') { let lostA = 0; for (const [r, o] of gone.values()) for (const x of [r, o]) for (const F of [A.f, O.f]) for (const nm of names) { if (F === A.f) lostA += F.of[nm][x] * pol[names.indexOf(nm)]; F.of[nm][x] = 0 } stuck += lostA }
+    if (!EVENTS) for (const [r, o] of cut) gone.set(key(r, o), [r, o])
     for (const [r, o] of cut) { acr[r] = -1; acr[o] = -1; acrO[r] = -1; acrO[o] = -1 }
     for (const p of idx) for (let d = s0.W; d < W; d++) { const r = p * W + d; lastH[r] = held[r]; lastHO[r] = heldO[r] }
     if (cut.length) { links -= cut.length; console.error(tag, 't', t, 'parted', cut.length, 'links; left', links) } }
   const v = idx.map(q => netAt(A.f, q) - netAt(O.f, q)), proj = Ys.map(() => new Float64Array(NB)); let outside = 0
   for (const [q, b, ys] of cell) { const d = netAt(A.f, q) - netAt(O.f, q); outside += d; ys.forEach((y, k) => proj[k][b] += d * y) }
   if (dumpT.has(t)) dump.ticks[t] = plane.map(q => +(netAt(A.f, q) - netAt(O.f, q)).toPrecision(5))
-  rows[t] = { links, v, outside, proj: proj.map((p, k) => Array.from(p, (x, b) => wsum[k][b] ? x / wsum[k][b] : 0)) }
+  rows[t] = { stuck, links, v, outside, proj: proj.map((p, k) => Array.from(p, (x, b) => wsum[k][b] ? x / wsum[k][b] : 0)) }
   if (t % 10 === 0) console.error(tag, t, ((performance.now() - t0) / 1000).toFixed(0) + 's', 'nucleus net', v.reduce((a, b) => a + b, 0).toFixed(2), 'outside', outside.toFixed(2)) }
 if (dumpT.size) writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/plane_${tag}.json`, JSON.stringify(dump))
 writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/snap_${tag}.json`, JSON.stringify({ W, RM, NB, rows, nball: 120, nshell: shellKeys.length, edits: edits.length }))

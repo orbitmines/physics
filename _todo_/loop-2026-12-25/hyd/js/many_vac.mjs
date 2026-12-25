@@ -14,4 +14,4 @@ const NB = 12, RM = (+N - 1) / 4
 const prof = (f, g) => { const net = new Float64Array(NB), tot = new Float64Array(NB), c = new Float64Array(NB); for (let q = 0; q < s.P; q++) { const r = Math.hypot(s.at[q * 3], s.at[q * 3 + 1], s.at[q * 3 + 2]); if (r >= RM) continue; const b = Math.floor(r / RM * NB); c[b]++; for (let e = 0; e < W; e++) for (let i = 0; i < names.length; i++) { const v = f.of[names[i]][q * W + e] - (g ? g.of[names[i]][q * W + e] : 0); tot[b] += v / W; if (pol[i]) net[b] += v * pol[i] / W } } return { net: Array.from(net, (v, i) => v / c[i]), tot: Array.from(tot, (v, i) => v / c[i]) } }
 const out = {}
 for (let t = 1; t <= +ticks; t++) { A.f.run(1); O?.f.run(1); if (t % 10 === 0) { out[t] = prof(A.f, O?.f); console.error(holds, bright, t, 'lit/way r<2:', prof(A.f, null).tot.slice(0, 5).reduce((a, b) => a + b, 0) / 5) } }
-writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/manyvac_${holds}_${bright}.json`, JSON.stringify({ RM, NB, out }))
+writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/manyvac_${holds}${process.env.LAND ?? ''}_${bright}.json`, JSON.stringify({ RM, NB, out }))

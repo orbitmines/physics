@@ -376,7 +376,7 @@ Results (many, charge 1, electrons at t 24 and 75):
   - It is steady for the 25 ticks it was watched.
 - But:
   - **it falls one way only.** Each jump loses most of the nucleus: 82% or 93%.
-  - **The second electron doesn't move it to a third state. It erases it.** So it is not a ladder, and nothing takes it back up.
+  - **The second electron doesn't move it to a third state. It erases it.** (Corrected in 12.2: that was rays stuck on cut ways. With them dropped there is a third state.) So it is not a ladder, and nothing takes it back up.
   - **It sends nothing.** Outside the nucleus, the difference from the twin is +0.55 total in state B, so there is no emission pattern at all.
   - **The states don't look like hydrogen's.** B is a ragged, off-centre lump, uniform plus n = 3, set by which links happened to part.
 
@@ -400,6 +400,97 @@ What would make the jump reversible and the ladder longer is the converse rule (
 2. **What should two rays on one way do when they meet?** Under 'many' I read them as one ray of their mix, scaled by the count, so they meet as one. Should they meet one by one instead?
 3. **On an edited space, should there be a trade?** The World does none (tradesOf), but the Field does one, on point 0's offsets. Which is meant? This decides whether a sourceless S³ decays (section 10) or holds (11.1).
 
+## 12. One ray a way, and a space that is cut and rejoined
+
+The user's answers (spec/answers.md, "Nucleus space, many rays, trade"):
+- "Yes, both cut and rejoin."
+- On many rays on one way: "Shouldnt need that right there shoulld be a better way to resolve that so its only ever one ray".
+- On the trade on edited spaces: "No trade there, fix the field". The /t pass stays off on every edited space here.
+
+Same setup as section 11: field level, CPU, 13³ box, start lit .2, no sources, the glued S³ nucleus lit + at tick 4, electrons (− on the r = 2.7 shell) at the ticks given, unlit twin subtracted. Patch: `Field.s12.diff` (scratch worktree only).
+
+### 12.1 Alike landing with one ray a way: three readings
+Where the field merged two alike arrivals into one (the ++ → + table in Movement), the share that would be lost is now placed somewhere, as far as there is dark room for it:
+- **bounce:** it turns back, onto the opposite way at the same point. This is the existing alike bounce, applied to landing.
+- **dark:** it goes onto the point's other dark ways, in proportion to their room.
+- **wait:** it stays one tick on the way it came from.
+
+| | merge (as is) | bounce | dark | wait |
+|---|---|---|---|---|
+| polarity lost in movement, the tick after a + ball is lit (9³) | 1623 | 123 | 123 | 577 |
+| settled vacuum ρ, XOR+XOR (lit per way, middle of 17³, t 60) | .1289 | .1558 (+21%) | .1559 (+21%) | .1541 (+20%) |
+| steady + source (bright .1), held polarity at r 1.2 / 2.2 / 3.2 | .0094 / .0022 / .0008 | .027 / .012 / .004 | .016 / .009 / .007 | .036 / .027 / .020 |
+| fall-off length (r 1–3.6) | 1.65 | 1.88 | none (doesn't fall) | none (doesn't fall) |
+| settled vacuum, G (one kind) | .13443 | .13443 | .13443 | .13443 |
+| plain + ball, net at t 10 / 20 / 30 | 75 / 4.5 / .4 | 307 / 26 / 4.7 | 90 / 6.1 / .6 | 95 / 12 / 3.0 |
+
+- All three keep polarity far better than the merge, and all three make XOR+XOR's vacuum about 20% denser. Rays that creation makes no longer merge away.
+- **dark and wait unscreen the polarity field.** A source's + spreads through the whole box and never falls off, so em.cloud's range (the hydrogen scale, hydrogen-scale-is-screening) is gone. **Bounce keeps it screened** (1.88 against 1.65), so bounce is the survivor. It is also the one that adds nothing: it is the rule's own alike bounce.
+- **G is untouched by any of them.** The field's G has only one group of arrivals (no turned or steered rays to land on top), so it has no alike-landing merge to change. Its dim-body laws on the field are as they were. **Not checked:** the discrete rays. Kernel.ts keeps one by min(arriving, 1), and none of the readings is implemented there, so rays-and-field agreement under bounce is untested.
+- No reading saves a plain + ball. It still walks out of the box (bounce holds it longest).
+- With bounce, the S³ nucleus holds 1440 for ever, exactly as in 11.1. It is sealed whatever the landing reading, and charge opens it as before.
+
+### 12.2 Cut and rejoin
+- **Cut:** a fold on one of the nucleus's links parts it.
+- **Rejoin:** a creation across a cut joins it again.
+- Prototype (js/snap.mjs, runtime `across` edits in both worlds). Rays on a cut way are dropped every tick (ZERO=1). A cut way still receives arrivals in the field, so without this its rays would be stuck there.
+
+**Bug found and fixed in my prototype.** Section 11.5's runs had no ZERO, and kept those stuck rays. Re-run with them dropped:
+- 11.5's state B holds: 923 on 480 links, steady t 45–74.
+- The second electron now gives a **third** settled state instead of erasing it: 92 on 426 links, steady t 98–120.
+- So 11.5's "the second electron erases it" was an artefact of the stuck rays.
+
+**Can θ be derived from the events?** Readings run (bounce, charge 1 on nucleus and electron, electrons at 24, 60 and 100):
+
+| reading | cuts / rejoins | what happens |
+|---|---|---|
+| θ = .1 (cut when a tick's folds on a link pass .1) | 168 / – | **three settled states:** 1440 on 720 links → ~80 on 675 (steady t 55–74, 89% uniform) → 4 on 552 (steady t 98–120) |
+| cut with probability = that tick's folds (no θ), rejoin when a creation lights **both** ends (dark[a]·dark[b]) | 312 / 0 | gone after the first electron (0 by t 55). Later electrons cross an empty, cut-down graph |
+| the same, rejoin when **either** end is created | same, 0 rejoins | the same |
+| the same, rejoin with probability = how dark the link's own two ways are | ~2350 / ~2320 | the links **flicker**, about 20 cut and rejoined each tick, around 660–695 links. Each electron charges it − (−306), and that fades (−52, −31, −16, −3) with no settled state. Seed 8 is the same to 2% |
+| no electron (every reading) | 0 / 0 | 1440 on 720 links for ever |
+| charge 0 (bounce, events) | 0 / 0 | sealed: the electron passes and it returns to 1440 |
+
+- **Rejoin by creation, as the rules have it, never happens in a nucleus.** Creation needs a fully dark point. A nucleus point sits in the vacuum on its 48 lattice ways, so its chance of being all dark is about (1 − .15)^60 ≈ 10⁻⁴ a tick. Cuts are therefore for good, and with no θ the first electron cuts until nothing is held.
+- The rejoin that does happen (the link's own two ways dark) is so easy that the graph never keeps a shape. It flickers round a fixed link count instead of settling.
+- **Settled states appear only with θ.** θ makes cutting need more than one fold's worth, so a cut-down graph can stop. On the rays, "one fold" would be the natural threshold. On the field, θ = .1 is a fit (.05–.1 settles, .02 runs away, .5 hardly cuts). **I could not remove it.**
+
+### 12.3 What the settled states carry
+Each settled nucleus pattern was labelled by projecting it onto the S³ harmonics up to n = 5 (Fock's basis: degree n − 1, Gegenbauer in w × Y_lm, py/nlm.py). Cheap, so done:
+
+| run | state | net | links | share by n (1 / 2 / 3 / 4 / 5 / beyond) | largest (n, l, m) |
+|---|---|---|---|---|---|
+| bounce θ .1 | A | 1440 | 720 | 1.00 / 0 / 0 / 0 / 0 / 0 | (1,0,0) 100% |
+| | B | 80 | 675 | .89 / 0 / .05 / 0 / .03 / .03 | (1,0,0) 89% |
+| | C | 4 | 552 | .19 / 0 / .09 / 0 / .19 / .53 | none above 19% |
+| many θ .1 | A | 4107 | 720 | .97 / 0 / .01 / 0 / 0 / .01 | (1,0,0) 97% |
+| | B | 923 | 480 | .47 / 0 / .14 / .02 / .20 / .18 | (1,0,0) 47% |
+| | C | 92 | 426 | .08 / .01 / .23 / .02 / .39 / .27 | (3,2,2) 13%, (5,3,2) 12%, (5,4,4) 12% |
+
+- The first state is the ground (1,0,0) in every run. After that each jump mixes, and never into one (n, l, m).
+- Even n are absent throughout, as in section 9 (the rules split the families by parity).
+- So the states are a ragged staircase down, not hydrogen's labels: one config each time, with no 2l + 1 multiplets.
+
+### 12.4 Where this leaves the nucleus
+- **One ray a way can hold polarity** (bounce), costing a 20% denser XOR+XOR vacuum. It keeps em.cloud screened and leaves G alone.
+- **Cutting and rejoining makes the electron move the nucleus between distinct settled shapes**, three in a row, but only:
+  - downward,
+  - with θ,
+  - with a rejoin that, as the rules' creation stands, never fires inside matter.
+- What it would need to go back up is a creation that can happen at a point which is not fully dark: for example, across one dark link. Under the link-dark reading that rejoin is far too easy, and the graph flickers. **Something between the two is missing, and I can't derive it from the current events.**
+- Still nothing is sent: outside the nucleus every settled state differs from the twin by less than 1. So there is still no emission pattern.
+
+### 12.5 Visuals (pics/)
+- `s3_ladder_form.webm` and `s3_ladder_strip.png` (ticks 22, 30, 45, 60, 74, 80, 98 and 115): bounce, θ = .1, the three settled states.
+- `s3_flicker_form.webm` and `s3_flicker_strip.png` (ticks 22, 30, 45, 62, 70, 102, 110 and 140): bounce, no θ, link-dark rejoin.
+- Both are counted, white-blue, every tick from t 4 (the first tick with a picture), with no blank frames. Each frame is scaled to its own maximum, so late frames are far fainter than they look.
+- Frames: ~/Desktop/orbitmines/scratch-hyd-pics/ladder and flicker/.
+
+### 12.6 Questions only the user can answer
+1. **Is the threshold acceptable as "one fold"?** On the rays a link is cut by one fold, but the field has only expected folds. Without a threshold, no cut-down shape settles. Should the cut be decided on the rays (stochastically, one fold cuts) and the field follow, or is a free θ unacceptable full stop?
+2. **What creation rejoins a cut inside matter?** As the rules stand, creation needs a fully dark point and never happens at a nucleus point. The link's own darkness rejoins far too easily. Should creation be read per link (a pair born across one dark edge) instead of per point?
+3. **Is the +20% XOR+XOR vacuum from the bounce landing acceptable?** And should it be put on the rays (Kernel.ts) for the rays-and-field check before going further?
+
 ## References (what each says, and what we used it for)
 - **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
 - **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).
@@ -415,3 +506,5 @@ What would make the jump reversible and the ladder longer is the converse rule (
 - **Bose–Einstein occupation** (Bose 1924, Z. Phys. 26, 178; Einstein 1924, Sitzungsber. Preuss. Akad.): a mode can hold any number of quanta. This is the physics reading of `holds: 'many'` (11.0), as against the one-per-way (Pauli-like) reading the field had.
 - **Fibre-bundle and bond-breaking models** (Peirce 1926, J. Textile Inst. 17, T355; Daniels 1945, Proc. R. Soc. A 183, 405; review Hansen, Hemmer & Pradhan, The Fiber Bundle Model, 2015): links that break past a load threshold, with load shed onto the rest, give avalanches that either stop at a new stable state or run to total failure. That is exactly the θ behaviour in 11.5: .05–.1 stops, .02 runs away.
 - **Dynamic graphs as space**: Quantum Graphity (Konopka, Markopoulou & Smolin 2006, hep-th/0611197) and the Wolfram model (Wolfram 2020, Complex Systems 29, 107). In both, the links of space switch on and off by local rules, and geometry is what settles. Used for the proposal that a fold writes a `part` (11.5): the space is written by the rules, not only read.
+- **Hyperspherical harmonics** (Avery, Hyperspherical Harmonics: Applications in Quantum Theory, Kluwer 1989; Bander & Itzykson 1966, Rev. Mod. Phys. 38, 330): the S³ basis C^{l+1}_{n−1−l}(cos χ) sin^l χ Y_lm, which carries hydrogen's (n, l, m) on Fock's sphere. Used to label the settled states (12.3).
+- **Self-organised criticality and threshold avalanches** (Bak, Tang & Wiesenfeld 1987, PRL 59, 381): local thresholds give stopping cascades, and without them it is all or nothing. That is the picture behind why θ is what lets a cut-down graph settle (12.2).

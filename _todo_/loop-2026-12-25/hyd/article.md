@@ -65,3 +65,13 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] <span className="bp5-text-muted">But it only goes down. Each jump loses most of the nucleus. A second electron doesn't take it on to a third state, it ends it. The new state sends nothing, and it doesn't look like hydrogen. A way back up would be the opposite rule, where a creation across a cut joins it again. That hasn't been tried.</span>
 
 [TODO] <span className="bp5-text-muted">Correction to the paragraphs above: the 3-sphere nucleus didn't fade because of the rules. It faded because the field made a trade there that the rays never make. Without it, the 3-sphere holds.</span>
+
+---
+
+# [TODO] paragraphs: one ray a way, and a space that is cut and rejoined (follow the ones above)
+
+[TODO] A way should only ever hold one ray. So when a second alike ray lands, it doesn't merge, it turns back, the same turn-back alike rays already make when they meet. That keeps the polarity. It costs a denser vacuum, about a fifth more, and a nucleus's cloud stays the same size. Other ways of placing it, onto any dark way or holding it a tick, keep the polarity too, but then a nucleus's sign spreads everywhere and the cloud has no size at all.
+
+[TODO] Then let the meeting cut the space, and a creation join it back. An electron arrives, cuts some of the nucleus's links, and it settles on a smaller shape. A second electron cuts it to a smaller one again, and it settles there too. Three shapes in a row, and the electron moves it from one to the next.
+
+[TODO] <span className="bp5-text-muted">But only down. Nothing joins a cut back inside matter, because creation needs a place that's completely dark, and a nucleus never is. If you let a link join back whenever its own two ways are dark, it joins far too easily, and the shape never settles. And it only settles at all if a cut needs a bit more than the least possible fold, which is a number put in by hand. The first shape is the plain round state. The ones after are mixtures, not hydrogen's states. And none of them sends anything.</span>
