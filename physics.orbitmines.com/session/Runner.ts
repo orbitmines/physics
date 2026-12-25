@@ -205,9 +205,7 @@ export function momentOf(what: World | Field): Moment {
       for (let d = 0; d < W; d++) { const r = n * W + d; let l = 0, sign = 0, q = 0; for (let k = 0; k < K; k++) { const v = lists[k][r]; l += v; sign += v * pol[k]; q += v * chg[k] }
         rays[r] = byte(l * 255); signs[r] = Math.round(sign * 127); charges[r] = Math.round(q * 127); folds[r] = byte(held[r] * 32); ln += l; pn += sign; if (aim) mn += aim[r] / 2 }
       lit[n] = ln / W; meets[n] = mn; polar[n] = pn / W }
-    const S = Math.max(1, world.S), grow = new Float32Array(P); for (let n = 0; n < P; n++) grow[n] = what.of.wdark[n] * what.of.fresh[n] / 3
-    const body = { momentum: of.momentum.slice(0, 3 * S), mass: of.mass.slice(0, S), store: what.of.store.slice(), push: what.of.push.slice(), born: what.of.dark.slice(), grow, pushp: what.of.pushp.slice() }
-    return { ...shared, level: 'field', rays, signs, charges, folds, density: what.of.space.slice(), met: what.of.lost.slice(), made: dark, lit, meets, polar, body }
+    return { ...shared, level: 'field', rays, signs, charges, folds, density: what.of.space.slice(), met: what.of.lost.slice(), made: dark, lit, meets, polar }
   }
   const list = kinds(world.setup.theory, true), fields = world.setup.theory.fields
   const which = (r: number) => 1 + Math.max(0, list.findIndex(k => fields.every(f => k[f.name] === of[f.name][r])))
