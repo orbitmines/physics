@@ -451,7 +451,9 @@ ${to} = ${n} * W + e2
           if (v.construct !== 'binary' || !'+-'.includes(v.operator) || line(v.left) !== line(t)) return this.no('Momentum is added to: `s.momentum = s.momentum - x.ray.along`')
           const by = this.expression(v.right); if (by.is !== 'along') return this.no('Momentum is what a ray\'s way is along')
           const d = this.hold(`${by.r} - quotient(${by.r}, W) * W`)
-          this.when(`${on.s} >= 0`, () => { for (const i of [0, 1, 2]) this.out.push(`momentum[${on.s} * 3 + ${i}] = momentum[${on.s} * 3 + ${i}] ${v.operator} offset[UNIT(${by.r}, ${d}) * 3 + ${i}]`) })
+          // What a body is pushed back by for what it sends is not a push it met: the hold (`holding`, "the push it met", as the
+          // field's store has only the folds' push) leaves it out, so what it was is moved along with it.
+          this.when(`${on.s} >= 0`, () => { for (const i of [0, 1, 2]) this.out.push(`momentum[${on.s} * 3 + ${i}] = momentum[${on.s} * 3 + ${i}] ${v.operator} offset[UNIT(${by.r}, ${d}) * 3 + ${i}]`, `was_p[${on.s} * 3 + ${i}] = was_p[${on.s} * 3 + ${i}] ${v.operator} offset[UNIT(${by.r}, ${d}) * 3 + ${i}]`) })
           return
         }
         const f = this.field(t.name); if (!f) return this.no(`"${t.name}" can't be given a value: this theory's rays have ${this.theory.fields.map(x => x.name).join(', ') || 'nothing more'}`)
@@ -755,10 +757,14 @@ keep_dest[r] = 0`),
  * over HOLD ticks (the mean of it, h) and, over as long, how often creation fires at the points next to it and how often room is
  * made there: a0 is the one times the other, a third (as the field has it, wdark fresh / 3), and is pushed on by ν h, ν = √(1/4 + a0 m / |h|) − 1/2: g² = g_N g + g_N a0. The
  * same on both levels, in whole numbers here (×4096). A source holds for as long as it takes the fold kicks to average out.
+ * What it meets is what it is pushed by, not what it is pushed back by for what it sends (/S.1's recoil: the field's store has
+ * only the folds' push), and m is what it weighs as it steps, in 1/MASS of a ray (g_N = |h| / m, as `move` reads a speed off it).
  */
 export const HOLD = 256
 /** A mass in whole numbers: how often a body sends a ray a tick, in 1/MASS of a ray (World.ts), so a body that sends less than one a tick weighs what it sends. */
 export const MASS = 256
+/** The most a0 m / g the hold reads, ×4096: as far as whole numbers of 32 bits go (ν ≤ 698). It is no rule's: both levels stop there, so they agree. */
+export const HELD_MOST = 2000000000
 const holding = `k := body_head[s]
 seen := 0
 fired := 0
@@ -793,13 +799,22 @@ hy := max(-26000, min(26000, quotient(hold_p[s * 3 + 1], ${HOLD})))
 hz := max(-26000, min(26000, quotient(hold_p[s * 3 + 2], ${HOLD})))
 g := root(hx * hx + hy * hy + hz * hz)
 nu := 0
-if g > 0 {
-r := min(500000, quotient(a0 * 4096, g) * max(1, quotient(mass[s] + ${MASS / 2}, ${MASS})))
+if g > 0 & mass[s] > 0 {
+t := quotient(a0 * 4096, g)
+part := quotient(t, ${MASS})
+r := ${HELD_MOST}
+if part < quotient(${HELD_MOST}, mass[s]) {
+r = part * mass[s] + quotient((t - part * ${MASS}) * mass[s], ${MASS})
+}
+if r < 523000 {
 nu = root(4096 * (1024 + r)) - 2048
+} else {
+nu = 64 * root(1024 + r) - 2048
+}
 }
 Array.range(3).for(i => {
 h := max(-26000, min(26000, quotient(hold_p[s * 3 + i], ${HOLD})))
-owed_p[s * 3 + i] = owed_p[s * 3 + i] + quotient(nu * h, 4096)
+owed_p[s * 3 + i] = owed_p[s * 3 + i] + quotient(nu, 4096) * h + quotient((nu - quotient(nu, 4096) * 4096) * h, 4096)
 whole := 0
 if owed_p[s * 3 + i] >= 4096 {
 whole = quotient(owed_p[s * 3 + i], 4096)

@@ -1,4 +1,4 @@
-/* G, the gravity theory, as implementation/physics.ray/theories/G/G.ray has it, in the words the editor knows. */
+/* G, the gravity theory, in the words the editor knows: these are the rules (the physics repository's implementation/physics.ray/theories/G/G.ray, where they began, is gone from its main). */
 G: Theory = class {
   name = "G"
 

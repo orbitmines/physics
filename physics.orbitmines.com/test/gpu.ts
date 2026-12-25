@@ -15,6 +15,16 @@ for (const name of NAMES) for (const more of [{}, { holds: 'many' }, { holds: 'x
   const same = a.hash() === b.hash() && a.of.momentum.every((v, i) => v === b.of.momentum[i]); if (!same) bad++
   console.log(same ? '✔' : '✖', name, JSON.stringify(more), `${a.space.P} points, ${T} ticks: CPU ${cpu.toFixed(0)} ms, card ${card.toFixed(0)} ms`); d.end()
 }
+// The space every physics run is on (EVEN24), for longer than the S hold takes to settle (HOLD 256), with a moving body heavy
+// enough that a0 m / g passes what 32 bits hold unless it is stopped first (Kernel.ts holding, HELD_MOST).
+{
+  const setup: Setup = { theory: read.theory(await Deno.readTextFile(new URL('../physics/theories/G.ray', import.meta.url))), space: { geometry: 'EVEN24', size: [16, 16, 16], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' }, events: [], readings: AS_WRITTEN, seed: 7,
+    sources: [{ points: { where: 'r < 1.6' }, bright: '.3' }, { points: { at: ['4,0,0'] }, bright: '.05', moves: true, momentum: [0, 400, 0], mass: 9000 }] }
+  const a = new World(setup), b = new World(setup), d = await Device.of(b, gpu); if (!d) throw new Error('Too large')
+  const T = 300; let t = performance.now(); a.run(T); const cpu = performance.now() - t; t = performance.now(); d.run(T); await d.get(); const card = performance.now() - t
+  const same = a.hash() === b.hash() && ['momentum', 'hold_p', 'owed_p'].every(k => a.of[k].every((v: number, i: number) => v === b.of[k][i])); if (!same) bad++
+  console.log(same ? '✔' : '✖', 'G, EVEN24, held, a moving body of mass 9000', `${a.space.P} points, ${T} ticks: CPU ${cpu.toFixed(0)} ms, card ${card.toFixed(0)} ms`); d.end()
+}
 // A body pushed where its points sink (`is pushed`) is moved on the card by the field's own mean, as on the CPU.
 for (const name of NAMES) for (const [geometry, carried] of [['BCC8', 'goes along'], ['ways', 'goes along'], ['BCC8', 'is pushed']] as const) {
   const setup: Setup = { theory: read.theory(await Deno.readTextFile(new URL(`../physics/theories/${name}.ray`, import.meta.url))), space: { geometry, ways: 12, fine: 2, size: [24, 24, 24], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.3 + .1 * sin(x / 2)' }, events: [], readings: { ...AS_WRITTEN, carried }, seed: 7, sources: [{ points: { where: 'r < 2' }, bright: '.5', polarity: 'sign(z)', charge: '1' }, ...(carried === 'is pushed' ? [{ points: { where: '(x - 5) * (x - 5) + y * y + z * z < 3' }, bright: '.5', moves: true, mass: 4 }] : [])] }

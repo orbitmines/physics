@@ -92,3 +92,20 @@ test('a dilute gas of bodies does not jam: bodies that meet trade what they carr
     assert.ok(blocked / (100 * S) < .5, `${level}: ${(blocked / (100 * S) * 100).toFixed(0)}% of body-ticks held up over ticks 200-300`)
   }
 })
+test('a body of many points weighs what it sends: what crosses a far shell is as much a unit of mass for one point as for 19 or 81', () => {
+  // /S.1 lights every way of every point of a body, those into it too, and the body is transparent (G/S.2), so mass counts them all
+  const T = 80, shell = (where: string, bright: string) => {
+    const w = new World(setup('G', { space: { geometry: 'EVEN24', size: [24, 24, 24], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' }, sources: [{ name: 'A', points: { where }, bright }] })), f = new Field(w, true); f.run(T)
+    const s = w.space; let o = 0
+    for (let n = 0; n < s.P; n++) { const R = Math.hypot(s.at[n * 3], s.at[n * 3 + 1], s.at[n * 3 + 2]); if (R >= 8 && R < 10) for (let d = 0; d < s.W; d++) for (const sp of f.species) o += f.of[sp.name][n * s.W + d] }
+    return { o, m: w.of.mass[0] / 256 }
+  }
+  const none = shell('r < .5', '0').o, per = ['r < .5', 'r * r < 2.5', 'r * r < 6.5'].map(where => { const x = shell(where, '.02'); return (x.o - none) / x.m })
+  for (const p of per) assert(Math.abs(p / per[0] - 1) < .04, `a unit of mass sends ${per.map(x => x.toFixed(4)).join(', ')} through the shell`)
+})
+test('the S hold holds what a body meets, not what it is pushed back by for what it sends', () => {
+  const s = setup('G', { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] }, start: { lit: '0' }, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.5 + .5 * x' }] })
+  const w = new World({ ...s, theory: { ...s.theory, rules: s.theory.rules.filter(r => r.id === '/S.1') } }); w.run(3)
+  assert([0, 1, 2].some(i => w.of.momentum[i] !== 0), 'a body that sends more one way is pushed back')
+  assert([0, 1, 2].every(i => w.of.momentum[i] === w.of.was_p[i]), `the hold would take in ${[0, 1, 2].map(i => w.of.momentum[i] - w.of.was_p[i])}`)
+})
