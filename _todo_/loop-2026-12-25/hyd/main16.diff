@@ -1,0 +1,201 @@
+diff --git a/physics.orbitmines.com/physics/Field.ts b/physics.orbitmines.com/physics/Field.ts
+index ddbb2c5d..4fa41409 100644
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -10,7 +10,7 @@ import { hold } from './Calm.ts'
+ import { read } from '../ray/Program.ts'
+ import { JavaScript, COUNTING } from '../languages/JavaScript.ts'
+ import { formula, place } from './Formula.ts'
+-import { selected, structural, type Edit } from './Space.ts'
++import { selected, structural, space, type Edit } from './Space.ts'
+ 
+ /** A unit of round-off of a 32-bit real (2^-24): the field keeps its numbers as these, on the processor and on the card. */
+ const UNIT = '0.000000059604645'
+@@ -40,8 +40,13 @@ export class Field {
+     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
+     // A charge is steered by the polarities of the rays beside it as they are, not by their mean: where the field steers (G^XOR+XOR)
+     // it reads what the steering does over every way they can stand, each way on its own (the one closure) - `noisy`.
+-    const noisy = ts.some(t => t.does === 'move' && t.steered) && s.D === 3 && !s.extra
++    const noisy = ts.some(t => t.does === 'move' && t.steered) && s.D === 3, XS = noisy && s.extra
+     this.tables = ts; this.species = every.map((kind, i) => ({ name: `f${i}`, kind }))
++    // HAND-BACK (Kernel.ts lights_around): only where ways are joined on past the lattice's, and rays carry a polarity. JW, LW: the
++    // most closed and lattice ways a point with closed ways has.
++    const HB = !!s.extra && s.WAYS < s.W && every.some(k => (k.polarity ?? 0) !== 0) && ts.some(t => t.does === 'around')
++    let JW = 0, LW = 0
++    if (HB) for (let n = 0; n < s.P; n++) { let j = 0, l = 0; for (let d = 0; d < s.W; d++) if (s.across[n * s.W + d] >= 0) { if (d >= s.WAYS) j++; else l++ } if (j) { JW = Math.max(JW, j); LW = Math.max(LW, l) } }
+     // THE STEERING OVER THE NOISE. B = Σ_e p_e u_e over the lit ways beside a ray (not its own), each way lit and signed on its own:
+     // mean μ = Σ m_e u_e, spread σ² = Σ (o_e − m_e²)/3 a direction (m the mean polarity, o how likely lit). It turns with chance
+     // min(1, |B|): over B ~ N(μ, σ²), E[min(1, |B|)] = ∫₀¹ P(|B| > t) dt (Maxwell's, off centre). Where to: c = q d̂ × B, and the
+@@ -49,7 +54,7 @@ export class Field {
+     // each angle's way written once for the lattice (steer_to). Both charges at once: towp, towm, and `stp`/`stm` their sums.
+     let WT = 1, FROM = 1, TIE = 1
+     const STEER = 36
+-    if (noisy) {
++    if (noisy && !s.extra) {
+       const W3 = s.W, to = new Int32Array(W3 * STEER * 2), basis = new Float32Array(W3 * 6), cs = new Float32Array(STEER * 2), u = (d: number) => [0, 1, 2].map(i => s.unit[d * 3 + i] / 256.0001), tied: number[][] = Array.from({ length: W3 * STEER * 2 }, () => [])
+       for (let k = 0; k < STEER; k++) { cs[k * 2] = Math.cos(2 * Math.PI * (k + .5) / STEER); cs[k * 2 + 1] = Math.sin(2 * Math.PI * (k + .5) / STEER) }
+       for (let d = 0; d < W3; d++) {
+@@ -86,11 +91,61 @@ export class Field {
+       const back = new Int32Array(W3 * W3).fill(-1); into.forEach((ds, e) => ds.forEach((d, j) => { back[e * W3 + d] = j }))
+       Object.assign(this.extra, { steer_slot: slot, steer_from: list, steer_into: back })
+     }
++    if (XS) {
++      // ON AN EDITED SPACE the ways of a point are not the lattice's everywhere: a point with joins, or with lattice ways parted,
++      // has ways of its own. Its rays get rows of their own (`steer_of`, a ray's row), made the same way from its own ways and
++      // only those that still lead somewhere, as Kernel.ts `steered` takes them; every other point keeps the lattice's rows.
++      const plain = space(world.setup.space, []), W0 = plain.W, W = s.W, same = plain.P === s.P && !plain.extra
++      const own: number[] = []
++      for (let n = 0; n < s.P; n++) { let o = !same
++        for (let d = 0; d < W && !o; d++) { const live = s.across[n * W + d] >= 0; if (d >= W0 ? live : live !== (plain.across[n * W0 + d] >= 0)) o = true }
++        if (o) own.push(n) }
++      const base = W0 + 1, R = base + own.length * W, rowOf = new Int32Array(s.P * W).fill(W0), at = new Map(own.map((n, i) => [n, base + i * W]))
++      for (let n = 0; n < s.P; n++) { const b = at.get(n); for (let d = 0; d < W; d++) rowOf[n * W + d] = b !== undefined ? b + d : d < W0 ? d : W0 }
++      // a row: the way's direction, and the ways it may turn onto (index at its point, direction)
++      const dir = (row: number): number[] | undefined => { if (row < W0) return [0, 1, 2].map(i => plain.unit[row * 3 + i] / 256.0001); if (row === W0) return undefined
++        const k = row - base, n = own[Math.floor(k / W)], d = k % W; return s.across[n * W + d] >= 0 ? [0, 1, 2].map(i => s.unit[(n * W + d) * 3 + i] / 256.0001) : undefined }
++      const cands = (row: number): [number, number[]][] => { if (row < W0) return [...Array(W0).keys()].map(e => [e, dir(e)!]); if (row === W0) return []
++        const k = row - base, n = own[Math.floor(k / W)], b = base + Math.floor(k / W) * W, out: [number, number[]][] = []; for (let e = 0; e < W; e++) { const v = dir(b + e); if (v) out.push([e, v]) } return out }
++      const to = new Int32Array(R * STEER * 2), basis = new Float32Array(R * 6), cs = new Float32Array(STEER * 2), tied: number[][] = Array.from({ length: R * STEER * 2 }, () => [])
++      for (let k = 0; k < STEER; k++) { cs[k * 2] = Math.cos(2 * Math.PI * (k + .5) / STEER); cs[k * 2 + 1] = Math.sin(2 * Math.PI * (k + .5) / STEER) }
++      const cr = (x: number[], y: number[]) => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]
++      for (let row = 0; row < R; row++) {
++        const v = dir(row), d = row < W0 ? row : row === W0 ? -1 : (row - base) % W
++        if (!v || Math.hypot(...v) < 1e-6) { for (let k = 0; k < STEER * 2; k++) to[row * STEER * 2 + k] = d; continue }
++        const a = Math.abs(v[0]) < .9 ? [1, 0, 0] : [0, 1, 0]
++        let e1 = cr(v, a); const l1 = Math.hypot(...e1); e1 = e1.map(x => x / l1); const e2 = cr(v, e1)
++        for (let i = 0; i < 3; i++) { basis[row * 6 + i] = e1[i]; basis[row * 6 + 3 + i] = e2[i] }
++        const cand = cands(row)
++        for (const [qi, q] of [[0, 1], [1, -1]]) for (let k = 0; k < STEER; k++) {
++          const B = [0, 1, 2].map(i => cs[k * 2] * e1[i] + cs[k * 2 + 1] * e2[i]), c = cr(v, B).map(x => q * x)
++          let best = -9, side = 0, pick = d
++          for (const [e, w] of cand) { const over = w[0] * c[0] + w[1] * c[1] + w[2] * c[2], along = w[0] * v[0] + w[1] * v[1] + w[2] * v[2]
++            if (e !== d && over > 0.0001 && (along > best + 0.001 || (along > best - 0.001 && over > side + 0.0001))) { best = along; side = over; pick = e } }
++          to[(row * 2 + qi) * STEER + k] = pick
++          if (pick !== d) for (const [e, w] of cand) { const over = w[0] * c[0] + w[1] * c[1] + w[2] * c[2], along = w[0] * v[0] + w[1] * v[1] + w[2] * v[2]
++            if (e !== d && Math.abs(along - best) < 0.001 && Math.abs(over - side) < 0.0001) tied[(row * 2 + qi) * STEER + k].push(e) }
++        }
++      }
++      TIE = tied.reduce((a, x) => Math.max(a, x.length), 1)
++      const into: number[][] = [...Array(R)].map(() => []), slot = new Int32Array(R * STEER * 2 * TIE).fill(-1)
++      for (let row = 0; row < R; row++) { const d = row < W0 ? row : (row - base) % W; into[row] = [...new Set(tied.slice(row * 2 * STEER, (row * 2 + 2) * STEER).flat())].filter(e => e !== d).sort((a, b) => a - b) }
++      WT = into.reduce((a, x) => Math.max(a, x.length), 1)
++      for (let row = 0; row < R; row++) for (let k = 0; k < STEER * 2; k++) tied[row * 2 * STEER + k].forEach((e, j) => { slot[(row * 2 * STEER + k) * TIE + j] = into[row].indexOf(e) })
++      // the row a way at the same point has: the lattice's way itself, or the point's own
++      const sib = (row: number, e: number) => row < W0 ? e : row === W0 ? W0 : base + Math.floor((row - base) / W) * W + e
++      const from: [number, number][][] = [...Array(R)].map(() => [])
++      for (let row = 0; row < R; row++) { const e = row < W0 ? row : row === W0 ? -1 : (row - base) % W; if (e < 0) continue; into[row].forEach((d, j) => from[sib(row, d)].push([e, j])) }
++      FROM = from.reduce((a, x) => Math.max(a, x.length), 1); const list = new Int32Array(R * FROM * 2).fill(-1)
++      for (let row = 0; row < R; row++) from[row].sort((a, b) => a[0] - b[0]).forEach(([e, j], k) => { list[(row * FROM + k) * 2] = e; list[(row * FROM + k) * 2 + 1] = j })
++      const back = new Int32Array(R * W).fill(-1); into.forEach((ds, row) => ds.forEach((d, j) => { back[row * W + d] = j }))
++      Object.assign(this.extra, { steer_to: to, steer_basis: basis, steer_cs: cs, steer_slot: slot, steer_from: list, steer_into: back, steer_of: rowOf })
++    }
+     // What a ray steps over is read off each ray beside in one piece, so the card fetches it at once: `pack` is a copy of a ray's
+     // kinds (the charged first), then stp and stm, written just before it is read in the same pass.
+     const slotOf = [...every.keys()].sort((a, b) => +!(every[a].charge ?? 0) - +!(every[b].charge ?? 0)), PK = Math.ceil((K + 2) / 8) * 8, TW = 2 * WT
+     const pk = (r: string, i: number | 'p' | 'm') => `pack[${r} * ${PK} + ${i === 'p' ? K : i === 'm' ? K + 1 : slotOf.indexOf(i)}]`
+-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
++    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(HB ? [['hgain', P * W], ['hsj', P], ['hsl', P]] as [string, number][] : []), ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
+     // Each list starts where a binding of the card may (256 bytes), so a card can hold them in more than one (Device.ts).
+     // `pushl` is what a body's push owes past what its 32-bit `push` holds (owe, below): the two are the push.
+     lists.push(['pushl', 3 * Math.max(1, world.S)])
+@@ -123,7 +178,7 @@ export class Field {
+     // Φ and φ, as a kernel counts them (Zelen and Severo, to 1e-7): written into a variable, `out`
+     const pdf = (z: string) => `(0.3989422804 * exp(0 - (${z}) * (${z}) / 2))`
+     const phi = (out: string, z: string) => `zz_ = ${z}\nza_ = max(zz_, 0 - zz_)\ntt_ = 1 / (1 + 0.2316419 * za_)\npp_ = ${pdf('za_')} * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))\n${out} = zz_ >= 0 ? 1 - pp_ : pp_`
+-    const noise = (sign: (f: string, of: string) => string) => `n := quotient(r, W)\nd := r - n * W
++    const noise = (sign: (f: string, of: string) => string) => `n := quotient(r, W)\nd := r - n * W\ndr := ${XS ? 'steer_of[r]' : 'd'}
+ vx := ${unit('r', 'd', 0)}\nvy := ${unit('r', 'd', 1)}\nvz := ${unit('r', 'd', 2)}
+ mx := real(0)\nmy := real(0)\nmz := real(0)\nspread := real(0)\npx := real(0)
+ Array.range(W).for(e => {\nif e != d {\nw := n * W + e\nm := ${sign('polarity', 'f').replace(/\[r\]/g, '[w]')}\no := ${K1.map(i => `f${i}[w]`).join(' + ')}\nex := ${unit('w', 'e', 0)}\ney := ${unit('w', 'e', 1)}\nez := ${unit('w', 'e', 2)}
+@@ -132,12 +187,12 @@ sg := sqrt(max(real(0.000001), spread / 3))\nmu := sqrt(mx * mx + my * my + mz *
+ turn := real(0)\nsx := real(0)\ncdf := real(0)\nzz_ := real(0)\nza_ := real(0)\ntt_ := real(0)\npp_ := real(0)\nza := real(0)\nzb := real(0)\nzc := real(0)\nzd := real(0)
+ ${[[.0337652429, .0856622462], [.1693953068, .1803807865], [.3806904070, .2339569673], [.6193095930, .2339569673], [.8306046932, .1803807865], [.9662347571, .0856622462]].map(([x, wt]) => `sx = ${x} / sg\n${phi('za', 'sx - a')}\n${phi('zb', '0 - sx - a')}\n${phi('zc', 'sx')}\ncdf = a > 0.0001 ? za - zb - (${pdf('sx - a')} - ${pdf('sx + a')}) / a : 2 * zc - 1 - 2 * sx * ${pdf('sx')}\nturn = turn + ${wt} * max(real(0), 1 - cdf)`).join('\n')}
+ pl := mx * vx + my * vy + mz * vz\nqx := mx - pl * vx\nqy := my - pl * vy\nqz := mz - pl * vz
+-b1 := qx * steer_basis[d * 6] + qy * steer_basis[d * 6 + 1] + qz * steer_basis[d * 6 + 2]\nb2 := qx * steer_basis[d * 6 + 3] + qy * steer_basis[d * 6 + 4] + qz * steer_basis[d * 6 + 5]
++b1 := qx * steer_basis[dr * 6] + qy * steer_basis[dr * 6 + 1] + qz * steer_basis[dr * 6 + 2]\nb2 := qx * steer_basis[dr * 6 + 3] + qy * steer_basis[dr * 6 + 4] + qz * steer_basis[dr * 6 + 5]
+ sp := sqrt(max(real(0.000001), px / 2))\nk2 := sqrt(b1 * b1 + b2 * b2) / sp\nc1 := k2 > 0.000001 ? b1 / (k2 * sp) : real(1)\nc2 := k2 > 0.000001 ? b2 / (k2 * sp) : real(0)
+ ${[...Array(WT).keys()].map(j => `tp${j} := real(0)\ntm${j} := real(0)`).join('\n')}
+ sum := real(0)\nArray.range(${STEER}).for(k => {\nct := steer_cs[k * 2] * c1 + steer_cs[k * 2 + 1] * c2\nst2 := max(real(0), 1 - ct * ct)\nkc := k2 * ct\n${phi('zd', 'kc')}
+ g := exp(0 - k2 * k2 / 2) + kc * 2.5066283 * zd * exp(0 - k2 * k2 * st2 / 2)\nsum = sum + g
+-${TIE > 1 ? `np_ := real(0)\nnm_ := real(0)\nArray.range(${TIE}).for(j => {\nif steer_slot[((d * 2) * ${STEER} + k) * ${TIE} + j] >= 0 {\nnp_ = np_ + 1\n}\nif steer_slot[((d * 2 + 1) * ${STEER} + k) * ${TIE} + j] >= 0 {\nnm_ = nm_ + 1\n}\n})\n` : ''}Array.range(${TIE}).for(j => {\nep := steer_slot[((d * 2) * ${STEER} + k) * ${TIE} + j]\nem := steer_slot[((d * 2 + 1) * ${STEER} + k) * ${TIE} + j]\n${[...Array(WT).keys()].map(j => `if ep == ${j} {\ntp${j} = tp${j} + g${TIE > 1 ? ' / np_' : ''}\n}\nif em == ${j} {\ntm${j} = tm${j} + g${TIE > 1 ? ' / nm_' : ''}\n}`).join('\n')}\n})\n})
++${TIE > 1 ? `np_ := real(0)\nnm_ := real(0)\nArray.range(${TIE}).for(j => {\nif steer_slot[((dr * 2) * ${STEER} + k) * ${TIE} + j] >= 0 {\nnp_ = np_ + 1\n}\nif steer_slot[((dr * 2 + 1) * ${STEER} + k) * ${TIE} + j] >= 0 {\nnm_ = nm_ + 1\n}\n})\n` : ''}Array.range(${TIE}).for(j => {\nep := steer_slot[((dr * 2) * ${STEER} + k) * ${TIE} + j]\nem := steer_slot[((dr * 2 + 1) * ${STEER} + k) * ${TIE} + j]\n${[...Array(WT).keys()].map(j => `if ep == ${j} {\ntp${j} = tp${j} + g${TIE > 1 ? ' / np_' : ''}\n}\nif em == ${j} {\ntm${j} = tm${j} + g${TIE > 1 ? ' / nm_' : ''}\n}`).join('\n')}\n})\n})
+ sp_ := real(0)\nsm_ := real(0)\n${[...Array(WT).keys()].map(j => `tp${j} = sum > 0 ? turn * tp${j} / sum : real(0)\ntm${j} = sum > 0 ? turn * tm${j} / sum : real(0)\nsp_ = sp_ + tp${j}\nsm_ = sm_ + tm${j}\ntow[r * ${TW} + ${j}] = tp${j}\ntow[r * ${TW} + ${WT + j}] = tm${j}`).join('\n')}\nstp[r] = sp_\nstm[r] = sm_\n${K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n')}\n${pk('r', 'p')} = sp_\n${pk('r', 'm')} = sm_`
+     const copy = (name: string, rule: number, more = '') => kernels.push({ name: `${name}_done`, over: 'rays', rule, text: K1.map(i => `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') + more })
+     const sum = (n: string) => K1.map(i => `${n}${i}[r]`).join(' + ')
+@@ -265,10 +320,15 @@ ${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${
+         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `lsum[r] = ${L('r')}` })
+         kernels.push({ name: `${name}_gain`, over: 'points', rule: t.rule, text: `all := real(1)\nnone := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nall = all * (1 - dl * (1 - t1 * t2))\nnone = none * (1 - dl)\n}\n})
+ made := there[n] == 1 ? max(real(0), all - none) : real(0)\nmade_at_[n] = made
+-Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\nif q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}\n}\n})`.replace('made_at_[n]', 'wdark[n]') })
++Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\nif q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}\n}\n})${HB ? `\nhsj[n] = real(0)\nhsl[n] = real(0)\nhasj := 0\nArray.range(W).for(d => {\nif d >= ${s.WAYS} & across[n * W + d] >= 0 {\nhasj = 1\n}\n})\nif there[n] == 1 & made > 0.000001 & hasj == 1 {\n${[...Array(JW + 1).keys()].map(k => `pj${k} := real(${k ? 0 : 1})`).join('\n')}\n${[...Array(LW + 1).keys()].map(k => `pl${k} := real(${k ? 0 : 1})`).join('\n')}\nej := real(0)\nel := real(0)
++Array.range(W).for(d => {\nr := n * W + d\nif across[r] >= 0 {\nc := max(real(0), 1 - ${G('r')})\nif d >= ${s.WAYS} {\nej = ej + c\n${[...Array(JW).keys()].reverse().map(k => `pj${k + 1} = pj${k + 1} * (1 - c) + pj${k} * c`).join('\n')}\npj0 = pj0 * (1 - c)\n} else {\nel = el + c\n${[...Array(LW).keys()].reverse().map(k => `pl${k + 1} = pl${k + 1} * (1 - c) + pl${k} * c`).join('\n')}\npl0 = pl0 * (1 - c)\n}\n}\n})
++emin := ${[...Array(Math.min(JW, LW)).keys()].map(k => `(${[...Array(JW - k).keys()].map(a => `pj${a + k + 1}`).join(' + ')}) * (${[...Array(LW - k).keys()].map(a => `pl${a + k + 1}`).join(' + ')})`).join(' + ') || 'real(0)'}\nhsj[n] = ej > 0.000001 ? emin / ej : real(0)\nhsl[n] = el > 0.000001 ? emin / el : real(0)\n}` : ''}`.replace('made_at_[n]', 'wdark[n]') })
++        // HAND-BACK: a point making rays lights its own dark ways too, a closed way's + for a lattice way's −, as many as the fewer:
++        // of k = min(closed dark, lattice dark), each closed way is one with chance E[k] / E[closed dark], each lattice way E[k] / E[lattice dark].
++        if (HB) kernels.push({ name: `${name}_hand`, over: 'rays', rule: t.rule, text: `n := quotient(r, W)\nd := r - n * W\nmk := wdark[n]\nif there[n] == 1 & mk > 0.000001 & across[r] >= 0 {\nc := max(real(0), 1 - ${G('r')})\nhs := d >= ${s.WAYS} ? hsj[n] : 0 - hsl[n]\ngain[r] = gain[r] + mk * c * max(hs, 0 - hs)\nhgain[r] = hgain[r] + mk * c * hs\n}` })
+         // Where rays carry a polarity, a line lights an opposite pair: each ray it lights is + or − alike often, and nothing else.
+         const paired = PAIRED.fields.filter(f => every.some(k => k[f] !== undefined)), made = every.map((k, i) => ({ k, i })).filter(({ k }) => paired.length ? Object.entries(k).every(([f, v]) => paired.includes(f) ? v !== 0 : v === 0) : true), share = made.length ? 1 / made.length : 1
+-        kernels.push({ name, over: 'rays', rule: t.rule, text: `if gain[r] > 0 {\nroom := max(real(0), 1 - ${L('r')})\ngot := min(room, gain[r])\n${(made.length ? made : [{ i: 0 }]).map(({ i }) => `f${i}[r] = f${i}[r] + got * ${num(share)}`).join('\n')}\ngain[r] = real(0)\n}` })
++        kernels.push({ name, over: 'rays', rule: t.rule, text: `if gain[r] > 0 {\nroom := max(real(0), 1 - ${L('r')})\ngot := min(room, gain[r])\n${HB ? 'hb := max(real(-1), min(real(1), hgain[r] / gain[r]))\n' : ''}${(made.length ? made : [{ i: 0 }]).map(({ i }) => `f${i}[r] = f${i}[r] + got * ${num(share)}${HB && made.length === 2 ? ` * (1 ${(every[i].polarity ?? 0) > 0 ? '+' : '-'} hb)` : ''}`).join('\n')}\ngain[r] = real(0)${HB ? '\nhgain[r] = real(0)' : ''}\n}` })
+         if (t.back) kernels.push({ name: `${name}_back`, over: 'points', rule: t.rule, text: `if source[n] < 0 {\na := away[n]\nh := a / max(real(0.000001), 1 - a)\naway[n] = max(real(0), a - wdark[n] * (a + (1 - a) * (1 - exp(0 - h))))\n}` })
+       }
+       if (t.does === 'send') {
+@@ -348,8 +408,8 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
+         // nothing and are passed over: only the few `steer_from` lists are gone through, in the same order.
+         const still = rest.every(j => [0, ...rest.map(i => i + 1)].every(a => Math.abs(t.both[a][0][j + 1] - (a === j + 1 ? 1 : 0)) < 1e-12))
+         const folded = !noisy || !bends ? '' : (() => { const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]
+-          const head = still ? `Array.range(${FROM}).for(k2 => {\ne := steer_from[(d * ${FROM} + k2) * 2]\nif e >= 0 {\ny := m * W + e\ntw_ := y * ${TW} + steer_from[(d * ${FROM} + k2) * 2 + 1]`
+-            : `Array.range(W).for(e => {\ny := m * W + e\nsl_ := steer_into[e * W + d]\nif e != d {\ntw_ := y * ${TW} + max(sl_, 0)`
++          const head = still ? `Array.range(${FROM}).for(k2 => {\ne := steer_from[(${XS ? 'steer_of[q]' : 'd'} * ${FROM} + k2) * 2]\nif e >= 0 {\ny := m * W + e\ntw_ := y * ${TW} + steer_from[(${XS ? 'steer_of[q]' : 'd'} * ${FROM} + k2) * 2 + 1]`
++            : `Array.range(W).for(e => {\ny := m * W + e\nsl_ := steer_into[${XS ? 'steer_of[y]' : 'e'} * W + d]\nif e != d {\ntw_ := y * ${TW} + max(sl_, 0)`
+           const tow = (i: number) => `tow[tw_${charge(i) > 0 ? '' : ` + ${WT}`}]${still ? '' : ' * real(sl_ >= 0 ? 1 : 0)'}`
+           return `${head}\n${rest.map(j => `c${j} := ${from(false, j).filter(i => charge(i)).map(i => `part * ${pk('y', i)} * ${tow(i)}`).join(' + ') || 'real(0)'}`).join('\n')}\nc_ := max(real(0), 1 - (${rest.map(j => `c${j}`).join(' + ')}))\nw_ := max(real(0), 1 - (${rest.map(j => `w${j}`).join(' + ')}))\n${rest.map(j => `n${j} := ${terms(side('w').flatMap(([a, x]) => side('c').map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n')}\n${rest.map(j => `w${j} = n${j}`).join('\n')}\n}\n})` })()
+         const gathered = rest.map(j => [...from(false, j).map(i => charge(i) ? (noisy ? `u${j} = u${j} + part * ${pk('q', i)} * (1 - ${pk('q', charge(i) > 0 ? 'p' : 'm')})` : `if ${aims(charge(i), 'q')} {\nu${j} = u${j} + part * f${i}[q]\n} else {\nu${j} = u${j} + part * f${i}[q] * (1 - much[q])\n}\nArray.range(W).for(e => {\ny := m * W + e\nif ${aims(charge(i), 'y')} & e != d {\nw${j} = w${j} + part * f${i}[y] * much[y]\n}\n})`) : `u${j} = u${j} + part * ${noisy ? pk('q', i) : `f${i}[q]`}`), ...from(true, j).map(i => noisy ? `v${j} = v${j} + part * ${pk('o_', i)}` : `v${j} = v${j} + part * f${i}[opposite[q]]`)].join('\n')).filter(Boolean).join('\n')
+diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
+index 0f17cd07..008f70a5 100644
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -528,6 +528,11 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K:
+     // A point lights the rays a step on along every line dark at it, both ways, as the pass began - all of them, or none where one is
+     // lit already. Read off the tick as it stood, so it is the same in any order; what two points light at once is lit once.
+     out.push(K(name, 'points', `${before}\nif there[n] == 1 & ${where} {\nok := 1\nany := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nany = 1\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\nif active[opposite[q]] > 0 {\nok = 0\n}\n}\n}\n})\nif ok == 1 & any == 1 {\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\ngave[opposite[q]] = gave[opposite[q]] + 1${pair}\n}\n}\n})\n${l.out.filter(x => !x.startsWith('ar_')).join('\n')}\n}\n}`))
++    // HAND-BACK (the user, 2026-12-25, "Yes, try it in the rules"): a point that makes rays and has closed ways (ways joined on past
++    // the lattice's WAYS) also lights its own dark closed and lattice ways in pairs, a closed way's + with a lattice way's −, as many
++    // as the fewer of them, which ones on a coin (a start drawn at the point, then in order round it). A pair adds up to nothing, as
++    // a line's does. Read off the tick as it stood; each ray writes only itself. Where no way is joined there is no closed way.
++    if (polar) out.push(K(`${name}_hand`, 'rays', `n := quotient(r, W)\nd := r - n * W\nif made_at[n] == tick + 1 & there[n] == 1 & active[r] == 0 & across[r] >= 0 {\njd := 0\nld := 0\nordn := 0\nArray.range(W).for(e => {\nwx := n * W + e\nif active[wx] == 0 & across[wx] >= 0 {\nif e >= WAYS {\njd = jd + 1\nif e < d & d >= WAYS {\nordn = ordn + 1\n}\n} else {\nld = ld + 1\nif e < d & d < WAYS {\nordn = ordn + 1\n}\n}\n}\n})\nhk := min(jd, ld)\nif hk > 0 {\ncnt := d >= WAYS ? jd : ld\nst := (d >= WAYS ? rnd(${(i + 1) * 16 + 9}, n) : rnd(${(i + 1) * 16 + 10}, n)) % cnt\nif (ordn - st + cnt) % cnt < hk {\ngave[r] = gave[r] + 1\n${paired.map(f => `put_${f}[r] = put_${f}[r] + (d >= WAYS ? 1 : -1)`).join('\n')}\n}\n}\n}`))
+     out.push(K(`${name}_done`, 'rays', `if gave[r] > 0 {\nactive[r] = 1\ngave[r] = 0\n${polar ? `${theory.fields.filter(f => !paired.includes(f.name)).map(f => `${f.name}[r] = 0\n`).join('')}${paired.map(f => `${f}[r] = put_${f}[r] > 0 ? 1 : (put_${f}[r] < 0 ? -1 : (rnd(${salt(f, 1)}, r) % 2 == 0 ? 1 : -1))\nput_${f}[r] = 0\n`).join('')}` : ''}}`))
+     if (l.touched.returns) out.push(K(`${name}_lose`, 'points', `if returning[n] == 1 {\nk := into[n]\non := k >= 0 ? 1 : 0\nArray.range(64).for(i => {\nif on == 1 {\nlose[k] = lose[k] + density[n]\nif returning[k] == 1 | into[k] < 0 {\non = 0\n} else {\nk = into[k]\n}\n}\n})\n}`),
+       K(`${name}_return`, 'points', `density[n] = density[n] - lose[n]\nlose[n] = 0\nif returning[n] == 1 {\ninto[n] = -1\nreturning[n] = 0\n}`),
+diff --git a/physics.orbitmines.com/test/field.test.ts b/physics.orbitmines.com/test/field.test.ts
+index 4986d85a..7b1b2e9c 100644
+--- a/physics.orbitmines.com/test/field.test.ts
++++ b/physics.orbitmines.com/test/field.test.ts
+@@ -173,3 +173,27 @@ test('on a space with joins or parts the field trades nothing, as the rays do no
+   f.run(60); const rays = [1, 2, 3, 4].map(seed => { const w = new World({ ...s, seed }); w.run(60); return lit(w.of.active) }), mean = rays.reduce((a, b) => a + b) / rays.length
+   assert.ok(Math.abs(lit(f.of.f0) - mean) / mean < .03, `lit ${lit(f.of.f0)} on the field against ${mean} on the rays`)
+ })
++// A ring of six points joined round, and across: closed ways (past the lattice's WAYS) beside the lattice's own.
++const ring = (name: string) => { const at = [[2, 0, 0], [1, 2, 0], [-1, 2, 0], [-2, 0, 0], [-1, -2, 0], [1, -2, 0]].map(p => p.join(','))
++  const events = at.map((a, i) => ({ tick: 0, edit: { do: 'join' as const, from: a, to: at[(i + 1) % at.length] } })).concat(at.slice(0, 3).map((a, i) => ({ tick: 0, edit: { do: 'join' as const, from: a, to: at[i + 3] } })))
++  return setup(name, { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.2' }, events }) }
++test('on a space with joins the field steers over the noise of the polarities, as on the plain space, the joined ways too', () => {
++  // Field.ts: the steering over the noise had rows for the lattice's ways only, so on an edited space it was switched off and
++  // the field steered by the expected field instead. A point with ways of its own now has rows of its own (`steer_of`).
++  const f = new Field(new World(ring('XOR+XOR'))), s = f.world.space, of = f.extra.steer_of as Int32Array, to = f.extra.steer_to as Int32Array
++  assert.ok(s.extra && s.WAYS < s.W, 'the ring made no ways of its own')
++  assert.ok(f.kernels.some(k => /_noise$/.test(k.kernel.name)), 'the edited space does not steer over the noise')
++  let turned = 0; for (let r = 0; r < s.P * s.W; r++) if (r % s.W >= s.WAYS && s.across[r] >= 0) { for (let k = 0; k < 72; k++) if (to[of[r] * 72 + k] !== r % s.W) turned++ } // a row: 36 angles of the field round the way, for each charge
++  assert.ok(turned > 0, 'no joined way is ever steered')
++})
++test('a creation at a point with closed ways hands its + to them and its − to the lattice, on the rays and on the field', () => {
++  // Kernel.ts / Field.ts lights_around, hand-back: nothing is lit on the ring, yet its closed ways come to hold +. Where nothing
++  // is joined there is no closed way, and the plain world is as it was (the bit-for-bit tests above and in world.test.ts).
++  const s = ring('XOR+XOR'), f = new Field(new World(s)), sp = f.world.space, closed: number[] = []
++  for (let r = 0; r < sp.P * sp.W; r++) if (r % sp.W >= sp.WAYS && sp.across[r] >= 0) closed.push(r)
++  const T = 40, net = (get: (r: number) => number) => closed.reduce((a, r) => a + get(r), 0)
++  let field = 0, rays = 0
++  for (let t = 1; t <= T; t++) { f.run(1); if (t > T / 2) field += net(r => f.species.reduce((a, x) => a + f.of[x.name][r] * (x.kind.polarity ?? 0), 0)) / (T / 2) }
++  for (let seed = 1; seed <= 8; seed++) { const w = new World({ ...s, seed }); for (let t = 1; t <= T; t++) { w.run(1); if (t > T / 2) rays += net(r => w.of.active[r] * w.of.polarity[r]) / (T / 2) / 8 } }
++  assert.ok(rays > 1.5 && field > 1.5, `the closed ways hold ${rays.toFixed(2)} + on the rays and ${field.toFixed(2)} on the field, of ${closed.length}`)
++})

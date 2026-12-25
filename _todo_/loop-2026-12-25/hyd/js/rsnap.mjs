@@ -46,7 +46,7 @@ const mk = (events) => { const w = new World({ theory, space: spaceSetup, events
 // | linkdark (the link's two ways both dark) | pointsdark (every way of both points dark) | edge (a creation at a lattice neighbour of an end).
 const CUT = process.env.CUT ?? 'one', JOIN = process.env.JOIN ?? 'none', seeds = +(process.env.SEEDS ?? 4)
 const runs = [], dump = { at: [], ticks: {} }
-for (let seed = 1; seed <= seeds; seed++) {
+for (let seed = +(process.env.SEED0 ?? 1); seed < +(process.env.SEED0 ?? 1) + seeds; seed++) {
   const mk2 = (events) => { const st = mk(events); return st }
   globalThis.__seed = seed; const { w } = mk(ev)
   const s = w.space, W = s.W, idx = assign.map(p => s.index(s0.key(p))), acr = w.of.across, act = w.of.active, pol = w.of.polarity
@@ -56,7 +56,7 @@ for (let seed = 1; seed <= seeds; seed++) {
   const plane = [...Array(s.P).keys()].filter(q => Math.abs(s.at[q * 3 + 1]) < .3); if (seed === 1) dump.at = plane.map(q => [s.at[q * 3], s.at[q * 3 + 2]])
   for (let t = 1; t <= +until; t++) {
     const before = Int32Array.from(w.of.struck)
-    if (process.env.TRACE && t >= +process.env.TRT && t <= +process.env.TRT + 6) { const rn = theory.rules.map(x => x.id ?? x.name); for (let p = 0; p < rn.length; p++) { w.step(); let a = 0; for (const q of idx) for (let e = 0; e < W; e++) a += act[q * W + e] * pol[q * W + e]; let bp = 0, bm = 0; for (let x = 0; x < act.length; x++) if (act[x]) { if (pol[x] > 0) bp++; else bm++ }
+    if (process.env.TRACE && t >= +process.env.TRT && t <= +process.env.TRT + 6) { const rn = theory.rules.map(x => x.id ?? x.name); for (let p = 0; p < rn.length; p++) { w.step(); let a = 0; for (const q of idx) for (let e = 0; e < W; e++) a += act[q * W + e] * pol[q * W + e]; const J = [0, 0, 0, 0]; for (const q of idx) for (let e = 0; e < W; e++) if (act[q * W + e]) J[(e >= s0.W ? 0 : 2) + (pol[q * W + e] > 0 ? 0 : 1)]++; console.error('  J+ J- L+ L-', J.join(' ')); let bp = 0, bm = 0; for (let x = 0; x < act.length; x++) if (act[x]) { if (pol[x] > 0) bp++; else bm++ }
  console.error(`t${t} after ${String(rn[p]).padEnd(5)} nucleus net ${a.toFixed(1).padStart(8)} box+ ${bp} box- ${bm}`) } } else w.run(1)
     if (t > tl) {
       const tick = w.tick, made = (n) => w.of.made_at[n] === tick

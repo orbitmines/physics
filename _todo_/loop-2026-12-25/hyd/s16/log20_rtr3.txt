@@ -1,0 +1,86 @@
+ball radius 1.50 shell 2.7
+  J+ J- L+ L- 1184 1 125 84
+t31 after /M.1  nucleus net   1224.0 box+ 7608 box- 6878
+  J+ J- L+ L- 1106 1 144 78
+t31 after /c    nucleus net   1171.0 box+ 5442 box- 4699
+  J+ J- L+ L- 1106 1 144 78
+t31 after /t    nucleus net   1171.0 box+ 5442 box- 4699
+  J+ J- L+ L- 1109 4 146 80
+t31 after /M.2  nucleus net   1171.0 box+ 7485 box- 6682
+  J+ J- L+ L- 1109 4 146 80
+t31 after /S.1  nucleus net   1171.0 box+ 7485 box- 6682
+  J+ J- L+ L- 1109 4 146 80
+t31 after /S.v  nucleus net   1171.0 box+ 7485 box- 6682
+  J+ J- L+ L- 1108 3 141 78
+t32 after /M.1  nucleus net   1168.0 box+ 7273 box- 6470
+  J+ J- L+ L- 1039 2 121 94
+t32 after /c    nucleus net   1064.0 box+ 5289 box- 4453
+  J+ J- L+ L- 1039 2 121 94
+t32 after /t    nucleus net   1064.0 box+ 5289 box- 4453
+  J+ J- L+ L- 1053 16 125 101
+t32 after /M.2  nucleus net   1061.0 box+ 7535 box- 6638
+  J+ J- L+ L- 1053 16 125 101
+t32 after /S.1  nucleus net   1061.0 box+ 7535 box- 6638
+  J+ J- L+ L- 1053 16 125 101
+t32 after /S.v  nucleus net   1061.0 box+ 7535 box- 6638
+  J+ J- L+ L- 1050 13 125 101
+t33 after /M.1  nucleus net   1061.0 box+ 7301 box- 6404
+  J+ J- L+ L- 1004 12 139 102
+t33 after /c    nucleus net   1029.0 box+ 5347 box- 4464
+  J+ J- L+ L- 1004 12 139 102
+t33 after /t    nucleus net   1029.0 box+ 5347 box- 4464
+  J+ J- L+ L- 1013 21 141 104
+t33 after /M.2  nucleus net   1029.0 box+ 7393 box- 6428
+  J+ J- L+ L- 1013 21 141 104
+t33 after /S.1  nucleus net   1029.0 box+ 7393 box- 6428
+  J+ J- L+ L- 1013 21 141 104
+t33 after /S.v  nucleus net   1029.0 box+ 7393 box- 6428
+  J+ J- L+ L- 1003 11 141 103
+t34 after /M.1  nucleus net   1030.0 box+ 7155 box- 6190
+  J+ J- L+ L- 967 11 113 90
+t34 after /c    nucleus net    979.0 box+ 5266 box- 4355
+  J+ J- L+ L- 967 11 113 90
+t34 after /t    nucleus net    979.0 box+ 5266 box- 4355
+  J+ J- L+ L- 981 25 118 94
+t34 after /M.2  nucleus net    980.0 box+ 7432 box- 6427
+  J+ J- L+ L- 981 25 118 94
+t34 after /S.1  nucleus net    980.0 box+ 7432 box- 6427
+  J+ J- L+ L- 981 25 118 94
+t34 after /S.v  nucleus net    980.0 box+ 7432 box- 6427
+  J+ J- L+ L- 976 20 117 92
+t35 after /M.1  nucleus net    981.0 box+ 7211 box- 6206
+  J+ J- L+ L- 949 16 125 107
+t35 after /c    nucleus net    951.0 box+ 5302 box- 4384
+  J+ J- L+ L- 949 16 125 107
+t35 after /t    nucleus net    951.0 box+ 5302 box- 4384
+  J+ J- L+ L- 958 25 126 110
+t35 after /M.2  nucleus net    949.0 box+ 7593 box- 6752
+  J+ J- L+ L- 958 25 126 110
+t35 after /S.1  nucleus net    949.0 box+ 7593 box- 6752
+  J+ J- L+ L- 958 25 126 110
+t35 after /S.v  nucleus net    949.0 box+ 7593 box- 6752
+  J+ J- L+ L- 952 19 126 109
+t36 after /M.1  nucleus net    950.0 box+ 7327 box- 6486
+  J+ J- L+ L- 919 18 113 107
+t36 after /c    nucleus net    907.0 box+ 5312 box- 4526
+  J+ J- L+ L- 919 18 113 107
+t36 after /t    nucleus net    907.0 box+ 5312 box- 4526
+  J+ J- L+ L- 927 26 117 110
+t36 after /M.2  nucleus net    908.0 box+ 7519 box- 6667
+  J+ J- L+ L- 927 26 117 110
+t36 after /S.1  nucleus net    908.0 box+ 7519 box- 6667
+  J+ J- L+ L- 927 26 117 110
+t36 after /S.v  nucleus net    908.0 box+ 7519 box- 6667
+  J+ J- L+ L- 922 21 114 108
+t37 after /M.1  nucleus net    907.0 box+ 7280 box- 6428
+  J+ J- L+ L- 901 20 109 89
+t37 after /c    nucleus net    901.0 box+ 5242 box- 4327
+  J+ J- L+ L- 901 20 109 89
+t37 after /t    nucleus net    901.0 box+ 5242 box- 4327
+  J+ J- L+ L- 906 25 113 91
+t37 after /M.2  nucleus net    903.0 box+ 7153 box- 6287
+  J+ J- L+ L- 906 25 113 91
+t37 after /S.1  nucleus net    903.0 box+ 7153 box- 6287
+  J+ J- L+ L- 906 25 113 91
+t37 after /S.v  nucleus net    903.0 box+ 7153 box- 6287
+r16tr3 seed 1 cuts 0 joins 0 handed 0 jw 1440 net/links at 22:1459/720 30:1224/720

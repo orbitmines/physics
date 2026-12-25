@@ -28,7 +28,7 @@ const pick = nuc === 'hemi' ? assign.filter((p, v) => X4[v][3] > 1e-9) : nuc ===
 const ev = []
 if (nuc !== 'none') ev.push({ tick: tl, edit: { do: 'light', points: { at: pick.map(n => s0.key(n)) }, polarity: nuc === 'minus' ? -1 : 1, charge: +(process.env.QN ?? 0), ...(process.env.FRAC ? { ways: `i - ${process.env.FRAC} * floor(i / ${process.env.FRAC}) == 0` } : {}) } })
 if (+te) ev.push({ tick: +te, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: +(process.env.QE ?? 0), ...(process.env.EK ? { ways: `i - ${process.env.EK} * floor(i / ${process.env.EK}) == 0` } : {}) } })
-for (const tx of (process.env.MORE ?? '').split(',').filter(Boolean)) ev.push({ tick: +tx, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: +(process.env.QE ?? 0) } })
+for (const tx of (process.env.MORE ?? '').split(',').filter(Boolean)) ev.push({ tick: +tx, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: +(process.env.QE ?? 0), ...(process.env.EK ? { ways: `i - ${process.env.EK} * floor(i / ${process.env.EK}) == 0` } : {}) } })
 if (+t2) ev.push({ tick: +t2, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: +(process.env.QE ?? 0) } })
 const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: 1, start: { lit: '.2' }, sources: [] })
   const s = w.space
@@ -50,7 +50,7 @@ const rulesN = theory.rules.map(r => r.id ?? r.name), THETA = +(process.env.THET
 let stuck = 0
 let seedR = +(process.env.SEED ?? 7); const rng = () => { seedR |= 0; seedR = seedR + 0x6D2B79F5 | 0; let x = Math.imul(seedR ^ seedR >>> 15, 1 | seedR); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296 }
 let links = G.E.length
-for (let t = 1; t <= +until; t++) { if (process.env.TRACE && t >= +(process.env.TRT ?? tl) && t <= +(process.env.TRT ?? tl) + 6) { for (let p = 0; p < rulesN.length; p++) { A.f.step(); O.f.step(); let a = 0, b = 0; for (const q of idx) { a += netAt(A.f, q) - netAt(O.f, q); for (let e = 0; e < W; e++) for (let i = 0; i < names.length; i++) b += A.f.of[names[i]][q * W + e] - O.f.of[names[i]][q * W + e] } let bp = 0, bm = 0; for (let x = 0; x < A.f.of[names[0]].length; x++) for (let i = 0; i < names.length; i++) { const d = A.f.of[names[i]][x] - O.f.of[names[i]][x]; if (pol[i] > 0) bp += d; else if (pol[i] < 0) bm += d }
+for (let t = 1; t <= +until; t++) { if (process.env.TRACE && t >= +(process.env.TRT ?? tl) && t <= +(process.env.TRT ?? tl) + 6) { for (let p = 0; p < rulesN.length; p++) { A.f.step(); O.f.step(); let a = 0, b = 0; for (const q of idx) { a += netAt(A.f, q) - netAt(O.f, q); for (let e = 0; e < W; e++) for (let i = 0; i < names.length; i++) b += A.f.of[names[i]][q * W + e] - O.f.of[names[i]][q * W + e] } const J = [0, 0, 0, 0]; for (const q of idx) for (let e = 0; e < W; e++) for (let i = 0; i < names.length; i++) if (pol[i]) { const v = A.f.of[names[i]][q * W + e]; J[(e >= s0.W ? 0 : 2) + (pol[i] > 0 ? 0 : 1)] += Number.isFinite(v) ? v : 0 } console.error('  J+ J- L+ L-', J.map(x => x.toFixed(1)).join(' ')); let bp = 0, bm = 0; for (let x = 0; x < A.f.of[names[0]].length; x++) for (let i = 0; i < names.length; i++) { const d = A.f.of[names[i]][x] - O.f.of[names[i]][x]; if (pol[i] > 0) bp += d; else if (pol[i] < 0) bm += d }
  console.error(`t${t} after ${String(rulesN[p]).padEnd(5)} nucleus net ${a.toFixed(1).padStart(8)} box+ ${bp.toFixed(1)} box- ${bm.toFixed(1)}`) } } else { A.f.run(1); O.f.run(1) }
   { // SNAP (prototype): a fold on a link of the nucleus parts it - the link's two ends are cut, in both worlds
     const held = A.f.of.held, heldO = O.f.of.held, acr = A.w.of.across, acrO = O.w.of.across, cut = []
@@ -75,8 +75,9 @@ for (let t = 1; t <= +until; t++) { if (process.env.TRACE && t >= +(process.env.
   const v = idx.map(q => netAt(A.f, q) - netAt(O.f, q)), proj = Ys.map(() => new Float64Array(NB)); let outside = 0
   for (const [q, b, ys] of cell) { const d = netAt(A.f, q) - netAt(O.f, q); outside += d; ys.forEach((y, k) => proj[k][b] += d * y) }
   if (dumpT.has(t)) dump.ticks[t] = plane.map(q => +(netAt(A.f, q) - netAt(O.f, q)).toPrecision(5))
-  rows[t] = { stuck, links, v, outside, proj: proj.map((p, k) => Array.from(p, (x, b) => wsum[k][b] ? x / wsum[k][b] : 0)) }
-  if (t % 10 === 0) console.error(tag, t, ((performance.now() - t0) / 1000).toFixed(0) + 's', 'nucleus net', v.reduce((a, b) => a + b, 0).toFixed(2), 'outside', outside.toFixed(2)) }
+  const JJ = (F) => { const J = [0, 0, 0, 0]; for (const q of idx) for (let e = 0; e < W; e++) for (let i = 0; i < names.length; i++) if (pol[i]) { const x = F.of[names[i]][q * W + e]; J[(e >= s0.W ? 0 : 2) + (pol[i] > 0 ? 0 : 1)] += Number.isFinite(x) ? x : 0 } return J.map(x => +x.toFixed(2)) }
+  rows[t] = { J: JJ(A.f), JO: JJ(O.f), stuck, links, v, outside, proj: proj.map((p, k) => Array.from(p, (x, b) => wsum[k][b] ? x / wsum[k][b] : 0)) }
+  if (t % 10 === 0) console.error(tag, t, ((performance.now() - t0) / 1000).toFixed(0) + 's', 'nucleus net', v.reduce((a, b) => a + b, 0).toFixed(2), 'jw', (rows[t].J[0] - rows[t].J[1]).toFixed(1), 'twin jw', (rows[t].JO[0] - rows[t].JO[1]).toFixed(1), 'outside', outside.toFixed(2)) }
 if (dumpT.size) writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/plane_${tag}.json`, JSON.stringify(dump))
 writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/snap_${tag}.json`, JSON.stringify({ W, RM, NB, rows, nball: 120, nshell: shellKeys.length, edits: edits.length }))
 console.error(tag, 'done; W', W, 'edits', edits.length, 'shell points', shellKeys.length)

@@ -1,0 +1,88 @@
+--- Kernel.orig.ts	2026-12-25 19:02:16.668087452 +0100
++++ ../hyd-wt/physics.orbitmines.com/physics/Kernel.ts	2026-12-25 21:22:54.617027478 +0100
+@@ -45,7 +45,8 @@
+   if (/"keeps"/.test(says)) Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
+   // the trades a point's ways allow (\`trade\`), four ways each, written once when the world is made (World.ts tradesOf)
+   if (/"trade"/.test(says)) out.trade_of = ray
+-  Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
++  Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray, x_n: ray })
++  for (const f of theory.carried) out[`x_${f}`] = ray
+   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
+   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
+   for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
+@@ -62,9 +63,10 @@
+ /** What the vacuum makes in opposite pairs, where the rays carry it: a polarity (G^XOR). A charge is open (Electro readings). */
+ export const PAIRED: { fields: string[] } = { fields: ['polarity'] }
+ export class Unknown extends Error {}
++const LAND: string = (globalThis as any).process?.env?.LAND ?? 'merge'
+ /** Words some language keeps for itself, so no ray can have something of that name. */
+ const KEPT = 'int float long short char double void static struct enum union const let var fn def class from import in is not and or if elif else for while loop return break continue switch case default match mut ref self Self super type use where impl trait mod pub move async await yield lambda pass None True False true false new this delete typeof function export with raise try except finally global assert del as do goto register signed unsigned volatile sizeof typedef extern auto bool array atomic ptr vec2 vec3 vec4 f32 i32 u32 target final get set'.split(' ')
+-const NAMES = new Set([...KEPT, 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
++const NAMES = new Set([...KEPT, 'x_n', 'x_polarity', 'x_charge', 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
+ 
+ type Thing =
+   | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean, then?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean, then?: boolean }
+@@ -245,10 +247,11 @@
+         for (const f of this.theory.fields) {
+           const least = Math.min(...f.values), most = Math.max(...f.values)
+           if (!this.theory.carried.includes(f.name)) { this.out.push(`${f.name}[${r}] = 0`); continue }
+-          this.out.push(`${f.name}[${r}] = active[${r}] > 0 ? max(${least}, min(${most}, arriving_${f.name}[${r}])) : 0`, `arriving_${f.name}[${r}] = 0`)
++          this.out.push(`${f.name}[${r}] = active[${r}] > 0 ? max(${least}, min(${most}, arriving_${f.name}[${r}])) : 0`, ...(LAND !== 'merge' ? [`x_${f.name}[${r}] = active[${r}] > 0 ? arriving_${f.name}[${r}] - ${f.name}[${r}] : 0`] : []), `arriving_${f.name}[${r}] = 0`)
+           // Two of opposite sign onto one way are neither: they are gone.
+           if (!f.values.includes(0)) this.out.push(`if ${f.name}[${r}] == 0 {\nactive[${r}] = 0\n}`)
+         }
++        if (LAND !== 'merge' && this.theory.carried.includes('polarity')) this.out.push(`x_n[${r}] = x_polarity[${r}] > 0 ? x_polarity[${r}] : 0 - x_polarity[${r}]`)
+         this.out.push(`arriving[${r}] = 0`); return
+       }
+       if (name === 'hand') {
+@@ -338,7 +341,7 @@
+ Array.range(W).for(e2 => {
+ ex := unit[UNIT(${n} * W + e2, e2) * 3]\ney := unit[UNIT(${n} * W + e2, e2) * 3 + 1]\nez := unit[UNIT(${n} * W + e2, e2) * 3 + 2]
+ over := ex * cx + ey * cy + ez * cz\nalong := ex * ux + ey * uy + ez * uz
+-if e2 != ${d} & over > 0 & across[${n} * W + e2] >= 0 {
++if e2 != ${d} & over > 0 & across[${n} * W + e2] >= 0${(globalThis as any).process?.env?.HOLDLINE ? ` & (${d} < ${(globalThis as any).process.env.HOLDLINE} | e2 >= ${(globalThis as any).process.env.HOLDLINE})` : ''} {
+ if along > ${best} | (along == ${best} & over > ${side}) {
+ ${best} = along\n${side} = over\n${to} = ${n} * W + e2\n${ties} = 1
+ } else {
+@@ -522,9 +525,24 @@
+     // a line - and nothing else: the pair is made from nothing, so it adds up to nothing.
+     const paired = PAIRED.fields.filter(f => theory.fields.some(x => x.name === f)), polar = paired.length > 0, salt = (f: string, k: number) => (i + 1) * 16 + (f === 'polarity' ? 14 : 12) + k
+     const pair = paired.map(f => `\nput_${f}[opposite[q]] = put_${f}[opposite[q]] + (rnd(${salt(f, 0)}, min(r, b)) % 2 == 0 ? 1 : -1) * (r < b ? 1 : -1)`).join('')
++    // HAND-BACK (the user, 2026-12-25: "Yes, try it in the rules"). At a point with closed lines (ways joined on, past the lattice's
++    // WAYS) and lattice lines both dark and lit whole, a pair made there is a closed line's ray and a lattice line's: as many closed
++    // lines as lattice lines, which ones on a coin, give + to both rays of the closed one and − to both of the lattice one. The
++    // sum is nought as before, and on a space with no joins there is no closed line, so nothing changes.
++    const whole = `q >= 0 & o >= 0 & r != b`, kind = `(d >= WAYS ? 1 : 0) == (b - n * W >= WAYS ? 1 : 0)`
++    const HBOWN = (globalThis as any).process?.env?.HBR === 'own', HBOFF = !!(globalThis as any).process?.env?.NOHB || HBOWN || (globalThis as any).process?.env?.HBR === 'clean', hcount = !polar || HBOFF ? '' : `\njl := 0\nll := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & active[r] == 0 & active[b] == 0 {\nq := across[r]\no := across[b]\nif ${whole} & ${kind} {\nif there[quotient(q, W)] == 1 & there[quotient(o, W)] == 1 {\nif d >= WAYS {\njl = jl + 1\n} else {\nll = ll + 1\n}\n}\n}\n}\n})\nhk := min(jl, ll)\noj := jl > 0 ? rnd(${(i + 1) * 16 + 9}, n) % max(jl, 1) : 0\nol := ll > 0 ? rnd(${(i + 1) * 16 + 10}, n) % max(ll, 1) : 0\nij := 0\nil := 0`
++    // HAND-BACK, the other reading: a creation at a point with closed ways also lights the point's own dark ways in pairs, a closed
++    // way's + with a lattice way's −, as many as the fewer of them, which ones on a coin.
++    const hown = !polar || !HBOWN ? '' : `\njd := 0\nld := 0\nArray.range(W).for(d => {\nr := n * W + d\nif active[r] == 0 & across[r] >= 0 {\nif d >= WAYS {\njd = jd + 1\n} else {\nld = ld + 1\n}\n}\n})\nhk2 := min(jd, ld)\nif hk2 > 0 {\noj2 := rnd(${(i + 1) * 16 + 9}, n) % max(jd, 1)\nol2 := rnd(${(i + 1) * 16 + 10}, n) % max(ld, 1)\nij2 := 0\nil2 := 0\nArray.range(W).for(d => {\nr := n * W + d\nif active[r] == 0 & across[r] >= 0 {\nif d >= WAYS {\nif (ij2 - oj2 + jd) % max(jd, 1) < hk2 {\ngave[r] = gave[r] + 1\n${paired.map(f => `put_${f}[r] = put_${f}[r] + 1`).join('\n')}\n}\nij2 = ij2 + 1\n} else {\nif (il2 - ol2 + ld) % max(ld, 1) < hk2 {\ngave[r] = gave[r] + 1\n${paired.map(f => `put_${f}[r] = put_${f}[r] - 1`).join('\n')}\n}\nil2 = il2 + 1\n}\n}\n})\n}`
++    const hpair = !polar || HBOFF ? pair : `\no := across[b]\nhw := 0\nif hk > 0 & ${whole} & ${kind} {\nif there[quotient(o, W)] == 1 {\nhw = 1\n}\n}\nif hw == 0 {${pair}\n}\nif hw == 1 & r < b {\nsg := (rnd(${salt('polarity', 0)}, min(r, b)) % 2 == 0 ? 1 : -1)\nsl := 0\nif d >= WAYS {\nif (ij - oj + jl) % max(jl, 1) < hk {\nsl = 1\n}\nij = ij + 1\n} else {\nif (il - ol + ll) % max(ll, 1) < hk {\nsl = -1\n}\nil = il + 1\n}\n${paired.map(f => `put_${f}[opposite[q]] = put_${f}[opposite[q]] + (sl != 0 ? sl : sg)\nput_${f}[opposite[o]] = put_${f}[opposite[o]] + (sl != 0 ? sl : 0 - sg)`).join('\n')}\n}`
+     // A point lights the rays a step on along every line dark at it, both ways, as the pass began - all of them, or none where one is
+     // lit already. Read off the tick as it stood, so it is the same in any order; what two points light at once is lit once.
+-    out.push(K(name, 'points', `${before}\nif there[n] == 1 & ${where} {\nok := 1\nany := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nany = 1\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\nif active[opposite[q]] > 0 {\nok = 0\n}\n}\n}\n})\nif ok == 1 & any == 1 {\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\ngave[opposite[q]] = gave[opposite[q]] + 1${pair}\n}\n}\n})\n${l.out.filter(x => !x.startsWith('ar_')).join('\n')}\n}\n}`))
++    out.push(K(name, 'points', `${before}\nif there[n] == 1 & ${where} {\nok := 1\nany := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nany = 1\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\nif active[opposite[q]] > 0 {\nok = 0\n}\n}\n}\n})\nif ok == 1 & any == 1 {${hcount}\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\ngave[opposite[q]] = gave[opposite[q]] + 1${hpair}\n}\n}\n})${hown}\n${l.out.filter(x => !x.startsWith('ar_')).join('\n')}\n}\n}`))
++    // HAND-BACK (the user, 2026-12-25, "Yes, try it in the rules"): a point that makes rays and has closed ways (ways joined on past
++    // the lattice's WAYS) also lights its own dark closed and lattice ways in pairs, a closed way's + with a lattice way's −, as many
++    // as the fewer of them, which ones on a coin (a start drawn at the point, then in order round it). A pair adds up to nothing, as
++    // a line's does. Read off the tick as it stood; each ray writes only itself. Where no way is joined there is no closed way.
++    if (polar && (globalThis as any).process?.env?.HBR === 'clean') out.push(K(`${name}_hand`, 'rays', `n := quotient(r, W)\nd := r - n * W\nif made_at[n] == tick + 1 & there[n] == 1 & active[r] == 0 & across[r] >= 0 {\njd := 0\nld := 0\nordn := 0\nArray.range(W).for(e => {\nwx := n * W + e\nif active[wx] == 0 & across[wx] >= 0 {\nif e >= WAYS {\njd = jd + 1\nif e < d & d >= WAYS {\nordn = ordn + 1\n}\n} else {\nld = ld + 1\nif e < d & d < WAYS {\nordn = ordn + 1\n}\n}\n}\n})\nhk := min(jd, ld)\nif hk > 0 {\ncnt := d >= WAYS ? jd : ld\nst := (d >= WAYS ? rnd(${(i + 1) * 16 + 9}, n) : rnd(${(i + 1) * 16 + 10}, n)) % cnt\nif (ordn - st + cnt) % cnt < hk {\ngave[r] = gave[r] + 1\n${paired.map(f => `put_${f}[r] = put_${f}[r] + (d >= WAYS ? 1 : -1)`).join('\n')}\n}\n}\n}`))
+     out.push(K(`${name}_done`, 'rays', `if gave[r] > 0 {\nactive[r] = 1\ngave[r] = 0\n${polar ? `${theory.fields.filter(f => !paired.includes(f.name)).map(f => `${f.name}[r] = 0\n`).join('')}${paired.map(f => `${f}[r] = put_${f}[r] > 0 ? 1 : (put_${f}[r] < 0 ? -1 : (rnd(${salt(f, 1)}, r) % 2 == 0 ? 1 : -1))\nput_${f}[r] = 0\n`).join('')}` : ''}}`))
+     if (l.touched.returns) out.push(K(`${name}_lose`, 'points', `if returning[n] == 1 {\nk := into[n]\non := k >= 0 ? 1 : 0\nArray.range(64).for(i => {\nif on == 1 {\nlose[k] = lose[k] + density[n]\nif returning[k] == 1 | into[k] < 0 {\non = 0\n} else {\nk = into[k]\n}\n}\n})\n}`),
+       K(`${name}_return`, 'points', `density[n] = density[n] - lose[n]\nlose[n] = 0\nif returning[n] == 1 {\ninto[n] = -1\nreturning[n] = 0\n}`),
+@@ -580,6 +598,15 @@
+   // own says when (`x.settle`, the older G/4), it lands at the end of the pass that handed it.
+   if (l.handed && !theory.rules.some(r => JSON.stringify(r.body).includes('"settle"'))) {
+     const m = new Lowering(theory, readings, i + 1, 'r'); m.act({ is: 'ray', r: 'r' }, 'settle', []); out.push(K(`${name}_land`, 'rays', m.out.join('\n')))
++    if (LAND !== 'merge' && theory.carried.includes('polarity')) { // LANDING (scratch): the alike ray the merge would drop is put where the reading says, if that way is dark
++      const put = (o: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[r] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
++      const putd = (o: string, t: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[${t}] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
++      if (LAND === 'bounce') out.push(K(`${name}_xland`, 'rays', `o := opposite[r]\nif x_n[o] > 0 & active[r] == 0 & across[r] >= 0 {\nactive[r] = 1\n${put('o')}\n}`))
++      if (LAND === 'wait') out.push(K(`${name}_xland`, 'rays', `x := across[r]\nif x >= 0 {\no := opposite[x]\nif x_n[o] > 0 & active[r] == 0 {\nactive[r] = 1\n${put('o')}\n}\n}`))
++      if (LAND === 'dark') out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\nplaced := 0\nArray.range(W).for(e => {\nt := n * W + e\nif placed == 0 & active[t] == 0 & across[t] >= 0 {\nactive[t] = 1\n${putd('o', 't')}\nplaced = 1\n}\n})\n}\n})`))
++      if (LAND === 'darkc') out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\nk := 0\nto := -1\nArray.range(W).for(e => {\nt := n * W + e\nif active[t] == 0 & across[t] >= 0 {\nk = k + 1\nif rnd(4093, o * W + e) % k == 0 {\nto = t\n}\n}\n})\nif to >= 0 {\nactive[to] = 1\n${putd('o', 'to')}\n}\n}\n})`))
++      out.push(K(`${name}_xclear`, 'rays', `x_n[r] = 0\n${theory.carried.map(f => `x_${f}[r] = 0`).join('\n')}`))
++    }
+   }
+   return out
+ }

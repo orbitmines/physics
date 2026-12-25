@@ -105,3 +105,13 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] Going back up, two ways were tried. One makes holding easier: when a pair is made at a nucleus point, its + goes onto the nucleus and its − outside. Then the nucleus refills after every electron, back to the top. It's the first time it has a charge it returns to, but it's one level, not a ladder. The other way sends + in from outside, light at different strengths and times. It nudges the nucleus up a little and it fades. No steps up.
 
 [TODO] <span className="bp5-text-muted">So a nucleus either steps down and stays down, or always springs back to full. A ladder that goes both ways, like an atom's, needs something neither has yet.</span>
+
+# [TODO] paragraphs: hand-back and the ladder (follow the ones above)
+
+[TODO] A nucleus now gives back. When the vacuum makes a pair at one of its points, the + goes onto the nucleus's closed circles and the − goes out onto the ordinary space. That's the only change, and it acts only where space has been closed up. Everywhere else nothing is different, bit for bit.
+
+[TODO] With that, an electron still takes the nucleus down a step, but the step holds. It stays there until the next electron, which takes it down one more. Five electrons give five rungs, each one stable. A weak electron makes a small step, a strong one drops it almost to the bottom at once. Send electrons in steadily, and the nucleus settles at a level of its own, where what they take equals what it gets back.
+
+[TODO] It only climbs back up as far as the room it has left. Each electron cuts a few of its circles, and those don't come back. So the ladder is set by the room, not by a fixed charge. And a closed space with nothing put on it fills itself: out of the vacuum alone it gathers about a third of the + it could hold.
+
+[TODO] <span className="bp5-text-muted">The averaged version, the field, doesn't follow this yet. Starting from the same rays, a single step of the field matches the rays almost exactly. But over many ticks it only remembers how likely each way is to be lit, not which rays are lit together. That is exactly what decides whether a half-emptied nucleus holds. So the rays step down and hold, while the field either drains away or ignores the later electrons.</span>

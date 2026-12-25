@@ -793,6 +793,147 @@ Content on the nucleus's ways (seed 2; seed 1 alike), weak electrons at 24, 60 a
 1. Hand-back gives a charge the nucleus returns to (a liquid drop's or Q-ball's "holding is cheaper"), but it sorts a created pair by sign. Is a creation at a nucleus point allowed to put its + on the closed line and its − outside? Or should holding come some other way?
 2. Combining both pictures would give down by electrons and up by hand-back, but only back to the top: two levels. Is a two-level nucleus a step you want, or must the ladder have many rungs both ways?
 
+## 16. The field's steering on joined ways, and hand-back in the rules
+
+- **Asked** (coordinator, 2026-12-25): build the fluctuating-steering ("noisy") kernel's tables for joined ways, so the field no longer switches it off on edited spaces. Then the user's answers: hand-back "Yes, try it in the rules"; two levels "Useful step, keep going".
+- **Code:** two clean diffs against editor main fd835af8, in `hyd/main16.diff` (Field.ts, Kernel.ts, test/field.test.ts). Not committed.
+
+### 16.1 The noisy kernel on edited spaces
+**What changed (Field.ts).**
+- The steering tables (`steer_to`, `steer_basis`, `steer_slot`, `steer_from`, `steer_into`) had one row per lattice way, shared by every point.
+- On an edited space, each point whose ways differ from the lattice's (joined ways, or lattice ways parted) now gets rows of its own, built from its own ways' directions. The candidates are only the ways that still lead somewhere, as Kernel.ts `steered` takes them. Every other point keeps the lattice's rows.
+- `steer_of[r]` is a ray's row. The kernels read `steer_of[...]` where they read the way index before.
+- `noisy` no longer has `&& !s.extra`.
+
+**Unedited spaces are bit-identical.**
+- `js/bitcheck.mjs`: every list of the rays and of the field after 12 ticks, hashed, on a 9³ 48-way box (G and XOR+XOR).
+- Patched and original give equal hashes: rays 9202e880…, field 73f94ccd… (XOR+XOR); rays 6ac67048…, field 7a6b5c3b… (G).
+- test/field.test.ts and test/world.test.ts pass with the new tests: 40 tests, 39 pass, 0 fail, 1 todo. A first run failed in world.test.ts's Rust backend because a kernel variable `x` clashed with the generated code's own `x`; it was renamed `wx`. G.json is unchanged except its timestamp (16.5).
+
+**Does the field now reproduce the rays' nucleus levels? No.**
+Setup: 600-cell, field `dark` against rays `darkc`, EK = 3, electrons at 24, 60 and 100, no cut. Nucleus net content (rays: 3 seeds):
+
+| tick | 30 | 40 | 45–50 | 58–60 | 70 | 98–100 |
+|---|---|---|---|---|---|---|
+| rays | 1179–1224 | ~835 | 775–801 | 715–773 | 409–482 | 270–351 |
+| field, before (expected-B steering) | 1206 | 232 | 79 | 53 | −74 | – |
+| field, noisy on joined ways | 1392 | 636 | 95 | 48 | 20 | 9 |
+
+- (Both field rows had their electrons at 60 and 100 at full strength, not EK 3. By t 50 the field has already drained, so this doesn't change the reading.)
+- It is better at t 40 (636 against 232; the rays have 835), but it still drains to nothing by t 50. The rays hold at about 780.
+- **Where it parts.** Per-pass traces on the nucleus's own ways (J = closed ways, L = its lattice ways):
+  - On the rays, J+ falls 50–80 a tick from t 27, then 35, 18, 30, 18: it slows and levels off near 800.
+  - On the field, J+ falls 8, 9, 16, 28, 46, 64, 77, 78, 74, 76, 82: it starts later and speeds up.
+  - Both levels have almost no − on closed ways. The + leaves by steering onto the nucleus's lattice ways (field L+ rises 97 → 198).
+- **The pass itself is not the cause** (`js/onepass.mjs`). Copy the rays' state at t 31, 34 or 37 into the field (each way 0 or 1), then run one /M.1 and one /c pass on both:
+  - /M.1 agrees exactly.
+  - /c, J+ on the closed ways (rays against field): 1106/1111, 1065/1079, 967/967, 945/944, 901/901, 889/885.
+  - The old expected-B kernel agrees as well from such a sharp state (1106/1107, 967/968, 901/901). From a state of whole rays, B is known exactly, so the two steerings coincide.
+- **So the gap is the field's averaging over ticks, not its kernels.**
+  - Pass by pass the field is the rays' mean.
+  - Over ticks it keeps only each way's own chance. The rays keep which rays are together.
+  - Once a nucleus is part-emptied, those joint states are what decide whether + stays on a circle.
+  - I checked one candidate: making a closed line's two ways vary together in the noise (env LINEVAR). It changes nothing (635.8 against 636.0 at t 40).
+  - Each point's content spreads alike on both levels (t 34: rays mean 8.5 a point, field 9.7). They part only after t 34.
+- **Verdict.**
+  - The diff is a consistency fix: the field now uses the same steering model on every space.
+  - It is not the fix for the levels. The field cannot hold a part-emptied nucleus, because it keeps no correlations between ways.
+  - To follow the rays it would need the measured correlations Dynamics.ts uses for /t, here for whole-ray occupancy on closed lines. That is not done.
+  - Cost: on the 600-cell nucleus the field runs about 2–7 s a tick, against well under 1 s before. Each nucleus point has 60 rows of its own.
+
+### 16.2 Hand-back, two readings permuted
+**Wording.**
+- The rule stays as it is: `rule /M.2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around`.
+- What changes is what `lights_around` does where a point has closed ways. That word is native to the editor (Kernel.ts `lights_around`, described in Kernel.ts line 89), not defined in `.ray`.
+- **Questions for the user, not guessed:**
+  1. Writing hand-back as `.ray` would need a word for a closed (joined) way, e.g. `Ray.closed`. None exists.
+  2. It would also need a way to pick k of n rays on a coin. `draw` picks one outcome, and `take(k)` takes them in a fixed order.
+  3. It would need `min`, which isn't in the confirmed API.
+  So it is written as a new meaning of the native word, with its description to be updated: *"…; at a point with closed ways, it also lights its own dark closed and lattice ways in pairs, a closed way's + with a lattice way's −, as many as the fewer, which ones on a coin."*
+
+**Reading A, "sort":**
+- The rays a creation already lights (a step on along each dark line) keep their number.
+- As many whole closed lines as whole lattice lines (which ones on a coin) give + to both rays of the closed line and − to both of the lattice line.
+- Rays, kernel, 600-cell, darkc, cuts, EK 3. Closed-way content at t 10/40/80/120:
+
+| | seed 1 | seed 2 | seed 3 |
+|---|---|---|---|
+| sort | 1440/966/442/212 | 1440/843/382/229 | 1440/857/412/165 |
+| none | 1440/799/299/75 | 1440/795/332/73 | |
+
+- It holds a little more and never refills. A creation at a nucleus point rarely has a whole dark closed line to sort. **Out.**
+
+**Reading B, "own ways"** (the 15.2 prototype, now a kernel):
+- A creating point with closed ways also lights its own dark ways, closed + paired with lattice −, k = min(closed dark, lattice dark).
+- The start of the pairing is drawn at the point; the pairs then go in order round it.
+- The created rays carry no charge, as the rules' creation gives none. The 15.2 script gave the + charge 1.
+- Kernel.ts `${name}_hand` is a rays kernel between the lighting and `_done`. Each ray writes only itself, so it is safe on the GPU.
+- The clean kernel and the scratch inline one give bit-identical rays (seed 1: 1440/1387/1268/1041, links 661 at t 140, both).
+- Field.ts:
+  - `_gain` stores per point the shares E[k]/E[closed dark] and E[k]/E[lattice dark]. E[k] comes from the two counts' exact distributions, each a sum of independent ways.
+  - `${name}_hand` adds each own way's gain with a sign bias `hgain`.
+  - The main `around` kernel splits + and − by (1 ± hb)/2.
+  - This only exists where `s.extra && WAYS < W`.
+- **Survivor: B.**
+
+### 16.3 B on the rays: down by electrons, held between, steady states
+Closed-way content (jw) / links left, just before each electron (electrons at 24, 60, 100, 140, 180), 600-cell, darkc, cut on a fold, 2 seeds:
+
+| | t 23 | 59 | 99 | 139 | 179 | 219 |
+|---|---|---|---|---|---|---|
+| no hand-back, EK 3 | 1440/720 | 691–726 | 275–281 | 57–77 | 20–22 | ~0 |
+| hand-back, EK 6 (weak) | 1440/720 | 1418–1421 | 1369–1411 | 1358–1385 | 1354–1391 | 1343–1360 |
+| hand-back, EK 3 | 1440/720 | 1357–1381 / 706 | 1236–1278 / 677–696 | 1027–1100 / 657–661 | 759–864 / 592–614 | 617–643 / 537–548 |
+| hand-back, EK 1 (full) | 1440/720 | 664–772 / 611–623 | 280–348 / 408–469 | 238–311 / 323–385 | 247–271 / 281–320 | 239–249 / 258–283 |
+
+- **Intermediate levels are now stable.** With EK 3, the content between two electrons stays put: 1268 → 1278, 1041 → 1027, 762 → 759, 642 → 643. Each electron steps it down one rung.
+  - That is five rungs, against two before, and each holds between electrons.
+  - The rungs follow the links left (the room). Hand-back refills to the room, and the cut removes room.
+  - So "up" in hand-back is back up to the current room, not to the top.
+- **Electron strength decides the rung pattern:**
+  - weak (EK 6): shallow steps of 10–50;
+  - EK 3: steps of 100–250;
+  - full (EK 1): a fall to a floor of about 250–300 with ~260–400 links, which further electrons hardly move.
+- **An electron supply against the refill** (EK 3 every 10 ticks from t 34):
+  - with cuts, it settles near 250 (links ~290);
+  - without cuts, near 450–470.
+  - That is a steady intermediate level set by the electron rate against the hand-back rate.
+- **The closed space makes its own nucleus.** With hand-back and nothing lit on it, the 600-cell's closed ways gather + from the vacuum's creations: 475 → 536 → ~530–585 (2 seeds) by t 10–140. Without hand-back it is ~0 (−14 to −35).
+- Film: `pics/rays_handback_rule_form.webm`, and `pics/rays_handback_rule_strip.png` (ticks 22, 40, 62, 90, 102, 130, 142, 170, 182, 215).
+  - Counted look, every tick from t 4, drawn from the nucleus's own ways, seed 1, EK 3, five electrons.
+  - Frames are in ~/Desktop/orbitmines/scratch-hyd-pics/handback-rules/.
+
+### 16.4 B on the field: rays and field disagree
+No cut, EK 3, electrons at 24, 60 and 100, closed-way net:
+
+| tick | 23 | 40 | 59 | 70 | 99 | 120 | 140 |
+|---|---|---|---|---|---|---|---|
+| rays (3 seeds) | 1440 | 1387–1410 | 1395–1409 | 1334–1342 | 1310–1337 | 1193–1233 | 1198–1252 |
+| field | 1440 | 1373 | 1379 | 1370 | 1371 | 1371 | 1371 |
+
+- The first electron's dent agrees (field 1373, rays 1387–1410).
+- **The later electrons don't dent the field at all.** Their − reaches the nucleus's lattice ways (L− 118 → 202) but never its closed ways. On the rays each electron takes 60–80.
+- The self-made nucleus agrees only roughly: field 617–674 (it flips between the two on alternate ticks), rays 530–585, so the field is ~15% high.
+- On the small test ring (18 closed ways, 8 seeds): rays 3.5, field 5.8.
+- **So B is not verified rays-to-field.** The cause is the same averaging as in 16.1: whether an electron reaches the closed ways depends on joint states the field doesn't keep.
+
+### 16.5 What is ready, and what isn't
+- **Ready to apply** (`hyd/main16.diff`, against fd835af8):
+  - the noisy kernel on edited spaces (16.1);
+  - hand-back reading B on rays and field (16.2);
+  - two tests: the joined ways are steered over the noise; the closed ways of an unlit ring come to hold + on both levels. Both fail on fd835af8 (noise kernel off, field 0.000, rays 0.225).
+  - Unedited spaces are bit-identical.
+- **Not verified:**
+  - The field doesn't follow the rays on a nucleus, with or without hand-back (16.1, 16.4).
+  - By the standing rule, hand-back B therefore isn't a verified survivor yet. It works on the rays, and the field agrees with it only for the first electron and roughly for the self-made nucleus.
+  - The noisy-tables part doesn't depend on that and can go in on its own.
+- G.json: `node gen/derive.ts` with the diff in (3633 s). The only change is the `made` timestamp; every number is unchanged.
+
+Questions only the user can answer:
+1. Hand-back as `.ray` needs a word for a closed way, a pick of k of n on a coin, and `min`. Should those be added to the language, or does hand-back stay a meaning of the native `lights_around`?
+2. With hand-back the nucleus has a ladder: down one rung per electron, held between, back up only to the room left. Is "back up to the room, not the top" the intended picture? Or should the room itself come back (rejoin, 13.x)?
+3. The field can't follow a part-emptied nucleus without correlations between ways. Should the field get a measured correlation for whole rays on closed lines, as Dynamics.ts does for /t? Or is the nucleus judged on the rays alone?
+
 ## References (what each says, and what we used it for)
 - **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
 - **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).
@@ -812,3 +953,5 @@ Content on the nucleus's ways (seed 2; seed 1 alike), weak electrons at 24, 60 a
 - **Self-organised criticality and threshold avalanches** (Bak, Tang & Wiesenfeld 1987, PRL 59, 381): local thresholds give stopping cascades, and without them it is all or nothing. That is the picture behind why θ is what lets a cut-down graph settle (12.2).
 - **Franck–Hertz experiment** (Franck & Hertz 1914, Verh. Dtsch. Phys. Ges. 16, 457): electrons that hit atoms lose energy only in discrete steps, so they move the atom between its levels. It is the real-world analogue of "each electron steps the nucleus down a level" in 13.2, and the reason "up" (absorption) is a separate question in 13.3.
 - **Earnshaw (1842)**, **Poincaré (1906)**, **von Weizsäcker (1935) / Bethe & Bacher (1936)**, **Bohr & Wheeler (1939)**, **Mayer (1949) / Haxel, Jensen & Suess (1949)**, **Coleman (1985, Q-balls)**, **Penning (1936) / Paul (1990) / Kapitza (1951)**, **Bennett (1934)**: stability against self-repulsion. Section 14.3 gives what each says and what plays its role for a + nucleus of closed space (with Skyrme 1961 and Wheeler 1955, listed above).
+- **Mean-field (independent-site) closure and its failure at correlated states:** e.g. Kardar, *Statistical Physics of Fields* (2007), ch. 4; for lattice gases, the pair (Bethe/Kikuchi) approximation, Kikuchi, Phys. Rev. 81, 988 (1951). Used in 16.1 to name why the field, which keeps one chance per way, matches the rays pass by pass from a sharp state but not over many ticks. Fixing it needs a pair-level (correlation) closure.
+- **Liquid-drop and shell refilling** (von Weizsäcker 1935, Z. Phys. 96, 431; Bohr and Wheeler 1939, Phys. Rev. 56, 426): a nucleus's binding grows with its volume, so it holds what its room allows. Used in 16.3 as the picture for hand-back's "refills to the room left".
