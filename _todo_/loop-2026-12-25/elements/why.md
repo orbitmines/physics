@@ -42,6 +42,13 @@ What is the least that has to be said, per element, about that space?
   way (/M.1 and the field read only polarity). No candidate survives.
 - **Sizes:** compared only with the catalogues; the Kohn–Sham–Slater numbers are a side note.
 
+**Round three (§16–19):**
+- **Levels.** RP³ (antipodes identified) is where the dynamics' order follows the shape (τ up to 0.8), but it counts 2, 18, 50.
+  The twin S³ counts the table, but its dynamics disagree. No space does both.
+- **Spin.** A slot per charge (field-only reading) gives opposite charges 8–84% more room than same charges, at the cost of
+  "one ray per way". Two unjoined copies of the space count exactly two per state, but only at the counting level. Both stand;
+  none adopted.
+
 So the minimal parameterization for the counting has **zero free numbers**: one space for every element, and Z only counts what
 is put in. It is not a different space per element. For the shapes, the rules supply nothing yet to constrain.
 
@@ -568,6 +575,119 @@ transport), is already counted (circle orientation = m; double cover = even/odd 
    and no shell counting)?
 2. **The factor 2.** The rules give one ray per way whatever the charge. Is a second slot per way for the opposite charge
    (a `holds` reading by charge) something to try, or must two per state come from the space?
+
+## 16. Round three: shape against dynamics, looking for where they agree
+The user, round three (spec/answers.md, "Elements round three"): levels from the shape or from the dynamics, "Permute"; spin
+from a slot per charge or from the space, "Permute".
+
+**Why the two disagree.** Rays go straight along the nucleus space's great circles, and on S³ a great circle joins antipodes.
+So what a ray carries round comes back alike at opposite points, and the patterns even under x → −x (degree k even) outlive
+the odd ones (§12). The shape orders by k; the dynamics sorts by parity first.
+
+**Permuted spaces** (js/modes.mjs GRAPH=rp3, js/batch8.sh, 120 runs; py/rp3.py, py/modes2.py → derived/modes2.json).
+- The setup is the same as §12: coin-lit, nothing named, radial and shuffled gluings, both landings, 10 starts each.
+- Agreement is τ, Kendall's rank correlation between the dynamics' order (slowest decay first) and the shape's (highest graph
+  level first): 1 means the same order, 0 unrelated.
+
+| space | its levels (shape) | τ shape against dynamics | the real periodic table from it |
+|---|---|---|---|
+| one 600-cell (S³) | 1, 4, 9, 16, 25 | +0.20 to +0.40 (even k first: 1, 25, 9, 4, 16) | Fock: 27 of 108 (§2) |
+| twin 600-cell (§2, §12) | 1, 1, 4, 4, 9, 9, … | (§12: even k first with bounce; + sheet first with merge) | 88 of 108 with the sign |
+| **RP³ = S³/±1** (60 points; antipodes are one point, so a great circle closes in half) | 1, 9, 25 (k = 0, 2, 4), then k = 6 as 9 + 16 | **+0.40 to +0.80** (radial bounce: 1, 9, [9 of k 6], 25, 16) | periods 2, 18, 50: only H, He |
+| twin RP³ (120 points) | 1, 1, 9, 9, 25, 25 | −0.07 to +0.69 | noble gases at 2, 4, 22, 40 (real: 2, 10, 18, 36): only He |
+
+- **On RP³ the dynamics and the shape agree best**: with nothing to sort by parity, the order follows the level. But RP³ has
+  only even k, so it counts 1, 9, 25 and the table comes out wrong from lithium on.
+- **The twin 600-cell counts right, and the dynamics disagrees.**
+- **The twin parity as Demkov–Ostrovsky's r → R²/r.** With merge, the dynamics on the twin space sorts by that parity before k
+  (§12). A space where the parity dominates (a twin link stronger than the gaps) gives all of one sheet before the other:
+  1, 4, 9 … then 1, 4, 9 …, not the interleaved 1, 1, 4, 4. Out.
+- **Levels from what is kept across several electrons** (hyd §13–16, levels_by_graph.json). The ladder is of the nucleus's
+  held charge: three or four rungs, stepped down one per electron, and back to the top with hand-back (hyd §16.3). It counts
+  rungs of one quantity, not states with their multiplicities, so it cannot give 2, 8, 8, 18. Out as a source of the counting.
+- **Free numbers:** none were added in any of these. All the spaces are regular graphs with no chosen length.
+
+**Result: no space found where shape and dynamics agree and the table comes out.**
+- RP³ makes them agree but counts wrong.
+- The twin S³ counts right but its dynamics disagrees.
+- The two requirements pull opposite ways for the same reason: straight lines close at antipodes.
+- Kept as is: the order from the twin 600-cell's shape plus the sign (§14).
+
+## 17. Spin: a slot per charge, and two per state from the space
+**A. A slot per charge (rule reading; field level, scratch).**
+- What the rules do now. Read from the rules' own landing table (Reading.ts, which builds the field's table from the rays'
+  World): same polarity merges and **charges add**, e.g. (−, −1) + (−, +1) → (−, 0); opposite polarity annihilates. So two
+  electrons of opposite charge on one way leave one ray of charge 0.
+- The reading, `SLOT=charge`, in my editor worktree only (physics.orbitmines.com/physics/Field.ts; the clean copy before it
+  is at /tmp/claude-1000/s/682900924797/scratchpad/Field.pre_slot.ts):
+  - a way holds one ray of each charge (−1, 0, +1), and the landing table acts only within a charge;
+  - every other rule reads a way as one ray of its mix, the existing `holds: 'many'` wrapper.
+  - The rays level (World.ts) keeps one ray per way in single per-way arrays, so the reading exists only on the field.
+- Runs (js/batch7.sh, derived/dyn_s7_*.json; 13³ box, on edited spaces so both runs steer the same way):
+
+| test | rules as written | slot per charge |
+|---|---|---|
+| vacuum, lit share at t 10 / 20 / 40 | .1289 / .1319 / .1336 | identical (the vacuum's rays all have charge 0) |
+| two crossing − shells, **same** charge (+1, +1): − left at t 9 / 10 / 12 | 2597 / 1682 / 752 | 3432 / 2393 / 1221 |
+| two crossing − shells, **opposite** charge (+1, −1): − left at t 9 / 10 / 12 | 2545 / 1619 / 741 | **3562 / 2576 / 1566** |
+| opposite over same | 0.98 / 0.96 / 0.99 | **1.04 / 1.08 / 1.28** (t 15: 1.84) |
+| Z = 10 cloud on the 3-sphere nucleus (merge landing), cloud at t 10 / 14 | −128 / −5.0 | −136 / −5.9 |
+| nucleus at t 14 / 40 | 37.0 / 9.5 | 45.0 / 12.4 |
+
+- **It does what was asked.** Opposite charges keep 8–84% more than same charges once their rays cross. In the rules as
+  written, the two are equal or opposite is slightly less, since the merge cancels their charge.
+- **What it costs and changes:**
+  - **The user's "only ever one ray per way" (spec 2026-12-25)** becomes "one ray of each charge per way": up to three.
+  - **Charge on landing:** conserved, where the rules as written cancel it (critic round 1 found "charge not conserved"; this is
+    one place it is lost).
+  - **Charged rays against the vacuum:** they no longer merge with the vacuum's same-polarity rays on landing, so a single shell
+    keeps more as well (t 8: 3110 against 2693).
+  - **Vacuum:** unchanged.
+  - **The cloud still does not hold** on a nucleus (gone by t 14 either way), so "at most one of each per state" can only be
+    tested per way, as here. No state of a held cloud exists yet. hyd §16's hand-back nucleus holds its + but no cloud.
+  - **Rays against field:** the rays cannot run it. Rays = field would need World.ts to keep a second (and third) ray per way,
+    and Reading.ts's one-hot landing table to allow two results.
+- Film: pics/slot_same_vs_opposite.webm, every tick from t 7 (14 frames), and pics/slot_same_vs_opposite_strip.jpg (t 8, 10,
+  12). Both show, in the counted look on the middle plane, the − the opposite-charge run keeps beyond the same-charge run: the
+  room the second slot gives. It is spread over the whole box rather than sharp.
+
+**B. Two per state from the space** (py/spin_space.py → derived/spin_space.json).
+
+| candidate | count | verdict |
+|---|---|---|
+| two ways on every link (the space's links doubled) | points: adjacency 2A, same levels, no second state. Ways (non-backtracking): levels 23, 18.1 (4), 10.8 (9)… once each; the layer-opposite modes only reverse (±1, 1320 each) | out |
+| the twin sheets | already the n + l doubling | out (§8) |
+| orientations, double cover, link-carried SU(2) | §8, §13 | out |
+| **two unjoined copies of the twin space** | every level exactly twice: 2, 2, 8, 8, 18, 18, 32, 32 | counts right, no number |
+
+- The copies count right only because nothing joins them. Glued into one lattice, they are joined through it, and whatever
+  splits each pair would come from the gluing. That was not run, so it is a counting-level candidate only. It is also a second
+  doubling of the space with no reason in the rules beyond "two".
+
+**Survivor.**
+- **Measured on the rules: only the slot per charge.** It gives opposite charges room together where same charges don't,
+  but it departs from one ray per way and exists only on the field.
+- **At the counting level: only two unjoined copies,** untested in a run.
+- So more than one candidate is still standing, at different levels, and nothing was implemented: a question for the user (§19).
+
+## 18. What is put in now, after round three
+- **Order:** the twin 600-cell's shape plus the pole sign. No space found where the dynamics agrees and the table comes out.
+- **Factor 2:** either a slot per charge (a rule reading, field only, measured to give room for opposite charges) or two
+  unjoined copies of the space (counting only). Neither is adopted.
+- **Comparison:** only with NIST and Koga's HF tables.
+- **Free numbers:** none added this round.
+
+## 19. Questions only the user can answer
+1. **The factor 2.** Two candidates stand:
+   - (a) a slot per charge: up to one ray of each charge per way. It conserves charge on landing and gives opposite charges
+     room together, but it breaks "only ever one ray per way" and the rays can't run it yet;
+   - (b) two unjoined copies of the nucleus space: it counts exactly two per state, from the space, but the copies have no
+     reason beyond "two", and it is untested in a run.
+
+   Which (or neither) should be built further?
+2. **Agreement against counting.** RP³ is where shape and dynamics agree, but it counts 2, 18, 50. The twin S³ counts the
+   table, but its dynamics disagree. Should the level order be allowed to come from the shape alone (as now), or is
+   agreement required, which no space tried gives?
 
 ## References (what each says, and what it was used for)
 - **Fock (1935)**, Z. Phys. 98, 145: hydrogen's bound states are the harmonics on S³ (momentum space), n² per level. Used as

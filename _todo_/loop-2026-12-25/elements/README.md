@@ -21,3 +21,8 @@
   (shuffle test) → derived/modes_null.json; py/pics_modes.py → pics/modes_cost_by_gluing.jpg; py/spin_split.py →
   derived/spin_split.json. The Kohn–Sham–Slater files stay as a side note only.
 derived/modes/ (9.5 MB of per-run JSON) is kept outside git in ~/Desktop/orbitmines/scratch-elements-pics/derived/modes/
+- Round three (why.md §16–19): py/rp3.py → derived/rp3.json (RP³ graph); js/modes.mjs GRAPH=rp3; js/batch8.sh →
+  derived/modes/n_*.json (raw, large; may be cleaned like the m_* runs); py/modes2.py → derived/modes2.json; js/atom.mjs QE2/RS2
+  (second electron shell) and vac/minus rows; js/batch7.sh → derived/dyn_s7_*.json; py/spin_space.py → derived/spin_space.json;
+  py/film_slot.py → pics/slot_same_vs_opposite.*. The SLOT=charge reading is a scratch edit of the editor worktree's
+  physics/Field.ts (elem-wt), not in any repo.

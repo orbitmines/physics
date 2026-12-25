@@ -55,3 +55,15 @@ the rules give a way room for one ray of a polarity whatever its charge, so it i
 are still put in by hand.
 
 Pictures (round two): pics/modes_cost_by_gluing.jpg.
+
+[TODO] **Where shape and motion agree, the table is wrong.** If opposite points of the nucleus's sphere are made one point,
+rays no longer favour patterns alike at opposite points, and what the rules keep follows the shape of the space. But that
+space holds shells of 2, 18 and 50, and the periodic table breaks after helium. The doubled sphere, which gives the table,
+is the one whose motion disagrees with its shape.
+
+[TODO] **A place for each charge.** Letting a way hold one ray of each charge, instead of one ray, gives two electrons of
+opposite charge room together where two of the same charge crowd each other out: in a run, opposite charges keep up to
+twice as much once their paths cross. It also keeps charge from cancelling when two rays land together. But it gives up the
+rule that a way holds a single ray, and so far it runs only in the averaged (field) version of the rules.
+
+Pictures (round three): pics/slot_same_vs_opposite.webm, pics/slot_same_vs_opposite_strip.jpg.

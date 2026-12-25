@@ -17,7 +17,7 @@ const ELEM = '/home/fadi/Desktop/orbitmines/physics/_todo_/loop-2026-12-25/eleme
 const { read } = await import(join(here, 'ray/Program.ts')), { AS_WRITTEN, World } = await import(join(here, 'physics/World.ts')), { Field } = await import(join(here, 'physics/Field.ts'))
 const theory0 = read.theory(readFileSync(join(here, 'physics/theories/XOR+XOR.ray'), 'utf8')), off = (process.env.RULESOFF ?? '').split(',').filter(Boolean), theory = off.length ? { ...theory0, rules: theory0.rules.filter(r => !off.includes(r.id ?? r.name)) } : theory0
 const [tag, ZS = '1', kind = 'S3', until = '80', N = '13'] = process.argv.slice(2), Z = +ZS, TL = 4, TE = +(process.env.TE ?? 6), RS = +(process.env.RS ?? 2.7)
-const G = JSON.parse(readFileSync(ELEM + 'derived/s3.json', 'utf8')), NV = G.X.length
+const G = JSON.parse(readFileSync(ELEM + 'derived/' + (process.env.GRAPH ?? 's3') + '.json', 'utf8')), NV = G.X.length   // GRAPH=rp3: antipodes identified (§16)
 const GLUE = process.env.GLUE ?? 'radial', rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 const grng = rng(+(process.env.GS ?? 7))
 // a random rotation of R^4: Gram-Schmidt on gaussian columns
@@ -63,7 +63,7 @@ const mk = (events) => { const w = new World({ theory, space: spaceSetup, events
   if (kind !== 'plain') { const W = s.W, WAYS = s0.W
     for (const p of ballAll) { const [sh, v] = vertexAt.get(p), ways = [...Array(W - WAYS).keys()].map(k => WAYS + k).filter(d => s.across[p * W + d] >= 0)
       const other = d => vertexAt.get(Math.floor(s.across[p * W + d] / W)), inS = ways.filter(d => other(d)[0] === sh)
-      const dir = d => { const u = other(d)[1]; return X4[u].map((c, i) => c - X4[v][i]) }, free = new Set(inS), pairs = []
+      const dir = d => { const u = other(d)[1], sg = X4[u].reduce((x, c, i) => x + c * X4[v][i], 0) >= 0 ? 1 : -1; return X4[u].map((c, i) => sg * c - X4[v][i]) }   , free = new Set(inS), pairs = []   // dir: on RP3 the representative nearest v, free = new Set(inS), pairs = []
       for (const a of inS) for (const b of inS) if (a < b) pairs.push([dir(a).reduce((x, c, i) => x + c * dir(b)[i], 0), a, b])
       pairs.sort((x, y) => x[0] - y[0]); for (const [, a, b] of pairs) if (free.has(a) && free.has(b)) { s.opposite[p * W + a] = p * W + b; s.opposite[p * W + b] = p * W + a; free.delete(a); free.delete(b) } }
     w.of.opposite.set(s.opposite) }

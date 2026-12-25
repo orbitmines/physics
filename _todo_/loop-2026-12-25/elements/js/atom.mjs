@@ -43,6 +43,9 @@ for (let i = 0; i < nE && freeS.size; i++) { const zc = 1 - 2 * (i + .5) / nE, p
   let best = -1, bd = -9; for (const p of freeS) { const d = (s0.at[p * 3] * u[0] + s0.at[p * 3 + 1] * u[1] + s0.at[p * 3 + 2] * u[2]) / R(p); if (d > bd) { bd = d; best = p } } ePts.push(best); freeS.delete(best) }
 const ev = process.env.NONUC === '1' ? [] : [{ tick: TL, edit: { do: 'light', points: { at: nucPts.map(n => s0.key(n)) }, polarity: 1, charge: +(process.env.QN ?? 1), ...(process.env.FRAC ? { ways: `i - ${process.env.FRAC} * floor(i / ${process.env.FRAC}) == 0` } : {}) } }]
 if (TE > 0) ev.push({ tick: TE, edit: { do: 'light', points: { at: ePts.map(n => s0.key(n)) }, polarity: -1, charge: +(process.env.QE ?? 1) } })
+// QE2 (§17): a second electron shell, at RS2, with charge QE2, lit at the same tick: its rays cross the first's and land on the same ways
+const RS2 = +(process.env.RS2 ?? 3.6), shell2 = [...Array(s0.P).keys()].filter(n => Math.abs(R(n) - RS2) < .05)
+if (process.env.QE2) ev.push({ tick: TE, edit: { do: 'light', points: { at: shell2.map(n => s0.key(n)) }, polarity: -1, charge: +process.env.QE2 } })
 const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: 1, start: { lit: '.2' }, sources: [] })
   const s = w.space
   if (kind !== 'plain') { const W = s.W, WAYS = s0.W
@@ -79,7 +82,8 @@ for (let t = 1; t <= +until; t++) { A.f.run(1); O.f.run(1)
   const prof = new Float64Array(NB), cnt = new Float64Array(NB); let nuc = 0, outside = 0, minus = 0
   for (let q = 0; q < P; q++) { const d = netAt(A.f, q) - netAt(O.f, q); if (inNuc[q]) nuc += d; else { outside += d; if (bin[q] >= 0) { prof[bin[q]] += d; cnt[bin[q]]++ } } }
   if (process.env.DUMPALL === '1' || t % 10 === 0 || t === +until) dump.ticks[t] = plane.map(q => +(netAt(A.f, q) - netAt(O.f, q)).toPrecision(5))
-  rows[t] = { nuc, outside, links, prof: Array.from(prof) }
+  let vac = 0, minusA = 0; for (let i = 0; i < names.length; i++) { const fo = O.f.of[names[i]], fa = A.f.of[names[i]]; for (let r = 0; r < P * W; r++) { vac += fo[r]; if (pol[i] < 0) minusA += fa[r] - fo[r] } }
+  rows[t] = { nuc, outside, links, prof: Array.from(prof), vac: vac / (P * s0.W), minus: minusA }
   if (PERV) { const heldO = O.f.of.held; perv[t] = vq.map((q, v) => { let net = 0, lit = 0, fold = 0, latt = 0
       for (const r of vw[v]) { for (let i = 0; i < names.length; i++) { const a = A.f.of[names[i]][r], o = O.f.of[names[i]][r]; if (pol[i]) net += (a - o) * pol[i]; lit += o }; fold += heldO[r] - lastHv[r]; lastHv[r] = heldO[r] }
       for (let d = 0; d < s0.W; d++) if (s.across[q * W + d] >= 0) latt++

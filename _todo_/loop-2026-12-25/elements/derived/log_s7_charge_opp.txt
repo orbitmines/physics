@@ -1,0 +1,3 @@
+s7_charge_opp 10 13s nucleus -151.73 outside -5309.16 links 720
+s7_charge_opp 20 27s nucleus -16.70 outside -2016.46 links 720
+s7_charge_opp done; W 49 edits 1 nucleus points 400 electron points 120 of 120

@@ -1,0 +1,5 @@
+s7_charge_Z10 10 18s nucleus 54.75 outside -135.50 links 720
+s7_charge_Z10 20 29s nucleus 33.47 outside 0.19 links 720
+s7_charge_Z10 30 36s nucleus 20.38 outside 0.04 links 720
+s7_charge_Z10 40 42s nucleus 12.44 outside 0.00 links 720
+s7_charge_Z10 done; W 60 edits 2185 nucleus points 10 electron points 13 of 120

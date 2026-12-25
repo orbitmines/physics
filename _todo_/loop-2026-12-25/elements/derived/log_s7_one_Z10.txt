@@ -1,0 +1,5 @@
+s7_one_Z10 10 17s nucleus 47.49 outside -127.87 links 720
+s7_one_Z10 20 28s nucleus 26.43 outside 0.06 links 720
+s7_one_Z10 30 34s nucleus 15.72 outside 0.01 links 720
+s7_one_Z10 40 40s nucleus 9.47 outside 0.00 links 720
+s7_one_Z10 done; W 60 edits 2185 nucleus points 10 electron points 13 of 120
