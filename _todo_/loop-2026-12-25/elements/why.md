@@ -26,12 +26,21 @@ What is the least that has to be said, per element, about that space?
 
 **Second round (§6–11, the user's answers permuted):**
 - **Element-specific spaces** (lens spaces, Z written into the twin space, a space grown with Z): none fixes the 20 exceptions
-  without breaking more. The one that helps is the field the cloud makes itself, from Z alone (Kohn–Sham–Slater). It brings the
-  sizes to HF's (inner 1.00, outer 0.95) and IE1 to 15%, but it is ordinary atomic physics, not the rules (§7).
+  without breaking more (§7). A Kohn–Sham–Slater side calculation is kept only as a labelled side note. It is not a target:
+  the user, round two: "compare only to real data", so the rules are compared with NIST and Koga's HF tables only.
 - **Spin:** the only source that gives two at one energy and doesn't clash is the ray's charge ±1, measured equal to 1–2%.
   "At most two" is untested. The link-carried two-component state counts right, but splits far apart (§8).
 - **The pole cost:** the rules make poles and equator differ only through how the sphere is glued in. The sign depends on
   reading cost as the loss rate (costlier, 8 of 8) or as what is held (cheaper, 7 of 8). Not found, so not implemented (§9).
+
+**Round two (§12–15):**
+- **From the dynamics alone** (nothing named, 5 gluings × 2 landings × 16 coin starts), the space's states are not ordered by k.
+  With bounce, every gluing keeps even k first. Where an axis emerges from the gluing, its poles come out cheaper under the
+  clearer reading (the wrong sign). The right sign appears only in the held reading of the radial gluing. No gluing gives the
+  Madelung order robustly.
+- **Spin:** Dirac's split from rule-given transports reorders from 2p on; it would need s ≲ .03. The charge shares one slot per
+  way (/M.1 and the field read only polarity). No candidate survives.
+- **Sizes:** compared only with the catalogues; the Kohn–Sham–Slater numbers are a side note.
 
 So the minimal parameterization for the counting has **zero free numbers**: one space for every element, and Z only counts what
 is put in. It is not a different space per element. For the shapes, the rules supply nothing yet to constrain.
@@ -310,14 +319,16 @@ points nearest the pole, and those points cost ε more. Each state is named by t
   - But 39 regular elements go wrong: Ti, V, Mn, Co, Ni, Zr, Tc, most lanthanides and actinides, Hf–Ir. The spherical
     spin-polarized field favours half-filled and filled d and f too much, which is the same bias that gets Cr and Cu right.
   - The same without spin polarisation: also 57 (§7.1).
-- So the self-made field fixes the sizes and the energies, but not the configurations. It is the survivor for sizes, at zero
-  free numbers.
+- So the self-made field fixes the sizes and the energies, but not the configurations. **Side note only, not a target** (user,
+  round two: "No, compare only to real data"). It is ordinary atomic physics, not the rules; the rules are compared only with
+  the catalogues (NIST, Koga HF).
 - Picture: pics/shells_hf_vs_ks.jpg. The top row is Hartree-Fock (the actual) for H, He, Li, C, Ne, Na, Ar, Fe, on one scale;
   the bottom row is the self-made field. Compare pics/shells_hf_vs_tfl.jpg, where Li's and Na's outer shells come out too large.
 
-**Survivor: both, for different things.**
+**Survivor: one space.**
 - One fixed space with Z as a count gives the order (88 of 108, zero numbers).
-- The field the cloud makes, with Z alone, gives the sizes and energies (zero numbers).
+- Sizes: nothing from the rules yet. They are compared only with the catalogues (NIST, Koga HF); the Kohn–Sham–Slater numbers
+  above are a side note, not a target.
 - Neither, nor any element-specific space tried, gives the 20 exceptions without breaking more than it fixes. That agrees with
   Schwarz (2010) and Meek & Allen (2002): which configuration wins is decided by small total-energy differences between
   configurations (exchange and correlation among the d and f electrons), at a scale the spectrum of a space does not carry.
@@ -416,11 +427,12 @@ from the rules: is it how fast a point loses, or how much it holds once settled?
 ## 10. What is put in now, counted again
 - **Order:** one space (twin 600-cell), Z as a count, the pole sign. That sign is still put in (§9), and the factor 2 is a
   reading (charge ±1, §8) whose "at most two" half is untested.
-- **Sizes and energies:** the field the cloud makes, from Z alone. It is not from the rules, and imports Coulomb and exchange.
+- **Sizes and energies:** nothing from the rules yet; compared only with NIST and Koga HF (the Kohn–Sham–Slater side note is not a target).
 - **Exceptions:** nothing tried fixes them without breaking more.
 - **Per element:** still only Z. No element-specific space survived.
 
 ## 11. Questions only the user can answer
+(Answered in round two, see §12.)
 1. **The pole cost.** For the nucleus space, is a point's cost how fast it loses polarity (the loss rate: poles costlier, the
    right sign in 8 of 8 runs) or how much it holds once settled (what is held: poles cheaper, wrong sign in 7 of 8)? And should
    the nucleus sphere be glued with its axis along the lattice's radius (poles at the centre, as now), or some other way? Both
@@ -428,8 +440,134 @@ from the rules: is it how fast a point loses, or how much it holds once settled?
 2. **Spin as the charge.** Is "an electron's two kinds are its charge ±1 (which way it turns in a field), and at most one of
    each lands on a state" an acceptable reading? Or must the two come from the space, where the only candidate that counts right
    (the link-carried two-component state) needs a chosen size for its spin-orbit split?
-3. **Sizes from a field the rules don't yet make.** The self-made field gets sizes right with Z alone, but it is ordinary
-   atomic physics, not the rules. Should it stand in the notes as the target that the rules' own cloud must reproduce?
+3. **Sizes from a field the rules don't yet make.** Answered in round two: "No, compare only to real data" (§12).
+
+## 12. Round two: the level order from the dynamics alone, with no pole or axis named
+The user, round two (spec/answers.md, "Elements round two"):
+- poles: "Premute, but nothing specific to identify them, its just dynamics";
+- spin: "Permute further";
+- size target: "No, compare only to real data" (applied in §7 and §10: the Kohn–Sham–Slater numbers are now a side note).
+
+**Setup** (js/modes.mjs, js/batch6.sh; 160 runs). Nothing is labelled.
+- The twin 600-cell (240 points) is glued in five ways:
+  - `radial`: as before, by |xyz| and then direction;
+  - `rot1`, `rot2`: the same after a random 4D rotation, so whatever ends up at the middle is no particular point;
+  - `shuffle`: points onto the ball at random;
+  - `shell`: onto a spherical shell of lattice points, at random, with nothing at the middle.
+- Every point is lit + (one way in four) by a fair coin. That gives 16 different starts per gluing, with no point named.
+- Both landings (merge, bounce). No electron, no trade on the edited space. 40 ticks.
+- The net + on each point's own ways is recorded every tick, on both sheets.
+
+**Readings** (py/modes.py → derived/modes.json; py/modes_null.py → derived/modes_null.json):
+- **families.** The polarity is split into the 600-cell's own harmonic families: degree k = 0…4 (the eigenspaces of its graph,
+  so no point is needed) times the twin parity (sheets alike +, opposite −). For each family: its decay rate (t 8–38) and what
+  it holds at t 40.
+- **local.** Every tick's step is fitted by v′ = a v + b A v + g T v − V∘v, with one V per point. V is the dynamics' own cost of
+  each point, in units of the link term b. Fit R² 0.91–0.95 (shell 0.63–0.79).
+- **held.** V_held = −log(held at t 40 / held at t 5), pooled over the starts.
+- For V (local and held): its degree-2 part x^T Q x. Q's most separate eigen-direction is the axis the data picks, and the sign
+  says whether its poles are costlier. The order of −A_twin + diag(V) is then read about that axis, as in §2.3. The structure is
+  tested against 300 shuffles of V over the points.
+
+**Families: the dynamics does not order the states by k.**
+
+| gluing | landing | families, slowest decay first |
+|---|---|---|
+| radial | bounce | 0+ 0− 2+ 4+ 4− 1+ 2− 1− 3+ 3− |
+| radial | merge | 3+ 1+ 4+ 0+ 2+ 2− 4− 0− 1− 3− |
+| rot1 | bounce | 0− 0+ 2+ 4+ 2− 4− 3+ 1− 1+ 3− |
+| rot2 | bounce | 0− 0+ 2+ 4+ 4− 2− 3+ 1+ 1− 3− |
+| shuffle | bounce | 0− 0+ 2+ 4+ 4− 2− 3− 3+ 1+ 1− |
+| shell | bounce | 0− 0+ 2+ 4+ 2− 4− 1+ 3− 3+ 1− |
+
+The twin space needs 0± 1± 2± 3± 4±, each k before k + 1.
+- With bounce, every gluing instead keeps **even k (0, 2, 4) before odd k (1, 3)**. Even k are the patterns alike at
+  antipodal points, the functions on RP³, the 600-cell divided by −1 (§7, §8). Rays go straight along great circles, which
+  join antipodes, so even patterns survive.
+- With merge, the twin parity comes first (all + families before the − ones, except radial's 0−), and k is mixed.
+- So the k order, the part of the counting that §2 takes from the space's spectrum, is not what the rules' dynamics does with
+  the space. Rough patterns do not decay faster: transport here is not diffusive (as §4.3 said).
+
+**The pole/equator split, from the data's own axis:**
+
+| gluing | landing | local: sign, p(structure) | held: sign, p(structure) | Madelung (local / held) |
+|---|---|---|---|---|
+| radial | bounce | − , 0.00 | + , 0.05 | 2 / 19 |
+| radial | merge | − , 0.00 | + , 0.04 (split p 0.02) | 2 / 19 |
+| rot1 | bounce | − , 0.00 | + , 0.91 | 2 / (19, noise) |
+| rot1 | merge | − , 0.07 | − , 0.60 | 2 / 2 |
+| rot2 | bounce | − , 0.00 | − , 0.11 | 2 / 2 |
+| rot2 | merge | − , 0.29 | − , 0.01 | 2 / 2 |
+| shell | bounce / merge | − , 0.87 / 0.96 | + , 0.86 / 0.84 | (noise) |
+| shuffle | bounce / merge | + , 0.48 / − , 0.99 | + , 0.81 / 0.83 | (noise) |
+
+- **Where the gluing has a structure (radial, rot), the local cost has a real degree-2 part** (p ≈ 0 in 4 of 6, against
+  shuffled V). Its axis is the one the gluing makes: |w| 0.99 for radial, a tilted one for rot. Its sign is **always −:
+  the found poles are cheaper**, which gives the wrong order (1s 2s 3s 2p …).
+- The held cost is weaker: beyond noise only for radial (sign +, the Madelung order) and rot2 merge (sign −, wrong).
+- Shell and shuffle gluings have no structure in either reading. That is as it should be: with nothing at the middle, nothing
+  picks an axis.
+- (A per-start held sign, also in modes_null.json, is not usable: with half the points unlit at t 5, it mostly measures the
+  coin.)
+- Picture: pics/modes_cost_by_gluing.jpg. Rows: bounce, merge. Columns: radial, rot1, rot2, shuffle, shell. Each is the held
+  cost on the nucleus sphere, side-on about the axis the data picks (vertical), in the counted look; bright = costly.
+  - Radial shows bright poles and a dark equator band: the one case where the right sign is beyond noise.
+  - The others show patches with no axis.
+
+**Result.** From the dynamics alone, with nothing named:
+- the space's states are not ordered by k (even k survive longest);
+- where an axis emerges (from the gluing), its sign is the wrong one under the reading with the clearer structure, the local
+  generator;
+- the right sign appears only in the held reading of the radial gluing (p 0.02–0.05).
+- No gluing gives the Madelung order robustly. The order still comes from the space's graph spectrum, plus a sign put in.
+
+## 13. Spin, further
+**The discrete Dirac candidate: can its split come from the rules?** (py/spin_split.py → derived/spin_split.json)
+- The two-component state is carried along each link by U(a⁻¹b)^s, with s = 1 the link's own SU(2) element and s = 0 no
+  carrying, on the twin space with the §2.3 pole split δ.
+- Each eigenstate is named by the s = 0 subshell it overlaps most. Madelung holds while the names come in order and each
+  subshell is whole (2(2l+1)).
+
+| δ | s = 0 | s = .05 | s = .1 | s = .2 … 1 |
+|---|---|---|---|---|
+| .05 | 19 | 2 | 2 | 1 |
+| .3 | 19 | 2 | 2 | 1 |
+| .9 | 19 | 6 | 6 | 1 |
+
+- The split is already too big at s = .05: 2p's j = 3/2 and 1/2 halves straddle 3s. Only s ≲ .03 keeps the order.
+- The rule-given values tried both fail at 1s or 2p: s = 1 (the link's whole element) and s = .881 (the charge's steering turn
+  on the nucleus, one way round at a 600-cell point, 63.4° against the link's 72°).
+- So nothing in the rules gives a small enough split. **Out.**
+
+**Charge ±1: "at most one of each per state", read from the rules.**
+- /M.1 (XOR+XOR.ray) compares only polarity: `if a.polarity == b.polarity` → both bounce (or merge, by landing), whatever the
+  charge.
+- A way holds one ray (`holds: 'one'`). Field.ts caps the sum over all kinds on a way at 1, and its landing room is
+  1 − (all kinds).
+- So two − rays of charge +1 and −1 compete for the same room on every way, exactly as two of the same charge do. The charge
+  gives no second slot.
+- **"At most one of each" is false in the rules as written; the rules give "at most one" (per way).** No run is needed for
+  this, since the meeting and the room never read the charge. It was not run (nothing holds a cloud yet, §4, and hyd/ §16 had
+  not landed).
+- So charge ±1 is two equal kinds (measured, §8), but not two places. **Out as the source of the factor 2.**
+
+**Result: no source of spin survives.** Every candidate either splits the state (way directions, Dirac with a rule-given
+transport), is already counted (circle orientation = m; double cover = even/odd k), annihilates (polarity), or shares one slot
+(charge). The factor 2 stays put in.
+
+## 14. What is put in now, after round two
+- **Order:** the space's graph spectrum (twin 600-cell; the k order is not what its dynamics does, §12) plus the pole sign.
+  The dynamics gives the right sign only under one reading and one gluing (§12).
+- **Factor 2:** put in. No candidate survives (§13).
+- **Sizes, energies:** nothing from the rules. Compared only with NIST and the Koga HF tables (the user, round two).
+- **Per element:** Z only.
+
+## 15. Questions only the user can answer
+1. **Rays go straight, so the space's even patterns outlive its odd ones** (§12). Should the twin 600-cell's levels be read from
+   the space's graph (which gives the Madelung counting), or from what the dynamics keeps (which gives even k first, like RP³,
+   and no shell counting)?
+2. **The factor 2.** The rules give one ray per way whatever the charge. Is a second slot per way for the opposite charge
+   (a `holds` reading by charge) something to try, or must two per state come from the space?
 
 ## References (what each says, and what it was used for)
 - **Fock (1935)**, Z. Phys. 98, 145: hydrogen's bound states are the harmonics on S³ (momentum space), n² per level. Used as
@@ -493,3 +631,8 @@ from the rules: is it how fast a point loses, or how much it holds once settled?
   exclusion. Used for the requirement "exactly two per state".
 - **Feynman–Kac / imaginary time** (Kac 1949, Trans. AMS 65, 1): in ∂ψ/∂τ = (A − V)ψ, a costly point loses amplitude faster,
   and the settled shape is the ground state, smaller where V is larger. Used for the two readings of the pole cost (§9).
+- **Kac (1966)**, Amer. Math. Monthly 73, 1, "Can one hear the shape of a drum?": a space's
+  spectrum is read from how it carries waves (diffusion or waves). Used in §12 for "the dynamics' own level order" as the decay of
+  each harmonic family, and its departure from the graph spectrum.
+- **Dynamic mode decomposition** (Schmid 2010, J. Fluid Mech. 656, 5; Rowley et al. 2009, J. Fluid Mech. 641, 115): a linear step fitted to snapshots of a
+  dynamics, whose eigenmodes are the dynamics' own. Used in the spirit of §12's local fit (v′ = a v + b A v + g T v − V∘v).

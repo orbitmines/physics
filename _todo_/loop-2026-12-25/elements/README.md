@@ -16,3 +16,8 @@
   the twin space), py/spin.py, py/poles.py, py/poles_order.py, py/pics_poles.py; js/atom.mjs now takes PERV=1 (per-vertex
   record) and FRAC=k (light one way in k); js/batch3.sh (poles, all ways), batch4.sh (poles, one way in four), batch5.sh
   (the electron's charge ±1).
+- Round two (why.md §12–15): js/modes.mjs (five gluings, coin-lit, per-vertex record on both sheets) and js/batch6.sh →
+  derived/modes/*.json; py/modes.py (families, local fit, held, axis from the data) → derived/modes.json; py/modes_null.py
+  (shuffle test) → derived/modes_null.json; py/pics_modes.py → pics/modes_cost_by_gluing.jpg; py/spin_split.py →
+  derived/spin_split.json. The Kohn–Sham–Slater files stay as a side note only.
+derived/modes/ (9.5 MB of per-run JSON) is kept outside git in ~/Desktop/orbitmines/scratch-elements-pics/derived/modes/

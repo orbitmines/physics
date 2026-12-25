@@ -27,9 +27,8 @@ pics/atom_Z3_twin_rules.webm.
 
 [TODO] **No element needs its own space.** We tried giving each element its own nucleus space: a 3-sphere divided by a
 cyclic group, or the element's nucleus written into the doubled sphere. Neither moves the twenty irregular elements into
-their real configurations without breaking others. The one thing that does grow with Z and helps is the field the electron
-cloud makes for itself. Computed from Z alone, it gives every shell's size within a few percent of Hartree-Fock. But that is
-ordinary atomic physics, the target the rules' own cloud has to reach, not something the rules do yet.
+their real configurations without breaking others. One fixed space, filled by Z, stays the best description of the order.
+What the rules make is compared only with measured data: NIST's configurations and energies, and the Hartree-Fock tables.
 
 [TODO] **Two per state.** Each state of the space takes two electrons. The two cannot be the two spheres, which are already
 the doubling of the periods. On the rules, the natural pair is the charge a lit ray carries, +1 or −1, which only decides
@@ -41,4 +40,18 @@ the poles do behave differently, but only because of how the sphere is glued int
 polarity early and lose it faster later, yet end up holding more. Whether that makes them costlier or cheaper depends on what
 "cost" means here, so the sign is still put in by hand.
 
-Pictures (second round): pics/shells_hf_vs_ks.jpg, pics/poles_b4_S3x2_bounce_q1.webm, pics/poles_b4_S3x2_bounce_q1_strip.jpg.
+Pictures (second round): pics/poles_b4_S3x2_bounce_q1.webm, pics/poles_b4_S3x2_bounce_q1_strip.jpg.
+
+[TODO] **What the dynamics does with the space.** Glue the doubled sphere into space in five different ways, light its points
+at random, name no point, and watch what the rules keep. The patterns alike at opposite points of the sphere outlive the
+others, whatever the gluing, because rays run straight along great circles, which join opposite points. That is not the
+order the periodic table needs. Where the gluing gives the sphere an axis, its poles come out cheaper rather than costlier
+under the clearer reading. So the order of the table still comes from the shape of the space, with one sign put in. The
+dynamics does not yet give it.
+
+[TODO] **Still no spin.** Neither candidate for the electron's two kinds holds up. A two-component state carried around the
+sphere by each link's own rotation splits every subshell far too much. The charge a ray carries gives two equal kinds, but
+the rules give a way room for one ray of a polarity whatever its charge, so it is not two places. The two electrons per state
+are still put in by hand.
+
+Pictures (round two): pics/modes_cost_by_gluing.jpg.
