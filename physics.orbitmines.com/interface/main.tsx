@@ -35,13 +35,13 @@ const TOP = [['save', 'Take it with you'], ['history', 'What was done'], ['share
  * A film of a session, made off the stage (gen/visuals.mjs, by way of `physics.record` on localhost): every tick from 0 to `last`
  * drawn at the old film's size times `ratio`, as a WebM, and its last frame at twice that as the snapshot - both as base64.
  */
-async function record(link: Link, view: View, goto: (t: number) => void, last: number, speed: number, ratio: number) {
+async function record(link: Link, view: View, goto: (t: number) => void, last: number, speed: number, ratio: number, from = 0) {
   const r = view.recorder(ratio), big = view.recorder(2 * ratio); if (!r || !big) throw new Error('Not a film')
   const wait = async (t: number) => { if (link.shown?.tick !== t) goto(t); const until = Date.now() + 600_000
     for (;;) { await new Promise(x => setTimeout(x, 8)); if (Date.now() > until) throw new Error(`Tick ${t} did not come`); if (link.shown?.tick === t && view.tick === t) return } }
   const show = async (t: number, phase: number) => { await wait(t); for (let k = 0; k < 2000; k++) { short.now = false; view.phase = phase; r.draw(); if (!short.now) return; await new Promise(x => setTimeout(x, 30)) } }
   if (r.frames) { const blob = await filmTicks({ show: async t => r.frame!(t), canvas: r.canvas }, 0, r.frames - 1, 60, () => { }, () => false); big.draw(); return out(blob, big.canvas, r.canvas) }
-  const blob = await filmTicks({ show, canvas: r.canvas }, 0, last, speed, () => { }, () => false)
+  const blob = await filmTicks({ show, canvas: r.canvas }, from, last, speed, () => { }, () => false)
   await show(last, 1); big.draw(); return out(blob, big.canvas, r.canvas)
 }
 async function out(blob: Blob, big: HTMLCanvasElement, small: HTMLCanvasElement) {
@@ -73,7 +73,7 @@ function World({ link, name, rename }: { link: Link, name: string, rename: (x: s
   useEffect(() => {
     let v: View; try { v = new View(canvas.current!) } catch (e) { setBroken((e as Error).message); return }
     setView(v); let on = true, shown = link.shown, drawn = '', sent = '', when = 0
-    if (location.hostname === 'localhost') (globalThis as { physics?: unknown }).physics = { link, view: v, record: (ratio = 1, last?: number, speed?: number) => record(link, v, t => gotoRef.current(t), last ?? latest.current.clock?.until ?? link.shown?.tick ?? 0, speed ?? latest.current.clock?.speed ?? 60, ratio) }
+    if (location.hostname === 'localhost') (globalThis as { physics?: unknown }).physics = { link, view: v, record: (ratio = 1, last?: number, speed?: number, from?: number) => record(link, v, t => gotoRef.current(t), last ?? latest.current.clock?.until ?? link.shown?.tick ?? 0, speed ?? latest.current.clock?.speed ?? 60, ratio, from ?? ((latest.current.look as { film?: { from?: number } })?.film?.from ?? 0)) }
     const frame = (now: number) => {
       if (!on) return; const { look, clock, theory, follow } = latest.current, is = `${JSON.stringify(look)}${link.graph.version(`${link.id}/theory`)}`
       if (theory && link.space && (link.shown !== shown || drawn !== is || v.space !== link.space)) { shown = link.shown; drawn = is; v.dress(link.space, theory, shown, look); tick(n => n + 1) }
