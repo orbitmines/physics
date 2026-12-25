@@ -1004,3 +1004,4 @@ one which is dynamic, since this thing is actually dynamic right?"
 
 - **Elements (2026-12-25):** one twin 3-sphere for all elements, or a space per element? "Permute both". Spin (the factor 2)? "Permute". What makes the poles costlier? "Find it in the rules". Is `data "..."` confirmed Ray syntax? "Not yet" (stays "to confirm" in implementation/README.md).
 - **Nucleus hand-back (2026-12-25):** may creation at a nucleus point put its + on the closed space and its − outside? "Yes, try it in the rules". Down by electrons and back to the top only, two levels: "Useful step, keep going".
+- **Elements round two (2026-12-25):** pole cost: "Premute, but nothing specific to identify them, its just dynamics" (no special labelling of poles; whatever the dynamics does). Spin: "Permute further". The self-made (Kohn–Sham–Slater) field as a size target? "No, compare only to real data".
