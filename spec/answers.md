@@ -1010,3 +1010,4 @@ one which is dynamic, since this thing is actually dynamic right?"
 - **Elements round four (2026-12-25):** factor 2: build both the slot per charge and two unjoined copies of the space further ("Both"). Shape against dynamics agreement: "Permute further".
 - **Nucleus lift, Ray words (2026-12-25):** must something lift a nucleus past hand-back's own level? "Permute". Ray spellings for hand-back confirmed: `r.joined`, `list.drawn(k)`, `a.min(b)` (recorded in implementation/README.md).
 - **Spin slot, two copies, hand-back form (2026-12-25):** slot per charge: "Drop it" (one ray per way stays). Two copies: "Permute gluings". `if x.lights_around { x.unfold … }`: "Yes". Hand-back's rays' charge: "Probably give them charge also? permute".
+- **Elements round five (2026-12-25):** factor 2: "Another picture" (keep searching for the electron's two kinds). Order: "Keep searching" for a space whose rays give it.
