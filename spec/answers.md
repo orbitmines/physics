@@ -950,3 +950,16 @@ one which is dynamic, since this thing is actually dynamic right?"
 - gen/orbitals/measure.mjs: "You can commit that yes." (committed, editor 321fd51a)
 - Article: "You can always replace the AI generated things ([TODO]) anything that doesnt start with that dont edit it but mark it
   in a file somewhere for me to edit later." (non-[TODO] items: _todo_/article-edits.md)
+- Momentum not conserved (a fold pushes a body but carries no net momentum): "But isnt this the vacuums energy being transfered?
+  SHouldnt it be viewed as this, and isnt this self acceleration the whhole of the rotational curve effect?"
+- Constant H (a point creates in proportion to what it holds): "Yes of course it tries to create more, because it expands on all
+  its ways no?"
+- Passive mass of extended bodies (pushed by folds over their surface): "It moves through space no? that is what is moves through?
+  That should cause it to move appropriately, but suggfest how to fix this?"
+- Third law with the hold: "Momentum might not be conserverd if the energy comes from the vacuum yes. But for different kinds of
+  bodies this might be differently depending on how they move through the vacuum, but test this idea out more."
+- a0 lower for bright bodies: "This would be a prediction of the theory maybe, BUt only for bodies which send a lot would this
+  happen no? So black holes etc.. other bodies dont send that often (they dont have that much energy) that's the point you should
+  really internalize that in your search also, write it down in the repo." (written down: spec/dim-bodies.md)
+- Hydrogen: "the whole point of Hydrogen was to properly derive it. But IS THE ONLY THING THE SENDING PATTERN OF WHERE IT SENDS
+  THE rays, if the dynamics comes from the vacuum properly, it is derived."
