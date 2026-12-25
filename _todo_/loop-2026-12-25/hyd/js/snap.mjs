@@ -50,13 +50,16 @@ const rulesN = theory.rules.map(r => r.id ?? r.name), THETA = +(process.env.THET
 let stuck = 0
 let seedR = +(process.env.SEED ?? 7); const rng = () => { seedR |= 0; seedR = seedR + 0x6D2B79F5 | 0; let x = Math.imul(seedR ^ seedR >>> 15, 1 | seedR); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296 }
 let links = G.E.length
-for (let t = 1; t <= +until; t++) { if (process.env.TRACE && t >= tl && t <= tl + 3) { for (let p = 0; p < rulesN.length; p++) { A.f.step(); O.f.step(); let a = 0, b = 0; for (const q of idx) { a += netAt(A.f, q) - netAt(O.f, q); for (let e = 0; e < W; e++) for (let i = 0; i < names.length; i++) b += A.f.of[names[i]][q * W + e] - O.f.of[names[i]][q * W + e] } console.error(`t${t} after ${String(rulesN[p]).padEnd(5)} nucleus net ${a.toFixed(1).padStart(8)} rays ${b.toFixed(1).padStart(8)}`) } } else { A.f.run(1); O.f.run(1) }
+for (let t = 1; t <= +until; t++) { if (process.env.TRACE && t >= +(process.env.TRT ?? tl) && t <= +(process.env.TRT ?? tl) + 6) { for (let p = 0; p < rulesN.length; p++) { A.f.step(); O.f.step(); let a = 0, b = 0; for (const q of idx) { a += netAt(A.f, q) - netAt(O.f, q); for (let e = 0; e < W; e++) for (let i = 0; i < names.length; i++) b += A.f.of[names[i]][q * W + e] - O.f.of[names[i]][q * W + e] } let bp = 0, bm = 0; for (let x = 0; x < A.f.of[names[0]].length; x++) for (let i = 0; i < names.length; i++) { const d = A.f.of[names[i]][x] - O.f.of[names[i]][x]; if (pol[i] > 0) bp += d; else if (pol[i] < 0) bm += d }
+ console.error(`t${t} after ${String(rulesN[p]).padEnd(5)} nucleus net ${a.toFixed(1).padStart(8)} box+ ${bp.toFixed(1)} box- ${bm.toFixed(1)}`) } } else { A.f.run(1); O.f.run(1) }
   { // SNAP (prototype): a fold on a link of the nucleus parts it - the link's two ends are cut, in both worlds
     const held = A.f.of.held, heldO = O.f.of.held, acr = A.w.of.across, acrO = O.w.of.across, cut = []
     for (const p of idx) for (let d = s0.W; d < W; d++) { const r = p * W + d, o = acr[r]; if (o < 0 || o < r) continue
       const fo = (held[r] - (lastH[r] ?? 0)) + (held[o] - (lastH[o] ?? 0)) - ((heldO[r] - (lastHO[r] ?? 0)) + (heldO[o] - (lastHO[o] ?? 0)))
       if (t <= tl) continue
-      if (EVENTS ? rng() < Math.min(1, held[r] - (lastH[r] ?? 0) + held[o] - (lastH[o] ?? 0)) : fo > THETA) cut.push([r, o, fo]) }
+      const pf = Math.min(.999, Math.max(0, (held[r] - (lastH[r] ?? 0) + held[o] - (lastH[o] ?? 0)) * (process.env.PHALF ? .5 : 1)))
+      if (EVENTS ? rng() < pf : fo > THETA) cut.push([r, o, fo])
+      else if (process.env.CORR && pf > 0) { const k = 1 / (1 - pf); for (const x of [r, o]) for (const nm of names) { const F = A.f.of[nm]; if (Number.isFinite(F[x])) F[x] = Math.min(1, F[x] * k) } } }
     if (EVENTS && t > tl) { const dk = A.f.of.dark, back = []
       const litw = (x) => names.reduce((a, nm) => a + (Number.isFinite(A.f.of[nm][x]) ? A.f.of[nm][x] : 0), 0)
       if (process.env.REJ === 'link') { for (const [r, o] of gone.values()) if (rng() < Math.max(0, 1 - litw(r)) * Math.max(0, 1 - litw(o))) back.push([r, o]) } else for (const [r, o] of gone.values()) if (rng() < (process.env.REJ === 'either' ? 1 - (1 - dk[Math.floor(r / W)]) * (1 - dk[Math.floor(o / W)]) : dk[Math.floor(r / W)] * dk[Math.floor(o / W)])) back.push([r, o])

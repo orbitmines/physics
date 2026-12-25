@@ -52,10 +52,12 @@ for (let seed = 1; seed <= seeds; seed++) {
   const s = w.space, W = s.W, idx = assign.map(p => s.index(s0.key(p))), acr = w.of.across, act = w.of.active, pol = w.of.polarity
   const links = []; for (const p of idx) for (let d = s0.W; d < W; d++) { const r = p * W + d, o = acr[r]; if (o > r) links.push([r, o]) }
   const nbr = (p) => { const out = []; for (let d = 0; d < s0.W; d++) { const o = acr[p * W + d]; if (o >= 0) out.push(Math.floor(o / W)) } return out }
-  const gone = new Set(), rows = []; let cuts = 0, joins = 0
+  const gone = new Set(), rows = []; let cuts = 0, joins = 0, handed = 0
   const plane = [...Array(s.P).keys()].filter(q => Math.abs(s.at[q * 3 + 1]) < .3); if (seed === 1) dump.at = plane.map(q => [s.at[q * 3], s.at[q * 3 + 2]])
   for (let t = 1; t <= +until; t++) {
-    const before = Int32Array.from(w.of.struck); w.run(1)
+    const before = Int32Array.from(w.of.struck)
+    if (process.env.TRACE && t >= +process.env.TRT && t <= +process.env.TRT + 6) { const rn = theory.rules.map(x => x.id ?? x.name); for (let p = 0; p < rn.length; p++) { w.step(); let a = 0; for (const q of idx) for (let e = 0; e < W; e++) a += act[q * W + e] * pol[q * W + e]; let bp = 0, bm = 0; for (let x = 0; x < act.length; x++) if (act[x]) { if (pol[x] > 0) bp++; else bm++ }
+ console.error(`t${t} after ${String(rn[p]).padEnd(5)} nucleus net ${a.toFixed(1).padStart(8)} box+ ${bp} box- ${bm}`) } } else w.run(1)
     if (t > tl) {
       const tick = w.tick, made = (n) => w.of.made_at[n] === tick
       for (let k = 0; k < links.length; k++) { if (gone.has(k)) continue; const [r, o] = links[k], fr = w.of.struck[r] !== before[r], fo = w.of.struck[o] !== before[o]
@@ -71,13 +73,16 @@ for (let seed = 1; seed <= seeds; seed++) {
         else if (JOIN === 'edge') back = nbr(a).some(made) || nbr(b).some(made)
         if (back && JOIN !== 'none') { gone.delete(k); joins++; acr[r] = o; acr[o] = r } }
       for (const k of gone) { const [r, o] = links[k]; act[r] = 0; act[o] = 0; pol[r] = 0; pol[o] = 0 } }
+    if (process.env.HANDBACK && t > tl) { const tick = w.tick, ch = w.of.charge // a creation at a nucleus point: its pair's + onto the point's dark joined ways, its - onto dark lattice ways, one for one
+      for (const p of idx) if (w.of.made_at[p] === tick) { const jd = [], ld = []; for (let e = 0; e < W; e++) { const x = p * W + e; if (!act[x] && acr[x] >= 0) (e >= s0.W ? jd : ld).push(x) }
+        const m = Math.min(jd.length, ld.length); for (let i = 0; i < m; i++) { act[jd[i]] = 1; pol[jd[i]] = 1; if (ch) ch[jd[i]] = 1; act[ld[i]] = 1; pol[ld[i]] = -1; if (ch) ch[ld[i]] = 0 } handed += m } }
     let v = 0; const pv = idx.map(q => { let x = 0; for (let e = 0; e < W; e++) x += act[q * W + e] * pol[q * W + e]; return x }); for (const x of pv) v += x
     if (process.env.DUMP && seed === 1) { dump.ticks[t] = plane.map(q => { let x = 0; for (let e = s0.W; e < W; e++) x += act[q * W + e] * pol[q * W + e]; return x }) }
     let jw = 0; for (const q of idx) for (let e = s0.W; e < W; e++) jw += act[q * W + e] * pol[q * W + e]
     rows.push({ t, jw, net: v, links: links.length - gone.size, pv: t % 2 === 0 ? pv : undefined })
   }
   runs.push({ seed, cuts, joins, rows })
-  console.error(tag, 'seed', seed, 'cuts', cuts, 'joins', joins, 'jw', [10, 40, 80, 120].filter(t => t <= +until).map(t => rows[t - 1].jw).join('/'), 'net/links at', [22, 30, 45, 58, 70, 98, 120, 140].filter(t => t <= +until).map(t => `${t}:${rows[t - 1].net}/${rows[t - 1].links}`).join(' '))
+  console.error(tag, 'seed', seed, 'cuts', cuts, 'joins', joins, 'handed', handed, 'jw', [10, 40, 80, 120].filter(t => t <= +until).map(t => rows[t - 1].jw).join('/'), 'net/links at', [22, 30, 45, 58, 70, 98, 120, 140].filter(t => t <= +until).map(t => `${t}:${rows[t - 1].net}/${rows[t - 1].links}`).join(' '))
 }
 writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/rsnap_${tag}.json`, JSON.stringify(runs))
 if (process.env.DUMP) writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/plane_${tag}.json`, JSON.stringify(dump))

@@ -95,3 +95,13 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] That's also why it doesn't come back up. An electron cuts some of its circles, and the + on them is gone. Nothing inside pulls + back in. Its own charge turns rays out, not in. The vacuum around it has no sign to give. A + source next to it feeds it a little, but the leak takes more. The stable lumps physics knows each have something that makes holding cheaper than leaving. These rules don't have that yet.
 
 [TODO] <span className="bp5-text-muted">The size matters. A nucleus of 24 points holds too little to step more than once. One of 600 points, linked only four ways, falls apart after the first electron. The 3-sphere of 120 points steps down cleanly, a level for each electron, whichever way the alike rays land. And it only steps on the rays themselves, where a fold is a whole event. Averaged out, the cuts just wear the nucleus away.</span>
+
+---
+
+# [TODO] paragraphs: the field and the way back up (follow the ones above)
+
+[TODO] The levels have to come out of the averaged version too, the field, since a rule and its averaged form must agree. They don't yet. And it isn't the cutting. Even with no cuts at all, the rays still step down with each electron, while the field loses almost everything after the first. The two agree until a few ticks after the electron arrives, then part. It happens where the nucleus is half emptied, which is exactly where the field's averages are furthest from what single rays do.
+
+[TODO] Going back up, two ways were tried. One makes holding easier: when a pair is made at a nucleus point, its + goes onto the nucleus and its − outside. Then the nucleus refills after every electron, back to the top. It's the first time it has a charge it returns to, but it's one level, not a ladder. The other way sends + in from outside, light at different strengths and times. It nudges the nucleus up a little and it fades. No steps up.
+
+[TODO] <span className="bp5-text-muted">So a nucleus either steps down and stays down, or always springs back to full. A ladder that goes both ways, like an atom's, needs something neither has yet.</span>

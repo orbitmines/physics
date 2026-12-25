@@ -707,6 +707,92 @@ Questions:
 1. Should something make holding + cheaper than leaving, as the literature's stable lumps all have? For example, a + ray on a closed line of the nucleus is not turned out by steering. Or is a nucleus that only keeps what it has the intended picture, with "up" always coming from outside?
 2. The levels exist on the rays only. The field's averaged cut erodes the nucleus away. Should the field follow the rays here (cut the expected number of whole links), or is the field not meant to describe a nucleus?
 
+## 15. The field following the rays, and the two pictures of "up"
+
+- **Standing rule** (coordinator, 2026-12-25): a discrete rule and its continuous form must agree, so the field must reproduce the rays' levels.
+- **The user, on "up":** "Permute both".
+  - Holding favoured: something in the rules' events makes a + ray on a closed line stay.
+  - Keeps only what it has: up comes only from outside.
+
+Setup: the 600-cell nucleus, darkc on the rays and its field average (`dark`) on the field, charge 1, weak electrons (one way in three) at t 24, 60 and 100. The rays' levels to match are 1470 / 830 / 370 / 120, with seed spread ±20–40.
+
+### 15.1 The field's cut, made to follow whole folds
+Tried (js/snap.mjs):
+- the cut probability counted once per link (PHALF; before, the fold was summed at both ends, which counted it twice);
+- the whole-fold correlation (CORR): an uncut link gets its fold share back (content ÷ (1 − p)), because on the rays a link that didn't fold lost nothing, and a cut link is empty;
+- both together.
+
+| field reading | t 10–20 | t 26–30 | t 45–60 | t 85–100 |
+|---|---|---|---|---|
+| probability counted once | 1450 | 1313 | 23 ± 21 | 0 |
+| counted once, with the correlation | 1450 | 1313 | 24 ± 24 | 0 |
+| counted twice, with the correlation | 1450 | 1313 | 11 ± 17 | 0 |
+| **rays (darkc, 3 seeds)** | 1470 | – | 830 ± 30 | 370 ± 20 |
+
+**None reproduces the levels, and the cut isn't why.**
+- With no cut at all, the rays still step: 785 at t 45, 737 at t 58, 482 at t 70.
+- The field with no cut falls to 232 at t 40 and 53 at t 60.
+- **So the rays' levels come mostly from what each electron takes, and the cut adds only a little.** The field takes far more per electron, whatever the cut does.
+
+Where they part (per-pass traces, rays against field, nucleus net):
+- Equal to 2% through t 30 (1224 against 1206).
+- From t 31 the field loses about 100 a tick, all in **/c** (movement, steering and landing). The rays lose 30–50 a tick and level off: t 40, 839 against 232; t 45, 783 against 110.
+- In the field's /c pass at t 33, the box (lit minus twin) loses 89 + and 62 −. So about 60 +/− pairs annihilate on landing, and about 27 more + leave.
+- **Suspected cause, in the code:** on an edited space the field turns off its fluctuating-steering kernel (`noisy = … && !s.extra`, Field.ts) and steers by the expected polarity field B. A part-emptied nucleus point is where the real B (whole rays on some ways, none on others) differs most from its average. The em.steer theorem checks that agreement only in the vacuum.
+  - Forcing that kernel on (env NOISY) seals the nucleus: 1440 throughout. Its steering tables cover only the lattice's ways, so joined ways are never turned.
+  - **The fix is to build the fluctuating kernel's tables for joined ways too.** That is engine work, beyond a prototype.
+- **Not yet matched.** The gap is located (field /c on part-emptied nucleus points, from t 31), and the cut is cleared of it.
+
+### 15.2 Holding favoured: three readings
+Wording, then the prototype (rays):
+1. **"Steering does not turn a ray off a closed line onto a way of the lattice."** Kernel.ts, env HOLDLINE = 48 (the lattice's way count): a ray on a joined way may only be turned onto joined ways.
+2. **"A closed line's ways count as one held unit for the meeting rule."** Not prototyped. It needs a meeting rule over a whole line, not one edge, so it is not local.
+3. **"A pair created at a nucleus point puts its + on the closed line and its − on the lattice."** Script-level (HANDBACK): when a creation fires at a nucleus point, one dark joined way gets + and one dark lattice way gets − for each pair. **This adds a sorting by sign that the rules' creation doesn't have.**
+
+Content on the nucleus's ways (seed 2; seed 1 alike), weak electrons at 24, 60 and 100:
+
+| reading | t 22 | t 40 | t 59 | t 80 | t 99 | t 140 |
+|---|---|---|---|---|---|---|
+| none (darkc as is) | 1440 | 799 | 691 | (third electron) | 224 | 71 |
+| 1. hold-line | 1440 | 794 | 661 | 180 | 136 | 49 |
+| 3. hand-back, cuts | 1440 | 1391 | 1392 | 1257 | 1256 | 995 |
+| 3. hand-back, no cuts | 1440 | 1405 | 1393 | 1376 | 1379 | 1369 |
+| 1 + 3 | 1440 | 1408 | 1318 | – | – | 1056 |
+
+- **Hold-line changes nothing.** Steering off the line is not the loss path; landing on the line is (15.1).
+- **Hand-back makes the nucleus refill.** Each electron dents it by 20–60 (1440 → 1422, 1397 → 1362). With no cuts it settles back to 1370–1420, so there is now a charge it returns to.
+- With cuts it steps down only as its room shrinks: about 1390 → 1257 → 995 as links go 710 → 664 → 597.
+- **No ladder of distinct levels:** with no cuts it always returns to the top, and with cuts it follows the room left.
+
+### 15.3 Keeps only what it has: up from outside
++ shells (charge 1, one way in three or every way) sent at t 60, 80, 100 and 120, after the electron at t 24 took it down:
+
+| | after the electron (t 40–59) | + shells at 60–120 | t 140 |
+|---|---|---|---|
+| no rejoin, weak + | 795 → 691 | 678 → 712 (t 63) → 690 → 673 | 667 |
+| creation rejoins both ends, weak + | 814 → 648 | 656 → 644 → 614 | 562 |
+| rejoin, full-strength + | 190 → 23 | 99 → 78 → 108 | 110 |
+| rejoin plus hold-line, weak + | 799 → 679 | 670 → 618 → 642 | 663 |
+
+- **A + region bumps the nucleus by about +30 and that fades within ~10 ticks.** There are no steps up at any strength or timing tried.
+- The nucleus's room (its links) doesn't grow back by itself, and the + that arrives lands mostly on the lattice ways it shares with the vacuum. Unlike Franck–Hertz, the step is only ever down.
+
+### 15.4 Survivor, and what it adds
+- **Holding favoured, reading 3 (hand-back), is the only one that gives an "up":** after an electron the nucleus returns to its top charge.
+- But it gives one level, not a ladder.
+- It adds a sign-sorting at creation that the rules don't have, so by the standing rule it is not a survivor to implement without the user.
+- **Keeps only what it has:** nothing found steps it up.
+- **So neither picture gives a ladder both ways.** One gives levels that only go down; the other gives one level it always returns to.
+
+### 15.5 Visuals (pics/)
+- `rays_handback_form.webm` and `rays_handback_strip.png` (ticks 20, 27, 40, 62, 70, 102, 110 and 138): hand-back with cuts, weak electrons. The nucleus keeps its shape through each electron.
+- Counted, every tick from t 4, no blank frames, drawn from the nucleus's own ways.
+- Frames: ~/Desktop/orbitmines/scratch-hyd-pics/handback/.
+
+### 15.6 Questions only the user can answer
+1. Hand-back gives a charge the nucleus returns to (a liquid drop's or Q-ball's "holding is cheaper"), but it sorts a created pair by sign. Is a creation at a nucleus point allowed to put its + on the closed line and its − outside? Or should holding come some other way?
+2. Combining both pictures would give down by electrons and up by hand-back, but only back to the top: two levels. Is a two-level nucleus a step you want, or must the ladder have many rungs both ways?
+
 ## References (what each says, and what we used it for)
 - **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
 - **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).
