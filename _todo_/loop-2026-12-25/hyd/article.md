@@ -17,3 +17,17 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] <span className="bp5-text-muted">(Measured on a box 29 points across: the vacuum loses a sending at .0610 a tick on its own, .0614 next to a nucleus of brightness .02, .0626 at .1, .0675 at .5. It's the same for either sign to within 1.5%.)</span>
 
 [TODO] <span className="bp5-text-muted">If that pull comes from the nucleus's own field, it is screened too, and a screened pull holds only so many states. To hold all twelve, the screening has to reach 20 times further than the atom's size (1s needs 0.84, 2s 3.3, 2p 4.5, 3s 7.3, 3d 11, 4f 20). Here it reaches 3.4 steps, so an atom of a few steps across would need the vacuum to screen over hundreds. And a screened pull holds 2s before 2p, which hydrogen's doesn't. That is one way to tell whether this is right.</span>
+
+---
+
+# [TODO] paragraphs: what makes a nucleus send that way (follow the ones above)
+
+[TODO] So the sending is where hydrogen goes in. Then the question is what makes a nucleus send like that. On the rules as they are, nothing does yet: a nucleus sends what it's told to, the way a body starts where it's put. But three things a nucleus could be doing each give part of it, and it's worth seeing which part.
+
+[TODO] First, let it send what comes back to it. What the vacuum hands back to the nucleus is weaker the faster the sending changes, and weaker the more its signs turn round by direction. So turn that up until something keeps itself going, and the first thing that does is the plainest: steady, the same every way. That's a cloud with no shells, like 1s, and nothing else gets there first. Sending back what returns picks the ground state, and only that.
+
+[TODO] Second, let the nucleus turn. A pattern turning about an axis comes back to itself only after whole turns, so its m is a whole number, and each m beats at m times the turning rate. That's the one time course that comes from the rules' own motion. But the vacuum spreads it as it goes, so the lobes trail further behind the further out they are, about a third of a radian a step. A turning nucleus draws a spiral, where hydrogen's lobes stand straight.
+
+[TODO] Third, give the nucleus signs inside it: + on top, − below, or + − + along an axis. How many times its sign turns round is then its l, so l is a whole number again, and the ways it can point give the m's. But it sends the rest of the ladder with it: a + − pair also sends an l = 3 a third as strong. And a nucleus of seven points can't hold a clean l = 2 at all.
+
+[TODO] <span className="bp5-text-muted">So none of the three gives the shells, the sizes or the energies. The nucleus's period can be anything, and the shells need periods that go as n². It would get them if what the nucleus is made of went round a closed ring a whole number of times, n laps of the same few steps. That needs a nucleus made of rays that close their laps, and no rule here does that yet.</span>

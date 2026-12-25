@@ -130,3 +130,46 @@ If the well is the nucleus's own screened field, g e^{-r/ℓ}/r, the states that
 
 - The well runs are l = 0 only, at 29³ and 50 ticks after the sending, on the field level (not the rays). A full self-consistent loop, where the cloud changes what the nucleus sends, is not built. An l = 1 or l = 2 sending would see the same V(r), since V comes from the steady l = 0 nucleus.
 - The SVD and tone fits use the 41³ files, which have open ends at r = 10. The late-time decay rates per l (0.037, 0.065, ~0.12 per tick) are the box's lowest modes. They are separable in r and ordered like the zeros of j_l, with an effective sphere radius of about 11.5. They are not states of the medium.
+
+## 8. What produces the pattern?
+
+The user's reframing (2026-12-25): the sending is what carries hydrogen in. The question is what, under the current rules, would make a nucleus send it: Y_lm by direction, with its sign, and the period's time course that gives R_nl. No new rules.
+
+**Bottom line:** nothing in the current rules does. The nucleus is a Source, and what it sends (bright, polarity, by direction and in t) is a formula given to it. No rule reads back what the vacuum returns, and no rule turns a held region. That matches "source exits are a free choice" (derivation-audit-decisions). Each of the three leads can supply part of the pattern, if it is given to the nucleus as structure or motion:
+
+| lead | integer l | 2l+1 m's | m as | radial nodes / time course | sizes, 1/n² |
+|---|---|---|---|---|---|
+| feedback (nucleus sends what returns) | picks l = 0 only | – | – | picks the steady sending: no nodes, no period | no |
+| rotation (pattern turning about z) | from the pattern's shape, not the turning | yes (m = winding) | winding, with frequency mΩ | one tone at mΩ; can't give m = 0 time courses | no; Ω is free |
+| + and − sub-regions | yes: l = number of sign layers | orientations, yes | – | none; static | no |
+
+### 8.1 Feedback: what reproduces itself is steady and isotropic
+I built the missing loop on the measured response: the nucleus sends what arrives back at its edge (r 0.8–1.6, gen/orbitals/R_*.json, py/loop.py). The loop is linear, time-invariant and isotropic, so its modes are Y_lm × e^{iωt}. Their return gain |ĝ_l(ω)|, relative to steady l = 0, is:
+
+| l | steady | period 20 | period 10 | period 4 |
+|---|---|---|---|---|
+| 0 | 1.000 | .674 | .533 | .379 |
+| 1 (m=0 / 1) | .448 / .407 | .415 / .376 | .379 / .342 | .310 / .279 |
+| 2 (m=0 / 1) | .248 / .239 | .242 / .234 | .233 / .225 | .209 / .202 |
+| 3 (m=2) | .058 | .057 | .056 | .052 |
+
+For every l the gain is largest when the sending is steady, and it falls with frequency. There is no resonance, so no period is picked out. The kernel g(τ) is positive and decays with τ, which rules one out: the dominant mode of such a loop is real and steady. Turn the feedback up until something sustains itself, and the first thing to do so is the steady, isotropic sending. Its cloud is the screened e^{−r/ℓ}/r: 1s-like, with no nodes and no shell peak. Everything else stays below threshold, in the order l = 0, 1, 2, 3. The fitted sendings (mostly the period-20 fundamental, sendings.json) are not modes of this loop. Its modes are single tones, and at period 20 they lose to the steady one.
+
+### 8.2 Rotation: m is the winding, but the clouds twist
+Run: a nucleus (r < .7, 21³, 48 ways fine 2, field level) sends a dipole that turns about z once every 20 ticks (`bright .5·|x cos ωt + y sin ωt|`, sign of the same; js/rot.mjs). Read the m = 1 part of the polarity, shell by shell, at t 60–80.
+- In the turning frame the pattern holds still: t 60, 65, 70 and 80 agree to within a few degrees. So a turning pattern of winding m sends each m at frequency mΩ. m is an integer because the pattern has to close round the axis. That is the one place a time course comes from the rules' kinematics.
+- But the lobe trails the nucleus more and more with radius: −40° at r 0.7, −75° at 2.3, −113° at 3.3, −155° at 4.7. That is ≈ 32°/step, against 34°/step predicted from G_11's tone-1 phase (0.59 rad/step). The strobed cloud is a one-armed spiral. Hydrogen's m = 1 state has its phase e^{iφ} the same at every radius, with no twist. Averaged over the turn, the density is the same all round the axis, like |ψ_n1±1|², but its radial profile falls monotonically with no nodes.
+- Rotation doesn't give l (the pattern's shape is still put in), doesn't give m = 0 time courses (the s states' sign flips), and fixes no Ω. In the old lattice work (hydrogen-orbitals-from-rotation) a nucleus made of turning rays was blocked at λ/CYCLE ≈ 0.4. The current engine has no nucleus made of rays at all, only Sources, so a turning nucleus can only be told to turn.
+
+### 8.3 + and − sub-regions: integer l from sign layers, a whole tower each
+Runs (21³, steady bright .5, js/sub.mjs). At fine 2 the nucleus r < .7 is 7 points (the middle one and its 6 neighbours). The field is per sending point, at r = 2.3:
+- all 7 alike (iso): l=0 2.1e-3; l ≥ 1 below 5e-5 (the ways' anisotropy).
+- dipole, + at z = +.5 and − at z = −.5: l=0 cancels (3e-8), l=1 1.0e-3 (0.49 of the monopole per point), **l=3 −3.8e-4 (36% of l=1)**.
+- + at both poles, − on the 5 in the middle plane: the monopole doesn't cancel (−9e-4, net −3 points); l=2 1.1e-4 (12% of l=0).
+
+So sign layers give whole-number l: the lowest l a structure carries is how many times its sign turns along an axis, and its 2l+1 orientations give the m's. But a layered nucleus sends a whole tower (l, l+2, ...) and has to cancel all the lower l by hand. On 7 points it can't even hold a pure quadrupole. The |Y_lm| pattern on the ways is a cleaner way to send one l than any arrangement of the nucleus's own points. Nothing here is static-to-periodic, so it gives no time course and no radial nodes.
+
+### 8.4 What would make the ladder discrete
+None of the three gives the n ladder. The nucleus's possible periods are continuous: feedback picks none, rotation takes any Ω, and layers are static. The only discreteness that comes from what the nucleus can hold is the angular cap. 48 ways (42 distinct at fine 2) resolve (l+1)² ≤ ~42, so about l ≤ 3 cleanly and l ≤ 5 at most. 7 points hold sign layers only up to l ≈ 2. For n²-sizes and 1/n² rates the nucleus would need a discrete set of periods P_n ∝ n² (section 4: the medium's radial wavelength goes as √P). It would get one if its own internal round trip had discrete lengths, such as a closed ring of CYCLE steps run n times. That is the "l and m are counts on the finite ring" idea, and it needs a nucleus made of rays that close laps, which the current rules and engine don't have.
+
+Scripts and data: py/loop.py, js/rot.mjs (rot_r20.json), js/sub.mjs (sub_iso/dip/quad.json). The text-length limit in ray/Program.ts was raised in my worktree only, so the turning source's timed kernel would compile.
