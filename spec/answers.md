@@ -981,3 +981,7 @@ one which is dynamic, since this thing is actually dynamic right?"
   - A (pushed by its own folds): allowed, only once it fixes everything.
   - Decision 2: the body can't send along its step only on the ticks it steps; on every other tick it sends every way. Test whether its self-acceleration is how the rotation curves fall out.
 - **Rotation curves, where they come from (2026-12-25, restated):** "No the rotation curve effect would come from the vacuum without rays on it expanding into the boundary hence the root. Properly try to be consistent instead of forgetting stuff we previously handled." Not from a body's self-acceleration (decision 2) nor from the vacuum's energy transfer.
+
+- **Nucleus polarity and the electron's action (2026-12-25):**
+  - Should a nucleus keep its polarity? "Keep both when alike land" (the holds: 'many' reading, everywhere).
+  - How does the electron act on the atom? "I think both, you can try to isolate each piece of the expected dynamics and see if you can figure out what needs to happen. Perhaps we need a rule for how that nontrivial space is shaped in this interaction in some sense. But see if you can figure something out like this."
