@@ -995,3 +995,8 @@ one which is dynamic, since this thing is actually dynamic right?"
   - How should a cut be decided? "Run permutations but I think 1" (one fold cuts, on the rays, the field following).
   - What rejoins a cut? "Run permutations, perhaps that's not a bad thing." (that creation never rejoins inside matter may be right).
   - Bounce's 20% denser charge vacuum? "See if anything moves from it, run permutations."
+
+- **Nucleus landing, going up, dark coin (2026-12-25):**
+  - Bounce or merge for the nucleus? "Permute further".
+  - Where does "up" come from? "Nucleus in this case is incredibly positively charged right? But still stable in some sense. That might be an hint, get inspired by literature for searching for it"
+  - A coin for the dark landing? "Permute".
