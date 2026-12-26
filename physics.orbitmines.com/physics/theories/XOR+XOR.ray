@@ -33,7 +33,26 @@ G_XOR_XOR: Theory = class {
 
   rule /t "Refraction" | ν (x: Vertex) => x.trade
 
-  rule /M.2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
+  /*
+   * a point dark on every line makes rays; where its space was joined on past the lattice's own ways it also hands its own
+   * dark joined ways + and as many of its dark lattice ways − (hand-back, the user 2026-12-25: "Yes, try it in the rules").
+   * The rays it hands keep the charge creation leaves them, none (the user: "permute"; a charge on either side, or both,
+   * steers them off the nucleus and it is gone within one or two electrons - hydrogen why.md section 19)
+   */
+  rule /M.2 "Creation" | ν (x: Vertex) => {
+    if x.lights_around {
+      x.unfold
+      closed := x.rays ~ (r => r.joined & !r.active & r.ahead != None)
+      lattice := x.rays ~ (r => !r.joined & !r.active & r.ahead != None)
+      k := closed.length.min(lattice.length)
+      plus := closed.drawn(k)
+      minus := lattice.drawn(k)
+      plus.each.activate
+      plus.each.polarity = 1
+      minus.each.activate
+      minus.each.polarity = -1
+    }
+  }
 
   /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {

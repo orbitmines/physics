@@ -7,7 +7,7 @@
 // (`P(a and b) = P(a) P(b)`). Rays that have met are correlated, so the two levels drift apart; how far is measured, not hidden.
 import { World, AS_WRITTEN, type Setup } from './World.ts'
 import { COIN, FLIP, type Readings } from './Kernel.ts'
-import { walk, type Rule, type Theory } from '../ray/Program.ts'
+import { walk, line, type Node, type Rule, type Theory } from '../ray/Program.ts'
 
 /** What stands on a way: one value for each of the theory's fields. */
 export type Kind = Record<string, number>
@@ -61,7 +61,62 @@ export type Carrying = { does: 'carry', rule: number }
 /** Two lit ways for two dark ones with the same sum (Kernel.ts `trade`). */
 export type Trading = { does: 'trade', rule: number }
 /** A point lights the rays a step on along every line dark at it (Kernel.ts `lights_around`); `back`: and hands a point back. */
-export type Around = { does: 'around', rule: number, back: boolean }
+/** `hand`: what the creation's rule goes on to do at the point that made rays, read off its words (below), if anything. */
+export type Around = { does: 'around', rule: number, back: boolean, hand?: Handing }
+/**
+ * WHAT A POINT THAT MAKES RAYS DOES TO ITS OWN RAYS, read word by word (the lines after `x.unfold` under `if x.lights_around`):
+ * `sets`, the rays it keeps (`x.rays ~ (r => …)`), each a list of what a ray must be (`joined`, `active`, `ahead` there, each as is or
+ * not); `draws`, k of a set (`drawn(k)`), k a sum over the sets' counts (`length`, `min`, + − ×, whole numbers); `puts`, what each drawn
+ * set is given (`activate`, and a field set to a number). Anything else is more than the field reads, and says so.
+ */
+export type Literal = { word: 'joined' | 'active' | 'ahead', is: boolean }
+export type Count = { set: number } | { num: number } | { op: '+' | '-' | '*' | 'min', a: Count, b: Count }
+export type Handing = { sets: Literal[][], draws: { set: number, k: Count }[], puts: { draw: number, lit: boolean, fields: Record<string, number> }[] }
+function handing(rule: Rule): Handing | undefined {
+  const no = (why: string): never => { throw new NoField(`${rule.id} ${rule.name}: ${why}`) }
+  const block = rule.body.construct === 'block' ? rule.body.statements : [rule.body]
+  const gate = block.find(x => x.construct === 'if' && x.test.construct === 'member' && x.test.name === 'lights_around')
+  if (!gate || gate.construct !== 'if') return undefined
+  const lines = gate.yes.construct === 'block' ? gate.yes.statements : [gate.yes]
+  const h: Handing = { sets: [], draws: [], puts: [] }, names = new Map<string, { set?: number, draw?: number, count?: Count }>()
+  const literal = (x: Node, param: string): Literal[] => {
+    if (x.construct === 'binary' && x.operator === '&') return [...literal(x.left, param), ...literal(x.right, param)]
+    let is = true, y = x
+    if (y.construct === 'unary' && y.operator === '!') { is = false; y = y.operand }
+    if (y.construct === 'binary' && (y.operator === '!=' || y.operator === '==') && y.right.construct === 'name' && y.right.name === 'None') { is = (y.operator === '!=') === is; y = y.left }
+    if (y.construct === 'member' && y.of.construct === 'name' && y.of.name === param && ['joined', 'active', 'ahead'].includes(y.name)) return [{ word: y.name as Literal['word'], is }]
+    return no(`a ray kept by \`${line(x)}\` is more than the field reads`)
+  }
+  const count = (x: Node): Count => {
+    if (x.construct === 'number' && Number.isInteger(x.value)) return { num: x.value }
+    if (x.construct === 'name') { const c = names.get(x.name)?.count; if (c) return c }
+    if (x.construct === 'member' && x.name === 'length' && x.of.construct === 'name' && names.get(x.of.name)?.set !== undefined) return { set: names.get(x.of.name)!.set! }
+    if (x.construct === 'method' && x.method === 'min' && x.arguments.length === 1) return { op: 'min', a: count(x.receiver), b: count(x.arguments[0]) }
+    if (x.construct === 'binary' && ['+', '-', '*'].includes(x.operator)) return { op: x.operator as '+', a: count(x.left), b: count(x.right) }
+    return no(`\`${line(x)}\` is not a count the field reads`)
+  }
+  const each = (x: Node) => x.construct === 'member' && x.name === 'each' && x.of.construct === 'name' ? names.get(x.of.name)?.draw : undefined
+  const put = (d: number) => { let p = h.puts.find(x => x.draw === d); if (!p) h.puts.push(p = { draw: d, lit: false, fields: {} }); return p }
+  for (const x of lines) {
+    if (x.construct === 'member' && x.name === 'unfold') continue
+    if (x.construct === 'define') {
+      const v = x.value
+      const kept = v.construct === 'binary' && v.operator === '~' ? [v.left, v.right] : v.construct === 'method' && v.method === 'filter' ? [v.receiver, v.arguments[0]] : undefined
+      if (kept && kept[0].construct === 'member' && kept[0].name === 'rays' && kept[1]?.construct === 'lambda') { h.sets.push(literal(kept[1].body, kept[1].parameters[0])); names.set(x.name, { set: h.sets.length - 1 }); continue }
+      if (v.construct === 'method' && v.method === 'drawn' && v.receiver.construct === 'name' && names.get(v.receiver.name)?.set !== undefined) { h.draws.push({ set: names.get(v.receiver.name)!.set!, k: count(v.arguments[0]) }); names.set(x.name, { draw: h.draws.length - 1 }); continue }
+      names.set(x.name, { count: count(v) }); continue
+    }
+    if (x.construct === 'member' && x.name === 'activate' && each(x.of) !== undefined) { put(each(x.of)!).lit = true; continue }
+    if (x.construct === 'assign' && x.target.construct === 'member' && each(x.target.of) !== undefined) {
+      const v = x.value, n = v.construct === 'number' ? v.value : v.construct === 'unary' && v.operator === '-' && v.operand.construct === 'number' ? -v.operand.value : no(`a ray is given \`${line(v)}\`: only a number is read`)
+      put(each(x.target.of)!).fields[x.target.name] = n; continue
+    }
+    no(`\`${line(x)}\` is more than the field reads of what a point that makes rays does`)
+  }
+  if (!h.draws.length) return undefined
+  if (h.puts.some(p => !p.lit)) no('a drawn set is given something without being lit')
+  return h
+}
 export type Table = Meeting | Making | Sending | Moving | Carrying | Trading | Around
 /** What each rule does to how likely each kind of ray is. Throws where a rule is more than a field can say, and says why. */
 export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: number): { kinds: Kind[], tables: Table[] } {
@@ -86,7 +141,7 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
       out.push(t); return
     }
     if (rule.over === 'Vertex' && words.includes('trade')) { out.push({ does: 'trade', rule: i }); return }
-    if (rule.over === 'Vertex' && words.includes('lights_around')) { out.push({ does: 'around', rule: i, back: words.includes('unfold') }); return }
+    if (rule.over === 'Vertex' && words.includes('lights_around')) { out.push({ does: 'around', rule: i, back: words.includes('unfold'), hand: handing(rule) }); return }
     if (rule.over === 'Vertex') {
       const p = patch(small(theory, readings, { space: { geometry: 'SQUARE4', size: [5, 5, 1], ends: ['closed', 'closed', 'closed'] } })), { of: l, space: s } = p.world, n = s.index('0,0,0'), mine = p.mine = i => i === n || Math.floor(i / s.W) === n, fill = () => { for (let r = 0; r < s.P * s.W; r++) if (Math.floor(r / s.W) !== n) p.put(r, every[0]) }
       void mine; const lit = zero(K + 1); let grows = 0

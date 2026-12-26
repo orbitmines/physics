@@ -70,7 +70,7 @@ const NAMES = new Set([...KEPT, 'trade_of', 'active', 'was', 'arriving', 'came',
 
 type Thing =
   | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean, then?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean, then?: boolean }
-  | { is: 'rays', n: string, each?: boolean, where?: Node[], map?: Node, env?: Env, then?: boolean } | { is: 'source', s: string } | { is: 'world' } | { is: 'none' } | { is: 'turns', r: string } | { is: 'keeps', r: string }
+  | { is: 'rays', n: string, each?: boolean, where?: Node[], map?: Node, env?: Env, then?: boolean, drawn?: { k: string, st: string, cnt: string } } | { is: 'source', s: string } | { is: 'world' } | { is: 'none' } | { is: 'turns', r: string } | { is: 'keeps', r: string }
   | { is: 'number', text: string } | { is: 'truth', text: string } | { is: 'along', r: string } | { is: 'momentum', s: string } | { is: 'choice', s: string, field: string }
 type Env = Map<string, Thing>
 
@@ -173,6 +173,10 @@ class Lowering {
       if (name === 'emits') return this.emits(r)
       if (name === 'neutral') { const e = this.emits(r); return { is: 'truth', text: `active[${r}] == 0 & !${this.truth(e)}` } }
       if (name === 'exit') return { is: 'number', text: `(${r} - quotient(${r}, W) * W)` }
+      // Ray.joined (confirmed 2026-12-25): a way there because space was joined, past the geometry's own exits
+      if (name === 'joined') return { is: 'truth', text: `(${r} - quotient(${r}, W) * W) >= WAYS` }
+      // Ray.ahead: the point across its exit, if there is one
+      if (name === 'ahead') { const q = this.hold(maybe ? `${r} >= 0 ? across[max(${r}, 0)] : -1` : `across[${r}]`); return { is: 'vertex', n: this.point(q, true), maybe: true } }
       if (name === 'leaving' || name === 'terminal' || name === 'initial') return { is: 'boundary', r, maybe }
       if (name === 'facing' || name === 'across') return { is: x.is === 'boundary' ? 'boundary' : 'ray', r: this.hold(maybe ? `${r} >= 0 ? across[max(${r}, 0)] : -1` : `across[${r}]`), maybe: true }
       if (name === 'behind') return { is: 'ray', r: this.hold(maybe ? `${r} >= 0 ? opposite[max(${r}, 0)] : -1` : `opposite[${r}]`), maybe }
@@ -220,10 +224,13 @@ class Lowering {
   moving?: string
   private last?: { r: string, item: Thing }
   private over(x: Extract<Thing, { is: 'rays' }>, f: (item: Thing, r: string) => void) {
+    const rank = x.drawn ? this.fresh() : ''
+    if (x.drawn) this.out.push(`${rank} := 0`)
     this.loop(x.n, (_, r) => {
       const item: Thing = { is: 'ray', r, then: x.then }; this.last = { r, item }
       const tests = (x.where ?? []).map(w => this.truth(this.apply(w, item)))
-      if (tests.length) this.when(tests.join(' & '), () => f(item, r)); else f(item, r)
+      const g = x.drawn ? () => { const { k, st, cnt } = x.drawn!; this.when(`(${rank} - ${st} + ${cnt}) % max(1, ${cnt}) < ${k}`, () => f(item, r)); this.out.push(`${rank} = ${rank} + 1`) } : () => f(item, r)
+      if (tests.length) this.when(tests.join(' & '), g); else g()
     })
   }
   private env: Env = new Map()
@@ -378,6 +385,13 @@ ${to} = ${n} * W + e2
           const [a] = x.arguments
           if (x.method === 'filter') return { ...on, where: [...on.where ?? [], a] }
           if (x.method === 'map') return { ...on, map: a }
+          // Array.drawn(k) (confirmed 2026-12-25): k of them, from a start drawn at the point, then in order round it - one draw
+          if (x.method === 'drawn') {
+            if (on.drawn) return this.no('Drawn from once')
+            const k = this.hold(this.value(this.expression(a))), cnt = this.fresh(); this.out.push(`${cnt} := 0`); this.over(on, () => this.out.push(`${cnt} = ${cnt} + 1`))
+            const st = this.hold(`rnd(${this.next()}, ${on.n}) % max(1, ${cnt})`)
+            return { ...on, each: false, drawn: { k, st, cnt } }
+          }
           if (x.method === 'for') { this.over(on, item => { this.apply(a, item) }); return { is: 'none' } }
           if (x.method === 'some' || x.method === 'every') {
             const c = this.fresh(), some = x.method === 'some'; this.out.push(`${c} := ${some ? 0 : 1}`)
@@ -386,6 +400,8 @@ ${to} = ${n} * W + e2
           }
           return this.no(`"${x.method}" is not something rays do together`)
         }
+        // Number.min(b) (confirmed 2026-12-25): the smaller of the two
+        if ((on.is === 'number' || on.is === 'truth') && x.method === 'min') return { is: 'number', text: `min(${this.value(on)}, ${this.value(this.expression(x.arguments[0] ?? this.no('The smaller of it and what?')))})` }
         if (on.is === 'source' && x.method === 'choose') {
           const f = x.arguments[0]?.construct === 'string' ? x.arguments[0].value : ''
           return this.theory.carried.includes(f) ? { is: 'choice', s: on.s, field: f } : this.no(`A source has no choice "${f}": this theory's rays carry ${this.theory.carried.join(', ') || 'nothing'}`)
@@ -400,6 +416,7 @@ ${to} = ${n} * W + e2
       }
       case 'unary': return x.operator === '!' ? { is: 'truth', text: `!${this.truth(this.expression(x.operand))}` } : x.operator === '-' ? { is: 'number', text: `(0 - ${this.value(this.expression(x.operand))})` } : this.no('A rule counts: it takes no roots')
       case 'binary': {
+        if (x.operator === '~') { const on = this.expression(x.left); if (on.is !== 'rays') return this.no('`~` keeps some of the rays'); return { ...on, where: [...on.where ?? [], x.right] } }
         const a = this.expression(x.left), b = this.expression(x.right), o = x.operator
         if (o === '&' || o === '|') return { is: 'truth', text: `${this.truth(a)} ${o} ${this.truth(b)}` }
         if (o === '==' || o === '!=') {
@@ -528,7 +545,7 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
     // A point lights the rays a step on along every line dark at it, both ways, as the pass began - all of them, or none where one is
     // lit already. Read off the tick as it stood, so it is the same in any order; what two points light at once is lit once.
     out.push(K(name, 'points', `${before}\nif there[n] == 1 & ${where} {\nok := 1\nany := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nany = 1\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\nif active[opposite[q]] > 0 {\nok = 0\n}\n}\n}\n})\nif ok == 1 & any == 1 {\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\ngave[opposite[q]] = gave[opposite[q]] + 1${pair}\n}\n}\n})\n${l.out.filter(x => !x.startsWith('ar_')).join('\n')}\n}\n}`))
-    out.push(K(`${name}_done`, 'rays', `if gave[r] > 0 {\nactive[r] = 1\ngave[r] = 0\n${polar ? `${theory.fields.filter(f => !paired.includes(f.name)).map(f => `${f.name}[r] = 0\n`).join('')}${paired.map(f => `${f}[r] = put_${f}[r] > 0 ? 1 : (put_${f}[r] < 0 ? -1 : (rnd(${salt(f, 1)}, r) % 2 == 0 ? 1 : -1))\nput_${f}[r] = 0\n`).join('')}` : ''}}`))
+    out.push(K(`${name}_done`, 'rays', `if gave[r] > 0 {\nactive[r] = 1\ngave[r] = 0\n${polar ? `${theory.fields.filter(f => !paired.includes(f.name)).map(f => `${f.name}[r] = 0\n`).join('')}${paired.map(f => `${f}[r] = put_${f}[r] > 0 ? 1 : (put_${f}[r] < 0 ? -1 : (rnd(${salt(f, 1)}, r) % 2 == 0 ? 1 : -1))\nput_${f}[r] = 0\n${l.touched.fields ? `wrote_${f}[r] = 0\n` : ''}`).join('')}` : ''}}`))
     if (l.touched.returns) out.push(K(`${name}_lose`, 'points', `if returning[n] == 1 {\nk := into[n]\non := k >= 0 ? 1 : 0\nArray.range(64).for(i => {\nif on == 1 {\nlose[k] = lose[k] + density[n]\nif returning[k] == 1 | into[k] < 0 {\non = 0\n} else {\nk = into[k]\n}\n}\n})\n}`),
       K(`${name}_return`, 'points', `density[n] = density[n] - lose[n]\nlose[n] = 0\nif returning[n] == 1 {\ninto[n] = -1\nreturning[n] = 0\n}`),
       K(`${name}_held`, 'points', 'last[n] = 0\nnewest[n] = 0'), K(`${name}_newest`, 'points', 'k := into[n]\nif k >= 0 {\nnewest[k] = max(newest[k], folded_at[n] + 1)\n}'), K(`${name}_last`, 'points', 'k := into[n]\nif k >= 0 {\nif newest[k] == folded_at[n] + 1 {\nlast[k] = max(last[k], n + 1)\n}\n}'))

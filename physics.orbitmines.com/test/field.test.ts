@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { read } from '../ray/Program.ts'
 import { AS_WRITTEN, World, type Setup } from '../physics/World.ts'
-import { Field } from '../physics/Field.ts'
+import { Field, subCycles } from '../physics/Field.ts'
 import { cases, equation } from '../physics/Reading.ts'
 import { MASS } from '../physics/Kernel.ts'
 const theory = (name: string) => read.theory(readFileSync(new URL(`../physics/theories/${name}.ray`, import.meta.url), 'utf8'))
@@ -172,4 +172,61 @@ test('on a space with joins or parts the field trades nothing, as the rays do no
   assert.deepEqual(f.kernels.filter(k => k.rule === t).map(k => k.kernel.name), [], 'the field still trades')
   f.run(60); const rays = [1, 2, 3, 4].map(seed => { const w = new World({ ...s, seed }); w.run(60); return lit(w.of.active) }), mean = rays.reduce((a, b) => a + b) / rays.length
   assert.ok(Math.abs(lit(f.of.f0) - mean) / mean < .03, `lit ${lit(f.of.f0)} on the field against ${mean} on the rays`)
+})
+// A ring of six points joined round, and across: closed ways (past the lattice's WAYS) beside the lattice's own.
+const ring = (name: string) => { const at = [[2, 0, 0], [1, 2, 0], [-1, 2, 0], [-2, 0, 0], [-1, -2, 0], [1, -2, 0]].map(p => p.join(','))
+  const events = at.map((a, i) => ({ tick: 0, edit: { do: 'join' as const, from: a, to: at[(i + 1) % at.length] } })).concat(at.slice(0, 3).map((a, i) => ({ tick: 0, edit: { do: 'join' as const, from: a, to: at[i + 3] } })))
+  return setup(name, { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.2' }, events }) }
+test('a creation at a point with closed ways hands its + to them and its − to the lattice, on the rays and on the field', () => {
+  // Kernel.ts / Field.ts lights_around, hand-back: nothing is lit on the ring, yet its closed ways come to hold +. Where nothing
+  // is joined there is no closed way, and the plain world is as it was (the bit-for-bit tests above and in world.test.ts).
+  const s = ring('XOR+XOR'), f = new Field(new World(s)), sp = f.world.space, closed: number[] = []
+  for (let r = 0; r < sp.P * sp.W; r++) if (r % sp.W >= sp.WAYS && sp.across[r] >= 0) closed.push(r)
+  const T = 40, net = (get: (r: number) => number) => closed.reduce((a, r) => a + get(r), 0)
+  let field = 0, rays = 0
+  for (let t = 1; t <= T; t++) { f.run(1); if (t > T / 2) field += net(r => f.species.reduce((a, x) => a + f.of[x.name][r] * (x.kind.polarity ?? 0), 0)) / (T / 2) }
+  for (let seed = 1; seed <= 8; seed++) { const w = new World({ ...s, seed }); for (let t = 1; t <= T; t++) { w.run(1); if (t > T / 2) rays += net(r => w.of.active[r] * w.of.polarity[r]) / (T / 2) / 8 } }
+  assert.ok(rays > 1.5 && field > 1.5, `the closed ways hold ${rays.toFixed(2)} + on the rays and ${field.toFixed(2)} on the field, of ${closed.length}`)
+})
+test('what a creation hands its own rays is read off the rule, whatever it says: the other way round, the closed ways gather −', () => {
+  // Reading.ts `handing`: the field reads the creation's words, not a form of them. The rule with its two polarities swapped hands
+  // the closed ways − and the lattice ways +, and the field follows it as the rays do.
+  const text = readFileSync(new URL('../physics/theories/XOR+XOR.ray', import.meta.url), 'utf8').replace('plus.each.polarity = 1', 'plus.each.polarity = -2').replace('minus.each.polarity = -1', 'minus.each.polarity = 1').replace('plus.each.polarity = -2', 'plus.each.polarity = -1')
+  const s = { ...ring('XOR+XOR'), theory: read.theory(text) }, f = new Field(new World(s)), sp = f.world.space, closed: number[] = []
+  for (let r = 0; r < sp.P * sp.W; r++) if (r % sp.W >= sp.WAYS && sp.across[r] >= 0) closed.push(r)
+  const T = 40, net = (get: (r: number) => number) => closed.reduce((a, r) => a + get(r), 0)
+  let field = 0, rays = 0
+  for (let t = 1; t <= T; t++) { f.run(1); if (t > T / 2) field += net(r => f.species.reduce((a, x) => a + f.of[x.name][r] * (x.kind.polarity ?? 0), 0)) / (T / 2) }
+  for (let seed = 1; seed <= 8; seed++) { const w = new World({ ...s, seed }); for (let t = 1; t <= T; t++) { w.run(1); if (t > T / 2) rays += net(r => w.of.active[r] * w.of.polarity[r]) / (T / 2) / 8 } }
+  assert.ok(rays < -1.5 && field < -1.5, `the closed ways hold ${rays.toFixed(2)} on the rays and ${field.toFixed(2)} on the field, of ${closed.length}`)
+})
+// A hexagon of six points joined round, its two round ways at each point made straight on to each other (as a nucleus of space has
+// them along its great circles), lit + on its closed ways at tick 1; `minus` lights − on some of its points' lattice ways at 10.
+const hexagon = (seed: number, minus = false) => {
+  const at = [[2, 0, 0], [1, 2, 0], [-1, 2, 0], [-2, 0, 0], [-1, -2, 0], [1, -2, 0]].map(p => p.join(','))
+  const w = new World({ ...setup('XOR+XOR', { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.2' }, seed }),
+    events: [...at.map((a, i) => ({ tick: 0, edit: { do: 'join' as const, from: a, to: at[(i + 1) % 6] } })), { tick: 1, edit: { do: 'light' as const, points: { at }, polarity: 1, charge: 1, ways: `i >= 24` } },
+      ...(minus ? [{ tick: 10, edit: { do: 'light' as const, points: { at }, polarity: -1, charge: -1, ways: 'i < 24 & i - 4 * floor(i / 4) == 0' } }] : [])] })
+  const s = w.space, W = s.W
+  for (const a of at) { const p = s.index(a), ways = [...Array(W - s.WAYS).keys()].map(k => s.WAYS + k).filter(d => s.across[p * W + d] >= 0); s.opposite[p * W + ways[0]] = p * W + ways[1]; s.opposite[p * W + ways[1]] = p * W + ways[0] }
+  w.of.opposite.set(s.opposite); const closed: number[] = []; for (let r = 0; r < s.P * W; r++) if (r % W >= s.WAYS && s.across[r] >= 0) closed.push(r)
+  return { w, closed } }
+test('the whole sub-cycles of a space are every other link round its great circles, found from the space alone', () => {
+  // Field.ts subCycles: a hexagon has two, of three links each, and every one of its twelve closed ways is on one of them.
+  const { w, closed } = hexagon(1), s = w.space, subs = subCycles(w.of.across, w.of.opposite, s.W, s.WAYS)
+  assert.deepEqual(subs.map(c => c.links.length), [3, 3]); assert.deepEqual(subs.flatMap(c => c.ways).sort((a, b) => a - b), closed)
+  // where nothing is joined there is none, and the field is read as it was: no lists of the pairs, no closure
+  const f = new Field(new World(setup('XOR+XOR', { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] } })))
+  assert.equal(f.subs.length, 0); assert.ok(!('pair_pp' in f.of), 'a plain space has the pair lists')
+})
+test('a whole sub-cycle holds in the vacuum, and electrons break it, on the rays and on the field', () => {
+  // Field.ts closure. Lit whole, every link meets alike and turns back onto the sub-cycle: it keeps its twelve on both levels. Lit −
+  // at its points, the − rays that land on its ways break it: both levels lose most of it.
+  const T = 20, plus = (f: Field, r: number) => f.species.reduce((x, y) => x + ((y.kind.polarity ?? 0) > 0 ? f.of[y.name][r] : 0), 0)
+  for (const minus of [false, true]) {
+    const { w, closed } = hexagon(1, minus), f = new Field(w); f.run(T); const field = closed.reduce((a, r) => a + plus(f, r), 0)
+    let rays = 0; for (let seed = 1; seed <= 8; seed++) { const v = hexagon(seed, minus).w; v.run(T); rays += closed.reduce((a, r) => a + (v.of.active[r] && v.of.polarity[r] > 0 ? 1 : 0), 0) / 8 }
+    if (!minus) { assert.ok(rays > 11.5 && field > 11.5, `whole: ${rays} on the rays, ${field.toFixed(2)} on the field`); assert.ok(Array.from(f.whole).every(x => x > .99), `the field's sub-cycles ${Array.from(f.whole)}`) }
+    else assert.ok(rays < 5 && field < 5 && rays > .5 && field > .5, `with electrons: ${rays} on the rays, ${field.toFixed(2)} on the field`)
+  }
 })

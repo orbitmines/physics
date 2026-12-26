@@ -15,6 +15,35 @@ import { selected, structural, space, type Edit } from './Space.ts'
 /** A unit of round-off of a 32-bit real (2^-24): the field keeps its numbers as these, on the processor and on the card. */
 const UNIT = '0.000000059604645'
 type FieldState = { tick: number, pass: number, state: Int32Array, reals?: Float32Array, twin?: FieldState }
+/** The charges of + rays a link's two ends are told apart by (m, z, p for -1, 0, +1), and the nine ordered pairs of them. */
+const C3 = ['m', 'z', 'p'], PAIRS = C3.flatMap(a => C3.map(b => a + b))
+
+/**
+ * THE WHOLE SUB-CYCLES OF A SPACE'S CLOSED WAYS. From a link's far end, straight on (`opposite`) is a closed way; its link's far
+ * end, straight on again, is the next link of the sub-cycle: every other link round a great circle, back to where it began. A
+ * sub-cycle is kept only if a ray turned back on any of its ways (behind, then one step straight on: opposite[across[opposite[w]]])
+ * lands on one of its ways, so that all of it lit alike meets alike on every link, turns back whole and lands on itself.
+ */
+export function subCycles(across: ArrayLike<number>, opposite: ArrayLike<number>, W: number, WAYS: number): { links: [number, number][], ways: number[] }[] {
+  const closed = (r: number) => r >= 0 && r % W >= WAYS && across[r] >= 0, out: { links: [number, number][], ways: number[] }[] = [], seen = new Set<number>()
+  for (let r = 0; r < across.length; r++) {
+    if (!closed(r) || across[r] < r || seen.has(r)) continue
+    const links = [r]; let end = across[r], round = false
+    for (let k = 0; k < across.length; k++) {
+      const x = opposite[end]; if (!closed(x)) break
+      const y = opposite[across[x]]; if (!closed(y)) break
+      const L = Math.min(y, across[y]); if (L === r) { round = true; break }
+      if (links.includes(L)) break
+      links.push(L); end = across[y]
+    }
+    if (!round) continue
+    const ways = links.flatMap(L => [L, across[L]]), on = new Set(ways)
+    if (!ways.every(w => closed(opposite[w]) && on.has(opposite[across[opposite[w]]]))) continue
+    links.forEach(L => seen.add(L)); out.push({ links: links.map((L): [number, number] => [L, across[L]]), ways })
+  }
+  return out
+}
+
 export class Field {
   readonly world: World
   readonly setup: Setup
@@ -38,10 +67,26 @@ export class Field {
     this.world = world; this.setup = world.setup
     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
+    // Whole sub-cycles are read where alike rays meeting turn back (a meeting, and a move that sends turned-back rays behind) and
+    // the rays carry a polarity; on a space with none, nothing below changes.
+    const turnsBack = ts.some(t => t.does === 'meet') && ts.some(t => t.does === 'move' && t.back.some(Boolean)) && every.some(k => (k.polarity ?? 0) !== 0)
+    this.subs = turnsBack && s.extra ? subCycles(world.of.across, world.of.opposite, s.W, s.WAYS) : []
+    this.whole = new Float64Array(this.subs.length)
     // A charge is steered by the polarities of the rays beside it as they are, not by their mean: where the field steers (G^XOR+XOR)
     // it reads what the steering does over every way they can stand, each way on its own (the one closure) - `noisy`.
     const noisy = ts.some(t => t.does === 'move' && t.steered) && s.D === 3, XS = noisy && (!!s.extra || (() => { for (let r = 0; r < s.P * s.W; r++) if (s.across[r] < 0) return true; return false })())
     this.tables = ts; this.species = every.map((kind, i) => ({ name: `f${i}`, kind }))
+    // WHAT A POINT THAT MAKES RAYS DOES TO ITS OWN RAYS (Reading.ts `handing`, read off the rule's words): each set it keeps, a ray in
+    // it as often as its way is that and it is (or is not) lit; each set's count over the point, its distribution taken exactly over
+    // the rays (Poisson-binomial); k of a set drawn, so each of its rays is drawn with chance E[min(k, count)] / E[count]. CM: the most
+    // rays a set can hold at a point. Where no draw can take a ray anywhere the rule's draws do nothing here, and nothing is added.
+    const H = (ts.find(t => t.does === 'around' && t.hand) as Extract<Table, { does: 'around' }> | undefined)?.hand
+    const fixed = (set: { word: string, is: boolean }[], n: number, d: number) => set.every(l => l.word === 'joined' ? (d >= s.WAYS) === l.is : l.word === 'ahead' ? (s.across[n * s.W + d] >= 0) === l.is : true)
+    const CM = H ? H.sets.map(set => { let m = 0; for (let n = 0; n < s.P; n++) { let c = 0; for (let d = 0; d < s.W; d++) if (fixed(set, n, d)) c++; m = Math.max(m, c) } return m }) : []
+    const counted = (c: any, at: number[]): number => 'num' in c ? c.num : 'set' in c ? at[c.set] : c.op === 'min' ? Math.min(counted(c.a, at), counted(c.b, at)) : c.op === '+' ? counted(c.a, at) + counted(c.b, at) : c.op === '-' ? counted(c.a, at) - counted(c.b, at) : counted(c.a, at) * counted(c.b, at)
+    const grid: number[][] = H ? CM.reduce((all: number[][], m) => all.flatMap(g => [...Array(m + 1).keys()].map(c => [...g, c])), [[]]) : []
+    const HB = !!H && H.draws.some(dr => grid.some(at => Math.min(Math.max(0, counted(dr.k, at)), at[dr.set]) > 0))
+    const kindOf = (fields: Record<string, number>) => { const i = every.findIndex(k => Object.keys({ ...k, ...fields }).every(f => (k[f] ?? 0) === (fields[f] ?? 0))); if (i < 0) throw new Error(`no kind of ray carries ${JSON.stringify(fields)}`); return i }
     // (Each angle's weight is taken against the nearest angle's, exp(-k^2 (sin^2 - its least) / 2): the same shares, and where the
     // noise is narrow beside |B| they do not all go to nought - which dropped the turn, and the ray went straight.)
     // THE STEERING OVER THE NOISE. B = Σ_e p_e u_e over the lit ways beside a ray (not its own), each way lit and signed on its own:
@@ -168,7 +213,7 @@ export class Field {
     // kinds (the charged first), then stp and stm, written just before it is read in the same pass.
     const slotOf = [...every.keys()].sort((a, b) => +!(every[a].charge ?? 0) - +!(every[b].charge ?? 0)), PK = Math.ceil((K + 2) / 8) * 8, TW = 2 * WT
     const pk = (r: string, i: number | 'p' | 'm') => `pack[${r} * ${PK} + ${i === 'p' ? K : i === 'm' ? K + 1 : slotOf.indexOf(i)}]`
-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
+    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ...(this.subs.length ? PAIRS.map((k): [string, number] => [`pair_${k}`, P * W]) : []), ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(HB ? H!.draws.flatMap((_, j): [string, number][] => [[`hg${j}`, P * W], [`hs${j}`, P]]) : []), ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
     // Each list starts where a binding of the card may (256 bytes), so a card can hold them in more than one (Device.ts).
     // `pushl` is what a body's push owes past what its 32-bit `push` holds (owe, below): the two are the push.
     lists.push(['pushl', 3 * Math.max(1, world.S)])
@@ -269,12 +314,30 @@ ${X.map((x, k) => `nc := pc[n * 8 + ${k}] / (1 - an + an * ${x})\nnr := pr[n * 8
 taken[r] = s\n}` })
         }
         const X = ['da', ...K1.map(i => `a${i}`)], Y = ['db', ...K1.map(i => `b${i}`)]
-        const table = (f: (x: number, y: number) => number) => terms(X.flatMap((x, i) => Y.map((y, j): [number, string] => [f(i, j), `${x} * ${y}`])))
+        // THE JOINT OF A LINK OF A SUB-CYCLE. The table above takes an edge's two ends as independent. On a link of a sub-cycle
+        // (subCycles) they are not: with the chance T that the sub-cycle is whole both ends hold its + rays, and otherwise both are
+        // free. What that adds to the product is given as pair_ab[r], the covariance of a + of charge a on r's end with a + of
+        // charge b on the far end (closure, below); + with + gains it, what a row or a column gains is taken from its dark, dark
+        // with dark gets the rest back, and `lam` scales it back where a term would fall below nought.
+        const sub = this.subs.length > 0, cls = (k: number) => C3[(every[k].charge ?? 0) + 1], pos = (k: number) => (every[k].polarity ?? 0) > 0
+        const pairT = (x: string, i: number, y: string, j: number) => {
+          if (!sub) return `${x} * ${y}`
+          const pi = i > 0 && pos(K1[i - 1]), pj = j > 0 && pos(K1[j - 1])
+          return pi && pj ? `${x} * ${y} * (1 + lam * kx_${cls(K1[i - 1])}${cls(K1[j - 1])})` : pi && j === 0 ? `${x} * (${y} - lam * R${cls(K1[i - 1])})`
+            : i === 0 && pj ? `(${x} - lam * C${cls(K1[j - 1])}) * ${y}` : i === 0 && j === 0 ? `(${x} * ${y} + lam * (${C3.map(c => `A${c} * R${c}`).join(' + ')}))` : `${x} * ${y}` }
+        const pairs = !sub ? '' : [
+          ...C3.flatMap(c => [`A${c} := ${['real(0)', ...K1.filter(k => pos(k) && cls(k) === c).map(k => `a${k}`)].join(' + ')}`, `B${c} := ${['real(0)', ...K1.filter(k => pos(k) && cls(k) === c).map(k => `b${k}`)].join(' + ')}`]),
+          ...C3.flatMap(a => C3.map(b => `kx_${a}${b} := A${a} * B${b} > real(0.000000001) ? pair_${a}${b}[r] / (A${a} * B${b}) : real(0)`)),
+          ...C3.flatMap(c => [`R${c} := ${C3.map(d => `B${d} * kx_${c}${d}`).join(' + ')}`, `C${c} := ${C3.map(d => `A${d} * kx_${d}${c}`).join(' + ')}`]),
+          'lam := real(1)',
+          ...C3.flatMap(c => [`if R${c} > 0 & R${c} * lam > db {\nlam = db / R${c}\n}`, `if C${c} > 0 & C${c} * lam > da {\nlam = da / C${c}\n}`]),
+          `ex := ${C3.map(c => `A${c} * R${c}`).join(' + ')}`, 'if ex < 0 & 0 - ex * lam > da * db {\nlam = da * db / (0 - ex)\n}', ''].join('\n')
+        const table = (f: (x: number, y: number) => number) => terms(X.flatMap((x, i) => Y.map((y, j): [number, string] => [f(i, j), pairT(x, i, y, j)])))
         // Over a few places a step each, what faces a ray is read off each in one piece (`pack`), copied out just before.
         if (T > 1) kernels.push({ name: `${name}_pack`, over: 'rays', rule: t.rule, text: K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n') })
         kernels.push({ name, over: 'rays', rule: t.rule, text: `${K1.map(i => `a${i} := f${i}[r]`).join('\n')}\n${T > 1 ? facing(K1.map(i => `f${i}`), i => pk('max(o, 0)', i)) : facing(K1.map(i => `f${i}`))}
 da := max(real(0), 1 - (${K1.map(i => `a${i}`).join(' + ')}))\ndb := max(real(0), 1 - (${K1.map(i => `b${i}`).join(' + ')}))
-${K1.map(i => `g${i}[r] = ${table((x, y) => t.after[x][y][i + 1])}`).join('\n')}
+${pairs}${K1.map(i => `g${i}[r] = ${table((x, y) => t.after[x][y][i + 1])}`).join('\n')}
 held[r] = held[r] + ${table((x, y) => t.fold[x][y])}
 back := opposite[r]\nlit := ${K1.map(i => `f${i}[back]`).join(' + ')}
 grew[r] = (${table((x, y) => t.behind[x][y][0])}) * max(real(0), 1 - lit) + (${table((x, y) => t.behind[x][y][1])}) * min(real(1), lit)
@@ -360,12 +423,22 @@ ${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${
         const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`, G = (x: string) => `lsum[${x}]`
         // How lit each ray is, added once for the gain to read (a point reads its neighbours' twice over).
         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `lsum[r] = ${L('r')}` })
+        // A ray in set j: its way as the set needs (`joined`: past the lattice's ways; `ahead`: it leads somewhere), and lit or dark as it needs.
+        const member = (j: number) => { const set = H!.sets[j], tests = set.filter(l => l.word !== 'active').map(l => l.word === 'joined' ? `${l.is ? '' : '!'}(d >= ${s.WAYS})` : `${l.is ? '' : '!'}(across[r] >= 0)`), act = set.filter(l => l.word === 'active').map(l => l.is ? `${G('r')}` : `max(real(0), 1 - ${G('r')})`)
+          return `(${tests.length ? `${tests.join(' & ')} ? ` : ''}${act.length ? act.join(' * ') : 'real(1)'}${tests.length ? ' : real(0)' : ''})` }
+        // Each set's count at the point, as a distribution (pK_c), and its mean; then each draw's chance a ray of its set: E[min(k, count)] / E[count] over every count there can be.
+        const hset = () => `${H!.sets.map((_, j) => `${[...Array(CM[j] + 1).keys()].map(c => `p${j}_${c} := real(${c ? 0 : 1})`).join('\n')}\ne${j} := real(0)`).join('\n')}
+if there[n] == 1 & made > 0.000001 {\nArray.range(W).for(d => {\nr := n * W + d\n${H!.sets.map((_, j) => `c${j} := ${member(j)}\ne${j} = e${j} + c${j}\n${[...Array(CM[j]).keys()].reverse().map(c => `p${j}_${c + 1} = p${j}_${c + 1} * (1 - c${j}) + p${j}_${c} * c${j}`).join('\n')}\np${j}_0 = p${j}_0 * (1 - c${j})`).join('\n')}\n})\n}
+${H!.draws.map((dr, j) => { const terms = grid.map(at => [Math.min(Math.max(0, counted(dr.k, at)), at[dr.set]), at] as [number, number[]]).filter(([v]) => v > 0).map(([v, at]) => `${v} * ${at.map((c, q) => `p${q}_${c}`).join(' * ')}`)
+  return `hs${j}[n] = e${dr.set} > 0.000001 ? (${terms.join(' + ') || 'real(0)'}) / e${dr.set} : real(0)` }).join('\n')}`
         kernels.push({ name: `${name}_gain`, over: 'points', rule: t.rule, text: `all := real(1)\nnone := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nall = all * (1 - dl * (1 - t1 * t2))\nnone = none * (1 - dl)\n}\n})
 made := there[n] == 1 ? max(real(0), all - none) : real(0)\nmade_at_[n] = made
-Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\nif q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}\n}\n})`.replace('made_at_[n]', 'wdark[n]') })
+Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\nif q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}\n}\n})${HB ? `\n${hset()}` : ''}`.replace('made_at_[n]', 'wdark[n]') })
+        // What the rule draws of a point's own rays when it makes rays: each ray of a drawn set gains as often as the point makes, it is in the set, and is drawn.
+        if (HB) kernels.push({ name: `${name}_hand`, over: 'rays', rule: t.rule, text: `n := quotient(r, W)\nd := r - n * W\nmk := wdark[n]\nif there[n] == 1 & mk > 0.000001 {\n${H!.draws.map((dr, j) => `m${j} := ${member(dr.set)}\ngain[r] = gain[r] + mk * m${j} * hs${j}[n]\nhg${j}[r] = hg${j}[r] + mk * m${j} * hs${j}[n]`).join('\n')}\n}` })
         // Where rays carry a polarity, a line lights an opposite pair: each ray it lights is + or − alike often, and nothing else.
         const paired = PAIRED.fields.filter(f => every.some(k => k[f] !== undefined)), made = every.map((k, i) => ({ k, i })).filter(({ k }) => paired.length ? Object.entries(k).every(([f, v]) => paired.includes(f) ? v !== 0 : v === 0) : true), share = made.length ? 1 / made.length : 1
-        kernels.push({ name, over: 'rays', rule: t.rule, text: `if gain[r] > 0 {\nroom := max(real(0), 1 - ${L('r')})\ngot := min(room, gain[r])\n${(made.length ? made : [{ i: 0 }]).map(({ i }) => `f${i}[r] = f${i}[r] + got * ${num(share)}`).join('\n')}\ngain[r] = real(0)\n}` })
+        kernels.push({ name, over: 'rays', rule: t.rule, text: `if gain[r] > 0 {\nroom := max(real(0), 1 - ${L('r')})\ngot := min(room, gain[r])\n${HB ? `cre := max(real(0), 1 - (${H!.draws.map((_, j) => `hg${j}[r]`).join(' + ')}) / gain[r])\n` : ''}${(made.length ? made : [{ i: 0 }]).map(({ i }) => `f${i}[r] = f${i}[r] + got * ${num(share)}${HB ? ' * cre' : ''}`).join('\n')}${HB ? `\n${H!.puts.map(pt => `f${kindOf(pt.fields)}[r] = f${kindOf(pt.fields)}[r] + got * hg${pt.draw}[r] / gain[r]`).join('\n')}\n${H!.draws.map((_, j) => `hg${j}[r] = real(0)`).join('\n')}` : ''}\ngain[r] = real(0)\n}` })
         if (t.back) kernels.push({ name: `${name}_back`, over: 'points', rule: t.rule, text: `if source[n] < 0 {\na := away[n]\nh := a / max(real(0.000001), 1 - a)\naway[n] = max(real(0), a - wdark[n] * (a + (1 - a) * (1 - exp(0 - h))))\n}` })
       }
       if (t.does === 'send') {
@@ -468,6 +541,9 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
     }
     const carry = ts.find(t => t.does === 'carry'), of = world.lowered, js = new JavaScript(); js.reals = new Set(Object.keys(this.layout))
     if (s.tap) this.extra.tap = s.tap
+    // `root` is the whole part of a square root (Ray, for the world's whole-number kernels, which the field runs too). The field's
+    // own kernels are real, where it would floor to nought below 1 without a word: refuse it there, and say what to write.
+    for (const k of kernels) if (/(^|[^\w.])root\(/.test(k.text)) throw new Error(`${k.name}: \`root\` is the whole part of a square root, for whole numbers; on the field's reals write \`sqrt\``)
     const made = kernels.map(k => { try { return { rule: k.rule, kernel: { name: k.name, over: k.over, body: read.program(k.text) } as Kernel } } catch (e) { throw new Error(`${k.name}: ${(e as Error).message}\n${k.text}`) } })
     const order = [...of.begin.map(kernel => ({ rule: -1, kernel })), ...made, ...(carry ? of.passes[carry.rule].kernels.map(kernel => ({ rule: carry.rule, kernel })) : [])].sort((a, b) => a.rule - b.rule)
     const names = [...Object.keys(world.of), ...Object.keys(this.of), ...Object.keys(this.extra)].filter((n, i, all) => all.indexOf(n) === i)
@@ -511,9 +587,54 @@ ${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t },
   step() {
     this.setTick(this.tick)
     if (this.pass === 0) for (const k of this.kernels) if (k.rule < 0) k.run()
+    if (this.subs.length) this.closure('before')
     for (const k of this.kernels) if (k.rule === this.pass) k.run()
     if (this.twin) { this.twin.step(); this.calm() }
-    if (++this.pass >= this.setup.theory.rules.length) { this.pass = 0; this.tick++; this.world.tick = this.tick; this.act() }
+    if (++this.pass >= this.setup.theory.rules.length) { if (this.subs.length) this.closure('end'); this.pass = 0; this.tick++; this.world.tick = this.tick; this.act() }
+  }
+  /** The whole sub-cycles (subCycles) and the chance each is whole. */
+  readonly subs: { links: [number, number][], ways: number[] }[]
+  readonly whole: Float64Array
+  private landed: (number[] | null)[] | null = null
+  /*
+   * THE SUB-CYCLE CLOSURE. Two populations: the free rays on the field, and T_c, the chance sub-cycle c is whole. Each is read
+   * from the rules on the field, nothing from the rays:
+   *   holds:  whole, every link of it meets alike and turns back, and lands on its own ways (subCycles checks the landing); at
+   *           the meeting its links are given the joint of the two branches, T (H_r H_o / T) + (1 - T) (F_r F_o / (1 - T)), where
+   *           H is the whole branch's + at an end (T, in the charges the end holds) and F = A - H the free part.
+   *   breaks: where a − ray from outside lands on one of its ways in the move: the move run on the free part alone (its own +
+   *           taken off, state put back after) says how much − lands on each way, q_w; it stays whole with prod (1 - q_w). A
+   *           link parted (across changed) ends it.
+   *   forms:  where every way of it is lit + in the free part: prod over its ways of (A_w - T) / (1 - T), at the tick's end.
+   */
+  private closure(when: 'before' | 'end') {
+    const sp = this.species, acr = this.world.of.across, T = this.whole, subs = this.subs
+    const cls = sp.map(x => (x.kind.polarity ?? 0) > 0 ? (x.kind.charge ?? 0) + 1 : -1), neg = sp.map(x => (x.kind.polarity ?? 0) < 0)
+    const plus = (r: number) => { const a = [0, 0, 0]; for (let i = 0; i < sp.length; i++) if (cls[i] >= 0) a[cls[i]] += this.of[sp[i].name][r]; return a }
+    const all = (a: number[]) => a[0] + a[1] + a[2]
+    for (let k = 0; k < subs.length; k++) if (T[k] >= 0 && subs[k].links.some(([r, o]) => acr[r] !== o)) T[k] = -1
+    const t = this.tables.find(x => x.rule === this.pass)
+    if (when === 'before' && t?.does === 'meet') {
+      const cv = PAIRS.map(k => this.of[`pair_${k}`])
+      for (let k = 0; k < subs.length; k++) { for (const w of subs[k].ways) for (const v of cv) v[w] = 0
+        const z = T[k]; if (!(z > 1e-12)) continue
+        for (const [r, o] of subs[k].links) for (const [x, y] of [[r, o], [o, r]]) {
+          const Ax = plus(x), Ay = plus(y), sx = all(Ax), sy = all(Ay), Hx = Ax.map(v => sx > 0 ? z * v / sx : 0), Hy = Ay.map(v => sy > 0 ? z * v / sy : 0)
+          for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) cv[a * 3 + b][x] = Hx[a] * Hy[b] / z + (1 - z > 1e-9 ? (Ax[a] - Hx[a]) * (Ay[b] - Hy[b]) / (1 - z) : 0) - Ax[a] * Ay[b] } } }
+    if (when === 'before' && t?.does === 'move' && subs.some((_, k) => T[k] > 0)) {
+      const saved = this.save()
+      for (let k = 0; k < subs.length; k++) if (T[k] > 0) for (const w of subs[k].ways) { const a = all(plus(w)), keep = a > 0 ? Math.max(0, 1 - T[k] / a) : 1; for (let i = 0; i < sp.length; i++) if (cls[i] >= 0) this.of[sp[i].name][w] *= keep }
+      for (const k of this.kernels) if (k.rule === this.pass) k.run()
+      this.landed = subs.map((c, k) => T[k] > 0 ? c.ways.map(w => { let v = 0; for (let i = 0; i < sp.length; i++) if (neg[i]) v += this.of[sp[i].name][w]; return Math.min(1, Math.max(0, v)) }) : null)
+      this.load(saved) }
+    if (when === 'end') {
+      for (let k = 0; k < subs.length; k++) { if (T[k] < 0) continue
+        // it stays whole by what lands on it; only the branch that was not whole can become whole (one that broke this tick
+        // is not free rays that met whole)
+        const q = this.landed?.[k], stay = q ? q.reduce((a, v) => a * (1 - v), 1) : 1, z = T[k]
+        const A = subs[k].ways.map(w => all(plus(w))), form = 1 - z > 1e-9 ? A.reduce((a, v) => a * Math.min(1, Math.max(0, (v - z) / (1 - z))), 1) : 0
+        T[k] = Math.min(z * stay + (1 - z) * form, ...A) }
+      this.landed = null }
   }
   run(ticks = 1) { for (const to = this.tick + ticks; this.tick < to;) this.step() }
   /** How many rays there are, on average. */

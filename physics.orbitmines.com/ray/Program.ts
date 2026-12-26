@@ -32,7 +32,7 @@ export type Theory = { name: string, fields: Field[], carried: string[], rules: 
 
 // ---- Reading ----
 type Token = { kind: 'number' | 'name' | 'string' | 'id' | 'mark' | 'line' | 'end', text: string, at: number }
-const MARKS = [':=', '=>', '==', '!=', '<=', '>=', '+=', '??', '?.', '(', ')', '[', ']', '{', '}', ',', '.', ':', ';', '?', '=', '<', '>', '+', '-', '*', '/', '%', '^', '&', '|', '!', '√']
+const MARKS = [':=', '=>', '==', '!=', '<=', '>=', '+=', '??', '?.', '(', ')', '[', ']', '{', '}', ',', '.', ':', ';', '?', '=', '<', '>', '+', '-', '*', '/', '%', '^', '&', '|', '!', '√', '~']
 export class Unread extends Error {
   readonly at: number
   constructor(says: string, text: string, at: number) {
@@ -62,7 +62,7 @@ function tokens(text: string): Token[] {
   out.push({ kind: 'end', text: '', at: text.length })
   return out
 }
-const LEVELS = [['|'], ['&'], ['==', '!=', '<', '>', '<=', '>='], ['??'], ['+', '-'], ['*', '/', '%'], ['^']]
+const LEVELS = [['|'], ['&'], ['==', '!=', '<', '>', '<=', '>='], ['??', '~'], ['+', '-'], ['*', '/', '%'], ['^']]
 const DEEPEST = 200
 
 class Reader {
