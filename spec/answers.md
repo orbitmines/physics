@@ -1036,3 +1036,7 @@ one which is dynamic, since this thing is actually dynamic right?"
   - **Decision 5** (recoil only where it sends; it reverses gravity): "Keep looking" for a form that keeps both momentum and attraction.
   - **Decision 4:** "Permute landings first", find the landing that keeps charge, then rejudge R1 against R2.
   - **Energy as frequency:** "Yes, go further".
+- **Hydrogen patterns and the cut (2026-12-26):**
+  - **Patterns:** "Premute all, my guess also might be that something turning/steering releases a ray of some polarity in the oppsoite direction of motion maybe such that things moving in circles let circularly the surroundings know that it has mass thus yielding the emission pattern. That might also need a different kind of space, permute all 5."
+  - **The cut's Ray words:** "you can its fine as long as they stat local" (propose spellings and use them, as long as they stay local).
+  - **Hand-back** (layer 2) went in after the suite passed (editor 977485cb), per the approved recommendation.
