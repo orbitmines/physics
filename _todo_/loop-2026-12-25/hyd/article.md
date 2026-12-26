@@ -156,3 +156,14 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 - the cloud changes only by deepening its spherical − halo; no lobe and no m follows which loops broke, under any reading of the rules (trade on, boundary steering, drawn order, the trickle's directions).
 
 Patterns per level would need a point to send along the planes of its whole loops, which the rules do not say. [explored, not useful: frequency at the nucleus's climb (gapless no better than gapped at the same total); darkc on the 600-cell.]
+
+[TODO §28] Patterns per level (the user's five readings, permuted):
+- No reading makes the cloud's shape follow which of the nucleus's loops are whole: sending along whole-loop planes, `drawn` starting at a dark loop, a turn releasing a ray (opposite the motion, outward, or forward; same or opposite polarity; on every closed way, on lit links only, or only where the link is broken), and a nucleus spread through the lattice.
+- The circulation reading gives an intact nucleus a standing spherical cloud, but it floods the nucleus's surroundings and wipes out the ladder.
+- [explored, not useful: all five readings by the cloud's l = 2 share and the quadrupole z; the trade in whole-loop planes not run.]
+
+The cut is written in Ray: `x.part if a.joined` in the meeting, with `Edge.part` confirmed 2026-12-26. The field follows it (24-cell gate within 1.1 sub-cycles).
+
+Hydrogen's dynamics:
+- What holds is a made − halo, about −4.7 per broken loop, held for 130+ ticks.
+- The levels are an even count of loops, so there is no 1/n². No line spectrum, no capture.

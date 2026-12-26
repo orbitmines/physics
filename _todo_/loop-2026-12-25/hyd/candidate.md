@@ -67,3 +67,34 @@ These are the same to the last digit as the §26 candidate (layer 2 over its own
 - **Layer 1 makes the hydrogen presets about 2× slower.** hydrogen.n2l1m0 (build + 3 ticks) takes 267 s on pristine, 536 s on layer 1 and 526 s on layers 1+2. Layer 2 adds nothing to that; the cost is the researcher's noisy steering on walls.
 - `r.joined`, `drawn(k)` and `min` are confirmed by you but not yet recorded in implementation/README.md (physics repo).
 - Noisyfix21 is in layer 1. On 2026-12-25 you answered "Wait" to applying it separately; the nucleus on the field needs it.
+
+---
+
+# Layer 3: the cut (layer3.diff, on editor main 977485cb, where hand-back now is)
+
+Your answer: "you can its fine as long as they stay local".
+
+- **Spelling** (recorded in implementation/README.md, "Confirmed spellings (2026-12-26, for the cut)"): `Edge.part`. The edge's two ways stop meeting from the end of the pass that parts it, and only that edge.
+  - "A link struck by a fold" needs no word of its own. It is the meeting rule's fold on that edge.
+  - XOR+XOR /M.1, in the opposite branch after `a.vertex.fold(b.vertex)`: `x.part if a.joined`.
+- **Kernel.ts:** the lowering for `part`, plus a `_part` pass at the end of the rule. `across` was fixed in a run until now; this is the first rule that changes space's links. A theory that parts runs on the CPU, because the card's fixed buffer is read-only.
+- **Reading.ts / Field.ts:** the field reads `part` off the meeting. It parts a joined link on a coin, with the chance of the folds that landed on it this pass, drawn from the seed. The sub-cycle closure already ends a sub-cycle whose link is gone.
+- **The rays:** the rule parts about as many links as the old scratch option: 3 and 15 against 5 and 17 over two seeds, in one hit.
+- **One thing to know:** any fold on a joined way parts it, including the vacuum's. A nucleus must be lit before the vacuum runs on its closed ways, or it loses links first. The gate lights it at tick 0.
+- **Field gate with the cut** (24-cell, merge, nucleus lit at t0, electrons at t24 and t40). Rays are 24 seeds; each cell is whole sub-cycles / closed-way +:
+  - t28: rays 25.4/179.4, field 26.5/181.4;
+  - t40: rays 24.8/155.8, field 25.9/161.2;
+  - t45: rays 18.6/136.1, field 19.4/134.3;
+  - t60: rays 17.8/124.3, field 17.6/118.0.
+
+  The field is within 1.1 sub-cycles, and its + within 1–5%.
+- **600-cell gate with the cut** (box 13, merge, nucleus lit at t0, electrons at t24 and t40; rays 8 seeds). Each cell is whole sub-cycles / closed-way +:
+  - t28: rays 126.8/1420, field 114.3/1427;
+  - t40: rays 135.5/1392, field 136.9/1407;
+  - t45: rays 115.6/1351, field 121.2/1375;
+  - t60: rays 125.1/1333, field 130.7/1366.
+
+  The field's + is within 0.5–2.4% throughout. Its sub-cycles are within 1.4–6 from t40 on, with one dip at t28, 12 under, just after the first hit. The rays part 10–34 links per seed by t60.
+- **Inert where nothing is joined:** G, XOR and XOR+XOR, on BCC8 and EVEN24, 30 ticks, against 977485cb: the field and the rays are the same to the bit.
+- **New test:** "a fold on a joined way parts it, on the rays and on the field, and nowhere else" passes. Lit whole, nothing is parted; lit opposite across its links, every link is parted on both levels.
+- **Full suite on layer 3:** 307 tests: 294 pass, 12 fail, 1 skipped (concurrency 2, 4 h 20 min, log s24/suiteC.log). The 12 failures are the same 12 that fail on layers 1+2 and on pristine bde016db: 10 in server.test.ts, "the drawings say what the rules do", and "A dark point lights, signed". None is new; the new cut test passes, and all three preset files pass.

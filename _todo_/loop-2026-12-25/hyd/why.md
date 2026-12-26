@@ -2117,3 +2117,120 @@ Two cheaper variants:
 - **Converging from more directions:** the shell beam already lights every way on the shell, so it comes from every direction at once.
 - **A + region that stays (a bound + cloud):** not possible with the rules as they are. A + region passes through and out as a − region does (§27.5 item 4).
 - **A beam closer in** (R = 2.2) also puts the electrons closer, and they then break far more (29 whole). The beam recovers +9 (27 → 36), the most in absolute terms, but from a far lower rung.
+
+## 28 Patterns per level, the cut in Ray, and how far hydrogen's dynamics go
+
+### 28.1 The five pattern readings (spec/answers.md, "Hydrogen patterns and the cut": "permute all 5")
+
+All are prototypes in js/rsnap.mjs (`PAT=`, `SPREAD=`), outside the rules, on the 600-cell nucleus with hand-back. The setup is bombard: box 17, cut on, − regions at t24, 50, 76 and 102, 2–4 seeds.
+
+Each reading is judged by three measures:
+- the cloud's angular power (l = 0–4) after each hit;
+- z, the cloud's quadrupole against the broken loops' quadrupole, compared with random loop sets of the same size;
+- whether the vacuum and the theorems stay untouched.
+
+The baseline (no reading):
+- l = 0 grows from 0.09 to 0.57 as the whole loops fall from 144 to 76, while l = 2 stays at 0.07–0.10;
+- the z values average −0.26, with none past |z| = 2.
+
+| reading | released / moved | whole after 4 hits | l = 2 share | z (mean, how many past \|z\| = 2) |
+|---|---|---|---|---|
+| 1. lattice rays along whole-loop planes (P1, P1b; 4 seeds) | moves 2–6 k of hand-back's − | 66–78 | 0.07–0.10 | −0.75 (0/8), −0.10 (0/8) |
+| 2. `drawn` starts at the dark joined way (P2, P2b; 4 seeds) | moves 0.3–1.5 k | 44–116 | 0.06–0.11 | −0.86 (2/8), −0.39 (0/8) |
+| 4. a turn on a closed way releases a ray opposite its motion, same polarity (T1) | 52 k released | 1.0 | 0.01 → 0.11 | +0.20 (0/8) |
+| 4. the same, opposite polarity (T2) | 52 k | 1.5 | ≤ 0.05 | −0.42 (1/8) |
+| 4. released outward from the turn, same / opposite polarity (T3/T4) | 33 k | 1.0 / 0.0 | ≤ 0.14 | −0.41 / +0.36 |
+| 4. released along the motion (synchrotron beaming, T5) | 42 k | 1.0 | ≤ 0.15 | −0.34 (1/8) |
+| 4. opposite its motion, only on links lit at both ends (T6) | 44 k | 1.5 | ≤ 0.11 | −0.51 (0/8) |
+| 4. shedding only where the link is broken: opposite the motion, from a ray whose link's far end is dark (T8) | 7.6–9.0 k | 21.5 | 0.10 | −0.26 (1/8) |
+| 4. shedding only on bounces (T7) | 0: the `bounced` mark is cleared by the end of the tick, so this reading needs the release inside the rule | 76 | as the baseline | — |
+| 5. the nucleus spread through the lattice (`SPREAD=4`: each 600-cell point at its geodesic distance × 4, its loops big circles through vacuum points), with and without readings 1 and 4 (S0–S3) | — | 143.5–144 | even-l from the box | no rungs to compare |
+
+Reading by reading:
+
+- **Reading 4, every variant.** A nucleus whose loops all circulate sends a strong spherical cloud even before any hit (l = 0 share 0.71–0.92). That matches the symmetry: all 144 loops whole is isotropic. But the shedding is 300–600 rays a tick, which floods the nucleus's surroundings, and the − regions then wipe out almost every loop (whole 0–1.5 after four hits, against 76 with no reading). The cloud never gains a lobe tied to the broken loops.
+  - The literature has two pictures here. In Larmor radiation (radiation reaction) the emission goes perpendicular to the acceleration. In synchrotron radiation it is beamed forward along the motion. T3/T4 is the first and T5 the second. Neither ties the cloud's shape to which loops are whole.
+- **Readings 1 and 2** move only hand-back's −, which is a few thousand rays over 95 ticks. The cloud is unchanged within its noise, and z has no consistent sign across 16 cases.
+- **Reading 3** (the trade only in whole-loop planes) **was not run.** It needs the trade kernel changed. With the trade on everywhere (§27.6) there was no pattern either.
+- **Reading 5:** a spread nucleus is barely touched by − regions. One loop broke in four hits, against 70 for the compact one, because its points sit among vacuum points and the − reaches its closed ways only through hand-back. So it has no rungs. The cloud's power is even-l (0.2–0.6 at l = 0, 2, 4), and that comes from the box's corners, in the baseline as well.
+
+**No reading survives.** On these measures the cloud's shape does not follow which loops are whole. The circulation reading (4) does give an intact nucleus a standing spherical cloud of shed rays, but it destroys the ladder. Something that sheds only where a loop is broken, rather than where it is whole, would keep the ladder, but by symmetry it would still give l = 0 unless the broken loops were placed unevenly.
+
+### 28.2 The cut, written in Ray (layer3.diff, on editor main 977485cb)
+
+- **The spelling**, recorded in implementation/README.md (2026-12-26): `Edge.part`. The edge's two ways stop meeting from the end of the pass that parts it. It is local: only the edge the rule is about.
+- **"A link struck by a fold" needs no word of its own.** It is the meeting rule's fold on that edge. In XOR+XOR /M.1, after `a.vertex.fold(b.vertex)`: `x.part if a.joined`.
+- **Kernel.ts:** `part` marks the edge's ray, and a `_part` pass at the end of the rule clears both ends' `across`. Only the thread that marked an edge writes it.
+  - `across` was fixed per run until now. This is the first rule that changes space's links.
+  - On the graphics card the fixed buffer is read-only, so a theory that parts runs on the CPU.
+- **Field.ts / Reading.ts:** the meeting table records `parts`.
+  - The field knows how many folds land on each joined link this pass (`held`).
+  - A link is in space or not, so the field parts it on a coin with that chance, drawn from the seed.
+  - The closure already ends a sub-cycle whose link is parted.
+- **The rays.** With the cut in the rule, it parts as often as the scratch option (`CUT=one`): 3 and 15 links over two seeds, against 5 and 17 for the option, in one hit. The small difference is when the link goes: at the end of /M.1 rather than at the end of the tick.
+- **A consequence to note:** with the cut in the rule, any fold on a joined way parts it, including the vacuum's own. A nucleus lit only after the vacuum has run on it loses links before it is lit. The gate therefore lights the nucleus at tick 0.
+- **Field gate with the cut** (24-cell, merge, nucleus lit at t0, electrons at t24 and t40). Each cell is whole sub-cycles / closed-way +:
+
+| | t28 | t40 | t45 | t60 |
+|---|---|---|---|---|
+| rays (24 seeds) | 25.4 / 179.4 | 24.8 / 155.8 | 18.6 / 136.1 | 17.8 / 124.3 |
+| field | 26.5 / 181.4 | 25.9 / 161.2 | 19.4 / 134.3 | 17.6 / 118.0 |
+
+  The field is within 1.1 sub-cycles at every tick, and its + is within 1–5%.
+- **600-cell gate with the cut** (box 13, merge, nucleus lit at t0, electrons at t24 and t40; rays 8 seeds). Each cell is whole sub-cycles / closed-way +:
+  - t28: rays 126.8/1420, field 114.3/1427;
+  - t40: rays 135.5/1392, field 136.9/1407;
+  - t45: rays 115.6/1351, field 121.2/1375;
+  - t60: rays 125.1/1333, field 130.7/1366.
+
+  The field's + is within 0.5–2.4% throughout. Its sub-cycles are within 1.4–6 from t40 on, with one dip at t28, 12 under, just after the first hit. The rays part 10–34 links per seed by t60.
+- **Inert where nothing is joined:** against 977485cb, on G, XOR and XOR+XOR, BCC8 and EVEN24, 30 ticks, the field's reals and the rays are the same to the bit (js/inert28.mts compares the arrays' own bytes). The state buffer gains a `parts` list, so hashing whole buffers differs.
+- **New test** (field.test.ts), which passes: "a fold on a joined way parts it, on the rays and on the field, and nowhere else".
+- **Full suite:** 307 tests: 294 pass, 12 fail, 1 skipped (concurrency 2, 4 h 20 min, log s24/suiteC.log). The 12 failures are the same 12 that fail on layers 1+2 and on pristine bde016db: 10 in server.test.ts, "the drawings say what the rules do", and "A dark point lights, signed". None is new; the new cut test passes, and all three preset files pass.
+
+### 28.3 How far hydrogen's dynamics go on the rules
+
+- **A cloud that holds: partly, as a cloud that is made rather than captured.**
+  - Hand-back keeps lighting − next to every dark closed way. A broken nucleus therefore keeps a − excess round itself, whose size goes with the loops lost: about −4.7 net polarity per broken loop within R 4.3, and −1.4 within R 2.5 (correlation −0.77 over 50 windows, 16–25 ticks after the last hit).
+  - It holds long after the hits stop. In seed 11 (56 loops lost, the rung held at 88–90) the profile near the nucleus is −0.33, −0.27 and −0.20 at t69, 129 and 199; the no-hit twin stays at −0.17 to +0.25. It weakens slowly.
+  - It is the critic's S8 reading: the well read as net making of − near the nucleus.
+  - But it is not localised the way a cloud is. In a slice of the box, the uncharged − excess after hits fills the whole box, only somewhat deeper near the nucleus (pics/nuc_FB_cloud_strip.png). An electron region that arrives is never captured: it passes out in about 10 ticks (§27.5).
+  - The charge-as-rate 1/r reading (round 5, F2) was not tried on the 600-cell nucleus.
+- **Energies: no 1/n².**
+  - The settled whole-loop counts are not quantised beyond single loops: 144, 140, 138, 133, 131, 128, 124, 121, 119, 118, 114, 113, 111, 101, 98, 93, 92, 89, 87, 66, 65, 60, 57 across the runs.
+  - The nucleus's closed-way + and the halo both go linearly with the loops lost (closed-way + ≈ 1440 − 6.6 × broken).
+  - So the "levels" are a count from 0 to 144 with even spacing, not a Rydberg series.
+- **Lines: none.**
+  - What leaves after a step has a red spectrum: power falls with frequency, with no peak at period 10 (a great circle) or 5 (a sub-cycle).
+  - At a held rung the closed-way + flickers with period 2. The amplitude is 1–19 rays, growing with the loops lost, but the frequency is the same at every rung.
+- **The cloud's shape per level: not on the rules or on any of the five readings (28.1).**
+
+**Missing, in one sentence each:**
+- There is no capture: nothing in the rules holds an arriving − region.
+- There is no level structure: the rungs are an even count of loops, not a series.
+- There is no line: a step sheds a smooth trickle, not a pulse whose spacing depends on the two rungs.
+- There is no shape: what the nucleus sends does not depend on which loops are whole, under any reading tried.
+
+### 28.4 The nucleus as a clock (spec/answers.md, "Clock and redshift")
+
+**The clock, from the rays** (js/rsnap.mjs `CLOCK=1`). Per tick, three counts:
+- how many of the nucleus's closed ways change state (lit, or polarity);
+- how many rays advance one link round their loop;
+- how many − hand-back lights.
+
+**An intact nucleus does not change at all.** Its 1440 closed ways stay lit + every tick, with 0 changes and 0 advances: each whole loop meets alike on every link and turns back where it stands (§25). Its internal update is the bounce, exactly once a tick, fixed by the rule. Nothing outside reaches it, since it holds no dark way for anything to land on. So an intact nucleus keeps the global tick at every place: in the rules it cannot be redshifted.
+
+**A broken nucleus does tick.** At 138–141 whole loops: 20–42 closed ways change a tick, 6–15 rays advance a lap step, and 33–51 − are handed out a tick, against about 18–22 for the intact one. That rate is set by how many loops are broken.
+
+**Held at distances from a dim uncharged mass** (a source of brightness .2 and charge 0 at x = 4, 5.5 and 7, the nucleus at the middle of box 17, so its edge is 2.5, 4 and 5.5 steps from the source; t60–100; 2 seeds; with the trade off and with it on):
+- At 5.5 and 7 the nucleus's rays are **the same to the bit** as with no mass, intact or broken, with or without the trade.
+- At 4 the vacuum round it differs slightly (− handed 17.0–20.5 against 17.5–22.8). The one hit then lands differently: 140 whole in both seeds, against 138/144, and 0 whole lost with the trade on.
+- So nothing reaches the nucleus from a mass more than about 4 steps away in 100 ticks. There is no 1/r and no 1/r²: the vacuum screens a dim source within a few steps.
+
+**Moving nucleus: not feasible as the rules stand.** Joins are edits fixed in space. A closed space that moves would need joins that travel with what they join, and nothing in the rules moves a join.
+
+**In short:**
+- The rules give a clock for a closed body: the share of its closed ways that change a tick.
+- But the only body that holds, the intact nucleus, has a frozen clock. Its update is the bounce, once a tick, and it is sealed from the outside.
+- A redshift would need the body's internal motion to depend on the vacuum round it. That needs an open way (a broken loop), and then the outside reaches it only within the screening length.
+- No picture: there is no rate difference to show.

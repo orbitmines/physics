@@ -1,0 +1,521 @@
+✔ the vacuum is worked out from the rules, and the closed form says the same (382.229719ms)
+✔ every rule keeps the total heading, to the last ray (506.773414ms)
+✔ the box's images are Newton's in a wrapped box (1.924646ms)
+✔ every theorem of G stands, and every step that opens one opens one that is there (282.187968ms)
+✔ Newton's G is the same at two distances, once the box is taken out (224.053118ms)
+✖ the drawings say what the rules do (191.392476ms)
+✔ a drawing changed and read again is the drawing (1968.224024ms)
+✔ turning back drawn into G marks the ray, and the mark is heeded (59.308124ms)
+✔ the equation of G is read off its rules (95.164846ms)
+✔ every rule has its pictures (605.237986ms)
+✔ from the same start, the rays are what the field says (3458.569259ms)
+✔ G alone beats in the field too (158.930716ms)
+✔ the settled vacuum of G: the rays are what the field says (10292.665603ms)
+✔ space grows alike on the rays and the field: the room made, the folds, the creations, and nothing taken back (3112.923238ms)
+✔ a body pressed against another does not charge up: it steps round it, and lets go of nothing it stored (49080.195357ms)
+✔ a dilute gas of bodies does not jam: bodies that meet step round each other, and none shares a point (10325.042981ms)
+✔ two bodies thrown at each other turn round each other where they touch, and keep what they carry together (910.023532ms)
+✔ a body of many points weighs what it sends: what crosses a far shell is as much a unit of mass for one point as for 19 or 81 (54366.383998ms)
+✔ a body's push keeps every pull it is given, however near a whole step what it is owed already is (1540.256255ms)
+﹣ a body pulls with what it weighs at every brightness and size: what crosses a far shell per unit of mass is one number (0.130749ms) # what a bright body pulls with per unit of mass is a rule choice (round 8 hole 2; gravity.equivalence)
+✔ the S hold holds what a body meets, not what it is pushed back by for what it sends (23.631243ms)
+✔ on a space with joins or parts the field trades nothing, as the rays do not, and keeps the rays' vacuum (1369.729423ms)
+✔ a creation at a point with closed ways hands its + to them and its − to the lattice, on the rays and on the field (10667.17911ms)
+✔ what a creation hands its own rays is read off the rule, whatever it says: the other way round, the closed ways gather − (10214.225037ms)
+✔ the whole sub-cycles of a space are every other link round its great circles, found from the space alone (1646.007757ms)
+✔ a whole sub-cycle holds in the vacuum, and electrons break it, on the rays and on the field (14667.824384ms)
+✔ a fold on a joined way parts it, on the rays and on the field, and nowhere else (11108.242585ms)
+✔ Annihilation, a tick at a time: run and drawn (36.621233ms)
+✔ Creation, a tick at a time: run and drawn (16.196774ms)
+✔ Movement, a tick at a time: run and drawn (5.574941ms)
+✔ Emission, a tick at a time: run and drawn (13.224795ms)
+✔ Transport, a tick at a time: run and drawn (29.101601ms)
+✔ Space growing from one point: run and drawn (33.921126ms)
+✔ Two opposite rays meet: run and drawn (4.766157ms)
+✔ Two alike rays meet: run and drawn (6.576368ms)
+✖ A dark point lights, signed: run and drawn (4.073023ms)
+✔ gravity.shadow paints (86.531216ms)
+✔ hydrogen.n1l0m0 paints (8509.157573ms)
+✔ hydrogen.n2l0m0 paints (8916.349039ms)
+✔ hydrogen.n2l1m0 paints (6970.431849ms)
+✔ hydrogen.n2l1m1 paints (5471.701571ms)
+✔ hydrogen.n3l0m0 paints (5778.102ms)
+✔ hydrogen.n3l1m0 paints (5584.90741ms)
+✔ hydrogen.n3l2m0 paints (5352.941086ms)
+✔ hydrogen.n3l2m1 paints (5272.686865ms)
+✔ hydrogen.n4l0m0 paints (5616.733251ms)
+✔ hydrogen.n4l1m0 paints (5662.576792ms)
+✔ hydrogen.n4l2m1 paints (5457.938039ms)
+✔ hydrogen.n4l3m2 paints (5948.680561ms)
+✔ hydrogen.signed.n1l0m0 paints (6304.461633ms)
+✔ hydrogen.signed.n2l0m0 paints (5709.564727ms)
+✔ hydrogen.signed.n2l1m0 paints (5778.336739ms)
+✔ hydrogen.signed.n2l1m1 paints (5894.092564ms)
+✔ hydrogen.signed.n3l0m0 paints (6235.268125ms)
+✔ hydrogen.signed.n3l1m0 paints (6133.585713ms)
+✔ hydrogen.signed.n3l2m0 paints (5966.670095ms)
+✔ hydrogen.signed.n3l2m1 paints (5774.337871ms)
+✔ hydrogen.signed.n4l0m0 paints (6020.170191ms)
+✔ hydrogen.signed.n4l1m0 paints (6143.663639ms)
+✔ hydrogen.signed.n4l2m1 paints (6122.816043ms)
+✔ hydrogen.signed.n4l3m2 paints (6043.16648ms)
+✔ hydrogen.both.n1l0m0 paints (5704.111968ms)
+✔ hydrogen.both.n2l0m0 paints (6375.883496ms)
+✔ hydrogen.both.n2l1m0 paints (5997.315779ms)
+✔ hydrogen.both.n2l1m1 paints (7502.212621ms)
+✔ hydrogen.both.n3l0m0 paints (6199.432281ms)
+✔ hydrogen.both.n3l1m0 paints (6017.941319ms)
+✔ hydrogen.both.n3l2m0 paints (6840.588962ms)
+✔ hydrogen.both.n3l2m1 paints (7313.10014ms)
+✔ hydrogen.both.n4l0m0 paints (5579.56829ms)
+✔ hydrogen.both.n4l1m0 paints (5650.812801ms)
+✔ hydrogen.both.n4l2m1 paints (5242.450405ms)
+✔ hydrogen.both.n4l3m2 paints (5462.211342ms)
+✔ hydrogen.form.n1l0m0 paints (6471.382881ms)
+✔ hydrogen.form.n2l0m0 paints (6181.324726ms)
+✔ hydrogen.form.n2l1m0 paints (8485.808654ms)
+✔ hydrogen.form.n2l1m1 paints (9087.574277ms)
+✔ hydrogen.form.n3l0m0 paints (8293.297847ms)
+✔ hydrogen.form.n3l1m0 paints (7375.300763ms)
+✔ hydrogen.form.n3l2m0 paints (6626.617206ms)
+✔ hydrogen.form.n3l2m1 paints (12693.745939ms)
+✔ hydrogen.form.n4l0m0 paints (9751.884689ms)
+✔ hydrogen.form.n4l1m0 paints (9419.732955ms)
+✔ hydrogen.form.n4l2m1 paints (9960.372305ms)
+✔ hydrogen.form.n4l3m2 paints (11521.061675ms)
+✔ hydrogen3d.n1l0m0 paints (11744.675984ms)
+✔ hydrogen3d.n2l0m0 paints (11526.896177ms)
+✔ hydrogen3d.n2l1m0 paints (11328.932999ms)
+✔ hydrogen3d.n2l1m1 paints (9648.013774ms)
+✔ hydrogen3d.n3l0m0 paints (5670.444864ms)
+✔ hydrogen3d.n3l1m0 paints (5754.988241ms)
+✔ hydrogen3d.n3l2m0 paints (5692.298962ms)
+✔ hydrogen3d.n3l2m1 paints (10796.772849ms)
+✔ hydrogen3d.n4l0m0 paints (11232.747345ms)
+✔ hydrogen3d.n4l1m0 paints (10964.639371ms)
+✔ hydrogen3d.n4l2m1 paints (10807.981803ms)
+✔ hydrogen3d.n4l3m2 paints (10867.975448ms)
+✔ gravity.rain paints (7013.403766ms)
+✔ gravity.rest paints (9118.290695ms)
+✔ gravity.pass paints (9124.440407ms)
+✔ gravity.pull paints (7820.323414ms)
+✔ solar.inner paints (1513.083434ms)
+✔ lattice.ball.2d paints (45.898742ms)
+✔ lattice.ball.3d paints (53.507068ms)
+✔ galaxy.point paints (34.003572ms)
+✔ galaxy.many paints (30.848092ms)
+✔ galaxy.curves paints (467.405765ms)
+✔ galaxy.simulation paints (46.456624ms)
+✔ galaxy.formed paints (1241.195888ms)
+✔ galaxy.medium paints (738.548274ms)
+✔ galaxy.rar paints (33.744516ms)
+✔ video paints (8.551567ms)
+✔ video.to-source paints (14.59177ms)
+✔ video.to-solar paints (16.703149ms)
+✔ video.end paints (7.619842ms)
+✔ video.to-milkyway paints (1421.332556ms)
+✔ video.milkyway paints (966.351735ms)
+✔ video.to-milkyway.measured paints (1412.609385ms)
+✔ video.milkyway.measured paints (976.236926ms)
+✔ video.andromeda paints (1580.176485ms)
+✔ video.andromeda.measured paints (1459.070722ms)
+✔ video.to-andromeda paints (43394.760827ms)
+✔ video.collision paints (4077.666241ms)
+✔ video.to-andromeda.measured paints (48550.610435ms)
+✔ video.collision.measured paints (3784.562167ms)
+✔ every offered formula reads, in every space (11.246917ms)
+✔ nothing speaks of an axis the space has not (0.789754ms)
+✔ words offered follow the space and the fields (0.508278ms)
+✔ a formula is carried to another dimension: up stays up, what is gone is 0 (2.17494ms)
+✔ every kind of thing that can be described has words offered for it, in every space (1.238441ms)
+✔ a shape moved holds where it held, moved (15.978483ms)
+✔ a body turned over holds where it held, mirrored (2.309337ms)
+✔ a body moved or sized on the world is the same shape there, written as one would (1.511259ms)
+✔ gravity.rain runs (17418.371488ms)
+✔ gravity.pull runs (16359.634894ms)
+✔ hydrogen.n2l1m0 runs (312069.773712ms)
+✔ hydrogen.n3l1m0 runs (272435.84051ms)
+✔ hydrogen.n4l0m0 runs (263481.807363ms)
+✔ hydrogen.n4l3m2 runs (263004.898512ms)
+✔ hydrogen.signed.n2l1m0 runs (285533.196369ms)
+✔ hydrogen.signed.n3l1m0 runs (459738.510958ms)
+✔ hydrogen.signed.n4l0m0 runs (385702.751628ms)
+✔ hydrogen.signed.n4l3m2 runs (525237.277034ms)
+✔ hydrogen.both.n2l1m0 runs (499444.427088ms)
+✔ hydrogen.both.n3l1m0 runs (336571.184925ms)
+✔ hydrogen.both.n4l0m0 runs (259361.170235ms)
+✔ hydrogen.both.n4l3m2 runs (245697.252802ms)
+✔ hydrogen.form.n2l1m0 runs (241239.241199ms)
+✔ hydrogen.form.n3l1m0 runs (231450.947054ms)
+✔ hydrogen.form.n4l0m0 runs (224391.670453ms)
+✔ hydrogen.form.n4l3m2 runs (220392.385485ms)
+✔ hydrogen3d.n2l1m0 runs (381075.975487ms)
+✔ hydrogen3d.n3l1m0 runs (409116.111503ms)
+✔ hydrogen3d.n4l0m0 runs (629253.388266ms)
+✔ hydrogen3d.n4l3m2 runs (462268.436716ms)
+✔ xor.magnet runs (3256.593102ms)
+✔ space.ball runs (349.368128ms)
+✔ source.span runs (1607.957755ms)
+✔ xor.three runs (247.469394ms)
+✔ xor.opposite runs (206.190431ms)
+✔ space.wormhole runs (213.659455ms)
+✔ space.moebius runs (128.634623ms)
+✔ rule.transport runs (121.388495ms)
+✔ rule.movement runs (43.235768ms)
+✔ galaxy.point runs (111.403437ms)
+✔ galaxy.simulation runs (64.528158ms)
+✔ galaxy.rar runs (51.679479ms)
+✔ video.to-solar runs (12.517878ms)
+✔ video.milkyway runs (43.696301ms)
+✔ video.andromeda runs (42.566716ms)
+✔ video.collision runs (41.574538ms)
+✔ film.creation runs (7.361001ms)
+✔ film.transport runs (22.076098ms)
+✔ film.annihilation runs (5.120743ms)
+✔ film.xor.alike runs (6.066065ms)
+✔ gravity.rest runs (15325.095066ms)
+✔ hydrogen.n1l0m0 runs (277872.74134ms)
+✔ hydrogen.n2l1m1 runs (248110.05614ms)
+✔ hydrogen.n3l2m0 runs (263035.572778ms)
+✔ hydrogen.n4l1m0 runs (312628.453224ms)
+✔ hydrogen.signed.n1l0m0 runs (480644.405372ms)
+✔ hydrogen.signed.n2l1m1 runs (380468.043015ms)
+✔ hydrogen.signed.n3l2m0 runs (563940.439659ms)
+✔ hydrogen.signed.n4l1m0 runs (484862.57488ms)
+✔ hydrogen.both.n1l0m0 runs (295295.169921ms)
+✔ hydrogen.both.n2l1m1 runs (255756.114352ms)
+✔ hydrogen.both.n3l2m0 runs (247529.521928ms)
+✔ hydrogen.both.n4l1m0 runs (238934.650183ms)
+✔ hydrogen.form.n1l0m0 runs (232241.708607ms)
+✔ hydrogen.form.n2l1m1 runs (222402.816511ms)
+✔ hydrogen.form.n3l2m0 runs (257825.006904ms)
+✔ hydrogen.form.n4l1m0 runs (412696.329826ms)
+✔ hydrogen3d.n1l0m0 runs (593090.92264ms)
+✔ hydrogen3d.n2l1m1 runs (565495.96905ms)
+✔ hydrogen3d.n3l2m0 runs (401480.077615ms)
+✔ hydrogen3d.n4l1m0 runs (486432.966411ms)
+✔ solar.inner runs (4759.257873ms)
+✔ charge.two runs (3499.334927ms)
+✔ xor.wires runs (2160.244128ms)
+✔ hydrogen.electron runs (2060.279204ms)
+✔ vacuum runs (741.632367ms)
+✔ space.hole runs (423.870282ms)
+✔ space.torus runs (359.214587ms)
+✔ lattice.ball.2d runs (85.958283ms)
+✔ rule.emission runs (108.421865ms)
+✔ rule.creation runs (82.901718ms)
+✔ galaxy.many runs (112.808031ms)
+✔ galaxy.formed runs (31.014705ms)
+✔ video runs (17.077999ms)
+✔ video.end runs (23.911541ms)
+✔ video.to-milkyway.measured runs (62.307738ms)
+✔ video.andromeda.measured runs (79.29494ms)
+✔ video.to-andromeda.measured runs (83.731193ms)
+✔ film.xor.creation runs (22.455776ms)
+✔ video.transport runs (37.445983ms)
+✔ film.movement runs (3.132533ms)
+✔ rule.annihilation runs (35.47203ms)
+✔ gravity.pass runs (23633.869829ms)
+✔ hydrogen.n2l0m0 runs (434238.223993ms)
+✔ hydrogen.n3l0m0 runs (513008.3094ms)
+✔ hydrogen.n3l2m1 runs (477829.810404ms)
+✔ hydrogen.n4l2m1 runs (312929.164267ms)
+✔ hydrogen.signed.n2l0m0 runs (296918.647659ms)
+✔ hydrogen.signed.n3l0m0 runs (281693.943914ms)
+✔ hydrogen.signed.n3l2m1 runs (228529.527733ms)
+✔ hydrogen.signed.n4l2m1 runs (245070.201153ms)
+✔ hydrogen.both.n2l0m0 runs (467545.343746ms)
+✔ hydrogen.both.n3l0m0 runs (536043.526815ms)
+✔ hydrogen.both.n3l2m1 runs (930520.438944ms)
+✔ hydrogen.both.n4l2m1 runs (1274603.472379ms)
+✔ hydrogen.form.n2l0m0 runs (761159.793212ms)
+✔ hydrogen.form.n3l0m0 runs (424589.41523ms)
+✔ hydrogen.form.n3l2m1 runs (244076.515327ms)
+✔ hydrogen.form.n4l2m1 runs (214555.551599ms)
+✔ hydrogen3d.n2l0m0 runs (204537.32581ms)
+✔ hydrogen3d.n3l0m0 runs (202140.380314ms)
+✔ hydrogen3d.n3l2m1 runs (199772.975927ms)
+✔ hydrogen3d.n4l2m1 runs (199035.69103ms)
+✔ space.even runs (2931.350298ms)
+✔ charge.moving runs (1216.515173ms)
+✔ space.expansion runs (222.759014ms)
+✔ charge.steer runs (136.959323ms)
+✔ xor.alike runs (74.157328ms)
+✔ space.curved runs (86.371605ms)
+✔ xor.vacuum runs (57.979714ms)
+✔ lattice.ball.3d runs (23.260251ms)
+✔ rule.charge.steer runs (33.215665ms)
+✔ gravity.shadow runs (6.590121ms)
+✔ galaxy.curves runs (26.277293ms)
+✔ galaxy.medium runs (6.200894ms)
+✔ video.to-source runs (4.59727ms)
+✔ video.to-milkyway runs (24.562863ms)
+✔ video.milkyway.measured runs (17.213574ms)
+✔ video.to-andromeda runs (17.5664ms)
+✔ video.collision.measured runs (17.658939ms)
+✔ film.expansion runs (8.041014ms)
+✔ film.emission runs (1.654239ms)
+✔ film.xor.opposite runs (11.542115ms)
+✔ space.graph runs (14.082405ms)
+✔ a link says what someone may (6178.998353ms)
+✔ nobody writes outside their session, or who may what (49.796971ms)
+✔ what one does the other sees, and can take back (253.2112ms)
+✔ the first runs it; when that one leaves the next goes on with what it had (77.903522ms)
+✔ numbers come out of a pack as they went in (10.384717ms)
+✖ a model works in a session as anyone does (63131.100418ms)
+✖ measuring and other languages run here, and give the same world (175311.004154ms)
+✔ beginning and seeing sessions is for who has it running (86.819566ms)
+✖ what is described reaches a model with what it is about, and what it offers is there to pick from (2864.151272ms)
+✔ a session goes on from where it was (131.876712ms)
+✔ undo takes back only one's own steps, also after coming back (16.586728ms)
+✖ one page: its home is the solar system, to change for who runs it and to look at for everyone else (27.580915ms)
+✖ a run is kept for its parameters, and shown again only for the same (22.942965ms)
+✔ a theory of one's own is kept on the server under its name, for anyone here; one that only looks cannot keep one (26.093465ms)
+✖ what the package works out is remembered for a picture, and what made a picture is read off the repository's Ray (20.208536ms)
+✖ every dataset is read and changed the same way by a page and a model; a change is told to every page and taken back (23.391053ms)
+✖ the repository is only for who sits here, and for a model only where it is lent (20.165585ms)
+✖ a model opens a picture and changes it, with what is wrong refused (8.509281ms)
+✖ the page put together as it is asked for gets the socket it cannot start without, from any name it is opened by (22.71424ms)
+✔ a session is renamed and removed from the list of projects by whoever runs this, and by nobody else (67.422175ms)
+✔ what one takes back is taken back on one's own page too, not only on the others' (321.452115ms)
+✔ a tile is not made of a picture that shows nothing (47.747918ms)
+✔ a theory reads back as it was written (40.256421ms)
+✔ a lone ray steps once a tick (24.552358ms)
+✔ G alone beats: every edge meets, every point is made again (191.057142ms)
+✔ on twenty-four ways the trades melt the beat: about a fifth lit, a body in it (12181.355485ms)
+✔ the density is what is held, always (238.799719ms)
+✔ a world is taken over where it was left (369.448754ms)
+✔ two bodies after one point: a draw has it, not the list, and they never share a point (8576.108202ms)
+▶ every language gives the same world
+  ✔ G in js (2014.691318ms)
+  ✔ G in ts (1986.725872ms)
+  ✔ G in py (1958.979703ms)
+  ✔ G in c (2154.87207ms)
+  ✔ G in cpp (2454.419704ms)
+  ✔ G in rs (4996.360427ms)
+  ✔ XOR in js (1504.68197ms)
+  ✔ XOR in ts (1470.735448ms)
+  ✔ XOR in py (1932.29737ms)
+  ✔ XOR in c (1622.331858ms)
+  ✔ XOR in cpp (3151.047681ms)
+  ✔ XOR in rs (5473.131948ms)
+  ✔ XOR+XOR in js (564.23224ms)
+  ✔ XOR+XOR in ts (882.899124ms)
+  ✔ XOR+XOR in py (2301.83832ms)
+  ✔ XOR+XOR in c (1854.316534ms)
+  ✔ XOR+XOR in cpp (1617.874616ms)
+  ✔ XOR+XOR in rs (5594.418086ms)
+✔ every language gives the same world (7577.223172ms)
+ℹ tests 307
+ℹ suites 0
+ℹ pass 294
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 15615565.985923
+
+✖ failing tests:
+
+test at test/drawing.test.ts:11:1
+✖ the drawings say what the rules do (191.392476ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   of: 'trade'
+  -   back: true,
+  -   lit: true,
+  -   of: 'make',
+  -   sign: 'one'
+    }
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/drawing.test.ts:14:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { of: 'trade' },
+    expected: { of: 'make', lit: true, sign: 'one', back: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/films.test.ts:12:24
+✖ A dark point lights, signed: run and drawn (4.073023ms)
+  AssertionError [ERR_ASSERTION]: a ray somewhere
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/films.test.ts:21:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:64:1
+✖ a model works in a session as anyone does (63131.100418ms)
+  AssertionError [ERR_ASSERTION]: That took longer than 60 seconds
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:68:148)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:72:1
+✖ measuring and other languages run here, and give the same world (175311.004154ms)
+  Error: Nothing came: m => m.n === k
+      at Timeout._onTimeout (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:29:114)
+      at listOnTimeout (node:internal/timers:685:17)
+      at process.processTimers (node:internal/timers:618:7)
+
+test at test/server.test.ts:82:1
+✖ what is described reaches a model with what it is about, and what it offers is there to pick from (2864.151272ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /"Bad" can't be done/. Input:
+  
+  '→ Offered. What they pick is put in for them: end here, and say in a sentence what sets them apart'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:95:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '→ Offered. What they pick is put in for them: end here, and say in a sentence what sets them apart',
+    expected: /"Bad" can't be done/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:111:1
+✖ one page: its home is the solar system, to change for who runs it and to look at for everyone else (27.580915ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'solar.inner'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:115:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'solar.inner',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:125:1
+✖ a run is kept for its parameters, and shown again only for the same (22.942965ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  405 !== 204
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:128:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:142:1
+✖ what the package works out is remembered for a picture, and what made a picture is read off the repository's Ray (20.208536ms)
+  AssertionError [ERR_ASSERTION]: one that only looks adds nothing
+  
+  405 !== 403
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:145:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:152:1
+✖ every dataset is read and changed the same way by a page and a model; a change is told to every page and taken back (23.391053ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!listed.error, listed.text)
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:154:55)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:163:1
+✖ the repository is only for who sits here, and for a model only where it is lent (20.165585ms)
+  Error: That can't be asked
+      at Object.ask (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:31:276)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:164:109)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/server.test.ts:169:1
+✖ a model opens a picture and changes it, with what is wrong refused (8.509281ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(JSON.stringify(list).includes('solar.inner'))
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:170:81)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:176:1
+✖ the page put together as it is asked for gets the socket it cannot start without, from any name it is opened by (22.71424ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Opening the editor/. Input:
+  
+  'Internal Server Error'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-C/physics.orbitmines.com/test/server.test.ts:177:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Internal Server Error',
+    expected: /Opening the editor/,
+    operator: 'match',
+    diff: 'simple'
+  }

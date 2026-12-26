@@ -52,6 +52,11 @@ def splat(acc, x, y, v, sig):
     ys, xs = np.mgrid[max(0, gy - r):min(S, gy + r + 1), max(0, gx - r):min(S, gx + r + 1)]
     acc[ys, xs] += v * np.exp(-((xs - x) ** 2 + (ys - y) ** 2) / (2 * sig * sig))
 at = np.array(pl['at'], float); AR = np.abs(at).max() + .3
+CLOUD = os.environ.get('CLOUD') == '1'
+if CLOUD:  # the cloud: net − at each plane point (− minus + on its lattice ways), a 10-tick running mean, less its mean before the first hit
+    tk = sorted(int(x) for x in pl['lat']); net = {t: np.array([v[1] - v[0] for v in pl['lat'][str(t)]], float) for t in tk}
+    base = np.mean([net[t] for t in tk if 12 <= t <= 23], 0); run = {t: np.mean([net[u] for u in range(max(tk[0], t - 9), t + 1)], 0) - base for t in tk}
+    CMAX = np.percentile(np.concatenate([np.clip(run[t], 0, None) for t in tk if T0 <= t <= T1]), 99.5)
 def frame(t, k):
     global prev
     wh, st = whole_at(t)
@@ -69,6 +74,13 @@ def frame(t, k):
         if d: splat(blue, px, py, d / 60, sg)
         if j > 0: splat(blue, px, py, .5 * j / 24, sg)
     L = np.maximum(ramp(.95 * rg.poisson(blue * 14 / .9) / 14), wramp(.95 * rg.poisson(warm * 14 / .9) / 14))
+    if CLOUD:
+        blue = np.zeros((S, S)); warm = np.zeros((S, S))
+        for (x, z), v, abc in zip(at, run[t], lat):
+            px, py = (x + AR) / (2 * AR) * S, (AR - z) / (2 * AR) * S
+            if v > 0: splat(blue, px, py, v / CMAX, 2.2 * sg)
+            if abc[2]: splat(warm, px, py, .5 * abc[2] / 12, sg)
+        L = np.maximum(ramp(.95 * rg.poisson(np.clip(blue, 0, 1.5) * 14 / .9) / 14), wramp(.95 * rg.poisson(warm * 14 / .9) / 14))
     # middle: links
     bl = np.zeros((S, S)); wa = np.zeros((S, S))
     lw = np.zeros(nl); lf = np.zeros(nl)
@@ -92,7 +104,7 @@ def frame(t, k):
     R_ = np.maximum(ramp(.95 * rg.poisson(mb * 14 / .9) / 14), wramp(.95 * rg.poisson(mw * 14 / .9) / 14))
     up = lambda a: np.array(Image.fromarray(a.astype(np.uint8)).resize((720, 720), Image.NEAREST))
     return np.concatenate([up(L), up(M), up(R_)], 1), int(wh.sum())
-out = f'/home/fadi/Desktop/orbitmines/scratch-hyd-pics/nuc_{TAG}/'; os.makedirs(out, exist_ok=True)
+out = f'/home/fadi/Desktop/orbitmines/scratch-hyd-pics/nuc_{TAG}{"_cloud" if CLOUD else ""}/'; os.makedirs(out, exist_ok=True)
 frames = {}; counts = []
 for n, t in enumerate(T):
     if ONLY and t not in ST and t + 1 not in ST and not any(s - 7 <= t <= s for s in ST): continue
@@ -100,5 +112,5 @@ for n, t in enumerate(T):
     if t in ST: frames[t] = im
     if not ONLY: Image.fromarray(im).save(f'{out}f{n:03d}.png')
 strip = np.concatenate([frames[t] for t in ST], 0)
-Image.fromarray(strip).resize((strip.shape[1] // 2, strip.shape[0] // 2), Image.BILINEAR).save(f'{H}pics/nuc_{TAG}_strip.png')
+Image.fromarray(strip).resize((strip.shape[1] // 2, strip.shape[0] // 2), Image.BILINEAR).save(f'{H}pics/nuc_{TAG}{"_cloud" if CLOUD else ""}_strip.png')
 print('ticks', T0, T1, 'whole at strip ticks', [c for t, c in counts if t in ST])

@@ -17,6 +17,12 @@ const vr = X4.map(v => Math.hypot(v[0], v[1], v[2])), vorder = [...X4.keys()].so
 for (let i = 0; i < NV; ) { const shell = vorder.filter(v => Math.abs(vr[v] - vr[vorder[i]]) < 1e-6), pts = ball.slice(i, i + shell.length)
   for (const v of shell) { let best = -1, bd = -9; const u = X4[v].slice(0, 3).map(c => c / (vr[v] || 1)); for (const p of pts) if (!taken.has(p)) { const rp = R(p) || 1, d = (s0.at[p * 3] * u[0] + s0.at[p * 3 + 1] * u[1] + s0.at[p * 3 + 2] * u[2]) / rp; if (d > bd) { bd = d; best = p } } assign[v] = best; taken.add(best) }
   i += shell.length }
+if (process.env.SPREAD) { // a different kind of space (hyd §28 reading 5): the 600-cell's points spread through the lattice, each at its geodesic
+  // distance from one pole times SPREAD, so its loops are big circles whose points are lattice points among vacuum points
+  const S = +process.env.SPREAD, used = new Set(); ball.length = 0; inBall.clear()
+  for (let v = 0; v < NV; v++) { const [x, y, z, w4] = X4[v], n3 = Math.hypot(x, y, z), rr = S * Math.acos(Math.max(-1, Math.min(1, w4))) / Math.PI, d = n3 > 1e-9 ? [x / n3, y / n3, z / n3] : [0, 0, 1], tg = d.map(c => c * rr)
+    let best = -1, bd = 1e9; for (let p = 0; p < s0.P; p++) { if (used.has(p)) continue; const e = Math.hypot(s0.at[p * 3] - tg[0], s0.at[p * 3 + 1] - tg[1], s0.at[p * 3 + 2] - tg[2]); if (e < bd) { bd = e; best = p } }
+    used.add(best); assign[v] = best; ball.push(best); inBall.add(best) } }
 const SHELL = +(process.env.SHELLR ?? 2.7); console.error("ball radius", R(ball[ball.length - 1]).toFixed(2), "shell", SHELL)
 const vertexAt = new Map(assign.map((p, v) => [p, v]))
 const edits = []
@@ -34,7 +40,7 @@ for (const it of (process.env.ADD ?? '').split(';').filter(Boolean)) { const [tx
 for (const it of (process.env.ADDW ?? '').split(';').filter(Boolean)) { const [tx, pol, q, ways] = it.split(':'); ev.push({ tick: +tx, edit: { do: 'light', points: { at: shellKeys }, polarity: +pol, charge: +q, ways } }) }
 for (const it of (process.env.ADDN ?? '').split(';').filter(Boolean)) { const [tx, pol, q, ways] = it.split(':'); ev.push({ tick: +tx, edit: { do: 'light', points: { at: ballKeys }, polarity: +pol, charge: +q, ways: ways === 'all' ? 'i >= 0' : ways === 'lat' ? `i < ${s0.W}` : ways === 'clo3' ? `i >= ${s0.W} & i - 3 * floor(i / 3) == 0` : `i >= ${s0.W}` } }) }
 if (+t2) ev.push({ tick: +t2, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: 0 } })
-const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: globalThis.__seed ?? 1, start: { lit: '.2' }, sources: process.env.SRC ? [{ name: 'out', points: { where: `(x - ${process.env.SRC}) * (x - ${process.env.SRC}) + y * y + z * z < .5` }, bright: '.2', polarity: '1', charge: '1' }] : [] })
+const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: globalThis.__seed ?? 1, start: { lit: '.2' }, sources: process.env.SRC ? [{ name: 'out', points: { where: `(x - ${process.env.SRC}) * (x - ${process.env.SRC}) + y * y + z * z < .5` }, bright: process.env.SRCB ?? '.2', polarity: '1', charge: process.env.SRCQ ?? '1' }] : [] })
   const s = w.space
   if (kind === 'S3') { const W = s.W, WAYS = s0.W
     for (const p of ball) { const v = vertexAt.get(p), ways = [...Array(W - WAYS).keys()].map(k => WAYS + k).filter(d => s.across[p * W + d] >= 0)
@@ -55,17 +61,56 @@ for (let seed = +(process.env.SEED0 ?? 1); seed < +(process.env.SEED0 ?? 1) + se
   const s = w.space, W = s.W, idx = assign.map(p => s.index(s0.key(p))), acr = w.of.across, act = w.of.active, pol = w.of.polarity
   const links = []; for (const p of idx) for (let d = s0.W; d < W; d++) { const r = p * W + d, o = acr[r]; if (o > r) links.push([r, o]) }
   const nbr = (p) => { const out = []; for (let d = 0; d < s0.W; d++) { const o = acr[p * W + d]; if (o >= 0) out.push(Math.floor(o / W)) } return out }
+  // PATTERN READINGS (prototype, outside the rules; hyd §28). PAT = turn:<dir>:<pol>:<cond> | planes | dstart
+  const PAT = process.env.PAT ?? '', ch = w.of.charge, opp = w.of.opposite, W0 = s0.W, P3 = (q) => [s.at[q * 3], s.at[q * 3 + 1], s.at[q * 3 + 2]]
+  const unitOf = (x) => { const o = acr[x]; if (o < 0) return null; const a = P3(Math.floor(x / W)), b = P3(Math.floor(o / W)), d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], n = Math.hypot(...d) || 1; return d.map(c => c / n) }
+  const latU = new Map(); for (const p of idx) latU.set(p, [...Array(W0).keys()].map(d => unitOf(p * W + d)))
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+  const CLOCK = !!process.env.CLOCK, clocklog = {}
+  let released = 0, moved = 0
+  const lightAt = (x, pl, q) => { act[x] = 1; pol[x] = pl; if (ch) ch[x] = q; released++ }
+  const pattern = (pre, t) => { if (t <= tl) return
+    const [kind, dir, pp, cond] = PAT.split(':')
+    if (kind === 'turn') { const want = []
+      for (const p of idx) for (let d = W0; d < W; d++) { const r = p * W + d; if (!act[r] || acr[r] < 0) continue
+        if (cond === 'lit' && !act[acr[r]]) continue
+        if (cond === 'bounced' && !(w.of.bounced && w.of.bounced[r])) continue
+        if (cond === 'broken' && act[acr[r]]) continue
+        const out = unitOf(r); let v = out
+        if (dir !== 'back' && dir !== 'fwd') { const e = opp[r]; if (e < 0 || acr[e] < 0) continue; const inn = unitOf(e).map(c => -c), turn = [out[0] - inn[0], out[1] - inn[1], out[2] - inn[2]]; if (Math.hypot(...turn) < 1e-6) continue; v = dir === 'outward' ? turn.map(c => -c) : turn }
+        else if (dir === 'back') v = out.map(c => -c)
+        let best = -1, bd = -2; latU.get(p).forEach((u, k) => { if (u && !act[p * W + k] && !pre[p * W + k]) { const c = dot(u, v); if (c > bd) { bd = c; best = k } } })
+        if (best >= 0) want.push([p * W + best, pp === 'same' ? pol[r] : -pol[r]]) }
+      for (const [x, pl] of want) if (!act[x]) lightAt(x, pl, 0) }
+    else if (kind === 'planes' || kind === 'dstart') {
+      for (const p of idx) { let kc = 0; for (let d = W0; d < W; d++) { const r = p * W + d; if (act[r] && !pre[r] && pol[r] > 0) kc++ }
+        if (!kc) continue
+        const fresh = []; for (let d = 0; d < W0; d++) { const x = p * W + d; if (act[x] && !pre[x] && pol[x] < 0 && !(ch && ch[x])) fresh.push(x) }
+        const moving = fresh.slice(0, kc); if (!moving.length) continue
+        const dark = [...Array(W0).keys()].filter(d => !act[p * W + d] && !pre[p * W + d] && latU.get(p)[d])
+        let score
+        if (kind === 'planes') { const ch3 = []; for (let d = W0; d < W; d++) { const r = p * W + d; if (acr[r] >= 0 && act[r] && act[acr[r]]) ch3.push(unitOf(r)) }
+          if (!ch3.length) continue; score = (d) => Math.max(...ch3.map(c => Math.abs(dot(c, latU.get(p)[d])))) }
+        else { let first = null; for (let d = W0; d < W; d++) { const r = p * W + d; if (acr[r] >= 0 && !act[r]) { first = unitOf(r); break } }
+          if (!first) continue; score = (d) => dot(first, latU.get(p)[d]) }
+        const tgt = dark.sort((a, b) => score(b) - score(a)).slice(0, moving.length)
+        moving.slice(0, tgt.length).forEach((x, i) => { act[x] = 0; lightAt(p * W + tgt[i], -1, 0); released--; moved++ }) } } }
   let shellPts, cpts; const cloud = []; const shelllog = {}; const cutlog = {}, bothlog = {}, pairlog = {}, opplog = {}, turnlog = {}, ptlog = {}, pairlog2 = {}
   const gone = new Set(), rows = []; let cuts = 0, joins = 0, handed = 0
   const plane = [...Array(s.P).keys()].filter(q => Math.abs(s.at[q * 3 + 1]) < .3); if (seed === +(process.env.SEED0 ?? 1)) dump.at = plane.map(q => [s.at[q * 3], s.at[q * 3 + 2]])
   for (let t = 1; t <= +until; t++) {
     const before = Int32Array.from(w.of.struck)
     if (process.env.TRACE && t >= +process.env.TRT && t <= +process.env.TRT + 6) { const rn = theory.rules.map(x => x.id ?? x.name); for (let p = 0; p < rn.length; p++) { w.step(); let a = 0; for (const q of idx) for (let e = 0; e < W; e++) a += act[q * W + e] * pol[q * W + e]; const J = [0, 0, 0, 0]; for (const q of idx) for (let e = 0; e < W; e++) if (act[q * W + e]) J[(e >= s0.W ? 0 : 2) + (pol[q * W + e] > 0 ? 0 : 1)]++; console.error('  J+ J- L+ L-', J.join(' ')); let bp = 0, bm = 0; for (let x = 0; x < act.length; x++) if (act[x]) { if (pol[x] > 0) bp++; else bm++ }
- console.error(`t${t} after ${String(rn[p]).padEnd(5)} nucleus net ${a.toFixed(1).padStart(8)} box+ ${bp} box- ${bm}`) } } else w.run(1)
+ console.error(`t${t} after ${String(rn[p]).padEnd(5)} nucleus net ${a.toFixed(1).padStart(8)} box+ ${bp} box- ${bm}`) } } else { const pre = PAT || CLOCK ? Uint8Array.from(act) : null, prp = CLOCK ? Int8Array.from(pol) : null; w.run(1); if (PAT) pattern(pre, t)
+      if (CLOCK) { let ch = 0, adv = 0, lit0 = 0, hb = 0; for (const p of idx) { for (let d = W0; d < W; d++) { const r = p * W + d; if (pre[r]) lit0++
+          if (pre[r] !== act[r] || (act[r] && prp[r] !== pol[r])) ch++
+          const o = acr[r]; if (pre[r] && o >= 0) { const nx = opp[o]; if (nx >= 0 && act[nx] && !pre[nx]) adv++ } }
+          for (let d = 0; d < W0; d++) { const x = p * W + d; if (act[x] && !pre[x] && pol[x] < 0) hb++ } }
+        clocklog[t] = [ch, adv, lit0, hb] } }
     if (t > tl) {
       const tick = w.tick, made = (n) => w.of.made_at[n] === tick
       for (let k = 0; k < links.length; k++) { if (gone.has(k)) continue; const [r, o] = links[k], fr = w.of.struck[r] !== before[r], fo = w.of.struck[o] !== before[o]
-        const yes = CUT === 'off' ? false : CUT === 'one' ? fr || fo : CUT === 'both' ? fr && fo : (fr || fo) && !act[r] && !act[o]
+        const yes = acr[r] !== o ? false : CUT === 'off' ? false : CUT === 'one' ? fr || fo : CUT === 'both' ? fr && fo : (fr || fo) && !act[r] && !act[o]
         if (yes) { gone.add(k); cuts++; acr[r] = -1; acr[o] = -1; if (process.env.CUTLOG) { (cutlog[t] ??= []).push(k); (bothlog[t] ??= []).push((fr ? 1 : 0) + (fo ? 2 : 0) + 4 * ((w.of.struck[r] - before[r]) + (w.of.struck[o] - before[o]))) } } }
       for (const k of [...gone]) { const [r, o] = links[k], a = Math.floor(r / W), b = Math.floor(o / W)
         if (!(t > tl + 0)) continue
@@ -87,7 +132,7 @@ for (let seed = +(process.env.SEED0 ?? 1); seed < +(process.env.SEED0 ?? 1) + se
       for (const q of sh) for (let e = 0; e < s0.W; e++) { const x = q * W + e; if (!act[x]) continue; const out = un[x * 3] * s.at[q * 3] + un[x * 3 + 1] * s.at[q * 3 + 1] + un[x * 3 + 2] * s.at[q * 3 + 2] > 0; const k = (pol[x] > 0 ? 0 : 3) + (ch && ch[x] ? (ch[x] > 0 ? 1 : 2) : 0); if (out) o[k]++ }
       (shelllog[t] = o) }
     if (process.env.CLOUDT) { const wins = process.env.CLOUDT.split(',').map(x => x.split('-').map(Number)), k = wins.findIndex(([a, b]) => t >= a && t <= b)
-      cpts ??= [...Array(s.P).keys()].filter(q => { const r = Math.hypot(s.at[q * 3], s.at[q * 3 + 1], s.at[q * 3 + 2]); return r > 1.6 && r < 4.3 })
+      cpts ??= [...Array(s.P).keys()].filter(q => { const r = Math.hypot(s.at[q * 3], s.at[q * 3 + 1], s.at[q * 3 + 2]); const [lo, hi] = (process.env.CLR ?? '1.6,4.3').split(',').map(Number); return r > lo && r < hi })
       if (k >= 0) { const acc = (cloud[k] ??= new Array(cpts.length).fill(0)), n = wins[k][1] - wins[k][0] + 1; cpts.forEach((q, i) => { let v = 0; for (let e = 0; e < s0.W; e++) v += act[q * W + e] * pol[q * W + e]; acc[i] += v / n }) } }
     let jw = 0; for (const q of idx) for (let e = s0.W; e < W; e++) jw += act[q * W + e] * pol[q * W + e]
     if (process.env.PTLOG && t >= 26 && t <= 44 && t % 2 === 0) (ptlog[t] = idx.map(q => Array.from({ length: W }, (_, e) => act[q * W + e] * pol[q * W + e])))
@@ -99,7 +144,7 @@ for (let seed = +(process.env.SEED0 ?? 1); seed < +(process.env.SEED0 ?? 1) + se
     if (process.env.PAIRLOG && t >= 25 && t <= 45) { const op = w.of.opposite, out = []; for (const q of idx) for (let e = s0.W; e < W; e++) { const r = q * W + e, o = op[r]; if (acr[r] >= 0 && o > r) out.push([act[r] * pol[r], act[o] * pol[o], Math.floor(o / W) === q && (o % W) >= s0.W ? 1 : 0]) } (opplog[t] = out) }
     rows.push({ t, jw, net: v, links: links.length - gone.size, pv: t % 2 === 0 ? pv : undefined })
   }
-  runs.push({ seed, cuts, joins, rows, ...(process.env.CUTLOG ? { shelllog, cloud, lpos: links.map(([r, o]) => [Math.floor(r / W), Math.floor(o / W)].map(q => [s.at[q * 3], s.at[q * 3 + 1], s.at[q * 3 + 2]])), cpos: cpts ? cpts.map(q => [s.at[q * 3], s.at[q * 3 + 1], s.at[q * 3 + 2]]) : [], cutlog, bothlog, pairlog, pairlog2, opplog, turnlog, ptlog, units: process.env.PTLOG ? idx.slice(0, 24).map(q => Array.from({ length: W * 3 }, (_, i) => w.of.unit[(q * W) * 3 + i])) : [], acr0: process.env.PTLOG ? idx.map(q => Array.from({ length: W }, (_, e) => acr[q * W + e])) : [], links: links.map(([r, o]) => [Math.floor(r / W), Math.floor(o / W)]), x4: (() => { const vOf = new Map(idx.map((q, v) => [q, v])); return links.map(([r, o]) => [X4[vOf.get(Math.floor(r / W))], X4[vOf.get(Math.floor(o / W))]]) })(), lnext: (() => { const at = new Map(); links.forEach(([r, o], i) => { at.set(r, [i, 0]); at.set(o, [i, 1]) }); const op = w.of.opposite; return links.map(([r, o]) => [at.get(op[r]) ?? null, at.get(op[o]) ?? null]) })() } : {}) })
+  runs.push({ seed, cuts, joins, released, moved, clocklog, parted: links.filter(([r, o]) => acr[r] !== o).length, rows, ...(process.env.CUTLOG ? { shelllog, cloud, lpos: links.map(([r, o]) => [Math.floor(r / W), Math.floor(o / W)].map(q => [s.at[q * 3], s.at[q * 3 + 1], s.at[q * 3 + 2]])), cpos: cpts ? cpts.map(q => [s.at[q * 3], s.at[q * 3 + 1], s.at[q * 3 + 2]]) : [], cutlog, bothlog, pairlog, pairlog2, opplog, turnlog, ptlog, units: process.env.PTLOG ? idx.slice(0, 24).map(q => Array.from({ length: W * 3 }, (_, i) => w.of.unit[(q * W) * 3 + i])) : [], acr0: process.env.PTLOG ? idx.map(q => Array.from({ length: W }, (_, e) => acr[q * W + e])) : [], links: links.map(([r, o]) => [Math.floor(r / W), Math.floor(o / W)]), x4: (() => { const vOf = new Map(idx.map((q, v) => [q, v])); return links.map(([r, o]) => [X4[vOf.get(Math.floor(r / W))], X4[vOf.get(Math.floor(o / W))]]) })(), lnext: (() => { const at = new Map(); links.forEach(([r, o], i) => { at.set(r, [i, 0]); at.set(o, [i, 1]) }); const op = w.of.opposite; return links.map(([r, o]) => [at.get(op[r]) ?? null, at.get(op[o]) ?? null]) })() } : {}) })
   console.error(tag, 'seed', seed, 'cuts', cuts, 'joins', joins, 'handed', handed, 'jw', [10, 40, 80, 120].filter(t => t <= +until).map(t => rows[t - 1].jw).join('/'), 'net/links at', [22, 30, 45, 58, 70, 98, 120, 140].filter(t => t <= +until).map(t => `${t}:${rows[t - 1].net}/${rows[t - 1].links}`).join(' '))
 }
 writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/rsnap_${tag}.json`, JSON.stringify(runs))

@@ -3,7 +3,7 @@ import json, sys, numpy as np
 from scipy.special import sph_harm
 sys.path.insert(0, '/tmp/claude-1000/s/682900924797/scratchpad/hyd/py'); from subs import cycles
 H = '/tmp/claude-1000/s/682900924797/scratchpad/hyd/'
-WIN = [(14, 23), (40, 49), (66, 75), (92, 101), (120, 129)]
+WIN = [(14, 23), (28, 37), (54, 63), (80, 89), (106, 115)] if __import__('os').environ.get('CA') else [(14, 23), (40, 49), (66, 75), (92, 101), (120, 129)]
 def basis(P, L=4):
     r = np.linalg.norm(P, axis=1); th = np.arccos(np.clip(P[:, 2] / r, -1, 1)); ph = np.arctan2(P[:, 1], P[:, 0]); cols, lab = [], []
     for l in range(L + 1):
