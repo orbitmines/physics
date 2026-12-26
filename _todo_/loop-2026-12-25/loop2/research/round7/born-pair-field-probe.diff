@@ -1,0 +1,42 @@
+--- /tmp/claude-1000/s/682900924797/scratchpad/r8/Field.d2.bak	2026-12-26 16:50:09.899376425 +0100
++++ physics/Field.ts	2026-12-26 16:50:09.953375694 +0100
+@@ -239,7 +239,7 @@
+     // kinds (the charged first), then stp and stm, written just before it is read in the same pass.
+     const slotOf = [...every.keys()].sort((a, b) => +!(every[a].charge ?? 0) - +!(every[b].charge ?? 0)), PK = Math.ceil((K + 2) / 8) * 8, TW = 2 * WT
+     const pk = (r: string, i: number | 'p' | 'm') => `pack[${r} * ${PK} + ${i === 'p' ? K : i === 'm' ? K + 1 : slotOf.indexOf(i)}]`
+-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ...(this.subs.length ? PAIRS.map((k): [string, number] => [`pair_${k}`, P * W]) : []), ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(HB ? H!.draws.flatMap((_, j): [string, number][] => [[`hg${j}`, P * W], [`hs${j}`, P]]) : []), ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
++    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ...(this.subs.length ? PAIRS.map((k): [string, number] => [`pair_${k}`, P * W]) : []), ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(HB ? H!.draws.flatMap((_, j): [string, number][] => [[`hg${j}`, P * W], [`hs${j}`, P]]) : []), ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(ts.some(t => t.does === 'around' && t.was) ? [['bornl', P * W], ['pairb', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
+     // Each list starts where a binding of the card may (256 bytes), so a card can hold them in more than one (Device.ts).
+     // `pushl` is what a body's push owes past what its 32-bit `push` holds (owe, below): the two are the push.
+     lists.push(['pushl', 3 * Math.max(1, world.S)])
+@@ -346,12 +346,15 @@
+         // charge b on the far end (closure, below); + with + gains it, what a row or a column gains is taken from its dark, dark
+         // with dark gets the rest back, and `lam` scales it back where a term would fall below nought.
+         const sub = this.subs.length > 0, cls = (k: number) => C3[(every[k].charge ?? 0) + 1], pos = (k: number) => (every[k].polarity ?? 0) > 0
++        const born = !sub && T === 1 && ts.some(u => u.does === 'around' && u.was)
+         const pairT = (x: string, i: number, y: string, j: number) => {
++          if (born) return i > 0 && j > 0 ? `${x} * ${y} * (1 + lam * kb)` : i > 0 ? `${x} * (${y} - lam * kb * Bb)` : j > 0 ? `(${x} - lam * kb * Ab) * ${y}` : `(${x} * ${y} + lam * kb * Ab * Bb)`
+           if (!sub) return `${x} * ${y}`
+           const pi = i > 0 && pos(K1[i - 1]), pj = j > 0 && pos(K1[j - 1])
+           return pi && pj ? `${x} * ${y} * (1 + lam * kx_${cls(K1[i - 1])}${cls(K1[j - 1])})` : pi && j === 0 ? `${x} * (${y} - lam * R${cls(K1[i - 1])})`
+             : i === 0 && pj ? `(${x} - lam * C${cls(K1[j - 1])}) * ${y}` : i === 0 && j === 0 ? `(${x} * ${y} + lam * (${C3.map(c => `A${c} * R${c}`).join(' + ')}))` : `${x} * ${y}` }
+-        const pairs = !sub ? '' : [
++        const pairs = born ? [`Ab := ${K1.map(i => `a${i}`).join(' + ')}`, `Bb := ${K1.map(i => `b${i}`).join(' + ')}`, 'kb := Ab * Bb > real(0.000000001) ? pairb[r] / (Ab * Bb) : real(0)', 'lam := real(1)',
++          'if kb * Bb > db {\nlam = db / (kb * Bb)\n}', 'if kb * Ab * lam > da {\nlam = da / (kb * Ab)\n}', ''].join('\n') : !sub ? '' : [
+           ...C3.flatMap(c => [`A${c} := ${['real(0)', ...K1.filter(k => pos(k) && cls(k) === c).map(k => `a${k}`)].join(' + ')}`, `B${c} := ${['real(0)', ...K1.filter(k => pos(k) && cls(k) === c).map(k => `b${k}`)].join(' + ')}`]),
+           ...C3.flatMap(a => C3.map(b => `kx_${a}${b} := A${a} * B${b} > real(0.000000001) ? pair_${a}${b}[r] / (A${a} * B${b}) : real(0)`)),
+           ...C3.flatMap(c => [`R${c} := ${C3.map(d => `B${d} * kx_${c}${d}`).join(' + ')}`, `C${c} := ${C3.map(d => `A${d} * kx_${d}${c}`).join(' + ')}`]),
+@@ -467,7 +470,12 @@
+         if (HB) kernels.push({ name: `${name}_hand`, over: 'rays', rule: t.rule, text: `n := quotient(r, W)\nd := r - n * W\nmk := wdark[n]\nif there[n] == 1 & mk > 0.000001 {\n${H!.draws.map((dr, j) => `m${j} := ${member(dr.set)}\ngain[r] = gain[r] + mk * m${j} * hs${j}[n]\nhg${j}[r] = hg${j}[r] + mk * m${j} * hs${j}[n]`).join('\n')}\n}` })
+         // Where rays carry a polarity, a line lights an opposite pair: each ray it lights is + or − alike often, and nothing else.
+         const paired = PAIRED.fields.filter(f => every.some(k => k[f] !== undefined)), made = every.map((k, i) => ({ k, i })).filter(({ k }) => paired.length ? Object.entries(k).every(([f, v]) => paired.includes(f) ? v !== 0 : v === 0) : true), share = made.length ? 1 / made.length : 1
+-        kernels.push({ name, over: 'rays', rule: t.rule, text: `if gain[r] > 0 {\nroom := max(real(0), 1 - ${L('r')})\ngot := min(room, gain[r])\n${HB ? `cre := max(real(0), 1 - (${H!.draws.map((_, j) => `hg${j}[r]`).join(' + ')}) / gain[r])\n` : ''}${(made.length ? made : [{ i: 0 }]).map(({ i }) => `f${i}[r] = f${i}[r] + got * ${num(share)}${HB ? ' * cre' : ''}`).join('\n')}${HB ? `\n${H!.puts.map(pt => `f${kindOf(pt.fields)}[r] = f${kindOf(pt.fields)}[r] + got * hg${pt.draw}[r] / gain[r]`).join('\n')}\n${H!.draws.map((_, j) => `hg${j}[r] = real(0)`).join('\n')}` : ''}\ngain[r] = real(0)\n}` })
++        kernels.push({ name, over: 'rays', rule: t.rule, text: `${t.was ? 'bornl[r] = real(0)\n' : ''}if gain[r] > 0 {\nroom := max(real(0), 1 - ${L('r')})\ngot := min(room, gain[r])${t.was ? '\nbornl[r] = got' : ''}\n${HB ? `cre := max(real(0), 1 - (${H!.draws.map((_, j) => `hg${j}[r]`).join(' + ')}) / gain[r])\n` : ''}${(made.length ? made : [{ i: 0 }]).map(({ i }) => `f${i}[r] = f${i}[r] + got * ${num(share)}${HB ? ' * cre' : ''}`).join('\n')}${HB ? `\n${H!.puts.map(pt => `f${kindOf(pt.fields)}[r] = f${kindOf(pt.fields)}[r] + got * hg${pt.draw}[r] / gain[r]`).join('\n')}\n${H!.draws.map((_, j) => `hg${j}[r] = real(0)`).join('\n')}` : ''}\ngain[r] = real(0)\n}` })
++        // BORN TOGETHER (`x.was.lights_around`): the two ends of an edge, x's way r and x + d's way back o, are lit at once more often
++        // than each alone says: x's creation needs the ray a step on, (x + d, d), dark as the tick began, and so does x + d's own line;
++        // x + d's needs (x, −d), and so does x's line. Each shared factor is counted twice by the product, so the joint is the product
++        // over (1 − ρ₀(x + d, d))(1 − ρ₀(x, −d)). What that adds is read by the next meeting (pairb).
++        if (t.was) kernels.push({ name: `${name}_born`, over: 'rays', rule: t.rule, text: `o := across[r]\npairb[r] = real(0)\nif o >= 0 {\nu := max(real(0.000001), 1 - lsum[opposite[o]])\nv := max(real(0.000001), 1 - lsum[opposite[r]])\npairb[r] = bornl[r] * bornl[o] * (1 / (u * v) - 1)\n}` })
+         if (t.back) kernels.push({ name: `${name}_back`, over: 'points', rule: t.rule, text: `if source[n] < 0 {\na := away[n]\nh := a / max(real(0.000001), 1 - a)\naway[n] = max(real(0), a - wdark[n] * (a + (1 - a) * (1 - exp(0 - h))))\n}` })
+       }
+       if (t.does === 'send') {

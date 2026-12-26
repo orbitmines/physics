@@ -1559,3 +1559,109 @@ Every pull is read at its plateau. Worktrees: res-wt6 (decision 2), res-wt8/res-
 - The S³ nucleus's joined content stays 1440 under every beam: none, one, dense, gapped in time or in space, and sparse.
 - With CUT=one, cuts = 0.
 - Hand-back refills, so there is no threshold on main.
+
+## 8. Round 7 (files in `research/round7/`)
+
+### 8.1 Recoil, as written (user: "Keep as written"). For the critic and the article
+- **/S.1 does not keep heading, and that non-conservation is gravity.** A body recoils only for the sends it makes. A send onto a way that is already lit doesn't happen, so its recoil is missing.
+- **G's pull is exactly that missing recoil, the share toward the other body.** Every carrier made of rays that hands the heading back (passed on, turned back, met, deferred; §7.2) cancels the pull or turns it into a push.
+- **For the article:** momentum is exact everywhere except at a body's own sends onto lit ways, and the attraction is made of that deficit. Mark it as a stated feature of the rules, not a derived conservation law.
+
+### 8.2 Charge: R1 + a landing that keeps charge (`charge-R1-landq.diff`, against 9e34039a)
+- **The rays' remaining 17% loss, found** (a probe that counts what each landing loses):
+  - **100% of it is landings of three or more rays.** Two-ray landings lose nothing, and darkc never fails for want of a dark way.
+  - The old landing put aside only |Σpolarity| rays (`x_n = |x_polarity|`), so for example +,+,− with charges 1,1,1 lost 2.
+- **The landing, generalised** (its derivation from darkc + LANDQ):
+  - A landing keeps the **fewest rays that carry what came**: m ≥ |Σpolarity|, m ≥ |Σcharge|, with m as odd or even as Σpolarity.
+  - One ray stays on the way; the other m−1 go onto the point's dark ways (darkc), each taking ±1 polarity and charge greedily.
+  - For two rays this is exactly the old darkc + LANDQ:
+    - two alike rays stay two;
+    - + and − with cancelling charges become none;
+    - + and − with charges that don't cancel stay two.
+- **The package:**
+  - **XOR+XOR /M.1 (R1):** opposite polarities annihilate only `if a.charge + b.charge == 0`, and otherwise turn back as alike ones do. The spelling is **to confirm**: `README-charge-sum.diff`.
+  - **Landing:** `landOf(theory)` is darkc + the general landing where rays carry polarity and charge, and merge everywhere else, as before. The env LAND/LANDQ are kept for probes only.
+  - **The field's table:** `placed` comes from the landing reading (pairwise), and `ls` is spread over dark room.
+  - **TRADEX is now the default:** /t's correction is spread over Σv.
+  - **A new test:** charge and polarity are kept by every rule of G^XOR+XOR, exactly on the rays and to 1% on the field.
+- **Ledger** (12³, net + start, 80 ticks; `m_Q.txt`): the rays keep charge (.0423) and polarity (.0037) **exactly at every tick**, and so does the field (.0443 / .0039).
+
+  | | rays | field |
+  |---|---|---|
+  | lit | .2279 | .2299 |
+  | \|q\| | .0426 | .0448 |
+
+- **Coulomb** (field, L 20, b .1): odd part +3.68e-6 at R 6 and +7.8e-7 at R 9.
+  - The like-repel sign is right, but it falls as **R^−3.8** (F2(b) is unchanged).
+  - The even part is −1.2e-5 at R 6 and −1.26e-5 at R 9: the bodies pull together.
+- **Suite:** every field and world test passes, including hand-back, sub-cycles and contact. Two tests fail, both also failing on bde016db, so not caused by this: drawing "the drawings say what the rules do" and films "A dark point lights, signed".
+
+### 8.3 Own-ways creation, "fix first"
+- **Where rays and field drift: the cause, measured** (`r8/line.ts`, `corr.ts`):
+  - **A point's own lines are lit all at once.** A fully dark point lights all 12 lines, that is its own 24 ways. Under the old rule those were 24 different neighbours' ways.
+    - So a point's occupancy is **bimodal**: variance 13.5 against 3.8 binomial (main: 4.2).
+    - Lines are dark together 4.5% more often than the product says (7% with /t off; main 0%).
+  - The field reads every way as independent, so it can't hold this.
+  - It explains all three drifts:
+    - space with no trades: the rays .221, the field .2015;
+    - room made: hand-back gives once per point, however many lines the point lit;
+    - mass per unit: 4.4%.
+- **The "born together" pair, derived:**
+  - x's creation and x+d's both need (x+d,d) and (x,−d) dark at the tick's start, and the product counts each of those twice.
+  - So the facing pair (x,d),(x+d,−d) is born lit together with chance g_r·g_o / ((1−ρ₀)(1−ρ₀)).
+  - Measured on the rays: .00294 against .00282 derived (4%).
+- **The field patch** (`born-pair-field-probe.diff`, held back from the own-ways diff): the meeting reads that covariance, as the sub-cycle `pair_` lists already do.
+  - It moves the field's vacuum from .2015 to .2000 (the rays are .1959), so it closes **25%** of the plain-space gap.
+  - It doesn't help with no trades or room made. Those come from the point's bimodal occupancy, not from pairs.
+  - **What is missing:** the field would need each point read as a mixture, "lit all its lines last tick" or the rest. The fold contest's `dark[n]` mixture already exists; it would have to be extended to creation's own D and T and to the hand-back. Not done.
+- **Gravity at the plateau** (field, b .01, R²γ over the wrapped box's images, Derivation.images; `r8/grav/`):
+
+  | | R 4 | R 6 | R 8 | R 12 | R 16 |
+  |---|---|---|---|---|---|
+  | own L 32 | 1.17e-5 | 1.33e-5 | 1.33e-5 | 1.32e-5 | |
+  | own L 48 | | | 1.33e-5 | 1.34e-5 | 1.27e-5 |
+  | main L 32 | 7.6e-6 | 8.5e-6 | 7.1e-6 | | |
+  | main L 48 | | | 7.0e-6 | | 7.4e-6 |
+
+  - **1/R² holds from R 6 to 16** within ±2.5% under own-ways. The near field (R 4) is 12% low, which is the "13% between 4 and 6" that superposition sees.
+  - Main's own R 4–8 spread is similar (±9%), so this isn't new.
+  - **The pull is 1.6–1.9× main's** (1.9 at R 8 and 1.7 at R 16, both in L 48). The vacuum's heading response at B to A's emission is 1.34× larger: Σ lit·uₓ at B is +6.85e-5 against +5.11e-5. Own-ways creation keeps a line's two ways together, so A's ray on B's "away" way also suppresses B's "toward" way (+7.7e-6 / −6.4e-6, against +5.7e-6 / −4.9e-6). The rest is the fold push.
+- **em.cloud's 26%** (G^XOR, box 20):
+  - Under own-ways the field's polarity cloud falls faster than the rays': field/rays is −11% at R 5 and −16% at R 8, where main has +7%.
+  - The cause is the same point-bimodal occupancy, now with polarity pairs on a point's own ways. Not fixed.
+- **The oscillation** (dispersion, twin method, 64×8×8 and 32×8×8; `r8/disp/`):
+  - **Long waves (k ≤ .39, λ ≥ 16):** no real frequency on either level. Heading diffuses (field Γ ≈ .01, .055, .35 at k .098, .196, .393) and the lit share relaxes in about one tick.
+  - **Short waves (λ 4–8):** a damped **longitudinal** ring.
+
+    | k | ω/k (field) | quality ω/Γ (field) | ω/k (rays) |
+    |---|---|---|---|
+    | .79 | .94 | 1.9 | |
+    | 1.18 | .94 | 3.7 | 1.0 |
+    | 1.57 | .87 | 5.5 | .87 |
+
+    - Main's quality was ≤ 1.6 at speed .72–.86.
+    - The lit share and the heading ring together.
+    - **Transverse** heading (u_y varying along x) only decays, on both rules.
+  - **A pulse** (`r7_pulse_spacetime.png`, panels: main field, own field, main rays, own rays; each row normalised):
+    - under own-ways the front moves at **exactly 1 step a tick**, with trailing bands;
+    - main's field front is ~.75 a tick, and main's rays ~2 a tick (news at 2 steps a tick);
+    - the amplitude is 3% after 3 ticks on both.
+  - **Verdict:** own-ways creation makes the front causal (c = 1) and makes the Kac ballistic regime sharper (Q up to 5.5 at λ 4). It is still not a long-wave propagating mode: no light, ω = 0 as k → 0.
+
+### 8.4 Charge package: theorems and the full suite
+- **Derive** (`round7/G_charge_R1_landq.md`): the em.* results against main.
+
+  | theorem | package | main |
+  |---|---|---|
+  | em.cloud | stands: levels within 6% (G^XOR), 3.7% (G^XOR+XOR) | 6% / 10% |
+  | em.steer, em.keep | as on main | |
+  | em.pass | **no longer stands**, at G^XOR+XOR /c | 3.1σ |
+
+- **em.pass at /c:** one pass from an uncorrelated start gives ΔN rays −.00406 against field −.00303 (16σ). Charge and polarity agree there; the old merge lost 10× more N on both levels.
+  - **The cause:** landings of three or more rays. The rays keep the fewest rays that carry what came, all at once. The field joins arrivals two at a time, and the ray it puts aside takes no part in the next join.
+  - Over a settled run the two agree to 1% on lit share and keep charge exactly. The gap is at one pass, three-ray landings only.
+  - **Options:** a three-ray landing table for the field, or a landing rule that takes arrivals two at a time on the rays too (that depends on order, so it is not recommended).
+- **Full suite:** 293 pass, 12 fail.
+  - 10 of the fails are server and session tests. All 10 fail the same way on bde016db in a worktree, so they come from the environment.
+  - The other 2 are drawing and films (pre-existing, §8.2).
+- **The generated folders** (`languages/` etc.) need `npx ray gen` after the .ray edits, because XOR+XOR /M.1 changed.
