@@ -47,7 +47,7 @@ This page covers the rules G, XOR and XOR+XOR as they stand on editor main fd835
 - **Rotation curves.** The hold's law leaves a residual of a₀ at every distance: Saturn ~7″/cy, against a bound of 0.0005″/cy. a₀/cH₀ is not derived.
 - **Quantum.**
   - The rules give imaginary-time Schrödinger (no phase).
-  - A local automaton with independent coins obeys CHSH ≤ 2, against S = 2.42 (Hensen) and 2.075 (Storz).
+  - ~~A local automaton with independent coins obeys CHSH ≤ 2~~. That holds only with Euclidean locality. With joins it is an open test (decision 8, revised).
   - Hydrogen: no well (a sink), no energies, no cloud that holds. The field doesn't follow the nucleus ladder.
 - **Casimir:** the plates alternate between attracting and repelling, not 1/g⁴.
 
@@ -67,7 +67,7 @@ This page covers the rules G, XOR and XOR+XOR as they stand on editor main fd835
 5. **Reading A as the default:** it fixes the dark push and the third law. It costs a 14–17% fall deficit for extended bodies and the polarity force's sign.
 6. **What a body's momentum is** (/S.v's undefined `x.move`): whole rays against a share of the mass.
 7. **Mark gravity.metric, gravity.deflection and gravity.horizon as not standing** (honesty).
-8. **Bell:** state that the rules are a local hidden-variable theory, or choose an escape.
+8. **Bell:** ~~state that the rules are a local hidden-variable theory~~. Now an open **test** (user: local means local on the space's own connections): do pair-made joins give CHSH > 2 while staying no-signalling? FTL is separate: shortcuts through joins are allowed, and the plain lattice's 3 steps a tick was a pass-order artefact, which own-ways creation fixes (exactly 1).
 9. **Hand-back and the cut** into XOR+XOR.ray; **recoil only where it sends**; **sending while stepping**; **the uniform state** in the elements reading.
 
 
@@ -84,4 +84,4 @@ The user: light is an aggregate, packets of rays with vacuum between them, space
 | round3 l.16–18 (a moving body's cloud lags) | "because the vacuum has no propagating mode" | the lag itself is measured and stands; its cause should not be stated as the missing continuous mode | reworded: cause open |
 | round4 S3/S1 (propagation fixes, a factor i from phase classes) | aimed at a continuous mode | aim at packet-train keeping; S1 failed as spin anyway (round 5) | – |
 
-The dispersion data (round 3 C6, round 7 §8.3) stand as measurements of the vacuum's linear response. They are no longer the verdict on light. Not affected: the cone (a front speed, which is a fair test either way), Lorentz rest frame, γ = −1 (a static metric result), Bell (CHSH bound holds for any local automaton).
+The dispersion data (round 3 C6, round 7 §8.3) stand as measurements of the vacuum's linear response. They are no longer the verdict on light. Not affected: the cone (a front speed on ordinary connections, a fair test either way), the Lorentz rest frame, and γ = −1 (a static metric result). Bell is revised separately (item 8): it is a test on the joins, not a verdict.

@@ -224,7 +224,13 @@ Part 1 is the **single changes that could fix several areas at once**. Part 2 go
 
 ### Bell, phase and interference (#2, #3)
 1. **Reading:** S1, the phase classes as the factor i. It gives interference if S1(ii) finds a cone. It does **not** give Bell: the parity is local.
-2. **Bell has no fix by reading or field.** A local automaton with independent coins is Bell-bounded (R7). The honest options are Q8. One structural note for the user: the only non-local structure in the theory is the graph's joins, and the theorem applies on the graph too.
+2. ~~Bell has no fix by reading or field.~~ **Withdrawn (user, 2026-12-26, "Bell and FTL with non-trivial space").** Bell's bound is for locality in the Euclidean sense. Here, local means local on the space's own connections, and joins may connect far points. So Bell is an open **test**: do joins made with a pair (like the two-mouth nucleus, which already shares one level across both mouths) give CHSH > 2 while staying no-signalling?
+   - **The hard part is no-signalling, not CHSH > 2.** A join that carries rays is a direct channel, so the test must check that each wing's marginals don't depend on the other wing's setting.
+   - **Literature.**
+     - Non-local links on a graph: Markopoulou & Smolin, Class. Quant. Grav. 24, 3813 (2007), gr-qc/0702044.
+     - Entanglement as a wormhole: Maldacena & Susskind, Fortschr. Phys. 61, 781 (2013), arXiv:1306.0533.
+     - Wormholes in space: Misner & Wheeler, Ann. Phys. 2, 525 (1957).
+   - **The constraint.** Such links in ordinary space must be rare enough not to spoil local physics; the bound comes from observed locality and Lorentz invariance (Prescod-Weinstein & Smolin, PRD 80, 063505, 2009, arXiv:0903.5303). That paper itself is about dark energy from such links.
 - **Literature:** Wharton & Argaman, RMP 92, 021002 (2020) (all-at-once and retrocausal escapes); 't Hooft (2016).
 
 ### Hydrogen's energies: a well, not a sink (#18)
