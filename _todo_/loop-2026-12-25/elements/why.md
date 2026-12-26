@@ -81,6 +81,10 @@ What is the least that has to be said, per element, about that space?
   - The rays always lose the uniform state first.
   - The order still comes from the twin's shape plus the pole sign.
 
+**The uniform state, read two ways (§40):** reading the nucleus's total + apart, as its charge, the steady-state flicker gives
+the twin's shape order exactly (8 of 8 ends, no wrong end) on every gluing, in 99.5–100% of bootstrap resamples. Counted as a
+state, it gives 6 of 8. Both are reported; neither is adopted.
+
 **Round eight (§35–39):**
 - Readings from frequencies:
   - **Every reading by a peak was a tie.** All families peak at period 2 (the tick-to-tick flicker), and all absorb a drive best
@@ -1402,6 +1406,46 @@ shape's count. The order still comes from the twin's shape plus the pole sign.
    two of three gluings (the shuffled one drops one uniform family among the 9s). Or must it count as a state like the others?
 2. **The cloud holds no single electron's − on the rays** (gone in 2–3 ticks, with or without a nucleus). Aufbau on the cloud
    needs a cloud that holds. Is that the hydrogen agent's work to wait for, or should something else be tried here?
+
+## 40. The uniform state, read two ways
+Decided by the coordinator while the user is away ("permute when unsure"): report both, adopt neither. py/uniform9.py →
+derived/uniform9.json, on the steady-state runs of §35 (batches 16, 17, 19). Aufbau waits for a cloud that holds (not redone).
+
+The one reading that comes close (mean fluctuation frequency `cent`, or one-tick autocorrelation `relax`, in a steady state held
+by hand-back) puts the two "uniform" families late: the patterns with one value on each sheet, which carry the nucleus's total
++, the charge hand-back keeps topping up. Two ways to count them, side by side, neither adopted (the user picks):
+- **as a state:** ordered by the reading like every other family;
+- **apart:** taken as the nucleus's charge and set first (in the shape's order), with only the other families ordered by the
+  reading.
+
+Uncertainty: the two halves of the world seeds, and 400 bootstrap resamples of the seeds (the share of resamples giving each
+count; the most common three are shown). Scores: twin, shell ends hit (of 20) / wrong ends (the shape gets 8/0); one sheet,
+noble gases (of 7) / wrong.
+
+| space (seeds) | reading | as a state | apart |
+|---|---|---|---|
+| twin, radial (24) | cent | 6/2; halves 6/2, 6/2; bootstrap 6/2 86%, 7/1 12%, 8/0 2% | **8/0**; halves 8/0, 8/0; bootstrap 8/0 100% |
+| twin, radial (24) | relax | 6/2; halves 6/2, 6/2; 6/2 90%, 7/1 10% | **8/0**; 8/0, 8/0; 8/0 99.5% |
+| twin, shuffled (24) | cent | 6/2; halves 4/4, 6/2; 6/2 65%, 4/4 19%, 5/3 16% | **8/0**; 8/0, 8/0; 100% |
+| twin, shuffled (24) | relax | 6/2; 6/2, 6/2; 6/2 99.8% | **8/0**; 8/0, 8/0; 100% |
+| twin, main16 hand-back (8) | cent | 6/2; 6/2, 6/2; 6/2 90% | **8/0**; 8/0, 8/0; 100% |
+| twin, main16 hand-back (8) | relax | 6/2; 6/2, 6/2; 6/2 90% | **8/0**; 8/0, 8/0; 100% |
+| one sheet, radial (24) | cent | 1/4; 1/4, 1/4; 1/4 89% | 2/3 (its shape: 2/3); 100% |
+| one sheet, radial (24) | relax | 1/4; 1/4, 2/4; 1/4 75%, 2/4 23% | 2/3; 2/3, 3/3; 2/3 80%, 3/3 20% |
+| one sheet, shuffled (8) | cent | 1/5; 0/5, 1/5 | 3/3; 2/3, 3/3; 3/3 63%, 2/3 37% |
+| one sheet, shuffled (8) | relax | 2/4; 2/4, 2/4 | 3/3; 3/3, 3/3; 3/3 90% |
+| cls44 (8; shape 5/0) | cent / relax | 2/1 / 2/1 | 2/1 / 2/1 |
+| w122 (8; shape 7/0) | cent / relax | 3/1 / 3/1 | 3/1 / 3/1 |
+
+- **Read apart, the twin's steady-state flicker gives exactly its shape's 8 of 8 ends, with no wrong end, on every gluing, both
+  readings, both halves, and in 99.5–100% of bootstrap resamples.**
+  - So, apart from the uniform states, the motion orders the twin's states as its shape does.
+  - In Madelung's terms that is the n + l grouping (1s | 2s | 2p 3s | 3p 4s | 3d 4p 5s | …). The order inside a group still needs
+    the pole sign, as before.
+- **As a state**, the same reading puts 1s and 2s after 2p/3s: 6 of 8.
+- On one sheet and on the class joins, reading the uniform state apart changes little: they stay at 2–3 of 7.
+- **What "apart" assumes:** the nucleus's total + is not one of its states but its charge, held at hand-back's level. That is a
+  reading, put in. Not adopted; for the user to decide.
 
 ## References (what each says, and what it was used for)
 - **Fock (1935)**, Z. Phys. 98, 145: hydrogen's bound states are the harmonics on S³ (momentum space), n² per level. Used as
