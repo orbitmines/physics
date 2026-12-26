@@ -1058,3 +1058,4 @@ one which is dynamic, since this thing is actually dynamic right?"
 - **Nothing dies in a few steps (2026-12-26):** "Fix this idea that everything quickly dies in a few steps. After that is fixed rerun all the things I told you I think this is an issue with your measurement."
 - **Rotation root without a count (2026-12-26):** on the proposed room store (read, spread, pairs taken back): "There should be a local dynamical reason for it without a count that should be possible no look for that?"
 - **Charge spelling (2026-12-26):** `a.charge + b.charge == 0` for R1: "spelling is fine".
+- **Darkness cascades (2026-12-26):** on dark points lasting one tick: "I would much sooner suspect that its maybe then cascading between sure that one not being neutral but then on the next step where it came from would be which then leads the boundary to be empty again on the next step no? Need to reason a bit further."
