@@ -45,7 +45,8 @@ export function lists(theory: Theory): Record<string, Shape> {
   if (/"keeps"/.test(says)) Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
   // the trades a point's ways allow (\`trade\`), four ways each, written once when the world is made (World.ts tradesOf)
   if (/"trade"/.test(says)) out.trade_of = ray
-  Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
+  Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray, x_n: ray })
+  for (const f of theory.carried) out[`x_${f}`] = ray
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
   for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
@@ -64,9 +65,17 @@ export const fixed = (theory: Theory) => ({ ...FIXED, ...Object.fromEntries(theo
 /** What the vacuum makes in opposite pairs, where the rays carry it: a polarity (G^XOR). A charge is open (Electro readings). */
 export const PAIRED: { fields: string[] } = { fields: ['polarity'] }
 export class Unknown extends Error {}
+/**
+ * The landing (`x.settle`): what is left where two rays come onto one way. Where rays carry a polarity and a charge (G^XOR+XOR) the
+ * ray a merge would drop is put on a dark way of its point instead (darkc), and two of opposite polarity whose charges don't cancel
+ * go on as one ray left, the other placed, with the charge between them (LANDQ; the user 2026-12-26: "R1 + LANDQ"). Elsewhere two
+ * alike merge into one, as before. (env LAND = merge | bounce | wait | darkc | dark, LANDQ = 0 | 1: probes)
+ */
+export const landOf = (theory: Theory): string => (globalThis as any).process?.env?.LAND ?? (theory.carried.includes('polarity') && theory.carried.includes('charge') ? 'darkc' : 'merge')
+const landsCharge = (theory: Theory) => ((globalThis as any).process?.env?.LANDQ ?? '1') !== '0' && landOf(theory) !== 'merge' && theory.carried.includes('polarity') && theory.carried.includes('charge')
 /** Words some language keeps for itself, so no ray can have something of that name. */
 const KEPT = 'int float long short char double void static struct enum union const let var fn def class from import in is not and or if elif else for while loop return break continue switch case default match mut ref self Self super type use where impl trait mod pub move async await yield lambda pass None True False true false new this delete typeof function export with raise try except finally global assert del as do goto register signed unsigned volatile sizeof typedef extern auto bool array atomic ptr vec2 vec3 vec4 f32 i32 u32 target final get set'.split(' ')
-const NAMES = new Set([...KEPT, 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
+const NAMES = new Set([...KEPT, 'x_n', 'x_polarity', 'x_charge', 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
 
 type Thing =
   | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean, then?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean, then?: boolean }
@@ -252,13 +261,21 @@ class Lowering {
       })
       if (name === 'settle') {
         this.out.push(`active[${r}] = ${this.readings.holds === 'many' && !this.theory.carried.length ? `arriving[${r}]` : this.readings.holds === 'xor' ? `arriving[${r}] % 2` : `min(arriving[${r}], 1)`}`)
+        const LAND = landOf(this.theory), lq = landsCharge(this.theory)
+        // two opposite polarities onto one way whose charges don't cancel go on - one stays, the other is placed (darkc) - with the charge between them
+        if (lq) this.out.push(`an_ := arriving[${r}]`, `ap_ := arriving_polarity[${r}]`, `aq_ := arriving_charge[${r}]`)
         for (const f of this.theory.fields) {
           const least = Math.min(...f.values), most = Math.max(...f.values)
           if (!this.theory.carried.includes(f.name)) { this.out.push(`${f.name}[${r}] = 0`); continue }
-          this.out.push(`${f.name}[${r}] = active[${r}] > 0 ? max(${least}, min(${most}, arriving_${f.name}[${r}])) : 0`, `arriving_${f.name}[${r}] = 0`)
+          this.out.push(`${f.name}[${r}] = active[${r}] > 0 ? max(${least}, min(${most}, arriving_${f.name}[${r}])) : 0`, ...(LAND !== 'merge' ? [`x_${f.name}[${r}] = active[${r}] > 0 ? arriving_${f.name}[${r}] - ${f.name}[${r}] : 0`] : []), `arriving_${f.name}[${r}] = 0`)
           // Two of opposite sign onto one way are neither: they are gone.
           if (!f.values.includes(0)) this.out.push(`if ${f.name}[${r}] == 0 {\nactive[${r}] = 0\n}`)
         }
+        if (LAND !== 'merge' && this.theory.carried.includes('polarity')) this.out.push(`x_n[${r}] = x_polarity[${r}] > 0 ? x_polarity[${r}] : 0 - x_polarity[${r}]`)
+        // A landing keeps the fewest rays that carry what came onto the way, its polarity and its charge: m ≥ |Σpolarity|, |Σcharge|,
+        // as many as Σpolarity is odd or even (two alike are two, + and − with charges that cancel are none, + and − whose charges don't
+        // are two). One stays on the way, the others are put on its point's dark ways (darkc, below).
+        if (lq) this.out.push(`if an_ >= 2 {\npa_ := ap_ > 0 ? ap_ : 0 - ap_\nqa_ := aq_ > 0 ? aq_ : 0 - aq_\nm_ := pa_ > qa_ ? pa_ : qa_\nif (m_ - pa_) % 2 != 0 {\nm_ = m_ + 1\n}\nif m_ == 0 {\nactive[${r}] = 0\npolarity[${r}] = 0\ncharge[${r}] = 0\nx_polarity[${r}] = 0\nx_charge[${r}] = 0\nx_n[${r}] = 0\n} else {\nactive[${r}] = 1\npolarity[${r}] = ap_ > 0 ? 1 : (ap_ < 0 ? -1 : (rnd(4091, ${r}) % 2 == 0 ? 1 : -1))\ncs_ := aq_ > 0 ? 1 : (aq_ < 0 ? -1 : 0)\ncharge[${r}] = qa_ == m_ ? cs_ : (rnd(4092, ${r}) % 2 == 0 ? cs_ : 0)\nx_polarity[${r}] = ap_ - polarity[${r}]\nx_charge[${r}] = aq_ - charge[${r}]\nx_n[${r}] = m_ - 1\n}\n}`)
         this.out.push(`arriving[${r}] = 0`); return
       }
       if (name === 'hand') {
@@ -600,6 +617,17 @@ came[n * W + d] = 0
   // own says when (`x.settle`, the older G/4), it lands at the end of the pass that handed it.
   if (l.handed && !theory.rules.some(r => JSON.stringify(r.body).includes('"settle"'))) {
     const m = new Lowering(theory, readings, i + 1, 'r'); m.act({ is: 'ray', r: 'r' }, 'settle', []); out.push(K(`${name}_land`, 'rays', m.out.join('\n')))
+    const LAND = landOf(theory)
+    if (LAND !== 'merge' && theory.carried.includes('polarity')) { // the landing: the alike ray the merge would drop is put where the reading says, if that way is dark
+      const put = (o: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[r] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
+      const putd = (o: string, t: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[${t}] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
+      if (LAND === 'bounce') out.push(K(`${name}_xland`, 'rays', `o := opposite[r]\nif x_n[o] > 0 & active[r] == 0 & across[r] >= 0 {\nactive[r] = 1\n${put('o')}\n}`))
+      if (LAND === 'wait') out.push(K(`${name}_xland`, 'rays', `x := across[r]\nif x >= 0 {\no := opposite[x]\nif x_n[o] > 0 & active[r] == 0 {\nactive[r] = 1\n${put('o')}\n}\n}`))
+      if (LAND === 'darkc' && landsCharge(theory)) out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\npr_ := x_polarity[o]\nqr_ := x_charge[o]\nleft_ := x_n[o]\nArray.range(W).for(j => {\nif left_ > 0 {\nk := 0\nto := -1\nArray.range(W).for(e => {\nt := n * W + e\nif active[t] == 0 & across[t] >= 0 {\nk = k + 1\nif rnd(4093 + j, o * W + e) % k == 0 {\nto = t\n}\n}\n})\nif to >= 0 {\nactive[to] = 1\npolarity[to] = pr_ < 0 ? -1 : 1\ncharge[to] = qr_ > 0 ? 1 : (qr_ < 0 ? -1 : 0)\npr_ = pr_ - polarity[to]\nqr_ = qr_ - charge[to]\n}\nleft_ = left_ - 1\n}\n})\n}\n})`))
+      else if (LAND === 'darkc') out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\nk := 0\nto := -1\nArray.range(W).for(e => {\nt := n * W + e\nif active[t] == 0 & across[t] >= 0 {\nk = k + 1\nif rnd(4093, o * W + e) % k == 0 {\nto = t\n}\n}\n})\nif to >= 0 {\nactive[to] = 1\n${putd('o', 'to')}\n}\n}\n})`))
+      if (LAND === 'dark') out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\nplaced := 0\nArray.range(W).for(e => {\nt := n * W + e\nif placed == 0 & active[t] == 0 & across[t] >= 0 {\nactive[t] = 1\n${putd('o', 't')}\nplaced = 1\n}\n})\n}\n})`))
+      out.push(K(`${name}_xclear`, 'rays', `x_n[r] = 0\n${theory.carried.map(f => `x_${f}[r] = 0`).join('\n')}`))
+    }
   }
   return out
 }

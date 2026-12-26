@@ -230,3 +230,19 @@ test('a whole sub-cycle holds in the vacuum, and electrons break it, on the rays
     else assert.ok(rays < 5 && field < 5 && rays > .5 && field > .5, `with electrons: ${rays} on the rays, ${field.toFixed(2)} on the field`)
   }
 })
+
+// R1 + LANDQ (the user 2026-12-26): opposite polarities whose charges don't cancel turn back instead of meeting, and a landing keeps
+// the fewest rays that carry what came (one stays, the rest go to the point's dark ways), so no rule makes or takes charge or polarity
+test('charge and polarity are kept by every rule of G^XOR+XOR, on the rays exactly and on the field', () => {
+  const s = setup('XOR+XOR', { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' } })
+  const w = new World(s); let h = 7919; const rnd = () => { h = (h * 1103515245 + 12345) & 0x7fffffff; return h / 0x7fffffff }
+  for (let r = 0; r < w.of.active.length; r++) if (w.of.active[r]) { w.of.polarity[r] = rnd() < .5 ? 1 : -1; const u = rnd(); w.of.charge[r] = u < .5 ? 1 : u < .7 ? 0 : -1 }
+  // the field is given the same start, kind by kind (a Field reads a world's lit ways, not their charges)
+  const f = new Field(w) as any; for (const x of f.species) f.of[x.name].fill(0)
+  for (let r = 0; r < w.of.active.length; r++) if (w.of.active[r]) { const i = f.species.findIndex((x: any) => (x.kind.polarity ?? 0) === w.of.polarity[r] && (x.kind.charge ?? 0) === w.of.charge[r] && !x.kind.bounced); if (i >= 0) f.of[f.species[i].name][r] = 1 }
+  const q = (x: World) => { let c = 0, p = 0; for (let r = 0; r < x.of.active.length; r++) if (x.of.active[r]) { c += x.of.charge[r]; p += x.of.polarity[r] } return [c, p] }
+  const fq = () => { let c = 0; f.species.forEach((sp: any) => { const a = f.of[sp.name]; let t = 0; for (let r = 0; r < a.length; r++) t += a[r]; c += t * (sp.kind.charge ?? 0) }); return c }
+  const [c0, p0] = q(w), F0 = fq(); w.run(20); f.run(20); const [c1, p1] = q(w)
+  assert.equal(c1, c0, 'charge on the rays'); assert.equal(p1, p0, 'polarity on the rays')
+  assert(Math.abs(fq() / F0 - 1) < .01, `charge on the field ${F0} → ${fq()}`)
+})

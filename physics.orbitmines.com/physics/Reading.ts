@@ -6,7 +6,7 @@
 // THE ONE THING ASSUMED, and said wherever a field is shown: that a way being lit says nothing about the way beside it
 // (`P(a and b) = P(a) P(b)`). Rays that have met are correlated, so the two levels drift apart; how far is measured, not hidden.
 import { World, AS_WRITTEN, type Setup } from './World.ts'
-import { COIN, FLIP, type Readings } from './Kernel.ts'
+import { COIN, FLIP, landOf, type Readings } from './Kernel.ts'
 import { walk, line, type Node, type Rule, type Theory } from '../ray/Program.ts'
 
 /** What stands on a way: one value for each of the theory's fields. */
@@ -38,7 +38,7 @@ function all(m: number, run: (draw: (m?: number) => number) => void) {
     if (!path.length) return; path[path.length - 1]++
   }
 }
-type Patch = { world: World, put: (r: number, k: Kind | null) => void, got: (r: number) => Kind | null, clear: () => void, each: (rule: number, m: number, set: () => void, see: (share: number) => void) => void, /** Whose draws are gone through: the one match that is looked at. */ mine: (i: number) => boolean }
+type Patch = { world: World, put: (r: number, k: Kind | null) => void, got: (r: number) => Kind | null, clear: () => void, each: (rule: number, m: number, set: () => void, see: (share: number) => void) => void, /** As each, with what runs given (a landing): every draw it makes gone through. */ eachRun: (m: number, set: () => void, run: () => void, see: (share: number) => void) => void, /** Whose draws are gone through: the one match that is looked at. */ mine: (i: number) => boolean }
 function patch(setup: Setup): Patch {
   let draw: (m?: number) => number = () => 0; const { theory } = setup
   // Only the draws of the match looked at are gone through; the coin of a fold decides who takes whom, which no single match does.
@@ -46,7 +46,8 @@ function patch(setup: Setup): Patch {
   const put = (r: number, k: Kind | null) => { world.of.active[r] = k ? 1 : 0; for (const f of theory.fields) world.of[f.name][r] = k?.[f.name] ?? 0 }
   const got = (r: number) => world.of.active[r] ? Object.fromEntries(theory.fields.map(f => [f.name, world.of[f.name][r]])) : null
   const clear = () => world.load(start)
-  const p: Patch = { world, put, got, clear, mine: () => true, each: (rule, m, set, see) => all(m, d => { let share = 1; draw = (own = m) => { share /= own; return d(own) }; clear(); set(); world.only(rule); see(share) }) }
+  const p: Patch = { world, put, got, clear, mine: () => true, each: (rule, m, set, see) => all(m, d => { let share = 1; draw = (own = m) => { share /= own; return d(own) }; clear(); set(); world.only(rule); see(share) }),
+    eachRun: (m, set, run, see) => all(m, d => { let share = 1; draw = (own = m) => { share /= own; return d(own) }; clear(); set(); run(); see(share) }) }
   return p
 }
 const same = (a: Kind | null, b: Kind | null) => a === b || (!!a && !!b && Object.keys(a).every(k => a[k] === b[k]))
@@ -56,7 +57,9 @@ export class NoField extends Error {}
 export type Meeting = { does: 'meet', rule: number, /** after[a][b]: what stands on a's way, so often. 0 is dark. */ after: number[][][], fold: number[][], /** Room made behind a, where that way is dark and where it is lit; and at its own point. */ behind: [number, number][][], own: number[][], beyond: number[][] }
 export type Making = { does: 'make', rule: number, lit: number[], grows: number, /** A point a source stands on makes too. */ sources: boolean, /** Only where nothing stood when the tick began as well (`was`). */ then: boolean }
 export type Sending = { does: 'send', rule: number, /** it lights its own ray, not the one a step on */ own?: boolean, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][], /** kick[before]: how often it is pushed back by a send there (G/S.1's recoil), on the mean. */ kick: number[] }[] }
-export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][] }
+/** How far the sums a landing reads are told apart (Reading.ts bySum); beyond, they are read as this. */
+export const SUM = +((globalThis as any).process?.env?.LANDSUMN ?? 4)
+export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][], /** placed[a][b]: what of the two the landing puts on a dark way of the point instead (LAND, scratch), so often; 0 none. */ placed?: number[][][], /** by what came, summed (a landing that keeps the fewest rays that carry it, Kernel.ts landOf): bySum[Σpolarity + SUM][Σcharge + SUM] what stays, putSum how many of each kind it puts on the point's dark ways, so often. */ bySum?: number[][][], putSum?: number[][][] }
 export type Carrying = { does: 'carry', rule: number }
 /** Two lit ways for two dark ones with the same sum (Kernel.ts `trade`). */
 export type Trading = { does: 'trade', rule: number }
@@ -169,9 +172,29 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
       const lands = settle < 0, land = () => lands ? p.world.kernels.find(k => k.kernel.name === `rule${i}_land`)!.run() : p.world.only(settle)
       const p = patch(small(theory, readings, {})), { of: l, space: s } = p.world, r = s.index('0,0,0') * 2 + (s.unit[0] > 0 ? 0 : 1), on = s.opposite[s.across[r]], back = s.opposite[s.across[s.opposite[r]]], went: boolean[] = [false]
       for (let k = 0; k < K; k++) p.each(i, 2, () => p.put(r, every[k]), () => { const at = lands ? l.active : l.arriving; if (at[on]) went[k + 1] = false; else if (at[back]) went[k + 1] = true; else throw new NoField(`${rule.id} ${rule.name} lands neither ahead nor behind`) })
-      const both: number[][][] = []
-      for (let x = 0; x <= K; x++) { both.push([]); for (let y = 0; y <= K; y++) { const row = zero(K + 1); p.clear(); for (const k of [x, y]) if (k) { l.arriving[r]++; for (const f of theory.carried) l[`arriving_${f}`][r] += every[k - 1][f] } land(); row[of(p.got(r))] = 1; both[x].push(row) } }
-      out.push({ does: 'move', both, rule: i, back: went, turns: words.includes('turns'), keeps: words.includes('keeps'), steered: words.includes('steered'), settle }); return
+      const both: number[][][] = [], placed: number[][][] = [], X = !!l.x_n
+      // every draw the landing makes is gone through (a coin of LANDQ's), each so often; what it puts aside (x_, LAND) is read too
+      for (let x = 0; x <= K; x++) { both.push([]); placed.push([]); for (let y = 0; y <= K; y++) { const row = zero(K + 1), put = zero(K + 1)
+        p.eachRun(2, () => { for (const k of [x, y]) if (k) { l.arriving[r]++; for (const f of theory.carried) l[`arriving_${f}`][r] += every[k - 1][f] } }, land, share => { row[of(p.got(r))] += share
+          if (X) put[l.x_n[r] > 0 ? of(Object.fromEntries(theory.fields.map(f => [f.name, theory.carried.includes(f.name) ? l[`x_${f.name}`][r] : 0]))) : 0] += share })
+        both[x].push(row); placed[x].push(put) } }
+      // Where the landing keeps charge (LANDQ) it reads only the sums of what came - how many, their polarity, their charge - so
+      // however many come at once, what is left and what is put aside is a table over the two sums (|Σ| up to SUM): bySum[p][q].
+      // What it puts aside (x_n rays carrying x_polarity, x_charge) goes onto the point's dark ways one by one, each ±1 toward what is
+      // left of the polarity and the charge, as the landing's `_xland` does.
+      let bySum: number[][][] | undefined, putSum: number[][][] | undefined
+      if (X && theory.carried.includes('polarity') && theory.carried.includes('charge') && landOf(theory) !== 'merge') {
+        bySum = []; putSum = []
+        for (let a = -SUM; a <= SUM; a++) { const rows: number[][] = [], puts: number[][] = []
+          for (let b = -SUM; b <= SUM; b++) { const row = zero(K + 1), put = zero(K + 1)
+            p.eachRun(2, () => { l.arriving[r] = 4 * SUM; l.arriving_polarity[r] = a; l.arriving_charge[r] = b }, land, share => {
+              row[of(p.got(r))] += share
+              let left = l.x_n[r], pr = l.x_polarity[r], qr = l.x_charge[r]
+              while (left-- > 0) { const pol = pr < 0 ? -1 : 1, ch = qr > 0 ? 1 : qr < 0 ? -1 : 0; pr -= pol; qr -= ch; put[of(Object.fromEntries(theory.fields.map(f => [f.name, f.name === 'polarity' ? pol : f.name === 'charge' ? ch : 0])))] += share } })
+            rows.push(row); puts.push(put) }
+          bySum.push(rows); putSum.push(puts) }
+      }
+      out.push({ does: 'move', both, ...(X ? { placed } : {}), ...(bySum ? { bySum, putSum } : {}), rule: i, back: went, turns: words.includes('turns'), keeps: words.includes('keeps'), steered: words.includes('steered'), settle }); return
     }
     throw new NoField(`${rule.id} ${rule.name} is none of what a field can follow: meeting, making, sending, moving, arriving`)
   })

@@ -1,7 +1,7 @@
 {
  "theory": "G",
  "text": "G: Theory = class {\n  name = \"G\"\n\n  rule /1 \"Annihilation\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    a.deactivate\n    b.deactivate\n    a.behind.leaving.grow if !(a.behind.active)\n    b.behind.leaving.grow if !(b.behind.active)\n    a.vertex.fold(b.vertex)\n  }\n\n  rule /c \"Movement\" | σ (x: Ray{active}) => x.hand(x.steps)\n\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  rule /2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      unless out.active {\n        out.activate\n      }\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n",
- "made": "2026-12-25T16:24:21.712Z",
+ "made": "2026-12-26T20:47:44.063Z",
  "vacuum": {
   "rho": 0.19786909222602844,
   "path": [
@@ -857,7 +857,7 @@
  "electro": {
   "text": {
    "XOR": "/* G^XOR: G, every ray with a polarity. Opposite ones meet as G's do; alike ones turn back, and space grows between them. */\nBoundary += {\n  polarity: -1 | 1\n  bounced: boolean\n}\n\nG_XOR: Theory = class {\n  name = \"G^XOR\"\n  carried = [\"polarity\"]\n\n  rule /M.1 \"Annihilation and turning\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    if a.polarity == b.polarity {\n      /* alike: both turn back, and the point between them is made room for */\n      a.bounced = 1\n      b.bounced = 1\n      a.leaving.grow\n    } else {\n      /* opposite: as G's, each leaves the point behind it where the way behind is dark */\n      a.deactivate\n      b.deactivate\n      a.behind.leaving.grow if !(a.behind.active)\n      b.behind.leaving.grow if !(b.behind.active)\n      a.vertex.fold(b.vertex)\n    }\n  }\n\n  /* straight on, or back the way it came if it turned; landing when the pass is over */\n  rule /c \"Movement\" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steps)\n\n  /* two lit ways of a point for two dark ones with the same sum, at random, each keeping its polarity */\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  /* a point lights the rays a step on along every line dark at it, both ways, as an opposite pair - and is handed back a point */\n  rule /M.2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      if !(out.active) {\n        out.activate\n        out.polarity = s.choose(\"polarity\")(x.ray.exit)\n      }\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  /* a body is pushed toward what would swallow its points, and goes a step once it has earned one */\n  /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n",
-   "EM": "/*\n * G^XOR+XOR: G^XOR, and a charge on the same ray. Polarity decides what happens when two rays meet, charge which way a ray turns\n * in the field of the polarities around it. What the vacuum makes has no charge.\n */\nBoundary += {\n  polarity: -1 | 1\n  charge: -1 | 0 | 1\n  bounced: boolean\n}\n\nG_XOR_XOR: Theory = class {\n  name = \"G^XOR+XOR\"\n  carried = [\"polarity\", \"charge\"]\n\n  rule /M.1 \"Annihilation and turning\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    if a.polarity == b.polarity {\n      a.bounced = 1\n      b.bounced = 1\n      a.leaving.grow\n    } else {\n      a.deactivate\n      b.deactivate\n      a.behind.leaving.grow if !(a.behind.active)\n      b.behind.leaving.grow if !(b.behind.active)\n      a.vertex.fold(b.vertex)\n    }\n  }\n\n  /* straight on, back if it turned, or the next way round the field of the polarities beside it, by its charge */\n  rule /c \"Movement, steered\" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steered.steps)\n\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  rule /M.2 \"Creation\" | ν (x: Vertex) => x.unfold if x.lights_around\n\n  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      if !(out.active) {\n        out.activate\n        out.polarity = s.choose(\"polarity\")(x.ray.exit)\n        out.charge = s.choose(\"charge\")(x.ray.exit)\n      }\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  /* where a body's step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n"
+   "EM": "/*\n * G^XOR+XOR: G^XOR, and a charge on the same ray. Polarity decides what happens when two rays meet, charge which way a ray turns\n * in the field of the polarities around it. What the vacuum makes has no charge.\n */\nBoundary += {\n  polarity: -1 | 1\n  charge: -1 | 0 | 1\n  bounced: boolean\n}\n\nG_XOR_XOR: Theory = class {\n  name = \"G^XOR+XOR\"\n  carried = [\"polarity\", \"charge\"]\n\n  rule /M.1 \"Annihilation and turning\" | σ (x: 1 Edge{active}) => {\n    a := x.initial.ray\n    b := x.terminal.ray\n    if a.polarity == b.polarity {\n      a.bounced = 1\n      b.bounced = 1\n      a.leaving.grow\n    } else {\n      /* opposite polarities annihilate only where their charges cancel; where they don't, they turn back as alike ones do (R1: the user 2026-12-26, \"R1 + LANDQ\") */\n      if a.charge + b.charge == 0 {\n        a.deactivate\n        b.deactivate\n        a.behind.leaving.grow if !(a.behind.active)\n        b.behind.leaving.grow if !(b.behind.active)\n        a.vertex.fold(b.vertex)\n      } else {\n        a.bounced = 1\n        b.bounced = 1\n        a.leaving.grow\n      }\n    }\n  }\n\n  /* straight on, back if it turned, or the next way round the field of the polarities beside it, by its charge */\n  rule /c \"Movement, steered\" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steered.steps)\n\n  rule /t \"Refraction\" | ν (x: Vertex) => x.trade\n\n  /*\n   * a point dark on every line makes rays; where its space was joined on past the lattice's own ways it also hands its own\n   * dark joined ways + and as many of its dark lattice ways − (hand-back, the user 2026-12-25: \"Yes, try it in the rules\").\n   * The rays it hands keep the charge creation leaves them, none (the user: \"permute\"; a charge on either side, or both,\n   * steers them off the nucleus and it is gone within one or two electrons - hydrogen why.md section 19)\n   */\n  rule /M.2 \"Creation\" | ν (x: Vertex) => {\n    if x.lights_around {\n      x.unfold\n      closed := x.rays ~ (r => r.joined & !r.active & r.ahead != None)\n      lattice := x.rays ~ (r => !r.joined & !r.active & r.ahead != None)\n      k := closed.length.min(lattice.length)\n      plus := closed.drawn(k)\n      minus := lattice.drawn(k)\n      plus.each.activate\n      plus.each.polarity = 1\n      minus.each.activate\n      minus.each.polarity = -1\n    }\n  }\n\n  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */\n  rule /S.1 \"Emission\" (x: 1 Boundary{emits & vertex.source.spare}) => {\n    s := x.vertex.source\n    out := x.ray\n    if out != None {\n      if !(out.active) {\n        out.activate\n        out.polarity = s.choose(\"polarity\")(x.ray.exit)\n        out.charge = s.choose(\"charge\")(x.ray.exit)\n      }\n      s.momentum = s.momentum - x.ray.along\n    }\n  }\n\n  /* where a body's step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */\n  rule /S.v \"Transport\" (x: Source{moves}) => x.move\n}\n"
   },
   "XOR": {
    "pass": [
@@ -1107,24 +1107,24 @@
       0.2127784681174995
      ],
      "field": [
-      0.6166401757897498,
-      0.5991867866660294,
-      0.23334912032011634,
-      0.21561421219855048,
-      0.2151937446231762,
-      0.21385411814298677,
-      0.21334854294442462,
-      0.21289164663611168,
-      0.21260412781982485,
-      0.21237792971098676,
-      0.21219639238789673,
-      0.212074367478098,
-      0.2119748856333584,
-      0.21189891394509391,
-      0.21184001810806946,
-      0.21179668201695315,
-      0.21176295941303094,
-      0.21173739213477752
+      0.6166401746547004,
+      0.5991867903525148,
+      0.23334912226600474,
+      0.21561421109616855,
+      0.2151937417966861,
+      0.21385411510155317,
+      0.21334854142050488,
+      0.21289164466362603,
+      0.21260412645706295,
+      0.21237792929126667,
+      0.21219639156460743,
+      0.21207436702521174,
+      0.21197488550192603,
+      0.21189891381410447,
+      0.21184001880562933,
+      0.21179668230631923,
+      0.2117629602084776,
+      0.21173739284106827
      ]
     },
     "polarity": {
@@ -1149,24 +1149,24 @@
       0.0009988469460863333
      ],
      "field": [
-      0.6093031511603234,
-      0.5823531064843002,
-      0.16967408427084865,
-      0.10620447388552379,
-      0.07421411197957778,
-      0.04992526547096318,
-      0.035098708175398674,
-      0.025475787164917742,
-      0.018768555255344425,
-      0.013670773145357232,
-      0.009957703889658047,
-      0.007489342900835397,
-      0.005631724184940993,
-      0.004225125414597851,
-      0.0031932432033978586,
-      0.00246708807134098,
-      0.0019232199892077295,
-      0.0015257100863093668
+      0.6093031522953728,
+      0.5823531154913967,
+      0.1696741195578348,
+      0.10620453907176854,
+      0.07421420673795397,
+      0.04992538321408488,
+      0.035098841342799086,
+      0.025475927384658915,
+      0.01876869767151398,
+      0.013670914921685564,
+      0.009957842378815017,
+      0.007489475868957446,
+      0.005631850518283496,
+      0.004225244424766234,
+      0.0031933541738256386,
+      0.002467191361005474,
+      0.0019233162538673941,
+      0.0015257998157279923
      ]
     }
    },
@@ -1199,16 +1199,16 @@
       0.21442218816890435
      ],
      "field": [
-      0.6168837842609113,
-      0.5995158305503775,
-      0.2342228217410944,
-      0.21643686453260633,
-      0.21597125584052698,
-      0.21464307252140255,
-      0.21416303049910987,
-      0.21373806546461804,
-      0.21349074524010075,
-      0.21331159174398764
+      0.6168837809624771,
+      0.5995158288257058,
+      0.234222846273433,
+      0.216436886253963,
+      0.21597126935800823,
+      0.2146430834702083,
+      0.21416304413091275,
+      0.21373807796682462,
+      0.2134907575648466,
+      0.21331160381584238
      ]
     },
     "polarity": {
@@ -1225,16 +1225,16 @@
       0.01824163261334889
      ],
      "field": [
-      0.6095876398418719,
-      0.582793091660952,
-      0.17128896239584165,
-      0.10861950170970988,
-      0.07735646928231872,
-      0.05383113152214461,
-      0.039720650323563186,
-      0.030805720245323284,
-      0.024900061515920082,
-      0.020688108460498154
+      0.6095876431403061,
+      0.5827931055273101,
+      0.1712890795046484,
+      0.10861971612614224,
+      0.07735676239762035,
+      0.05383149601873901,
+      0.03972106880887793,
+      0.030806171853231427,
+      0.024900537725678164,
+      0.020688603808847822
      ]
     }
    }
@@ -1247,27 +1247,27 @@
      "seen": [
       {
        "name": "N",
-       "rays": -0.030305587705761316,
-       "err": 0.00026900749823647674,
-       "field": -0.0301592096649175
+       "rays": -0.011320891203703701,
+       "err": 0.00011499171296036727,
+       "field": -0.011309703450091614
       },
       {
        "name": "\\Sigma p",
        "rays": 0,
        "err": 0,
-       "field": 8.908107612328029e-10
+       "field": 7.295719474370097e-10
       },
       {
        "name": "\\Sigma q",
-       "rays": -0.00021902327674897123,
-       "err": 0.0001312537799741195,
+       "rays": 0,
+       "err": 0,
        "field": 0
       },
       {
        "name": "J_{x}",
-       "rays": -0.00933762538580247,
-       "err": 0.00018502647063050684,
-       "field": -0.009272905926070647
+       "rays": -0.0035184381430041155,
+       "err": 0.000086720049744153,
+       "field": -0.003477339687333931
       }
      ]
     },
@@ -1277,27 +1277,27 @@
      "seen": [
       {
        "name": "N",
-       "rays": -0.03159862879372428,
-       "err": 0.00018800666537475679,
-       "field": -0.031024369212294307
+       "rays": -0.0040589634773662555,
+       "err": 0.00006604585629998897,
+       "field": -0.003087011772010926
       },
       {
        "name": "\\Sigma p",
-       "rays": -0.004331235532407407,
-       "err": 0.00013506559109635548,
-       "field": -0.004246428964428178
+       "rays": 0,
+       "err": 0,
+       "field": -3.293892259085781e-8
       },
       {
        "name": "\\Sigma q",
-       "rays": -0.00018586837705761308,
-       "err": 0.00011885169721501575,
+       "rays": 0,
+       "err": 0,
        "field": 0
       },
       {
        "name": "J_{x}",
-       "rays": -0.008778010866769548,
-       "err": 0.0001938733337498805,
-       "field": -0.008981883413565091
+       "rays": -0.00919094007201646,
+       "err": 0.00024845712863878837,
+       "field": -0.009147588365555782
       }
      ]
     },
@@ -1424,8 +1424,8 @@
    ],
    "shared": {
     "rho": 0.25,
-    "shared": 0.08351524736595906,
-    "own": 0.08215924531664179
+    "shared": 0.01636112534248101,
+    "own": 0.0129029024569532
    },
    "steer": {
     "R": [
@@ -1439,27 +1439,27 @@
      7
     ],
     "rays": [
-     0.9660866477272727,
-     0.9773213412646675,
-     0.9844920642744479,
-     0.956640625,
-     0.9719925667475728,
-     0.972789569112628,
-     0.9489073822463768,
-     0.9555220170454546
+     1,
+     0.9807077308120133,
+     0.9810537171753017,
+     0.9803602430555556,
+     0.9780434126810005,
+     0.9789735610875706,
+     0.980691201594533,
+     0.9762305784761236
     ],
     "field": [
-     0.9791031936179202,
-     0.9820807175329439,
-     0.9784670495791555,
-     0.9727239476610329,
-     0.9719022416633607,
-     0.9716214008385895,
-     0.9714902835572501,
-     0.9714473439604485
+     0.9787123640920196,
+     0.9814263300555497,
+     0.9849885461828157,
+     0.9810569319663116,
+     0.9789961174464489,
+     0.9775552922665277,
+     0.9765728248863152,
+     0.9759401632589267
     ],
-    "raysAll": 0.9722040349786932,
-    "fieldAll": 0.9750661130334469
+    "raysAll": 0.9791277743206803,
+    "fieldAll": 0.978488343896917
    },
    "cloud": {
     "box": 36,
@@ -1483,131 +1483,131 @@
      16,
      17
     ],
-    "empty": 0.21155773103237152,
+    "empty": 0.21395564079284668,
     "rho": {
      "rays": [
-      0.630555555555555,
-      0.6242476851851855,
-      0.24209229390681009,
-      0.22116638321995477,
-      0.21539682539682534,
-      0.2135813492063493,
-      0.21244290123456785,
-      0.2129706533776302,
-      0.2127661125692622,
-      0.21271861013815915,
-      0.2125819444444444,
-      0.2126390794086269,
-      0.2128786138674507,
-      0.21274949622487505,
-      0.2128064951961569,
-      0.21264765552165432,
-      0.21238245622794757,
-      0.21255709296077382
+      0.6871527777777773,
+      0.6992283950617282,
+      0.36792674731182795,
+      0.3052118764172334,
+      0.27234788359788353,
+      0.2537688492063493,
+      0.24172299382716067,
+      0.23445344222960499,
+      0.22882172280548266,
+      0.22512526756178242,
+      0.22223833333333337,
+      0.22012007506477668,
+      0.21886867573196137,
+      0.21771757983879197,
+      0.21696357085668544,
+      0.21621999216035262,
+      0.21581993542374014,
+      0.21584945369872832
      ],
      "field": [
-      0.6275322211440653,
-      0.6240617957104135,
-      0.2412170432357779,
-      0.22084761507647607,
-      0.21545512968552347,
-      0.2130915510091775,
-      0.21207642166739477,
-      0.21172350123832792,
-      0.21158922810073172,
-      0.21153370665636165,
-      0.21152140248050277,
-      0.21151982851932094,
-      0.21152375609889426,
-      0.21152850844925747,
-      0.21153279739470573,
-      0.2115363443921446,
-      0.2115391825840194,
-      0.21154144271760486
+      0.6902876197515676,
+      0.7000025090485535,
+      0.36826273364325374,
+      0.3058084126104139,
+      0.2761639994912829,
+      0.25684355328968217,
+      0.244667430105619,
+      0.23678575002096908,
+      0.23104001984625755,
+      0.22650482164458952,
+      0.2231630027013829,
+      0.2208572600202032,
+      0.21913245620750618,
+      0.21779969869345797,
+      0.2168269106003697,
+      0.2161496955371609,
+      0.215645426890818,
+      0.2152849504512724
      ]
     },
     "polarity": {
      "rays": [
-      0.6201388888888884,
-      0.5955439814814814,
-      0.14728942652329743,
-      0.07627551020408165,
-      0.04617063492063494,
-      0.02718650793650795,
-      0.017245370370370362,
-      0.011736341823551122,
-      0.006788604549431321,
-      0.0052767440163455906,
-      0.004313611111111112,
-      0.003198350099070264,
-      0.002280488178365798,
-      0.0011712771655953472,
-      0.001126039720665422,
-      0.000755757903212137,
-      0.0007903518407562745,
-      0.0007474326825482119
+      0.6677083333333329,
+      0.6608796296296297,
+      0.2936211917562724,
+      0.19677225056689338,
+      0.13604166666666664,
+      0.09514583333333329,
+      0.06873225308641974,
+      0.05101513473606498,
+      0.038932177748614766,
+      0.028458236038139722,
+      0.02099555555555555,
+      0.01612249466544734,
+      0.011944138184490994,
+      0.008531336088154269,
+      0.005968385819766927,
+      0.004571759259259259,
+      0.004140245323214166,
+      0.0030100677652397166
      ],
      "field": [
-      0.6164173088036478,
-      0.5970843565753764,
-      0.14809717020640772,
-      0.07619914634637917,
-      0.043340059172266014,
-      0.024986782863880286,
-      0.015609457311069561,
-      0.010533539782722246,
-      0.00738167470936975,
-      0.005180912735965736,
-      0.003680938394168939,
-      0.002727694379751549,
-      0.0020275002269246477,
-      0.001511204479435663,
-      0.0011368107367608752,
-      0.0008760354926504618,
-      0.000682265330053442,
-      0.0005412061406053295
+      0.6702044821965197,
+      0.664430619519273,
+      0.2946133252999354,
+      0.19702488189756395,
+      0.13898121476846026,
+      0.0974075733156254,
+      0.07041165474026151,
+      0.053070790479490794,
+      0.04045604875952709,
+      0.030502077288197472,
+      0.023139606272211916,
+      0.017982076767040594,
+      0.01404398391434216,
+      0.010904872602367511,
+      0.00852643213379187,
+      0.006800479261257239,
+      0.0054507622518974235,
+      0.0044405341348080106
      ]
     },
     "charge": {
      "rays": [
-      0.616319444444444,
-      0.5900848765432103,
-      0.13534386200716847,
-      0.06018636621315194,
-      0.026617063492063504,
-      0.010691468253968247,
-      0.004243055555555556,
-      0.0017926356589147289,
-      0.0007860345581802274,
-      0.00033414818057987954,
-      0.00013749999999999998,
-      0.0000571559213534522,
-      0.00002718057086855321,
-      0.000011000153045607583,
-      0.000005699003647362335,
-      0.0000019863971523010423,
-      0.000001040210372145663,
-      9.328915159113977e-8
+      0.6708333333333328,
+      0.6728202160493828,
+      0.3077732974910396,
+      0.21326176303854874,
+      0.15290178571428564,
+      0.1099890873015873,
+      0.07953009259259254,
+      0.05870189645625695,
+      0.043244203849518874,
+      0.03094199990270485,
+      0.02178833333333341,
+      0.015482824645633326,
+      0.010702254073257386,
+      0.007116301907968572,
+      0.004610215950538201,
+      0.00307202940927197,
+      0.0019486260901404695,
+      0.0012595901247835699
      ],
      "field": [
-      0.6151616275310516,
-      0.5938005125908941,
-      0.13719067712294397,
-      0.06001998647987259,
-      0.026191834190172996,
-      0.010359929114901684,
-      0.0041728972812847195,
-      0.0018235165854644721,
-      0.0008060538889840758,
-      0.0003388701141904169,
-      0.0001421685544649034,
-      0.00006330166173936484,
-      0.00002837438686647321,
-      0.000012500995916162327,
-      0.000005487550809449109,
-      0.000002508310647189528,
-      0.0000011427368832076418,
-      5.187542050821823e-7
+      0.6769098599130908,
+      0.6772858829688091,
+      0.31066815792307534,
+      0.2153057936590076,
+      0.1579496700298189,
+      0.11517479627481894,
+      0.08580242404559006,
+      0.06569146891142598,
+      0.050192127513468285,
+      0.037310183781161896,
+      0.02738769733362521,
+      0.020285457968076268,
+      0.014841624137910658,
+      0.010556534799538126,
+      0.007417442578761055,
+      0.005241725888848813,
+      0.0036547730098688293,
+      0.0025418561728228883
      ]
     }
    },
@@ -1625,83 +1625,83 @@
      8,
      9
     ],
-    "empty": 0.21155773103237152,
+    "empty": 0.21395564079284668,
     "rho": {
      "rays": [
-      0.6243055555555551,
-      0.6270447530864199,
-      0.23975134408602156,
-      0.22043296485260763,
-      0.2143634259259258,
-      0.21334424603174604,
-      0.21254938271604928,
-      0.21272090716131412,
-      0.2127086978710995,
-      0.2128420534150613
+      0.7020833333333328,
+      0.7056520061728399,
+      0.36916442652329745,
+      0.30905612244897956,
+      0.2779844576719578,
+      0.2576964285714286,
+      0.24702237654320994,
+      0.23989767903285325,
+      0.23468212306794986,
+      0.23103291009924107
      ],
      "field": [
-      0.6275884721544571,
-      0.6241290831735737,
-      0.24126771293951052,
-      0.22084704260927857,
-      0.2154333611996474,
-      0.21306026696016825,
-      0.21203831261265327,
-      0.2116794562501298,
-      0.21154047266502238,
-      0.21148047884617924
+      0.69288553862134,
+      0.7024704257923144,
+      0.3737162205281729,
+      0.31178706942750195,
+      0.2825578243774733,
+      0.2635967241759812,
+      0.251824863547011,
+      0.2444080486259364,
+      0.2392565948428907,
+      0.23536785466057442
      ]
     },
     "polarity": {
      "rays": [
-      0.6097222222222217,
-      0.5984567901234565,
-      0.14551971326164875,
-      0.07746952947845806,
-      0.04563988095238094,
-      0.026443452380952397,
-      0.017359567901234562,
-      0.011584648394241413,
-      0.008606736657917759,
-      0.00741480589608873
+      0.681944444444444,
+      0.671045524691358,
+      0.29737903225806467,
+      0.20249433106575968,
+      0.14409556878306878,
+      0.10073611111111105,
+      0.07389120370370372,
+      0.05817933277962348,
+      0.04634277486147563,
+      0.03772864370500098
      ],
      "field": [
-      0.6165171407434779,
-      0.5972936409331547,
-      0.1487608078631863,
-      0.07723711513942677,
-      0.04463352307784445,
-      0.026513370225050806,
-      0.017356078536767103,
-      0.012507121527293637,
-      0.009626604644144865,
-      0.007727860681124301
+      0.6722408046674294,
+      0.6662453132362484,
+      0.30005512047766814,
+      0.20421435651575306,
+      0.14807160756077664,
+      0.10855177674442522,
+      0.08361105250522352,
+      0.06826109734001852,
+      0.057805387208410136,
+      0.050184477090667576
      ]
     },
     "charge": {
      "rays": [
-      0.6093749999999996,
-      0.5957754629629632,
-      0.13613351254480285,
-      0.06153273809523813,
-      0.027361111111111135,
-      0.010750992063492053,
-      0.004353395061728396,
-      0.0018791528239202652,
-      0.0007983377077865267,
-      0.0003472222222222222
+      0.6868055555555551,
+      0.6797453703703704,
+      0.3096942204301076,
+      0.21703160430839002,
+      0.1564632936507936,
+      0.1119335317460318,
+      0.08365432098765428,
+      0.06435031376891845,
+      0.049986329833770826,
+      0.03899378526950763
      ],
      "field": [
-      0.615232527256012,
-      0.5939106604567281,
-      0.1373982915244195,
-      0.06021448065682003,
-      0.02633261483713304,
-      0.0104476005762505,
-      0.004225058090976544,
-      0.001857624093209315,
-      0.000833413193546558,
-      0.0003668884627827037
+      0.6790542562957853,
+      0.6791337813731473,
+      0.3152748230714552,
+      0.2206483763273565,
+      0.16413647638419487,
+      0.1223199807244929,
+      0.0940892116475366,
+      0.07533622359040117,
+      0.06162864133364861,
+      0.05088541860727813
      ]
     }
    }

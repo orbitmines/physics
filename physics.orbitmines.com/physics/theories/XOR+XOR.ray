@@ -20,11 +20,18 @@ G_XOR_XOR: Theory = class {
       b.bounced = 1
       a.leaving.grow
     } else {
-      a.deactivate
-      b.deactivate
-      a.behind.leaving.grow if !(a.behind.active)
-      b.behind.leaving.grow if !(b.behind.active)
-      a.vertex.fold(b.vertex)
+      /* opposite polarities annihilate only where their charges cancel; where they don't, they turn back as alike ones do (R1: the user 2026-12-26, "R1 + LANDQ") */
+      if a.charge + b.charge == 0 {
+        a.deactivate
+        b.deactivate
+        a.behind.leaving.grow if !(a.behind.active)
+        b.behind.leaving.grow if !(b.behind.active)
+        a.vertex.fold(b.vertex)
+      } else {
+        a.bounced = 1
+        b.bounced = 1
+        a.leaving.grow
+      }
     }
   }
 

@@ -3,8 +3,8 @@
 // same sources, standing on the same points, moved by the same rule.
 //
 // Every place gathers what comes to it, so no two threads write to one number, and the card can run it as it runs the rest.
-import { equation, kinds, tables, type Table } from './Reading.ts'
-import { HOLD, MASS, HELD_MOST, PAIRED, type Kernel } from './Kernel.ts'
+import { equation, kinds, tables, SUM, type Table } from './Reading.ts'
+import { HOLD, MASS, HELD_MOST, PAIRED, landOf, type Kernel } from './Kernel.ts'
 import { World, tradesOf, type Layout, type Setup } from './World.ts'
 import { hold } from './Calm.ts'
 import { read } from '../ray/Program.ts'
@@ -69,6 +69,8 @@ export class Field {
     this.world = world; this.setup = world.setup
     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
+    // The landing (Kernel.ts landOf): what a landing puts aside is placed on the dark ways of its point, as the rays' darkc does
+    const LAND0 = landOf(theory), LAND = LAND0 === 'darkc' ? 'dark' : LAND0
     // Whole sub-cycles are read where alike rays meeting turn back (a meeting, and a move that sends turned-back rays behind) and
     // the rays carry a polarity; on a space with none, nothing below changes.
     const turnsBack = ts.some(t => t.does === 'meet') && ts.some(t => t.does === 'move' && t.back.some(Boolean)) && every.some(k => (k.polarity ?? 0) !== 0)
@@ -239,7 +241,7 @@ export class Field {
     // kinds (the charged first), then stp and stm, written just before it is read in the same pass.
     const slotOf = [...every.keys()].sort((a, b) => +!(every[a].charge ?? 0) - +!(every[b].charge ?? 0)), PK = Math.ceil((K + 2) / 8) * 8, TW = 2 * WT
     const pk = (r: string, i: number | 'p' | 'm') => `pack[${r} * ${PK} + ${i === 'p' ? K : i === 'm' ? K + 1 : slotOf.indexOf(i)}]`
-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ...(this.subs.length ? PAIRS.map((k): [string, number] => [`pair_${k}`, P * W]) : []), ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(HB ? H!.draws.flatMap((_, j): [string, number][] => [[`hg${j}`, P * W], [`hs${j}`, P]]) : []), ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
+    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ...(LAND !== 'merge' ? every.map((_, i): [string, number] => [`ls${i}`, P * W]) : []), ...(this.subs.length ? PAIRS.map((k): [string, number] => [`pair_${k}`, P * W]) : []), ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(HB ? H!.draws.flatMap((_, j): [string, number][] => [[`hg${j}`, P * W], [`hs${j}`, P]]) : []), ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
     // Each list starts where a binding of the card may (256 bytes), so a card can hold them in more than one (Device.ts).
     // `pushl` is what a body's push owes past what its 32-bit `push` holds (owe, below): the two are the push.
     lists.push(['pushl', 3 * Math.max(1, world.S)])
@@ -407,6 +409,9 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `none := dark[quotient(r, W)]\n${K1.map(i => t.lit[i + 1] ? `f${i}[r] = f${i}[r] + ${num(t.lit[i + 1])} * none` : '').filter(Boolean).join('\n')}\nheld[r] = held[r] * (1 - none)` })
       }
       if (t.does === 'trade' && trades) {
+        // each kind's count is handed back over the ways as the solve lit them (Σv, not N), so it is kept exactly though the solve is a
+        // few steps short of N (round 6: /t lost 647 lit and 137 charge in 20 ticks where the rays lose none). env TRADEX=0: as before
+        const TRADEX = ((globalThis as any).process?.env?.TRADEX ?? '1') !== '0'
         // The trades keep how many rays a point has (N) and where they head (P), and every one of them is tried each tick in an order
         // that is no one's: they shuffle a point's rays over every way of holding N rays one a way with heading P alike. A way then
         // holds a ray as many ways do with one there at all - ρ_d = 1 / (1 + e^(a + b·o_d)), a and b such that the ρ add up to N and
@@ -439,8 +444,9 @@ ${Array.from({ length: STEPS }, () => `Array.range(1).for(it => {\n${step}\n})`)
 if cold == 1 {
 ${Array.from({ length: COLD }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
 }
+vs_ := real(0)
 Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
-${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}` : `f0[r] = v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / N)`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
+${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}\nvs_ = vs_ + v` : `f0[r] = v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / ${TRADEX ? 'max(real(0.000001), vs_)' : 'N'})`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
       }
       if (t.does === 'around') {
         // A point lights the rays a step on along every line dark at it, all of them or none where one of those is lit already: it does,
@@ -543,19 +549,41 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
         // Where meeting nothing leaves an arrival as it is (`both` with nought), the ways that are never steered onto this one add
         // nothing and are passed over: only the few `steer_from` lists are gone through, in the same order.
         const still = rest.every(j => [0, ...rest.map(i => i + 1)].every(a => Math.abs(t.both[a][0][j + 1] - (a === j + 1 ? 1 : 0)) < 1e-12))
+        // WHERE THE LANDING READS ONLY SUMS (Reading.ts bySum: it keeps the fewest rays that carry what came): every arrival is added
+        // into a chance over (Σpolarity, Σcharge), however many come, and what is left and put aside is read off that at the end.
+        const sum = !!t.bySum && LAND !== 'merge' && (globalThis as any).process?.env?.LANDSUM !== '0', SU = SUM, cl = (x: number) => Math.max(-SU, Math.min(SU, x)), sv = (a: number, b: number) => `S${a + SU}_${b + SU}`
+        let convN = 0
+        const conv = (p: (j: number) => string, none: string) => { const c = convN++, tg = new Map<string, string[]>()
+          for (let a = -SU; a <= SU; a++) for (let b = -SU; b <= SU; b++) { const add = (k: string, t2: string) => { if (!tg.has(k)) tg.set(k, []); tg.get(k)!.push(t2) }
+            add(sv(a, b), `${none} * ${sv(a, b)}`)
+            for (const j of rest) add(sv(cl(a + (every[j].polarity ?? 0)), cl(b + (every[j].charge ?? 0))), `${p(j)} * ${sv(a, b)}`) }
+          const keys = [...tg.keys()]
+          return `${keys.map(k => `${k}c${c} := ${tg.get(k)!.join(' + ')}`).join('\n')}\n${keys.map(k => `${k} = ${k}c${c}`).join('\n')}\n` }
+        const sumInit = sum ? [...Array(2 * SU + 1).keys()].flatMap(a => [...Array(2 * SU + 1).keys()].map(b => `S${a}_${b} := real(${a === SU && b === SU ? 1 : 0})`)).join('\n') + '\n' : ''
         const folded = !noisy || !bends ? '' : (() => { const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]
           const head = still ? `Array.range(${FROM}).for(k2 => {\ne := steer_from[(${XS ? 'steer_of[q]' : 'd'} * ${FROM} + k2) * 2]\nif e >= 0 {\ny := m * W + e\ntw_ := y * ${TW} + steer_from[(${XS ? 'steer_of[q]' : 'd'} * ${FROM} + k2) * 2 + 1]`
             : `Array.range(W).for(e => {\ny := m * W + e\nsl_ := steer_into[${XS ? 'steer_of[y]' : 'e'} * W + d]\nif e != d {\ntw_ := y * ${TW} + max(sl_, 0)`
           const tow = (i: number) => `tow[tw_${charge(i) > 0 ? '' : ` + ${WT}`}]${still ? '' : ' * real(sl_ >= 0 ? 1 : 0)'}`
-          return `${head}\n${rest.map(j => `c${j} := ${from(false, j).filter(i => charge(i)).map(i => `part * ${pk('y', i)} * ${tow(i)}`).join(' + ') || 'real(0)'}`).join('\n')}\nc_ := max(real(0), 1 - (${rest.map(j => `c${j}`).join(' + ')}))\nw_ := max(real(0), 1 - (${rest.map(j => `w${j}`).join(' + ')}))\n${rest.map(j => `n${j} := ${terms(side('w').flatMap(([a, x]) => side('c').map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n')}\n${rest.map(j => `w${j} = n${j}`).join('\n')}\n}\n})` })()
+          return `${head}\n${rest.map(j => `c${j} := ${from(false, j).filter(i => charge(i)).map(i => `part * ${pk('y', i)} * ${tow(i)}`).join(' + ') || 'real(0)'}`).join('\n')}\nc_ := max(real(0), 1 - (${rest.map(j => `c${j}`).join(' + ')}))\n${sum ? `${conv(j => `c${j}`, 'c_')}}\n})` : `w_ := max(real(0), 1 - (${rest.map(j => `w${j}`).join(' + ')}))\n${rest.map(j => `n${j} := ${terms(side('w').flatMap(([a, x]) => side('c').map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n')}\n${LAND !== 'merge' && t.placed ? rest.map(j => `ls${j}[r] = ls${j}[r] + ${terms(side('w').flatMap(([a, x]) => side('c').map(([b, y]): [number, string] => [t.placed![+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n') + '\n' : ''}${rest.map(j => `w${j} = n${j}`).join('\n')}\n}\n})`}` })()
         const gathered = rest.map(j => [...from(false, j).map(i => charge(i) ? (noisy ? `u${j} = u${j} + part * ${pk('q', i)} * (1 - ${pk('q', charge(i) > 0 ? 'p' : 'm')})` : `if ${aims(charge(i), 'q')} {\nu${j} = u${j} + part * f${i}[q]\n} else {\nu${j} = u${j} + part * f${i}[q] * (1 - much[q])\n}\nArray.range(W).for(e => {\ny := m * W + e\nif ${aims(charge(i), 'y')} & e != d {\nw${j} = w${j} + part * f${i}[y] * much[y]\n}\n})`) : `u${j} = u${j} + part * ${noisy ? pk('q', i) : `f${i}[q]`}`), ...from(true, j).map(i => noisy ? `v${j} = v${j} + part * ${pk('o_', i)}` : `v${j} = v${j} + part * f${i}[opposite[q]]`)].join('\n')).filter(Boolean).join('\n')
         let left = 'u', joined = ''
-        for (const [n, g] of groups.slice(1).entries()) {
+        if (sum) {
+          // the straight, the turned back, and (off the noise) what was steered: each an arrival added into the sums
+          for (const g of groups) if (g !== 'w' || !(noisy && bends)) joined += `${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${g}_ := max(real(0), 1 - (${rest.map(j => `${g}${j}`).join(' + ')}) / ${g}all)\n` + conv(j => `${g}${j} / ${g}all`, `${g}_`)
+          const at = (tab: number[][][], j: number) => terms([...Array(2 * SU + 1).keys()].flatMap(a => [...Array(2 * SU + 1).keys()].map((b): [number, string] => [tab[a][b][j + 1], `S${a}_${b}`])))
+          joined += rest.map(j => `ls${j}[r] = ls${j}[r] + ${at(t.putSum!, j)}`).join('\n') + '\n' + rest.map(j => `ms${j} := ${at(t.bySum!, j)}`).join('\n') + '\n'; left = 'ms'
+        }
+        if (!sum) for (const [n, g] of groups.slice(1).entries()) {
           joined += `${left}_ := max(real(0), 1 - (${rest.map(j => `${left}${j}`).join(' + ')}))\n${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${rest.map(j => `${g}${j} = ${g}${j} / ${g}all`).join('\n')}\n${g}_ := 1 - (${rest.map(j => `${g}${j}`).join(' + ')})\n`
           const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]
+          if (LAND !== 'merge' && t.placed) joined += rest.map(j => `ls${j}[r] = ls${j}[r] + ${terms(side(left).flatMap(([a, x]) => side(g).map(([b, y]): [number, string] => [t.placed![+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n') + '\n'
           joined += rest.map(j => `m${n}${j} := ${terms(side(left).flatMap(([a, x]) => side(g).map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n') + '\n'; left = `m${n}`
         }
-        kernels.push({ name: `${name}_step`, over: 'rays', rule: t.rule, text: `${groups.flatMap(g => rest.map(j => `${g}${j} := real(0)`)).join('\n')}\nb := opposite[r]\n${T === 1 ? 'Array.range(1).for(k => {\nq := across[b]\npart := real(1)' : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}\nif q >= 0 {\nm := quotient(max(q, 0), W)\nd := q - m * W\n${noisy ? 'o_ := opposite[q]\n' : ''}${gathered}\n${folded}\n}\n})\n${joined}${K1.map(j => `g${j}[r] = ${rest.includes(j) ? `${left}${j}` : 'real(0)'}`).join('\n')}` })
+        kernels.push({ name: `${name}_step`, over: 'rays', rule: t.rule, text: `${LAND !== 'merge' && t.placed ? K1.map(j => `ls${j}[r] = real(0)\n`).join('') : ''}${groups.flatMap(g => rest.map(j => `${g}${j} := real(0)`)).join('\n')}\n${sumInit}b := opposite[r]\n${T === 1 ? 'Array.range(1).for(k => {\nq := across[b]\npart := real(1)' : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}\nif q >= 0 {\nm := quotient(max(q, 0), W)\nd := q - m * W\n${noisy ? 'o_ := opposite[q]\n' : ''}${gathered}\n${folded}\n}\n})\n${joined}${K1.map(j => `g${j}[r] = ${rest.includes(j) ? `${left}${j}` : 'real(0)'}`).join('\n')}` })
+        if (LAND === 'dark' && t.placed) { // what the landings put aside goes onto the point's dark ways, each as dark as it is, as far as they hold it
+          const G = (x: string) => `(${K1.map(i => `g${i}[${x}]`).join(' + ')})`
+          kernels.push({ name: `${name}_land`, over: 'points', rule: t.rule, text: `R := real(0)\nA := real(0)\n${K1.map(i => `L${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\nif across[r] >= 0 {\nR = R + max(real(0), 1 - ${G('r')})\n}\n${K1.map(i => `L${i} = L${i} + ls${i}[r]`).join('\n')}\n})\n${K1.map(i => `A = A + L${i}`).join('\n')}\nif A > 0 & R > 0 {\nk := A > R ? 1 / A : 1 / R\nArray.range(W).for(d => {\nr := n * W + d\nif across[r] >= 0 {\nroom := max(real(0), 1 - ${G('r')})\n${K1.map(i => `g${i}[r] = g${i}[r] + k * room * L${i}`).join('\n')}\n}\n})\n}` })
+        }
         if (readings.meets === 'on a point too') {
           // Two rays that land on one point from opposite sides meet there (Kernel.ts, `meets`): each arrival stays only where the
           // opposite one does not come, and what met is counted as lost, as across an edge (half a meeting at each of its two rays).
