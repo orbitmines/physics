@@ -2301,3 +2301,119 @@ With the cut on, the reading is muddied: the hits alone (B40 − BA0) leave a st
 | per-level shape | none | none (z < 1; reading 1 changes the amount, not the shape) |
 | binding | none | none: charge leaves; the field has the region's own sign |
 | the cut | — | parted links drain like open ends (a steady −180 flux), so it should be read with that in mind |
+
+## 30 Recovering the full hydrogen: the engine checked, the sign, the levels, the cut
+
+The ask (spec/answers.md, "Travelling darkness and full hydrogen"): binding, 1/n² levels, lines, and a cloud that changes with the level. Reasoned from §29's flux picture first, then permuted. Box 52 (span ±12.5 coordinate units, i.e. ±25 lattice steps), 1 seed (61), rays, cut off unless said, read by flux per shell against a twin.
+
+### 30.1 The engine is alive; the "nothing carries past ~10 steps" was a measurement fault
+- **Twin runs** (js/twin30.mjs): two worlds from one seed; at t20 one dark way at the point nearest the origin is lit, with polarity +1, in one of them. The whole state is then compared, binned by distance.
+
+| engine | differing state entries after 1 / 5 / 10 / 40 ticks | reach |
+|---|---|---|
+| G, EVEN24, box 25 | 134 / 17 300 / 225 668 / 557 797 | the whole box (r 22) by t30 |
+| XOR+XOR, EVEN24, box 25 | 78 / 25 585 / 313 097 / 624 033 | the whole box by t30 |
+| XOR+XOR, ways 48, box 21 (span ±5) | 159 / 126 783 / 273 093 / 439 362 | the whole box by t25 |
+
+  The vacuum churns (21–32% of ways change in 5 ticks) and a one-ray difference spreads at about 1.5 coordinate units a tick on every engine. Nothing orders it dead and nothing heals it. This agrees with the researcher's runs.
+- **Two traps, both mine as well as the researcher's.**
+  1. Lighting a way without giving it a polarity: XOR+XOR drops it at once, and the twins come out identical. My first twin runs did this and looked like healing.
+  2. My first twin runs also asked for the point `12,12,12`, which is outside a box whose coordinates run ±6. Coordinates in the ways geometry are half-steps (box N spans ±(N−1)/4).
+- **What this withdraws.** §28.4's clock sources at x = 5.5 and 7 in box 17 (span ±4) matched no point. They did not exist, so "a dim mass at ≥ 4 steps left the nucleus bit-identical" is void. Placed on the nearest point instead (x = 4, the box's edge), all three give the same run, and it differs from the no-source run (closed-way + 1426/1440/1440 against 1441/1413/1406 at t22/40/80, seed 51). The researcher's corrected clock runs (box 41, sources 5–17 lattice steps out) give changes of 1–7% that flip sign with no trend in distance, and a bombarded nucleus dissolves. So it is not a clean clock either way.
+- **Guard now in js/rsnap.mjs.** Every run prints the matched points (nucleus 120, shell 144 at R 3.6, the source's point and the box's span), and stops if a source asked for is not in the box. The Space.ts overflow is fixed on editor main (a3342437), and the scratch fix is the same.
+
+### 30.2 The sign: which way round hand-back puts it, and whether the − is the cloud
+**Permuted.** The nucleus starts lit + or −, hand-back puts + on the closed side and − on the lattice (as written) or the reverse (scratch theory rev30.ray, the two `polarity =` lines swapped), and the hits come with or without four charged regions on the R 3.6 shell at t24–42. Box 52, t to 240, read against the same hits with no nucleus (BN0) or the bare joined space (BA0).
+
+| run | nucleus lit | hand-back closed / lattice | hits | closed-way polarity t10 → t120 | lattice polarity flux per shell, r 0–12, against the twin (t100–139; the C runs t100–119) |
+|---|---|---|---|---|---|
+| BN (§29) | + | + / − | −, charge + | 1440 → 700 | **−15 to −53**, and −15 to −122 at t200–239 (steady, outward) |
+| Cmm | + | + / − | −, charge − | 1440 → 975 | −15 to −87 (the same as BN within noise) |
+| Cpm, Cpp | + | + / − | +, charge ∓ | 1440 → 1440 | −72 to +64, mostly inside the ±30 noise |
+| RVa | + | − / + | none | 1440 → **−211** | +4 to +41 |
+| RVp | + | − / + | −, charge + | 1440 → **−509** | +5 to +46 |
+| RVm (mirror of BN) | − | − / + | +, charge − | −1440 → −1250 | **+7 to +59** |
+| NMm (mirror of RVp) | − | + / − | +, charge − | −1440 → **+494** | −44 to +11 (noise) |
+
+What it shows:
+1. **The nucleus ends up with whatever sign hand-back gives the closed side, and the lattice gets the other.** With the reverse assignment, a + nucleus turns itself − even with no hits (RVa). The occasional creation at a nucleus point now hands − onto its closed ways, and these meet the + there. With the assignment as written, a − nucleus that is hit turns + (NMm).
+2. **The outflow always has the opposite sign from what the nucleus holds.** + held with − out (BN, Cmm), or − held with + out (RVm, RVa, RVp). This is hydrogen's arrangement: an opposite-signed cloud round the nucleus.
+   - The reason is the seal. Hand-back makes the pair one for one. The closed ways map only onto each other, so their half cannot leave, while the lattice half can.
+   - So the nucleus "nets +" because the + is locked in. It stays at +600 to +900 on its points for 200 ticks after the hits.
+3. **The mirror is not exact on one seed.** RVm keeps −1250 where BN keeps +700, yet its outflow is the same size (+45 against −55). Breaking is a matter of chance, and one seed can't separate the two. The flux, which is the reading that matters, is mirror-symmetric within the noise.
+4. **The outflow does not follow the rung.** Cmm (975 whole-loop +) and BN (700) send the same −55 a shell. In a big box the far field carries no level.
+
+**Is the − round a broken nucleus already the electron cloud?** In the sense of electron-is-the-cloud, it is spatial, centred on the nucleus, far larger than it, and of the opposite sign. But:
+- **It is a current, not a held cloud.** The flux is constant out to r 12. The enclosed − grows with r: BN − BN0 reaches −1381 by r 12 at t100–139 and is still growing. About 55 − rays a tick leave for the box's end, over 200 ticks some 11 000, which is far more than the +600 the nucleus holds. So it is not neutral at any radius, and it does not stop.
+- **Its size is the box.** Nothing in the rules stops it. Polarity is unscreened (research.md §10), and the − rays bounce off each other (same polarity, /M.1), which pushes outward.
+- **It repels an arriving −.** Same polarity bounces, so an incoming − is turned back by the halo, as §29.4 found.
+- **No charge is held.** The box's charge is 0 by t100 in every run above, with or without a nucleus. Within r 6 at t50–69 the nucleus holds *less* of an arriving region than the empty twin (Cmm −376 against −430; Cpp 350 against 483). The charge drains on landing (two like charges merge into one), the open decision 4.
+
+**What holds a cloud at a finite size, as the rules stand: nothing.** The obstacle is exact.
+- A sealed nucleus's + never leaves its closed ways.
+- On these rules the field is the rays, so a sealed + has no field outside the nucleus's own 120 points. It cannot steer or hold anything beyond them.
+- Hand-back can carry a sign out only as half of a pair. RVa shows that sending + out turns the nucleus itself −.
+- So, by conservation, a nucleus cannot both keep its + and show it. What would do both is the nucleus **sending** like a body (/S.1), which sends without losing what it is. That is tested in 30.3.
+
+### 30.3 A nucleus that sends + as a body: a 1/r field, but still no binding
+The one way the rules allow a nucleus to keep its + and also show it is to *send* it, as a body does (/S.1). The test:
+- the intact nucleus plus a source on its 120 points, sending polarity + at brightness .2 or .05, charge 0;
+- the same four regions at R 3.6, this time with polarity + (so they bounce off the source's rays rather than fold) and charge − (S1) or + (S2);
+- the setup element `sources` (js/rsnap.mjs `NSRC=`), with no rule changed.
+
+| run | flux of + per shell, r 2–12, against intact | charge within r 6 at t50–69: sending / intact / no nucleus | box charge at t100–119 |
+|---|---|---|---|
+| S1a, b .2, charge − | **+320 to +430, flat** | −437 / −346 / −492 | −3 |
+| S2a, b .2, charge + | +370 to +470, flat | 405 / 350 / 483 | 4 |
+| S1b, b .05 | +17 to +138 | −424 / −346 / −492 | −3 |
+| S2b, b .05 | +82 to +138 | 389 / 350 / 483 | 3 |
+
+- **The field is there.** The + leaves at a constant flux per shell out to r 12, which is a conserved 1/r² flux, the Coulomb form. It scales with brightness (×3.8–4.9 for ×4), and the nucleus stays whole (closed-way + 1440 throughout).
+- **Nothing is bound.**
+  - The arriving charge is held no better than round an intact nucleus, and worse than in empty space.
+  - It leaves faster: the outward charge flux at r 10 is −90 against −75 for the intact nucleus.
+  - Both charge signs behave alike (S1 against S2).
+  - By t100 the box's charge is 0 in every run.
+- **Why.** Steering by charge is a turn *round* (/c: "the next way round the field of the polarities beside it"). It is the same in size for both signs, opposite only in handedness, and has no part towards or away from the + side. So it can curl a charged ray's path but not draw it in. Meanwhile, landings merge like charges and drain the charge in about 40 ticks (open decision 4).
+
+### 30.4 Levels: why the rungs give no 1/n², and what would
+- **A rung's energy as packet density.** A whole loop holds + at spacing 1 on its 10 ways. The closed-way + per rung (1440, 1404, 1331, 1066 in §27.4's bombard run) goes almost exactly with the count of whole loops. So the rung energies are evenly spaced: E_k ≈ 10k. A change between rungs is a multiple of one unit, which makes it a ladder like an oscillator's, not a Rydberg series.
+- **As the internal update rate.** An intact nucleus does not change from tick to tick: it is sealed and its clock stands. At a held rung the closed-way + flickers with period 2 at every rung (§28.3), and only the amplitude grows with the loops lost. So the update rate does not depend on n either.
+- **As lines.** What a rung change sends is a trickle spread over about 15 ticks (§27.5), and in the big box the − outflow is the same at 975 and 700 whole (30.2, point 4). There is no pulse whose spacing depends on the two rungs, so no line.
+- **Why counts of loops can't give 1/n².** The 144 sub-cycles are alike. Breaking one is the same local event whichever rung it starts from, so energies add, linear in the count, give or take small correlations. A 1/n² series needs the n-th state to be a different *size* in a 1/r field: Bohr's r_n ∝ n², or Fock's S³ of radius p₀ = 1/n. Equivalently, it needs a population whose loss or gain rate goes as 1/r round the nucleus. That gives decay modes λ_n = k − g²/(4Dn²), which are discrete, go as 1/n², and grow as n² in size (§7: ∂ψ/∂t = D∇²ψ − (k − g/r)ψ, a loss that falls near the nucleus). Both need a cloud **held** in a 1/r field, which is 30.2's obstacle.
+- **So the rungs are the wrong thing to call levels.** In hydrogen the levels belong to the electron's cloud, not to the proton. The rungs are a property of the nucleus's closed space (T1, §20): its excitation, its "strength". Hydrogen's 1/n² could only come from the cloud's states round the nucleus, after binding. The rungs would at most set the source strength g, and with it the Rydberg scale g²/4D.
+- **What the rules have that is closest to the λ_n route.** /M.1 folds a − ray that meets a +. Round a + source whose rays leave (30.3), the − rays' loss rate therefore goes up as the + density, which is ∝ 1/r from an unscreened source. That is §7's term **with the wrong sign**: the loss rises near the nucleus instead of falling: it gives scattering states only. Getting the attractive sign would need opposite polarities that meet to hold each other rather than fold. That is a rule change, worded below, and not tested.
+
+### 30.5 The cut's drain, and whether hydrogen needs the cut
+- **Hydrogen as far as it goes does not need the cut.** Every run in 30.2–30.3 has it off. The nucleus still breaks: whole loops are lost through the rays' state, not through parted links, and they hold at 700 or 975. It still separates the signs and still sends its outflow.
+- **The drain is an artefact of how "parted" is read.** `x.part` sets `across = −1` at both ends, which is exactly the engine's open end, so a ray stepping onto it leaves the world. Inside the box that is a sink that no vacuum point has.
+  - It leaks the exact ledger (points − rays) at every parted link.
+  - In §29 the hits alone left a steady −180 flux a shell once parted links were present, three times the broken nucleus's own outflow.
+  - Nothing in the user's wording ("one fold on a nucleus link cuts it") says the parted way leads out of the world.
+- **Two local readings that would not drain**, for the user to choose between. Neither has been built.
+  1. *A parted way is a wall.* A ray on it turns back, as after a bounce (`across` set to the way's own reverse at that point).
+  2. *A parted way goes back to the lattice.* It leads where the point's nearest lattice way leads, so the point loses the join but not the way.
+  - Either keeps the ledger. Neither is needed for anything hydrogen shows at present, so the recommendation is to leave the cut out of hydrogen runs.
+
+### 30.6 Where full hydrogen stands, and the smallest wordings that would move it
+Measured on the rays, box 52, at the plateau:
+- an intact nucleus is a mass (heading flux 1/r², §29);
+- a broken one holds the sign hand-back gives its closed side and pours out the other, which is hydrogen's arrangement of signs, but as a current to the box's end, not a held cloud (30.2);
+- a sending nucleus has a Coulomb-form field (30.3);
+- **no arriving charge is ever held**, so there are no cloud levels, no 1/n² and no lines;
+- the rungs are the nucleus's own excitation, evenly spaced (30.4).
+
+What is missing comes in this order, each step needing the one before:
+1. **Charge must survive.** The landing merge drains it in about 40 ticks. This is decision 4, "permute landings first", and is the coordinator's item.
+2. **Charge must be drawn towards opposite polarity**, not only turned round. Proposed wording, not built, for the user: *"a charged ray turns, of the ways round it, towards the side where the polarities beside it are opposite its charge"*. This is /c's steering with a choice of side added. With the sending nucleus of 30.3, it would give a −charged ray an inward pull ∝ the + flux, i.e. 1/r², Coulomb's.
+3. **A held cloud in that field then has levels.** Either they are Bohr-like (orbits whose size goes as n²), or they come from §7's route, where the vacuum's loss must *fall* near the nucleus. On these rules, /M.1 makes the loss *rise* near + (a − that meets a + folds). R2 ("steered on by charge") at least removes that rise for charged rays. Which one gives 1/n² can only be measured once step 2 holds something.
+4. **Lines are then the spacing of what is sent when the held cloud changes state** (light as packets, light-is-aggregate). The nucleus's rungs would set the source's strength, and so the scale.
+
+**Recommendation:** first settle the landing (1). Then test the wording in (2) as a proposal on scratch, against the four sign cases of 30.2/30.3, before any film. No film was made this round, because nothing yet binds.
+
+**Files** (scratch hyd/, copied to _todo_/loop-2026-12-25/hyd/):
+- js/twin30.mjs (engine twins);
+- js/rsnap.mjs, now with `THEORY=`, `NSRC=` and the matched-points guard;
+- rev30.ray (reversed hand-back, scratch only);
+- py/enc30.py (enclosed polarity and charge, and the fluxes, against twins);
+- logs in s24/ (C*, RV*, NMm, S*).

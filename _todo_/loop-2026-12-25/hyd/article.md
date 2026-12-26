@@ -167,3 +167,5 @@ The cut is written in Ray: `x.part if a.joined` in the meeting, with `Edge.part`
 Hydrogen's dynamics:
 - What holds is a made − halo, about −4.7 per broken loop, held for 130+ ticks.
 - The levels are an even count of loops, so there is no 1/n². No line spectrum, no capture.
+
+[TODO §30] Full hydrogen is not reached. The vacuum is alive: one-ray differences fill the box in about 10 ticks, and the "nothing reaches past ~10 steps" result was sources placed outside the box. A broken nucleus keeps the sign hand-back gives its closed ways and pours out the other, which is the right arrangement of signs, but as a current to the box end rather than a held cloud. A sending nucleus has a Coulomb-form 1/r² flux, but no arriving charge is held: steering by charge only turns rays round, and landings drain charge in about 40 ticks. The rungs are the nucleus's own evenly spaced excitation, not 1/n² levels. The cut's drain comes from reading "parted" as an open end, and hydrogen does not need the cut.

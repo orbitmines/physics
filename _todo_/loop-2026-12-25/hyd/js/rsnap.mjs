@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { here } from './common.mjs'
 const { read } = await import(join(here, 'ray/Program.ts')), { AS_WRITTEN, World } = await import(join(here, 'physics/World.ts'))
-const theory0 = read.theory(readFileSync(join(here, 'physics/theories/XOR+XOR.ray'), 'utf8')), off = (process.env.RULESOFF ?? '').split(',').filter(Boolean), theory = off.length ? { ...theory0, rules: theory0.rules.filter(r => !off.includes(r.id ?? r.name)) } : theory0
+const theory0 = read.theory(readFileSync(process.env.THEORY ?? join(here, 'physics/theories/XOR+XOR.ray'), 'utf8')), off = (process.env.RULESOFF ?? '').split(',').filter(Boolean), theory = off.length ? { ...theory0, rules: theory0.rules.filter(r => !off.includes(r.id ?? r.name)) } : theory0
 const [tag, N = '17', kind = 'S3', nuc = 'all', te = '0', t2 = '0', until = '90', TL = '20'] = process.argv.slice(2), tl = +TL
 const G = process.env.GRAPH ? JSON.parse(readFileSync('/tmp/claude-1000/s/682900924797/scratchpad/hyd/graphs2.json', 'utf8'))[process.env.GRAPH] : JSON.parse(readFileSync('/tmp/claude-1000/s/682900924797/scratchpad/hyd/graphs.json', 'utf8')).S3, X4 = G.X, NV = G.X.length
 const spaceSetup = { geometry: 'ways', ways: 48, fine: 2, dimension: 3, size: [+N, +N, +N], ends: ['open', 'open', 'open'] }
@@ -24,6 +24,7 @@ if (process.env.SPREAD) { // a different kind of space (hyd §28 reading 5): the
     let best = -1, bd = 1e9; for (let p = 0; p < s0.P; p++) { if (used.has(p)) continue; const e = Math.hypot(s0.at[p * 3] - tg[0], s0.at[p * 3 + 1] - tg[1], s0.at[p * 3 + 2] - tg[2]); if (e < bd) { bd = e; best = p } }
     used.add(best); assign[v] = best; ball.push(best); inBall.add(best) } }
 const SHELL = +(process.env.SHELLR ?? 2.7); console.error("ball radius", R(ball[ball.length - 1]).toFixed(2), "shell", SHELL)
+const srcKey = process.env.SRC ? (() => { let best = 0, bd = 1e9; for (let p = 0; p < s0.P; p++) { const d = Math.hypot(s0.at[p * 3] - +process.env.SRC, s0.at[p * 3 + 1], s0.at[p * 3 + 2]); if (d < bd) { bd = d; best = p } } return s0.key(best) })() : null
 const vertexAt = new Map(assign.map((p, v) => [p, v]))
 const edits = []
 if (kind === 'S3') {
@@ -31,6 +32,8 @@ if (kind === 'S3') {
   for (const [a, b] of G.E) edits.push({ do: 'join', from: s0.key(assign[a]), to: s0.key(assign[b]) })
 } else { const far = order[order.length - 1], far2 = order[order.length - 2]; edits.push({ do: 'join', from: s0.key(far), to: s0.key(far2) }) }
 const ballKeys = ball.map(n => s0.key(n)), shellKeys = [...Array(s0.P).keys()].filter(n => Math.abs(R(n) - SHELL) < .05).map(n => s0.key(n))
+console.error('matched points: nucleus', ballKeys.length, 'shell', shellKeys.length, 'source', srcKey ? srcKey + ' at ' + (() => { const n = s0.index(srcKey); return [s0.at[n*3], s0.at[n*3+1], s0.at[n*3+2]].map(v => v.toFixed(2)).join(',') + ' asked ' + process.env.SRC })() : 'none', 'box span', [...Array(s0.P).keys()].reduce((m, n) => Math.max(m, s0.at[n*3]), -1e9).toFixed(2))
+if (process.env.SRC && Math.abs(s0.at[s0.index(srcKey)*3] - +process.env.SRC) > .3) throw new Error('the source asked for is not in the box')
 const pick = nuc === 'hemi' ? assign.filter((p, v) => X4[v][3] > 1e-9) : nuc === 'circle' ? assign.filter((p, v) => Math.abs(X4[v][2]) < 1e-9 && Math.abs(X4[v][3]) < 1e-9 || false) : ball
 const ev = []
 if (nuc !== 'none') ev.push({ tick: tl, edit: { do: 'light', points: { at: pick.map(n => s0.key(n)) }, polarity: nuc === 'minus' ? -1 : 1, charge: +(process.env.QN ?? 0), ...(process.env.FRAC ? { ways: `i - ${process.env.FRAC} * floor(i / ${process.env.FRAC}) == 0` } : {}) } })
@@ -40,7 +43,7 @@ for (const it of (process.env.ADD ?? '').split(';').filter(Boolean)) { const [tx
 for (const it of (process.env.ADDW ?? '').split(';').filter(Boolean)) { const [tx, pol, q, ways] = it.split(':'); ev.push({ tick: +tx, edit: { do: 'light', points: { at: shellKeys }, polarity: +pol, charge: +q, ways } }) }
 for (const it of (process.env.ADDN ?? '').split(';').filter(Boolean)) { const [tx, pol, q, ways] = it.split(':'); ev.push({ tick: +tx, edit: { do: 'light', points: { at: ballKeys }, polarity: +pol, charge: +q, ways: ways === 'all' ? 'i >= 0' : ways === 'lat' ? `i < ${s0.W}` : ways === 'clo3' ? `i >= ${s0.W} & i - 3 * floor(i / 3) == 0` : `i >= ${s0.W}` } }) }
 if (+t2) ev.push({ tick: +t2, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: 0 } })
-const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: globalThis.__seed ?? 1, start: { lit: '.2' }, sources: process.env.SRC ? [{ name: 'out', points: { where: `(x - ${process.env.SRC}) * (x - ${process.env.SRC}) + y * y + z * z < .5` }, bright: process.env.SRCB ?? '.2', polarity: '1', charge: process.env.SRCQ ?? '1' }] : [] })
+const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: globalThis.__seed ?? 1, start: { lit: '.2' }, sources: process.env.SRC ? [{ name: 'out', points: { at: [srcKey] }, bright: process.env.SRCB ?? '.2', polarity: '1', charge: process.env.SRCQ ?? '1' }] : process.env.NSRC ? [{ name: 'nucleus', points: { at: ballKeys }, bright: process.env.NSRCB ?? '.2', polarity: process.env.NSRC, charge: process.env.NSRCQ ?? '0' }] : [] })
   const s = w.space
   if (kind === 'S3') { const W = s.W, WAYS = s0.W
     for (const p of ball) { const v = vertexAt.get(p), ways = [...Array(W - WAYS).keys()].map(k => WAYS + k).filter(d => s.across[p * W + d] >= 0)
