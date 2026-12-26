@@ -23,11 +23,14 @@ const chrome = spawn(process.env.CHROME ?? 'google-chrome', ['--headless=new', '
   '--use-angle=gl-egl', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--disable-vulkan-surface', '--ignore-gpu-blocklist', 'about:blank'])
 const url = await new Promise(r => { let t = ''; chrome.stderr.on('data', x => { t += x; const m = /ws:\/\/\S+/.exec(t); if (m) r(m[0]) }) })
 const ws = new WebSocket(url); await new Promise(r => { ws.onopen = r }); let n = 0; const waits = new Map()
-ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { waits.get(m.id)?.(m); waits.delete(m.id) } }
+ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { waits.get(m.id)?.(m); waits.delete(m.id) }
+  /* a crashed page (out of memory) answers nothing: fail what waits on it at once rather than after the hour */
+  if (m.method === 'Inspector.targetCrashed' || m.method === 'Target.targetCrashed') { for (const [i, r] of waits) r({ error: { message: 'page crashed' } }); waits.clear() } }
 const cmd = (method, params = {}, sessionId, ms = 3_600_000) => new Promise(r => { const i = ++n; waits.set(i, r); ws.send(JSON.stringify({ id: i, method, params, sessionId })); setTimeout(() => { if (waits.delete(i)) r({ result: {} }) }, ms) })
 for (const id of ids) {
   const t0 = Date.now(), s = await (await fetch(`${base}/sessions`, { method: 'POST', headers: { 'x-new': '1' }, body: JSON.stringify({ preset: VISUALS[id] ?? id }) })).json()
   const { result: { targetId } } = await cmd('Target.createTarget', { url: `${base}/s/${s.id.slice(1)}#${s.key}` }), { result: { sessionId } } = await cmd('Target.attachToTarget', { targetId, flatten: true })
+  await cmd('Inspector.enable', {}, sessionId, 5000)
   let made
   for (let k = 0; k < 600 && !made; k++) { await sleep(1000)
     const r = await cmd('Runtime.evaluate', { expression: `globalThis.physics?.view?.recorder ? physics.record(1${process.env.FILM_SPEED ? `, undefined, ${+process.env.FILM_SPEED}` : ''}) : null`, awaitPromise: true, returnByValue: true }, sessionId)
