@@ -81,6 +81,19 @@ What is the least that has to be said, per element, about that space?
   - The rays always lose the uniform state first.
   - The order still comes from the twin's shape plus the pole sign.
 
+**Round eight (§35–39):**
+- Readings from frequencies:
+  - **Every reading by a peak was a tie.** All families peak at period 2 (the tick-to-tick flicker), and all absorb a drive best
+    at period 2.
+  - **The spectrum's mean frequency, or the one-tick autocorrelation** (a nucleus held in steady state by hand-back), is the
+    first reading that agrees with the shape on every space and gluing: τ +0.56 to +0.81.
+  - On the twin, over 24 world seeds, it gives 4, 4, 1, 1, 9, 9, 16, 16, 25: the shape's order except that the two uniform
+    families come after the k = 1 pair. That is 6 of 8 shell ends with 2 wrong, against the shape's 8/0. So 1s and 2s are
+    wrong.
+- **The sheets' relative phase:** no order (τ −0.32).
+- **Aufbau on the cloud:** one electron's − is gone from outside the nucleus within 2–3 ticks, with or without a nucleus. No
+  shape settles to be read.
+
 **Round seven (§31–34):**
 - **Weighted links** (k parallel ways per link): the fewest chosen numbers for all seven noble gases on one 3-sphere is one
   (classes .809 ×1, .5 ×2, −.309 ×2).
@@ -1288,6 +1301,108 @@ Spaces: the twin 600-cell (scored on Madelung ends, of 20; its shape gets 8/0), 
    its rays reach at most 5 of its 8 ends. Is the order from the twin's shape plus the pole sign the place to leave the
    counting, or is there another reading of the rays to try?
 
+## 35. Round eight: the level order from frequencies
+The user (spec/answers.md, "Elements round seven"):
+- weighted joins: "Keep as a shape result" (recorded in §31 and §33: a counting-level result the rays don't reproduce);
+- the counting: "Another reading".
+
+Runs: js/batch16.sh–batch19.sh (264 runs: 168 + 40 + 8 + 48). Hand-back is hyd main20 (worktree elem-wt20), radial gluing
+unless said. Readers: py/readings8.py → derived/readings8.json; py/aufbau8.py → derived/aufbau8.json. Raw: 9*_ in the scratch
+modes folder.
+
+- **Steady state:** nothing lit; hand-back fills the nucleus and holds it. 400 ticks, read over t 150–400. 24 world seeds on
+  the twin (radial and shuffled) and one sheet; 8 on the others.
+- **Kick:** the same world with and without a small + kick at t 200 (a coin of points, one way in 16), read over t 201–320.
+- **Drive:** the same kick every P ticks from t 100 (P = 2, 3, 4, 5, 6, 8, 10, 13, 16, 20), + and −. Absorption per state over
+  t 150–300.
+
+**Readings by the peak: all ties, so no order.**
+- Every family's fluctuation spectrum peaks at the highest frequency, period 2. Every family's kick response does the same.
+- Every family absorbs a drive best at period 2.
+- So each "peak" reading puts every family at one value, and the order is whatever breaks the tie.
+  - A first pass broke ties in the shape's order and showed 8/0 with τ +1.00. That was the tie-break.
+  - With ties broken against the shape, it is 0/3. These readings say nothing.
+- The period-2 flicker is the rays' own tick-to-tick alternation. The film below shows it.
+
+**Readings by the whole spectrum** (no ties):
+- `cent`: the spectrum's mean frequency, lowest first.
+- `relax`: the one-tick autocorrelation, highest (slowest to change) first.
+- `kcent`: the kick response's mean frequency.
+- `dcent`: the absorption-weighted mean drive period, longest first.
+
+| space | shape | cent | relax | kcent | dcent + | dcent − |
+|---|---|---|---|---|---|---|
+| twin, radial (24 seeds) | 8/0 | 6/2 (6/2, 6/2), τ +0.81 | 6/2 (6/2, 6/2), τ +0.71 | 5/3, τ +0.75 | 2/7, τ +0.09 | 1/8, τ +0.22 |
+| twin, shuffled (24) | 8/0 | 6/2 (4/4, 6/2), τ +0.72 | 6/2 (6/2, 6/2), τ +0.71 | – | – | – |
+| twin, main16 hand-back (8) | 8/0 | 6/2 (6/2, 6/2), τ +0.76 | 6/2, τ +0.75 | – | – | – |
+| one sheet, radial (24) | 2/3 | 1/4, τ +0.78 | 1/4, τ +0.72 | 1/4, τ +0.78 | 0/5, τ +0.83 | – |
+| one sheet, shuffled (8) | 2/3 | 1/5, τ +0.61 | 2/4, τ +0.61 | – | – | – |
+| cls44 (8) | 5/0 | 2/1, τ +0.60 | 2/1, τ +0.60 | – | – | – |
+| w122 (8) | 7/0 | 3/1, τ +0.56 | 3/1, τ +0.56 | – | – | – |
+
+(twin: Madelung ends of 20 / wrong; one sheet: noble gases of 7 / wrong; halves in brackets.)
+- **This is the first reading that agrees with the shape on every space and gluing**, with τ +0.56 to +0.81. Every other
+  reading since round two was near zero or negative. It is the fluctuation–dissipation picture: in a steady state, smoother
+  families fluctuate more slowly (Kubo 1966; Callen & Welton 1951).
+- **On the twin it fails only at the top.**
+  - Radial and main16: 4, 4, 1, 1, 9, 9, 16, 16, 25 …, which is the shape's order except that the two uniform families (k = 0,
+    the twin's 1s and 2s) come after the k = 1 pair.
+  - Shuffled: the same, except that one uniform family drops among the 9s.
+  - The uniform family is the whole nucleus's total +, the quantity hand-back pumps. It flickers faster than its shape says.
+    Every earlier reading also singled it out (§28.4, §32).
+  - Count: 6 of 8 ends, 2 wrong. In Madelung's terms, H to Be would fill 2p/3s first.
+  - A first pass with 8 seeds showed 8/0 (halves 7/1, 8/0). With 24 seeds it is 6/2; the 8/0 was the few seeds.
+- **On one sheet**, cent and relax also put the uniform family second or later; the weighted joins (w122) put it first but swap
+  9 and 16. No one-sheet space gets more than 3 of 7.
+- **The drive's mean period** is near zero in τ on the twin. The drive mostly feeds the period-2 flicker everywhere.
+- Film: pics/steady_smooth_vs_rough.webm (251 frames, every tick t 150–400) and pics/steady_smooth_vs_rough_strip.jpg (t 200,
+  201, 202).
+  - The twin's first sheet in steady state, side-on.
+  - Left: its + in the 600-cell's smoothest patterns (k = 1–3, the uniform taken off). Right: in its roughest (the five
+    lowest levels). Each panel on its own scale.
+  - The rough part alternates from tick to tick (t 200 and 202 alike, 201 different); the smooth part drifts.
+
+## 36. Aufbau directly, on the cloud
+- **Setup:** 8 electrons one at a time onto the twin nucleus held by hand-back, every 25 ticks from t 80. Each is the same
+  quantum of −: 12 shell points at r 3.6 on a coin, one way in 4.
+  - Box N 17, cloud read at r < 4 outside the nucleus. 8 seeds.
+  - Control: the same electrons in plain space (no nucleus). The first control runs (9p_) came out with no electron in them and
+    were redone as 9q_.
+- **Read** the increment of the cloud after electron i: its angular power per mode (l = 0–4, spherical harmonics on shells of
+  0.25), its dominant l, its radial nodes, and how much of the quantum is left.
+- **Target** (factor 2 put in): l = 0 0 0 0 1 1 1 1, nodes 0 0 1 1 0 0 0 0.
+- **Result: nothing to read.**
+  - One tick after lighting the whole quantum is there. By two to three ticks what is left has flipped sign, or is many times
+    the quantum, from run to run (ratios −5 to +9). The electron's − is gone and only the vacuum's noise is left.
+  - The angular power per mode is flat (0.19–0.22 for each l, nucleus; 0.15–0.37, control).
+  - The dominant l wanders (nucleus at t_i + 2: 0, 2, 2, 4, 0, 3, 4, 3).
+  - It is the same with and without a nucleus. This is §4's result again on the rays with hand-back: the cloud does not hold
+    one electron's worth of −, so no shape settles.
+
+## 37. The two sheets as a pair
+- For each level k of one sheet: the correlation c_k of the two sheets' steady-state fluctuations, and the lag of their
+  largest cross-correlation (−5 to 5 ticks).
+- Order: k by |lag|, then by |c_k|, most locked first. Within k, the twin family that c_k's sign favours (sheets together for
+  c > 0) first.
+- Result: c_k from −0.25 to +0.15, lags scattered. Twin radial: 0/1, τ −0.32. Shuffled: 2/6. main16: 2/3. No order.
+
+## 38. Other readings considered
+- **The kick's response frequency** (in the table above): τ +0.75, 5/3.
+- **Absorption by drive period**, + and − (Franck–Hertz style; Franck & Hertz 1914): every family absorbs best at period 2. By
+  mean period: τ +0.09 / +0.22. No order.
+
+**Result of round eight:** one reading has real agreement, the steady-state fluctuation frequency (cent, relax: τ about +0.75
+on every space), but it puts the uniform families after k = 1 and so gets 6 of 8 on the twin, not 8. Nothing reaches the
+shape's count. The order still comes from the twin's shape plus the pole sign.
+
+## 39. Questions only the user can answer
+1. **The steady-state fluctuation frequency follows the shape everywhere except the uniform state.** The nucleus's total +,
+   which hand-back pumps, flickers faster than its shape says. Should the total (the uniform family) be read apart from the
+   pattern, as the nucleus's charge rather than one of its states? Then this reading gives the twin's order from k = 1 on, on
+   two of three gluings (the shuffled one drops one uniform family among the 9s). Or must it count as a state like the others?
+2. **The cloud holds no single electron's − on the rays** (gone in 2–3 ticks, with or without a nucleus). Aufbau on the cloud
+   needs a cloud that holds. Is that the hydrogen agent's work to wait for, or should something else be tried here?
+
 ## References (what each says, and what it was used for)
 - **Fock (1935)**, Z. Phys. 98, 145: hydrogen's bound states are the harmonics on S³ (momentum space), n² per level. Used as
   the one-sphere model (§2, 27 of 108).
@@ -1389,3 +1504,8 @@ Spaces: the twin 600-cell (scored on Madelung ends, of 20; its shape gets 8/0), 
 - **Hestenes (1990)**, Found. Phys. 20, 1213, "The zitterbewegung interpretation of quantum mechanics"; **Bohm & Vigier
   (1954)**, Phys. Rev. 96, 208, and **(1958)**, Phys. Rev. 109, 1882 (relativistic rotating fluid masses); **Barut & Zanghi (1984)**, Phys. Rev. Lett. 52, 2009, "Classical model of the Dirac electron": spin as
   an inner circulation, carried by a spinor variable. Used in §27.3.
+- **Callen & Welton (1951)**, Phys. Rev. 83, 34; **Kubo (1966)**, Rep. Prog. Phys. 29, 255, "The fluctuation-dissipation
+  theorem": a system's spontaneous fluctuations carry its response and relaxation rates. Used in §35 for reading levels from
+  steady-state fluctuation spectra.
+- **Franck & Hertz (1914)**, Verh. Dtsch. Phys. Ges. 16, 457: atoms take energy only at their level spacings. Used in §38 as the
+  picture for the periodic drive.

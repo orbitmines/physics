@@ -107,3 +107,11 @@ three. One reason shows in every run: rays go straight, and straight lines on th
 build is the same at opposite points. The periods need a second block that is not.
 
 Pictures (round seven): pics/fill_sheet_parity.webm, pics/fill_sheet_parity_strip.jpg.
+
+[TODO] **How fast a state flickers.** Held steady, the nucleus never stops fluctuating, and its smooth patterns change more slowly
+than its rough ones, close to the order its shape gives. This is the first sign from the motion itself that agrees with the shape,
+on every space tried. It fails at the top: the nucleus's total charge, which the vacuum keeps topping up, flickers faster than its
+place in the order says. A single electron's worth of negative charge, added outside the nucleus, is gone within a few ticks, so
+no electron's shape can yet be watched settling.
+
+Pictures (round eight): pics/steady_smooth_vs_rough.webm, pics/steady_smooth_vs_rough_strip.jpg.

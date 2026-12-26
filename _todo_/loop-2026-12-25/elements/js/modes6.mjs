@@ -20,7 +20,7 @@ const LEVEL = process.env.LEVEL ?? 'field'   // rays: run the World itself (§21
 const ELEM = '/home/fadi/Desktop/orbitmines/physics/_todo_/loop-2026-12-25/elements/', PICS = '/home/fadi/Desktop/orbitmines/scratch-elements-pics/'
 const { read } = await import(join(here, 'ray/Program.ts')), { AS_WRITTEN, World } = await import(join(here, 'physics/World.ts')), { Field } = await import(join(here, 'physics/Field.ts'))
 const theory0 = read.theory(readFileSync(join(here, 'physics/theories/XOR+XOR.ray'), 'utf8')), off = (process.env.RULESOFF ?? '').split(',').filter(Boolean), theory = off.length ? { ...theory0, rules: theory0.rules.filter(r => !off.includes(r.id ?? r.name)) } : theory0
-const [tag, ZS = '1', kind = 'S3', until = '80', N = '13'] = process.argv.slice(2), Z = +ZS, TL = 4, TE = +(process.env.TE ?? 6), RS = +(process.env.RS ?? 2.7)
+const [tag, ZS = '1', kind = 'S3', until = '80', N = '13'] = process.argv.slice(2), Z = +ZS, TL = +(process.env.TL ?? 4), TE = +(process.env.TE ?? 6), RS = +(process.env.RS ?? 2.7)
 const G = JSON.parse(readFileSync((process.env.GRAPHDIR ?? ELEM + 'derived/') + (process.env.GRAPH ?? 's3') + '.json', 'utf8')), NV = G.X.length   // GRAPH=rp3: antipodes identified (§16)
 const GLUE = process.env.GLUE ?? 'radial', rng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 const grng = rng(+(process.env.GS ?? 7))
@@ -66,7 +66,13 @@ const SYMM = process.env.SYMM, antipode = G.X.map(x => G.X.findIndex(y => y.ever
 const symEv = () => { const plus = [], minus = []; for (let v = 0; v < NV; v++) { const a = antipode[v]; if (a < v) continue; if (lrng() < .5) continue; const sg = lrng() < .5 ? 1 : -1
     ;(sg > 0 ? plus : minus).push(assign[0][v]); ((SYMM === 'anti') === (sg > 0) ? minus : plus).push(assign[0][a]) }
   return [plus, minus].map((pts, k) => ({ tick: TL, edit: { do: 'light', points: { at: pts.map(q => s0.key(q)) }, polarity: k ? -1 : 1, charge: +(process.env.QN ?? 1) } })).filter(e => e.edit.points.at.length) }
-const ev = SYMM ? symEv() : process.env.NONUC === '1' ? [] : [{ tick: TL, edit: { do: 'light', points: { at: nucPts.map(n => s0.key(n)) }, polarity: 1, charge: +(process.env.QN ?? 1), ...(process.env.FRAC ? { ways: `i - ${process.env.FRAC} * floor(i / ${process.env.FRAC}) == 0` } : {}) } }]
+// §35: DRIVE=P repeats the nucleus's light every P ticks from TL (a periodic + drive); POLD=-1 drives with - instead
+const nucEv = (tick) => ({ tick, edit: { do: 'light', points: { at: nucPts.map(n => s0.key(n)) }, polarity: +(process.env.POLD ?? 1), charge: +(process.env.QN ?? 1), ...(process.env.FRAC ? { ways: `i - ${process.env.FRAC} * floor(i / ${process.env.FRAC}) == 0` } : {}) } })
+const ev = SYMM ? symEv() : process.env.NONUC === '1' ? [] : process.env.DRIVE ? Array.from({ length: Math.floor((+until - TL) / +process.env.DRIVE) + 1 }, (_, j) => nucEv(TL + j * +process.env.DRIVE)) : [nucEv(TL)]
+// §36 AUFBAU=n,start,gap,npts,frac: electrons one at a time, each the same quantum of - (npts shell points picked on a coin, one way in frac lit)
+if (process.env.AUFBAU) { const [na, st, gap, np, fr] = process.env.AUFBAU.split(',').map(Number)
+  for (let i = 0; i < na; i++) { const r = rng(1000 * (+(process.env.LS ?? 1)) + i), pool = [...shellAll], pick = []; while (pick.length < np && pool.length) pick.push(pool.splice(Math.floor(r() * pool.length), 1)[0])
+    ev.push({ tick: st + i * gap, edit: { do: 'light', points: { at: pick.map(n => s0.key(n)) }, polarity: -1, charge: +(process.env.QE ?? 1), ways: `i - ${fr} * floor(i / ${fr}) == 0` } }) } }
 if (TE > 0) ev.push({ tick: TE, edit: { do: 'light', points: { at: ePts.map(n => s0.key(n)) }, polarity: -1, charge: +(process.env.QE ?? 1) } })
 const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: +(process.env.WSEED ?? 1), start: { lit: '.2' }, sources: [] })
   const s = w.space
@@ -91,6 +97,7 @@ const netAt = (f, q) => { let v = 0; for (let e = 0; e < W; e++) for (let i = 0;
 const bin = new Int32Array(P).fill(-1), inNuc = new Uint8Array(P); for (const q of idx) inNuc[q] = 1
 for (let q = 0; q < P; q++) { const r = Math.hypot(s.at[q * 3], s.at[q * 3 + 1], s.at[q * 3 + 2]); if (r < RM) bin[q] = Math.floor(r / RM * NB) }
 const plane = [...Array(P).keys()].filter(q => Math.abs(s.at[q * 3 + 1]) < .3), dump = { at: plane.map(q => [s.at[q * 3], s.at[q * 3 + 2]]), ticks: {} }
+const cloudPts = [...Array(P).keys()].filter(q => !inNuc[q] && bin[q] >= 0)
 const THETA = +(process.env.THETA ?? 0), lastH = {}, lastHO = {}
 let links = G.E.length * sheets
 const PERV = process.env.PERV === '1', perv = {}, ABS = process.env.ABS === '1'   // ABS: the lit world's own net, no unlit twin taken off (§21 filling)
@@ -111,6 +118,8 @@ for (let t = 1; t <= +until; t++) { A.f.run(1); O.f.run(1)
   for (let q = 0; q < P; q++) { const d = netAt(A.f, q) - netAt(O.f, q); if (inNuc[q]) nuc += d; else { outside += d; if (bin[q] >= 0) { prof[bin[q]] += d; cnt[bin[q]]++ } } }
   if (process.env.DUMPALL === '1' || t % 10 === 0 || t === +until) dump.ticks[t] = plane.map(q => +(netAt(A.f, q) - netAt(O.f, q)).toPrecision(5))
   rows[t] = { nuc, outside, links, prof: Array.from(prof) }
+  if (process.env.CLOUD && t >= +process.env.CLOUD) { if (!rows.cloudAt) rows.cloudAt = cloudPts.map(q => [s.at[q * 3], s.at[q * 3 + 1], s.at[q * 3 + 2]].map(x => +x.toFixed(3)))
+    rows['c' + t] = cloudPts.map(q => +(netAt(A.f, q) - netAt(O.f, q)).toPrecision(4)) }
   if (PERV) { const heldO = O.f.of.held; perv[t] = vq.map((q, v) => { let net = 0
       for (const r of vw[v]) for (let i = 0; i < names.length; i++) if (pol[i]) net += (A.f.of[names[i]][r] - (ABS ? 0 : O.f.of[names[i]][r])) * pol[i]
       return +net.toPrecision(6) }) }

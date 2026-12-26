@@ -46,3 +46,7 @@ derived/modes/ (9.5 MB of per-run JSON) is kept outside git in ~/Desktop/orbitmi
   py/modes6.py counts them in the adjacency; js/batch14.sh (d, h, e, f runs; elem-wt20 = editor + hyd/main20.diff) and
   js/batch15.sh (fill with a world seed per start) → raw 8d_, 8h_, 8e_, 8f_ (one world, superseded), 8g_; py/readings7.py →
   derived/readings7.json; py/pics_fill_parity.py → pics/fill_sheet_parity.*.
+- Round eight (why.md §35–39): js/modes6.mjs (TL, DRIVE/POLD, AUFBAU, CLOUD; previous version js/modes6.pre35.mjs);
+  js/batch16.sh (9s steady, 9k kick, 9d/9m drive, 9a aufbau, 9p control that came out empty), batch17.sh (9t shuffled, 9u main16,
+  9s_C, 9s_W), batch18.sh (9q aufbau control), batch19.sh (seeds 9-24); py/readings8.py → derived/readings8.json; py/aufbau8.py
+  → derived/aufbau8.json; py/pics_flicker.py → pics/steady_smooth_vs_rough.*.
