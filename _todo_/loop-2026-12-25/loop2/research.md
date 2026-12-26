@@ -1493,3 +1493,69 @@ Every pull is read at its plateau. Worktrees: res-wt6 (decision 2), res-wt8/res-
   - The tie count and its share are done in one pass (up to 4 ties held, more falls back to the full pass).
 - **Bit-identical:** sha256 over every field and world list after 1 tick and after 3 ticks matches on hydrogen.n2l1m0 (1b52a883…, 67960e6c…). After 4 ticks it matches on 9 other setups: the electron in its own box, EVEN24 open, ways 48 open and mixed ends, ways 96 open, and edited spaces (join + part + remove) on EVEN24 closed and ways 48 open and closed, where the space has `extra`.
 - **Time,** run side by side under the same load: hydrogen.n2l1m0 with Field and 3 ticks takes **332 s against bde016db's 739 s and the pre-package 329 s**. Small edited boxes are 2–4× faster (75 s → 18–22 s).
+
+## 7. Round 6, second part
+
+### 7.1 "both, was, own" adopted (user: "Adopt, rework theorems"). Diff `round6/d2/own-ways-creation.diff`, against 9e34039a
+- **The rules:**
+  - G /2 is now `x.unfold if x.was.lights_around`;
+  - XOR /M.2 is the same, as an opposite pair;
+  - XOR+XOR is not changed. Its /M.2 is hand-back's block, and changing it changes hydrogen, so that needs a decision.
+- **The lowering, on both levels:**
+  - Kernel: `around_was` lights the point's own two ways where `was` and `active` are dark on both, with no ray a step on lit at the tick's start.
+  - Field: `lsum` is read at rule −1, then `dl ×(1−L_r)(1−L_b)`, and the gain goes to r and b.
+  - Reading: the equation lines.
+- **The closed form** (Derivation `settles(r, DEG, own)`, with `ownWays(theory)`): ρ' = ρ₁ + D·T·(1−D(1−T))^{DEG/2−1}, with D = (1−ρ)²(1−ρ₁)² and T = (1−ρ)².
+  - ρ∞ = 0.2014893, which is the field's measured value to 1e-8.
+  - vacuum.occupancy, dynamics.equivalent and dynamics.correlation stand again.
+  - correlation: the rays sit 0.005 below, and their correlations predict it to 2%.
+- **The Ray word:** `x.was.lights_around` is proposed in `round6/d2/README-ray-words.diff`, to be confirmed.
+- **Tests that needed rewording, not physics:** the beat of all lit now takes two ticks. Creation reads the tick's start, which was all lit, so the next tick begins all dark. These are world/field "G alone beats", the /2 equation line, and dynamics.attractor's ρ = 1 case.
+- **Theorems that do not stand under it, all real (field and rays agree, so no lowering error was found):**
+  - **dynamics.wave:** Γ(2)/Γ(1) = 11. What is left oscillates (it changes sign every couple of ticks) instead of diffusing. News now goes exactly one step a tick.
+  - **gravity.superposition:** K is 0.136 ± 18%, against 0.074 ± 8.5% on main. The pull is about twice as large, and a single point already varies 13% between R 4 and 6.
+  - **gravity.shielding:** C beside the line takes +12%, against 31% on the line. The criterion is a third, so it fails narrowly; on main the figures were 8.3% against 32%.
+  - **em.cloud:** on G^XOR the levels agree only within 26%, against 6% on main. Not traced.
+- **Field tests that fail on the rays' correlations:**
+  - **Join/part space, no trades:** the rays reach .211 against the field's .193; on main it was .193 against .190. A plain space with /t removed shows the same: rays .221 against field .2015, where main has .205 against .198. Without trades, own-ways creation orders the rays more.
+  - **Room made:** rays .681 against field .778 (14%); main was 6%.
+  - **Mass per unit, 1/19/81 points:** 4.4% apart against a 4% tolerance (.109/.112/.114); main was 1.3%.
+
+### 7.2 Recoil: a dynamical carrier, with no store (`r7/d5/*.ray`, headb SRC .3, settle L 32 R 8 b .01 F64; γ < 0 means attraction)
+
+| carrier of the unsent send | heading on the rays + body | dim pull γ |
+|---|---|---|
+| as written (G0) | not kept (rays 10,7,22 against body −13,−11,−31) | **−1.0e-7 (pulls)** |
+| Gs: passed on to the ray a step on (`out.steps.activate`) | **kept exactly** (12,8,30 against −12,−8,−30) | **0 to every digit** |
+| Gm: the blocking ray turned back (`out.deactivate; out.behind.activate`, +2 along) | nearly kept (18 against −19) | +1.6e-6 (pushes) |
+| Gk: met by the blocker, both taken | | +1.05e-6 (pushes) |
+| Gi | | +6.5e-7 (pushes) |
+
+- **Why:** G's pull is exactly the recoil that blocked sends don't give.
+  - If the send is carried on (Gs), the body recoils for every send, which sums to nothing for an even emission. The first-order pull is gone.
+  - Any carrier that hands the heading back to the body cancels the pull or reverses it.
+  - Deferring the send to the next tick is Gs in time, and the same argument applies.
+- **So the result is:** exact heading and attraction exclude each other for every local carrier tried. The pull has to come from somewhere other than recoil deficit.
+
+### 7.3 LANDQ in the field's table (derived from the landing, `round6/d4/landq-field-table-tradex.diff`)
+- **Where the field lost rays, and the fixes:**
+  - The field was losing the placed rays in the noisy fold join. It now gathers them into `ls`, and they are spread over dark room.
+  - /t's Newton solve doesn't keep the count for several kinds (Σv ≠ N, −647 lit in 20 ticks). TRADEX rescales by Σv and loses nothing.
+- **The ledger, 80 ticks:**
+  - the field keeps charge exactly;
+  - the rays lose 17%, all at /c (−111 per 20 ticks, from landings of three or crowded points);
+  - R1 and R2 come within 2% of each other.
+- **Coulomb, open box, L 20, R 6, b .1, F64, TRADEX.** The odd part > 0 means like charges repel; the even part < 0 means they pull together.
+
+  | | odd | even |
+  |---|---|---|
+  | R1 | **+3.7e-6** | −1.1e-5 |
+  | R2 | +3.4e-6 | **+2.8e-5** |
+  | merge, R1 / R2 | 3.6e-8 / 4.4e-8 | |
+
+  LANDQ gives charge a force with the right sign, 100× larger than merging. R2 adds an overall push, stronger than the charge part. **R1 is preferred.**
+
+### 7.4 The nucleus threshold for dense beams (main rules, rays, 3 seeds, 17³ ways 48)
+- The S³ nucleus's joined content stays 1440 under every beam: none, one, dense, gapped in time or in space, and sparse.
+- With CUT=one, cuts = 0.
+- Hand-back refills, so there is no threshold on main.
