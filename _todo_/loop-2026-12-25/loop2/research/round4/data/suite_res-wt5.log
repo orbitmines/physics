@@ -1,0 +1,277 @@
+✔ the vacuum is worked out from the rules, and the closed form says the same (986.583943ms)
+✔ every rule keeps the total heading, to the last ray (1015.360785ms)
+✔ the box's images are Newton's in a wrapped box (5.901869ms)
+✔ every theorem of G stands, and every step that opens one opens one that is there (572.635556ms)
+✔ Newton's G is the same at two distances, once the box is taken out (443.395516ms)
+✖ the drawings say what the rules do (499.185217ms)
+✔ a drawing changed and read again is the drawing (4074.016177ms)
+✔ turning back drawn into G marks the ray, and the mark is heeded (89.604465ms)
+✔ the equation of G is read off its rules (197.590919ms)
+✔ every rule has its pictures (942.391763ms)
+✔ from the same start, the rays are what the field says (9746.695494ms)
+✔ G alone beats in the field too (332.05048ms)
+✔ the settled vacuum of G: the rays are what the field says (14249.654663ms)
+✔ space grows alike on the rays and the field: the room made, the folds, the creations, and nothing taken back (4093.503592ms)
+✔ a body pressed against another does not charge up: it steps round it, and lets go of nothing it stored (63925.402558ms)
+✔ a dilute gas of bodies does not jam: bodies that meet step round each other, and none shares a point (13627.172558ms)
+✔ two bodies thrown at each other turn round each other where they touch, and keep what they carry together (1211.791175ms)
+✔ a body of many points weighs what it sends: what crosses a far shell is as much a unit of mass for one point as for 19 or 81 (97024.019082ms)
+✔ a body's push keeps every pull it is given, however near a whole step what it is owed already is (3801.214916ms)
+﹣ a body pulls with what it weighs at every brightness and size: what crosses a far shell per unit of mass is one number (0.225807ms) # what a bright body pulls with per unit of mass is a rule choice (round 8 hole 2; gravity.equivalence)
+✔ the S hold holds what a body meets, not what it is pushed back by for what it sends (78.567347ms)
+✔ on a space with joins or parts the field trades nothing, as the rays do not, and keeps the rays' vacuum (3608.361632ms)
+✔ Annihilation, a tick at a time: run and drawn (94.014703ms)
+✔ Creation, a tick at a time: run and drawn (28.365112ms)
+✔ Movement, a tick at a time: run and drawn (6.870274ms)
+✔ Emission, a tick at a time: run and drawn (16.689118ms)
+✔ Transport, a tick at a time: run and drawn (80.436699ms)
+✔ Space growing from one point: run and drawn (73.921218ms)
+✔ Two opposite rays meet: run and drawn (7.794825ms)
+✔ Two alike rays meet: run and drawn (8.808539ms)
+✖ A dark point lights, signed: run and drawn (11.736061ms)
+✔ gravity.shadow paints (185.14623ms)
+✔ hydrogen.n1l0m0 paints (12885.719585ms)
+✔ hydrogen.n2l0m0 paints (12085.044153ms)
+✔ hydrogen.n2l1m0 paints (12866.471216ms)
+✔ hydrogen.n2l1m1 paints (11644.3212ms)
+✔ hydrogen.n3l0m0 paints (14715.506491ms)
+✔ hydrogen.n3l1m0 paints (15915.655285ms)
+✔ hydrogen.n3l2m0 paints (14390.487042ms)
+✔ hydrogen.n3l2m1 paints (11558.314529ms)
+✔ hydrogen.n4l0m0 paints (12714.9747ms)
+✔ hydrogen.n4l1m0 paints (11616.450725ms)
+✔ hydrogen.n4l2m1 paints (12257.077148ms)
+✔ hydrogen.n4l3m2 paints (12586.677151ms)
+✔ hydrogen.signed.n1l0m0 paints (12767.608558ms)
+✔ hydrogen.signed.n2l0m0 paints (12598.945328ms)
+✔ hydrogen.signed.n2l1m0 paints (12936.307991ms)
+✔ hydrogen.signed.n2l1m1 paints (14267.768211ms)
+✔ hydrogen.signed.n3l0m0 paints (14907.158531ms)
+✔ hydrogen.signed.n3l1m0 paints (17021.91243ms)
+✔ hydrogen.signed.n3l2m0 paints (13329.383635ms)
+✔ hydrogen.signed.n3l2m1 paints (14841.036756ms)
+✔ hydrogen.signed.n4l0m0 paints (13248.103213ms)
+✔ hydrogen.signed.n4l1m0 paints (14568.595493ms)
+✔ hydrogen.signed.n4l2m1 paints (14409.957279ms)
+✔ hydrogen.signed.n4l3m2 paints (12976.341231ms)
+✔ hydrogen.both.n1l0m0 paints (17006.230388ms)
+✔ hydrogen.both.n2l0m0 paints (18826.563706ms)
+✔ hydrogen.both.n2l1m0 paints (16247.135212ms)
+✔ hydrogen.both.n2l1m1 paints (22355.20728ms)
+✔ hydrogen.both.n3l0m0 paints (17708.485466ms)
+✔ hydrogen.both.n3l1m0 paints (19868.821983ms)
+✔ hydrogen.both.n3l2m0 paints (21124.80196ms)
+✔ hydrogen.both.n3l2m1 paints (24319.86493ms)
+✔ hydrogen.both.n4l0m0 paints (28549.905698ms)
+✔ hydrogen.both.n4l1m0 paints (27146.854874ms)
+✔ hydrogen.both.n4l2m1 paints (20090.1223ms)
+✔ hydrogen.both.n4l3m2 paints (24561.276212ms)
+✔ hydrogen.form.n1l0m0 paints (26507.001712ms)
+✔ hydrogen.form.n2l0m0 paints (20765.813705ms)
+✔ hydrogen.form.n2l1m0 paints (18627.318521ms)
+✔ hydrogen.form.n2l1m1 paints (20937.853018ms)
+✔ hydrogen.form.n3l0m0 paints (18497.123719ms)
+✔ hydrogen.form.n3l1m0 paints (18284.957914ms)
+✔ hydrogen.form.n3l2m0 paints (17368.586503ms)
+✔ hydrogen.form.n3l2m1 paints (14694.264289ms)
+✔ hydrogen.form.n4l0m0 paints (17142.833192ms)
+✔ hydrogen.form.n4l1m0 paints (19721.82013ms)
+✔ hydrogen.form.n4l2m1 paints (17353.050128ms)
+✔ hydrogen.form.n4l3m2 paints (13506.779723ms)
+✔ hydrogen3d.n1l0m0 paints (17660.908187ms)
+✔ hydrogen3d.n2l0m0 paints (29331.137185ms)
+✔ hydrogen3d.n2l1m0 paints (22617.111714ms)
+✔ hydrogen3d.n2l1m1 paints (22787.565775ms)
+✔ hydrogen3d.n3l0m0 paints (23172.961727ms)
+✔ hydrogen3d.n3l1m0 paints (20876.957915ms)
+✔ hydrogen3d.n3l2m0 paints (21840.104906ms)
+✔ hydrogen3d.n3l2m1 paints (24929.884574ms)
+✔ hydrogen3d.n4l0m0 paints (19456.926394ms)
+✔ hydrogen3d.n4l1m0 paints (21401.685595ms)
+✔ hydrogen3d.n4l2m1 paints (19456.245475ms)
+✔ hydrogen3d.n4l3m2 paints (18495.510552ms)
+✔ gravity.rain paints (16424.748704ms)
+✔ gravity.rest paints (14711.026066ms)
+✔ gravity.pass paints (18233.629206ms)
+✔ gravity.pull paints (19149.529198ms)
+✔ solar.inner paints (4935.961865ms)
+✔ lattice.ball.2d paints (223.596534ms)
+✔ lattice.ball.3d paints (146.81126ms)
+✔ galaxy.point paints (155.080024ms)
+✔ galaxy.many paints (101.885898ms)
+✔ galaxy.curves paints (1764.930518ms)
+✔ galaxy.simulation paints (247.065431ms)
+✔ galaxy.formed paints (4130.535054ms)
+✔ galaxy.medium paints (2507.556868ms)
+✔ galaxy.rar paints (162.97895ms)
+✔ video paints (44.101796ms)
+✔ video.to-source paints (84.476628ms)
+✔ video.to-solar paints (89.6649ms)
+✔ video.end paints (43.853237ms)
+✔ video.to-milkyway paints (5520.048153ms)
+✔ video.milkyway paints (2889.051043ms)
+✔ video.to-milkyway.measured paints (3750.443746ms)
+✔ video.milkyway.measured paints (2689.564704ms)
+✔ video.andromeda paints (5494.919654ms)
+✔ video.andromeda.measured paints (5791.85733ms)
+✔ video.to-andromeda paints (118285.516389ms)
+✔ video.collision paints (11511.144676ms)
+✔ video.to-andromeda.measured paints (121378.093255ms)
+✔ video.collision.measured paints (14467.26906ms)
+✔ every offered formula reads, in every space (22.261041ms)
+✔ nothing speaks of an axis the space has not (1.288246ms)
+✔ words offered follow the space and the fields (0.757072ms)
+✔ a formula is carried to another dimension: up stays up, what is gone is 0 (5.286308ms)
+✔ every kind of thing that can be described has words offered for it, in every space (2.866362ms)
+✔ a shape moved holds where it held, moved (38.719589ms)
+✔ a body turned over holds where it held, mirrored (8.088688ms)
+✔ a body moved or sized on the world is the same shape there, written as one would (2.713901ms)
+
+<--- Last few GCs --->
+
+[290983:0xa84c000]   217674 ms: Scavenge (during sweeping) 4081.8 (4087.4) -> 4081.8 (4090.4) MB, pooled: 0.0 MB, 64.16 / 0.00 ms (average mu = 0.249, current mu = 0.187) allocation failure; 
+[290983:0xa84c000]   224728 ms: Incremental Mark-Compact (reduce) 4082.0 (4090.4) -> 4082.0 (4084.9) MB, pooled: 0.0 MB, 5755.82 / 0.00 ms (+ 12.1 ms in 4 steps since start of marking, biggest step 5.4 ms, walltime since start of marking 5782 ms) (average
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x842e50  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 2: 0x8430bd node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 3: 0xcd716b  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 4: 0xf46aa5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 5: 0xf44cac  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 6: 0xe8753f  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 7: 0x13d06d5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 8: 0x776f0a63ea76 
+✖ test/presets.0.test.ts (228425.708793ms)
+
+<--- Last few GCs --->
+
+[291899:0x91ac000]   233718 ms: Scavenge (during sweeping) 4081.6 (4087.2) -> 4081.6 (4090.2) MB, pooled: 0.0 MB, 38.65 / 0.00 ms (average mu = 0.287, current mu = 0.270) allocation failure; 
+[291899:0x91ac000]   240560 ms: Incremental Mark-Compact (reduce) 4081.7 (4090.2) -> 4081.7 (4084.4) MB, pooled: 0.0 MB, 5784.49 / 0.00 ms (+ 10.2 ms in 1 steps since start of marking, biggest step 10.2 ms, walltime since start of marking 5816 ms) (averag
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x842e50  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 2: 0x8430bd node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 3: 0xcd716b  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 4: 0xf46aa5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 5: 0xf44cac  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 6: 0xe8753f  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 7: 0x13d06d5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 8: 0x715f73e7ea76 
+✖ test/presets.1.test.ts (243217.11473ms)
+
+<--- Last few GCs --->
+
+[292876:0x1cdc4000]   206966 ms: Scavenge (during sweeping) 4085.2 (4090.7) -> 4085.2 (4093.7) MB, pooled: 0.0 MB, 59.67 / 0.00 ms (average mu = 0.258, current mu = 0.223) allocation failure; 
+[292876:0x1cdc4000]   217056 ms: Incremental Mark-Compact (reduce) 4085.6 (4093.7) -> 4085.6 (4088.2) MB, pooled: 0.0 MB, 8391.37 / 0.00 ms (+ 17.7 ms in 6 steps since start of marking, biggest step 5.3 ms, walltime since start of marking 8427 ms) (averag
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x842e50  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 2: 0x8430bd node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 3: 0xcd716b  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 4: 0xf46aa5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 5: 0xf44cac  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 6: 0xe8753f  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 7: 0x13d06d5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 8: 0x78b0dbe7ea76 
+✖ test/presets.2.test.ts (219782.850127ms)
+✔ a tile is not made of a picture that shows nothing (76.374407ms)
+✔ a theory reads back as it was written (59.808394ms)
+✔ a lone ray steps once a tick (54.542805ms)
+✔ G alone beats: every edge meets, every point is made again (287.812454ms)
+✔ on twenty-four ways the trades melt the beat: about a fifth lit, a body in it (16067.175967ms)
+✔ the density is what is held, always (400.089029ms)
+✔ a world is taken over where it was left (501.101765ms)
+✔ two bodies after one point: a draw has it, not the list, and they never share a point (11680.570769ms)
+▶ every language gives the same world
+  ✔ G in js (2444.019518ms)
+  ✔ G in ts (2407.833171ms)
+  ✔ G in py (2357.596538ms)
+  ✔ G in c (3337.557466ms)
+  ✔ G in cpp (3653.941517ms)
+  ✔ G in rs (8532.368365ms)
+  ✔ XOR in js (1624.015814ms)
+  ✔ XOR in ts (1604.692335ms)
+  ✔ XOR in py (2331.850932ms)
+  ✔ XOR in c (3410.097702ms)
+  ✔ XOR in cpp (2453.735262ms)
+  ✔ XOR in rs (7844.528476ms)
+  ✔ XOR+XOR in js (1289.914699ms)
+  ✔ XOR+XOR in ts (2004.191733ms)
+  ✔ XOR+XOR in py (4806.484768ms)
+  ✔ XOR+XOR in c (4175.342705ms)
+  ✔ XOR+XOR in cpp (2337.243092ms)
+  ✔ XOR+XOR in rs (9200.477498ms)
+✔ every language gives the same world (11704.285872ms)
+ℹ tests 158
+ℹ suites 0
+ℹ pass 152
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 1451042.464866
+
+✖ failing tests:
+
+test at test/drawing.test.ts:11:1
+✖ the drawings say what the rules do (499.185217ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   of: 'trade'
+  -   back: true,
+  -   lit: true,
+  -   of: 'make',
+  -   sign: 'one'
+    }
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/res-wt5/physics.orbitmines.com/test/drawing.test.ts:14:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { of: 'trade' },
+    expected: { of: 'make', lit: true, sign: 'one', back: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/films.test.ts:12:24
+✖ A dark point lights, signed: run and drawn (11.736061ms)
+  AssertionError [ERR_ASSERTION]: a ray somewhere
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/res-wt5/physics.orbitmines.com/test/films.test.ts:21:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/presets.0.test.ts:1:1
+✖ test/presets.0.test.ts (228425.708793ms)
+  'test failed'
+
+test at test/presets.1.test.ts:1:1
+✖ test/presets.1.test.ts (243217.11473ms)
+  'test failed'
+
+test at test/presets.2.test.ts:1:1
+✖ test/presets.2.test.ts (219782.850127ms)
+  'test failed'
+
+real	24m11.180s
+user	30m50.882s
+sys	0m43.223s

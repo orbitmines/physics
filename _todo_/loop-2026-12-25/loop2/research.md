@@ -948,3 +948,202 @@ First, the field `dark` (darkc's field form) has **no min defect** in substance.
 ## Round 3 pictures
 - `pics/r3_orbit_A.png` / `.webm`: C1(c). The dim body starts beside the held one; after its first step it turns back and runs off in a straight line.
 - `pics/r3_cone.png` / `.webm`: C3. One flipped point's news on a plane. Left: the rules as written; it fills a square three times as wide as the ring a ray can reach. Right: creation off; it stays inside the ring.
+
+---
+
+# Round 4 (2026-12-26): aggregates, 1/R² on EVEN24, the pass order, a static charge, the field-fix package, the price of A
+
+Rules as written; readings and probes only. Scripts and data are in `research/round4/`. The probes are 64-bit reals (F64), real momentum by the K-trick, the speed step 2⁻²⁰, and WAS (creation reads the tick's start). None is proposed for the source except the field-fix package (N5), which is a lowering fix.
+
+## N1. Aggregates: the step kick and the coasting against body size (field, F64, A, hold off)
+
+**(b) The kick at a step** (bodies of N points at b .004 each, from rest with v .004 a tick, box 24). Δv = (p 25 ticks after a step − p 2 before)/m:
+
+| N | first step | second | third |
+|---|---|---|---|
+| 1 | −1.11e-2 | −1.7e-3 | −1.7e-3 |
+| 7 | −1.03e-2 | −2.0e-3 | +3.1e-3 |
+| 19 | −1.14e-2 | −2.1e-3 | +8.3e-3 |
+| 81 | −1.26e-2 | −2.2e-3 | +1.26e-2 |
+
+- **The kick does not fall with size**: Δv ≈ −1.1e-2 at the first step for N 1 to 81, while R_b grows from 0.5 to 2.7. Δv·R_b grows.
+- The reason: every point carries its own settled cloud, and a step moves every point one whole lattice step off its own cloud. The kicks add per point, so Δp ∝ m, and the body's size doesn't enter.
+- The later steps differ. N 1 runs off (p/m = −3e-2 by t 1200). N 7–81 are kicked back and forth around rest (third-step kicks +3e-3 to +1.3e-2) and don't run off within 1200 ticks.
+- **(c) the orbit** at N 19–81 was not run: the condition (Δv falling with N) fails.
+
+**(a) Coasting**, dp/m a tick over ticks 20–300, boxes 24 and 40:
+
+| N | β .1, L 24 | β .1, L 40 | β .3, L 24 | β .3, L 40 |
+|---|---|---|---|---|
+| 1 | +1.40e-4 | +1.40e-4 | +1.41e-4 | +1.41e-4 |
+| 7 | +1.39e-4 | +1.39e-4 | +1.99e-4 | +1.99e-4 |
+| 19 | +1.03e-4 | +1.03e-4 | +2.24e-4 | +2.23e-4 |
+| 81 | −1.7e-5 | −1.8e-5 | +2.21e-4 | +2.19e-4 |
+
+- **Not a box effect (H3):** L 24 and L 40 agree to 1%.
+- The forward push does not vanish with size. At β .3 it grows from 1.4e-4 to 2.2e-4 a tick. At β .1 it falls with N and changes sign at N 81 (a drag).
+- **Fails** (pass was dp/m → 0 and Δv·R_b falling).
+- The critic's H2 holds in substance: this is a lag of each point's own cloud, which re-settles by diffusion. It belongs under #1 (no propagating mode).
+
+**C1(d)'s jump at N 81 (rays, A):** rerun in a box of 24 (8 seeds, 150 ticks):
+- N 81: D_p/m .133 (it was .222 in the box of 16);
+- N 19: .054 (was .059).
+- So most of the jump was the box: at β .1 the body crosses the box of 16 in its own wake. What remains is 2× the N ≤ 19 value.
+
+## N3. The inverse-square law on EVEN24 (field F64, two held points b .01, wrapped boxes 32 and 48)
+
+γ = F_B(both) − F_B(A only) − F_B(B only) + F_B(neither). Ewald images as in Derivation.ts `images()`; Ḡ ∝ −γR²/images.
+
+| reading, box | R 4 | 6 | 8 | 12 | 16 | 20 |
+|---|---|---|---|---|---|---|
+| c0, 48: γ | −4.58e-7 | −2.02e-7 | −1.02e-7 | −3.73e-8 | −1.58e-8 | −6.11e-9 |
+| c0, 48: Ḡ (×10⁶, image-corrected) | 7.35 | 7.33 | 6.66 | 5.84 | 5.14 | 4.61 |
+| c0, 48: local slope, corrected | | 2.00 | 2.33 | 2.33 | 2.44 | 2.49 |
+| c0, 32: Ḡ | 7.38 | 7.44 | 6.93 | 6.59 | (R = L/2: 0 by symmetry) | |
+| c0, 32: slope, corrected | | 1.98 | 2.25 | 2.12 | | |
+| A, 48: Ḡ | 6.99 | 7.46 | 6.80 | 5.95 | 5.24 | 4.69 |
+| A, 48: slope, corrected | | 1.84 | 2.32 | 2.33 | 2.44 | 2.50 |
+| A, 32: Ḡ | 7.03 | 7.57 | 7.08 | 6.73 | | |
+
+- **The inverse-square law fails on EVEN24 beyond R 6, under both readings.** The image-corrected slope is 2.00 only between R 4 and 6. It then steepens to 2.3–2.5, and Ḡ falls 37% from R 6 to R 20 (box 48).
+- **The two boxes disagree after the correction** (Ḡ at R 12: 6.59 in 32 against 5.84 in 48). So the box's copies with an even background (Ewald) are not the right correction for this vacuum. The pull is not 1/R² plus images.
+- Read as a screened pull, Ḡ(R) ∝ e^(−R/ℓ) from R 6 to 20 in the box of 48 gives ℓ ≈ 30 steps.
+- gravity.newton stands on R 6 and 8 only (|Ḡ6/Ḡ8 − 1| < .12 passes at 9–10%). **By the critic's rule it should stop standing.** The law it states holds over R 4–8 at best.
+- Rays at R ≤ 8 were not run: at b .01 the pull, ~10⁻⁷ a tick, is far below the rays' noise (C3: ~5 rays a pair). They can't check it by ensemble.
+
+## N4. The pass order: the precursor, and the automaton reading
+
+**(a) The precursor** (field twin, a flipped point, box 64; the lit change at points along +x):
+- The news front moves **exactly 3 points a tick**, on the axis and on the diagonal: 3, 6, 9, …, 24 at t 8.
+- The share of the answer at r (to t = r + 5) that arrives before t = r is .65, .48, .33 and .22 at r 8, 12, 16 and 24. Its size at t = r/2 against t = r is .46, .21, .048 and .0035.
+- At a fixed lag behind the ray cone (r − t = 4 and 8) the amplitude falls exponentially with r: e-fold lengths of 2.2 and 3.6 steps.
+- So outside the ray cone the signal shrinks exponentially, while its front is strictly 3 a tick. In the continuum the precursor is a lattice-scale effect, but the rule's cone is 3.
+- The share before t = r falls slowly only because the vacuum is diffusive: its bulk arrives *after* t = r at large r (#1).
+
+**(b) The automaton reading** (the user's 12-21 answer: every rule reads the tick's state). Probe WAS: creation reads the rays as the tick began (rays: `was` in `lights_around`; field: `lsum` taken at the tick's start).
+
+| | rays, as now | rays, WAS | field, as now | field, WAS |
+|---|---|---|---|---|
+| settled lit from .198 | .200 | .195 (2 seeds, steady 600 ticks, no parity order: .50) | .198 | **.176** |
+| from .02 | | .195 | | .176 |
+| from all lit | 1.00 (a fixed point) | 1.00 | 1.00 | 1.00 |
+| news front a tick | ~2 (twin damage, box 32–40) | **~1.4** (2, 3, 5, 6, 7, 9, 10, 11, 12, 14) | **3** | **1.5** (2, 3, 5, 6, 8, 9, 11, 12) |
+
+- **The WAS vacuum is sane** from an ordinary start: it is steady, and it does not order into the one-parity dead state (memory 12-22, on BCC8).
+- The all-lit start is a fixed point under both readings, so it is not a cost of WAS on EVEN24.
+- **Its cone is ~1.5 a tick on both levels**, under the 2 the critic expected, against 3 (field) and 2 (rays) as written.
+- **The cost:** rays and field disagree by 10% on the vacuum's density (.195 against .176), where as written they agree to 1%. The field's mean-field creation, read from the tick's start, makes less than the rays do. This is a new field defect, or a missing correlation, to fix before WAS could be adopted.
+- **For Q-R6b:** the reading the user stated gives a sub-2 cone and a steady vacuum. It costs a 10% field gap and is not in the code.
+
+## N2. A static conserved charge under darkc (rays, the sealed S³ nucleus holding +, hand-back off, nothing emitting)
+
+Setup: hyd's 600-cell nucleus (120 points, 'ways' 48 fine 2, box 33, open ends). Every way of the nucleus points is lit + at t 20. Twin: the same seed, unlit. darkc landing, 4 seeds.
+
+| theory | t | nucleus net + | outside net | outside profile (r 2–8) |
+|---|---|---|---|---|
+| XOR+XOR, nucleus charge 0 | 21 | 1446 | 2703 | 10.4, 4.4, .76, .16, … (the lit lattice ways leaving) |
+| | 30 | 1464 | 663 | ±.1 |
+| | 120 | 1457 | 0 | ±.1 (noise) |
+| XOR+XOR, nucleus charge 1 | 30 | 1494 | 3260 | .1–.4 |
+| | 120 | 1460 | −170 | ±.2 (noise) |
+| XOR, charge 0 | 120 | 1443 | (−413 in one seed's 120) | noise |
+
+- **The nucleus holds 1440 + for ever** (12 joined ways × 120 points), and **the vacuum around it carries no polarity at all** once the lattice-way rays it was lit with have left.
+- So the static, conserved charge the theory has has **no field outside it**: neither 1/r nor Yukawa, but zero. It is sealed (hyd 11.1): its rays only meet its own rays.
+- With charge 1 on the nucleus rays it is the same. On the closed great circles the steering has nothing to turn them onto that leads out.
+- **(b) two nuclei** follows: with no field outside, a held nucleus feels nothing from another. Not run.
+- **(c)** (an emitting body with an absorbing shell): not run (memory).
+- **Deliverable: under the landing that conserves polarity, the theory has no Gauss-law charge.**
+  - The only conserved charge (the sealed nucleus) is invisible.
+  - The emitting charges are pumps (H8), with no static field.
+  - This reconciles N2 of the critic. hyd's "cloud unchanged under darkc" is the emitted cloud, set by the sending (the input) and diffusion. It is not a screened static field. The old "cloud size is the merge's screening" was a merge-only reading.
+
+## N5. The field-fix package (against the editor's main, f8390c36)
+
+`research/round4/field-fixes.diff` (Field.ts, Space.ts):
+1. **noisyfix21** (hyd): the noisy steering kernel on edited spaces gets rows of its own (exact Gauss–Hermite steering where a point has its own ways), and the narrow-noise underflow is fixed.
+1b. **Shared rows (new, found here):**
+   - As written, noisyfix21 gave every point with a way that leads nowhere its own rows, so every face point of an open box got them.
+   - The EM presets then **ran out of memory**: presets.0 died at the 4 GB heap after 228 s, while main runs it in 2.6 GB.
+   - Now points whose ways are alike (which lead somewhere and, on an edited space, which way each points) share one set of rows.
+   - The rows fall from 14,473 to 649 (EVEN24, open 11³) and from 29,041 to 6,001 ('ways' 48 fine 2, open 9³).
+   - **The field is bit-identical** (max |Δ| = 0 over 10 and 6 ticks, XOR+XOR with a charged source; `dedupe_check.mjs`).
+2. **No tap smear** (C4): on fine 'ways' spaces the field steps to the nearest place, `across`, as a ray does. Space.ts no longer builds `between`'s taps, so T = 1. Σ|field − rays| on /c went from 5.93 to 0.000.
+3. **bounce-fix: not included.** It fixes hyd's scratch LAND readings, which are not in main. On top of hyd's Field.s13 patch it stays `research/round2/bounce-fix.diff`.
+
+**Tests:**
+- **Theorems (derive G, 32-bit).** main HEAD reproduces the committed `derivations/G.md` exactly, so the 61-minute run is deterministic.
+  - With the package, **every G theorem is unchanged**: G.md is identical except the date.
+  - Only em.* numbers move, by ≤ 2e-6 relative: the EM small/cloud/steer field profiles. That is noisyfix21's underflow fix at narrow noise.
+- **The editor's suite** (12 files, server.test.ts left out because it starts the full server and its film maker):
+  - 152 pass, 5 fail with the first package.
+  - Two failures are in main as well: "the drawings say what the rules do" (wants `make`, gets `trade`) and "A dark point lights, signed: a ray somewhere".
+  - Three were presets.0/1/2 running out of memory, the noisyfix21 regression above.
+  - **With shared rows, presets.0 and presets.1 pass 42/42 each**, as on main (presets.0 at 42/42 too). presets.2 wasn't rerun; it is the same kind of film runs. So the package adds no failure to the suite.
+- **em.* and G** as above.
+- **The committed dim-limit theorems in 64 bits** (the package plus F64, derive G):
+  - **no verdict moves** (the same three "does not stand");
+  - gravity.equivalence keeps .277 to b .02;
+  - force.short keeps ℓ_F = .497 (F₀ −2.9e-7 / −5.2e-9);
+  - γ(6) moves .001744 → .001743, and Φ₀ .06655 → .06653;
+  - ℓ(64) moves 16 → 17;
+  - the pulse survey's ⟨F⟩/(F_on/2) moves 1.01 → 1.04;
+  - the vacuum's held count at the a0 read moves 31.07 → 31.83 (tick 36 → 37).
+  - **gravity.shielding moves most:** s ≈ .52·b_C becomes **.55·b_C**; off the line 8.3% → 8.9% and 0.41% → **0.85%**; C dark −0.56% → −0.11%.
+  - Round 3's shielding bound (H15) used .52. With .55 the step bound tightens ~6% (≲ 7.6 km).
+- **Not fixed, listed:** H11, the transverse polarity current (the field keeps .36 a tick against the rays' .23). It needs a look at the field's polarity trade, which isn't done yet.
+
+## N6. The price of reading A
+
+**(a) The momentum ledger under A** (impl1's heading.ts: box 10, two moving bodies b .3 and .05, 3 seeds × 40 ticks, Σ ray offsets + Σ(p + fold_p/4096) per pass; res-wtA):
+
+| reading | /1 most a pass, net | /S.1 most, net | others |
+|---|---|---|---|
+| c0, hold off | 2.45, (0, −3, 6) | 3.16, (−2, 5, 3) | 0 |
+| A, hold off | **0.71**, (0, 1, −1) | 3.61, (2, 1, −7) | 0 |
+| A, hold on | 0.71, (0, 1, −1) | 3.61, (2, 1, −7) | 0 |
+
+- A shrinks /1's violation 3.5× (a half step a fold, against c0's whole steps), but **does not remove it**. /S.1's recoil onto a lit way still makes momentum from nothing.
+- **Momentum is not conserved under A.** The third-law pass of round 3 holds only between two held bodies.
+
+**(b) A's extended-body deficit in 64 bits** (a = F/m on a held body of N points, b .004 a point, beside A b .3 at R 8, box 28):
+
+| reading | N 1 | N 19 | N 81 |
+|---|---|---|---|
+| A | −1.569e-5 (1) | −1.323e-5 (.843) | −1.238e-5 (**.789**) |
+| c0 | −1.291e-5 (1) | −6.83e-6 (.529) | −3.86e-6 (.299) |
+
+At R 10: A gives .844 (N 19) and .787 (N 81); c0 gives .567 and .388. The deficit is the same at both distances.
+
+- **The deficit is real, not precision**: 16% at N 19 and 21% at N 81 in 64 bits (impl1: 14–17%). It is not tidal, since a sphere's mean 1/r² is larger than its centre's.
+- **The weak equivalence principle fails under A** by ~20% between a point and a body of 81. c0 fails by 70%.
+
+**(c) Which folds flip the polarity sign under A:** not done. It needs the fold push split by the other ray's owner, a kernel instrumentation.
+
+**The full price of A (Q7):**
+- It fixes the dim third law.
+- It shrinks the momentum violation but keeps it.
+- It flips the polarity force's sign.
+- It leaves a size-independent self-kick at every step and a forward push when coasting.
+- Its extended bodies fall ~20% slow.
+
+## Round 4 summary
+
+| item | verdict |
+|---|---|
+| N1 aggregates (A) | **fails**: the step kick (Δv ≈ −1.1e-2) is the same for N 1 to 81 (each point's own cloud); the coasting push doesn't vanish with size; not a box effect. C1(d)'s N 81 jump was mostly the box |
+| N3 1/R² on EVEN24 | **fails beyond R 6**: the corrected slope is 2.00 at R 4–6, then 2.3–2.5; Ḡ falls 37% to R 20; the boxes disagree after Ewald. gravity.newton should stop standing |
+| N4(a) precursor | the front is strictly 3 a tick; outside the ray cone the amplitude falls exponentially at a fixed lag (e-fold 2–4 steps) |
+| N4(b) the user's automaton reading (WAS probe) | **a sane vacuum and a cone of ~1.5 on both levels**; costs a 10% rays/field density gap (.195 against .176) |
+| N2 a static charge (darkc) | **no field outside it at all**: the sealed nucleus holds 1440 + and the vacuum carries none. No Gauss-law charge |
+| N5 field-fix package | **ready for review**: noisyfix21 + shared rows (fixes its OOM) + no tap smear. G theorems unchanged, em.* ≤ 2e-6; 64-bit moves no verdict (shielding .52 → .55·b_C) |
+| N6 the price of A | momentum still not conserved (/1 3.5× smaller, /S.1 unchanged); extended bodies fall 16–21% slow in 64 bits (real); polarity-sign split not done |
+
+**Questions for the user:**
+- **Q-R6b (sharpened):** the code relays news 3 steps a tick, against your automaton answer (12-21). Your reading, as the WAS probe, gives ~1.5 a tick and a steady vacuum, but the field then sits 10% under the rays. Adopt "creation reads the tick's start" in the lowering, and then fix the field's 10%?
+- **Q-field-fixes:** the package `research/round4/field-fixes.diff` (noisyfix21, shared rows, no tap smear) for main?
+- **Q-newton:** gravity.newton stands on R 6 and 8 only, and the pull steepens past R 6 on EVEN24. Withdraw it, or keep it with a range?
+- **Q-charge:** under darkc the only conserved charge is sealed and has no field. Is a Coulomb field expected from the rules at all, or is the polarity force to stay an emitter's?
+
+## Round 4 pictures
+- `pics/r4_cone_was.png` / `.webm`: one flipped point's news on a plane. Left: as written, a square three times the ray ring. Right: the automaton reading (creation reads the tick's start); it stays near the ring, about one and a half rings by tick 7.

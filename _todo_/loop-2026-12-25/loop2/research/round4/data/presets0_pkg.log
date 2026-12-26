@@ -1,0 +1,54 @@
+✔ gravity.rain runs (14515.005662ms)
+✔ gravity.pull runs (14938.822466ms)
+✔ hydrogen.n2l1m0 runs (239233.192841ms)
+✔ hydrogen.n3l1m0 runs (302863.983091ms)
+✔ hydrogen.n4l0m0 runs (227628.637506ms)
+✔ hydrogen.n4l3m2 runs (213068.041394ms)
+✔ hydrogen.signed.n2l1m0 runs (219153.717018ms)
+✔ hydrogen.signed.n3l1m0 runs (223809.340111ms)
+✔ hydrogen.signed.n4l0m0 runs (219994.521844ms)
+✔ hydrogen.signed.n4l3m2 runs (233846.605387ms)
+✔ hydrogen.both.n2l1m0 runs (225874.584021ms)
+✔ hydrogen.both.n3l1m0 runs (224446.954345ms)
+✔ hydrogen.both.n4l0m0 runs (224317.796962ms)
+✔ hydrogen.both.n4l3m2 runs (225513.447724ms)
+✔ hydrogen.form.n2l1m0 runs (226459.217022ms)
+✔ hydrogen.form.n3l1m0 runs (225035.644211ms)
+✔ hydrogen.form.n4l0m0 runs (222214.33661ms)
+✔ hydrogen.form.n4l3m2 runs (223709.804039ms)
+✔ hydrogen3d.n2l1m0 runs (224796.315077ms)
+✔ hydrogen3d.n3l1m0 runs (221024.519713ms)
+✔ hydrogen3d.n4l0m0 runs (221458.764135ms)
+✔ hydrogen3d.n4l3m2 runs (218484.836656ms)
+✔ xor.magnet runs (1538.56428ms)
+✔ space.ball runs (90.168487ms)
+✔ source.span runs (693.678018ms)
+✔ xor.three runs (124.693836ms)
+✔ xor.opposite runs (97.138847ms)
+✔ space.wormhole runs (94.844432ms)
+✔ space.moebius runs (59.01078ms)
+✔ rule.transport runs (44.83612ms)
+✔ rule.movement runs (25.164861ms)
+✔ galaxy.point runs (47.499776ms)
+✔ galaxy.simulation runs (34.897816ms)
+✔ galaxy.rar runs (24.360346ms)
+✔ video.to-solar runs (6.418176ms)
+✔ video.milkyway runs (20.79648ms)
+✔ video.andromeda runs (19.905647ms)
+✔ video.collision runs (20.865569ms)
+✔ film.creation runs (3.86519ms)
+✔ film.transport runs (6.621534ms)
+✔ film.annihilation runs (2.538847ms)
+✔ film.xor.alike runs (2.918672ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4596744.673127
+
+real	76m36.790s
+user	76m37.011s
+sys	0m39.633s
