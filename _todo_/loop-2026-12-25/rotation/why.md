@@ -582,3 +582,97 @@ of a point to move together, not each straight on. G's /t trade (two lit for two
 a point's ways, and it acts within a point, not along a line. So on G as written a dark place is a coincidence, not a thing.
 Turning it into a thing that travels needs a rule coupling neighbouring points' ways along a line. That is a change to Movement or
 the trade, which the user has ruled out for now ("Don't touch Movement").
+
+## 13. Searching for travelling darkness: Movement and trade readings where a point's ways move together (prototypes only, nothing adopted)
+
+### 13a. Which readings can exist at all, on paper
+
+The requirements: exact conservation (ray count and summed heading), news at 1 a tick, no new state, local. Under them, a whole
+dark point (24 empty ways at once) can last or move only if rays are kept from entering it. Its 24 way-holes otherwise fly apart
+along 24 lines (§12a). Each suggested reading:
+- **Darkness handed back along the incoming line, by swapping states.** When a lone ray refills dark n from m, n and m exchange
+  everything else, so m goes dark. But m's other rays then reach n in the same tick as their own step: two steps a tick. That
+  breaks news at 1 a tick, so it is excluded without a run.
+- **Darkness handed back by turning the ray around** (it does not enter). This is §11's wording 1. Dark points stay dark 1.4%
+  instead of 0.13%; lifetime 1.015 ticks.
+- **A point's opposite ways (d, −d) stepping together.** A d/−d pair moving as a block to one side keeps the summed heading (0)
+  and the count. But one of the two rays then travels against its own way, which breaks /c's "straight on" for single rays and
+  makes headings meaningless. Excluded.
+- **Movement keeping a line's state across a point.** This needs a line to remember it was dark: new state. Excluded.
+- **The trade moving rays off ways that lead into darkness ("VT").** /t already trades two lit ways for two dark ones with the
+  same sum at a point, heading kept exactly. Read with a preference, a point trades away a lit way that would step onto a wholly
+  dark point, onto ways that don't, wherever such a trade exists.
+  - It conserves count and heading exactly, keeps news at 1 a tick, needs no new state, and reads only one step on.
+  - **It is the one reading that survives on paper.**
+  - Prototype: `js/hole.ts` and `js/shell.ts`, switch `VT=1`, applied after /t each tick. On the rays only: the field would need
+    a two-point correlation (where the dark points are), which its mean does not carry.
+
+### 13b. Chain statistics (rays, box 20, read at the creation-pass start, 200 ticks)
+
+| reading | base dark | stays dark a tick | hand-on to m | any link | chain life, mean | longest chain | mean square displacement, ages 2/3/4 | merges a dark point |
+|---|---|---|---|---|---|---|---|---|
+| G | .0185 | .009 | .022 | 8.7% | 1.09 | 4 | 0.66 / 1.36 / 3.5 | .007 |
+| §11 wording 2 | .0182 | .010 | .022 | 8.8% | 1.09 | 4 | 0.64 / 1.19 / .67 | .006 |
+| §11 wording 1+2 | .0191 | .028 | .022 | 10.6% | 1.11 | 4 | 0.54 / 0.97 / 2.6 | .009 |
+| **VT** | .0241 | **.295** | .021 | 31.9% | **1.45** | 9 | **0.05 / 0.11 / 0.19** | .008 |
+| VT + wording 2 | .0237 | .286 | .027 | 31.5% | 1.44 | 7 | 0.06 / 0.13 / 0.24 | .010 |
+
+About 535 trades a tick are redirected in box 20 (8,000 points).
+
+- **VT does make darkness last.** A dark point stays dark 29% of the time, against 0.9%. Chains live 1.45 ticks on average, with
+  a tail to 7–9 ticks. The vacuum's dark share rises 30%.
+- **But the darkness does not travel.** Its displacement stays under half a step over 6 ticks. These are voids sitting in place
+  while the rays go round them, not holes moving through.
+- **And it does not pair.** Merges stay at 0.8–1% of dark points, and 69% of dark points are still new. Voids end singly when a
+  ray gets in (the trade can't always find a pair of free ways), not two at a time.
+- So VT has persistence, but neither of the two things the root needs: travelling and loss in pairs.
+
+### 13c. Far response under VT (rays, box 28, ticks 60–660, b 0 / .3 / 1)
+
+Box 52 on the rays with the VT pass is too slow for this round. Box 28 is a screen only: its ends bend the profiles from R 5–6
+(§7). VT can't be put on the field without a new correlation.
+
+**Empty vacuum:**
+
+| | dark | lit | made |
+|---|---|---|---|
+| VT | .0250 | .1580 | .997 |
+| G | .0183 | .1587 | .962 |
+
+The vacuum survives: lit within 0.5%, made +4%, dark +37%.
+
+**The source's change:**
+
+| R | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|
+| heading R²·Δ, b 1 | −12.0 | −12.2 | −11.2 | −9.8 | −7.9 | −5.7 | −3.1 |
+| heading slope .3→1 | 1.15 | 1.25 | 1.35 | 1.43 | 1.40 | 1.36 | 1.23 |
+| dark Δ ×1e-3, b 1 (G) | −12.0 (−8.7) | −5.9 (−3.2) | −3.3 (−2.3) | −2.1 (−1.8) | −2.1 (−1.8) | −0.9 (−1.1) | −0.9 (−0.6) |
+| dark slope .3→1 | 3.1 | 1.6 | 1.2 | 1.5 | 1.6 | 1.2 | 1.0 (±~.3) |
+| lit slope .3→1 | 0.8 | 1.1 | 1.0 | 1.3 | 1.35 | 1.3 | 1.1 |
+
+- **Newton's flux survives.** R²·Δ is −12.0 to −12.2 at R 3–4 (G: −12.0 to −12.7 at R 3–6, box 36), then it bends with the box's
+  ends as G's does.
+- **Exact conservation and news at 1 a tick hold by construction:** a trade keeps count and heading, and rays still step once.
+- **The source clears dark voids near it more strongly than G does**: −5.9e-3 against −3.2e-3 at R 4.
+- **No slope is ½.** The single value under 1 (dark at R 9, 0.96, and lit at R 3, 0.8) is within the noise of ±0.3 and of the
+  rest's 1.1–1.5.
+
+### 13d. Verdict
+
+- **No travelling dark thing comes out of any reading that keeps conservation, news at 1, and no new state.**
+- The one reading that survives on paper, the dark-avoiding trade (VT), makes voids that last (29% stay a tick, chains to 9
+  ticks). But they stand still (under half a step in 6 ticks) and end singly, not in pairs.
+- Its far response stays linear-to-superlinear in b, with Newton's flux intact.
+- So there is nothing to put through SPARC or the Saturn check.
+
+**Why travelling fails.** A dark point's darkness can move only if its neighbour on one side empties completely as it fills.
+- Under straight steps that means all 24 of the neighbour's ways emptying in the same tick. Each is fed from a different
+  direction.
+- The only ways to correlate them are a trade (within one point: VT makes it stay, not move) or a jump (breaks news at 1).
+
+**What is left, to propose only:** a hole that moves at c needs a ray to move its whole point's state one step against its own
+way, which is the swap reading. That is excluded unless news at 1 a tick is read per ray (each ray still moves one step, but the
+point's other rays are carried with the hole). Whether that counts as news faster than 1 is the user's call. It is the only
+candidate left for a travelling dark thing. It would also need a Field form for the hole current, which the field's mean does not
+have.

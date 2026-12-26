@@ -20,6 +20,19 @@ for (let n = 0; n < P; n++) { if (of.source[n] >= 0) continue; const d = [0, 1, 
   for (let e = 0; e < W; e++) { const u = [offset[e * 3], offset[e * 3 + 1], offset[e * 3 + 2]]; inw[n * W + e] = -(u[0] * d[0] + u[1] * d[1] + u[2] * d[2]) / (Math.hypot(...u) * r) } }
 const lit = new Float64Array(P * W), was = new Float64Array(P * W), none = new Float64Array(P)
 const read_ = () => { if (f) { lit.fill(0); for (const x of fs) for (let r = 0; r < P * W; r++) lit[r] += x[r] } else for (let r = 0; r < P * W; r++) lit[r] = of.active[r] }
+// PROTOTYPE VT (rotation §13): after /t, lit ways leading onto a wholly dark point are traded (as /t: two lit for two dark, same sum) onto ways that do not
+const TR = w.rules.findIndex((r: any) => /Refraction/.test(r.name ?? '')), VT = (process.env.VT ?? '') === '1', quads: number[][] = []
+if (VT) { const { tradesOf } = await import(W0 + '/physics/World.ts'); quads.push(...tradesOf(w.space)) }
+const fwd = (n: number, d: number) => { const o = across[n * W + d]; return o >= 0 ? Math.floor(o / W) : -1 }
+function avoid() {
+  const act = of.active, Dk = new Uint8Array(P); for (let n = 0; n < P; n++) { let l = 0; for (let d = 0; d < W; d++) l += act[n * W + d]; Dk[n] = l ? 0 : 1 }
+  const bad = (n: number, d: number) => { const q = fwd(n, d); return q >= 0 && Dk[q] === 1 }
+  for (let n = 0; n < P; n++) { if (of.source[n] >= 0) continue
+    for (let d = 0; d < W; d++) { if (!act[n * W + d] || !bad(n, d)) continue
+      for (const [a, b, e, f] of quads) { let done = false
+        for (const [l1, l2, k1, k2] of [[a, b, e, f], [e, f, a, b]]) { if ((l1 !== d && l2 !== d) || !act[n * W + l1] || !act[n * W + l2] || act[n * W + k1] || act[n * W + k2] || bad(n, k1) || bad(n, k2)) continue
+          act[n * W + l1] = 0; act[n * W + l2] = 0; act[n * W + k1] = 1; act[n * W + k2] = 1; done = true; break }
+        if (done) break } } } }
 const K = 6, blk = new Float64Array((RMAX + 1) * K), acc: number[][] = []
 while (run.tick < T0 + T) {
   const on = run.tick >= T0
@@ -33,7 +46,7 @@ while (run.tick < T0 + T) {
       blk[k * K + 2] += got; blk[k * K + 3] += got * inw[r]; if (m >= 0) blk[k * K + 4] += got * none[m] } }
     continue
   }
-  const t = run.tick; run.step()
+  const t = run.tick, p_ = run.pass; run.step(); if (VT && !f && p_ === TR) avoid()
   if (run.tick !== t && on && (t - T0 + 1) % BLK === 0) { const row: number[] = []; for (let k = 0; k <= RMAX; k++) for (let j = 0; j < K; j++) row.push(cnt[k] ? blk[k * K + j] / (cnt[k] * BLK) : 0); acc.push(row); blk.fill(0) }
 }
 const names = ['dark', 'lit', 'made', 'inR', 'fromDark', 'headR'], out: any = { LEVEL, N, BA, RA, T0, T, SEED, shells: {} }
