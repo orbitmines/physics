@@ -1012,3 +1012,4 @@ one which is dynamic, since this thing is actually dynamic right?"
 - **Spin slot, two copies, hand-back form (2026-12-25):** slot per charge: "Drop it" (one ray per way stays). Two copies: "Permute gluings". `if x.lights_around { x.unfold … }`: "Yes". Hand-back's rays' charge: "Probably give them charge also? permute".
 - **Elements round five (2026-12-25):** factor 2: "Another picture" (keep searching for the electron's two kinds). Order: "Keep searching" for a space whose rays give it.
 - **Elements round six (2026-12-26):** weighted links (a link counting as several ways)? "Yes, try it". Read the rays' level order another way? "Permute readings". Spin: "Keep 2 as input" (no new ray property).
+- **Elements round seven (2026-12-26):** weighted joins: "Keep as a shape result". Counting: "Another reading" of the rays.
