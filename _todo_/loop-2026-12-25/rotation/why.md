@@ -423,3 +423,94 @@ in dynamical form. But in G a dark point does not stay dark:
   the root can form: the dark lifetime must exceed the time a source's rays take to pair there (∝ 1/√supply).
 - **Plan.** Permute (1), (2), (1+2) on the field and the rays in box 52. Read the far heading slope in b and the dark lifetime,
   and check the vacuum and 1/R² survive. Not run: each changes a rule, so it needs the user's go-ahead.
+
+## 11. The three dark-keeping wordings, permuted (prototypes in my worktree only; nothing adopted)
+
+**What was changed, in `scratchpad/rot-wt`, behind switches** (`RVK` for the rays' kernels, `RV` for the field):
+- **1, /c Movement.** A lone ray landing on a point that had no lit way as the tick began goes back along its way: it lands on
+  the opposite way of the point it came from. Rays landing two or more at once land as usual. Body points are exempt.
+  - Rays: Kernel.ts `_bounce` / `_back` kernels before landing; `came` is cleared every tick.
+  - Field: Field.ts `_bounce`. A ray onto r bounces at chance Π(1 − ρ) at its point (dark at the start) × Π over the other ways
+    of (1 − arriving).
+- **2, /2 Creation.** A wholly dark point lights nothing.
+  - Rays: `litn > 0` added to the firing condition.
+  - Field: the chance that every line is dark and free, Π_lines L·T, is taken off `made` and off each line's gain.
+- **1+2.** Both.
+
+Setup as §7 (vacuum ends, ball r 2, `keeps: 'nothing'`). Scripts: `js/shell.ts`, `js/life.ts`, `js/farv.py`. Data: `data/v/`.
+
+### 11a. The settled vacuum (box 20, ticks 80–140, shell 4)
+
+| | dark (field) | lit (field) | made (field) | dark (rays) | lit (rays) | made (rays) |
+|---|---|---|---|---|---|---|
+| G | .0158 | .1587 | .940 | .0179 | .1592 | .974 |
+| 1 | .0158 | .1587 | .940 | .0192 | .1586 | .960 |
+| 2 | .0159 | .1585 | .936 | .0188 | .1598 | .967 |
+| 1+2 | .0159 | .1585 | .937 | .0187 | .1587 | .944 |
+
+- The vacuum survives every wording, almost unchanged: lit within 0.4%, dark within 7%.
+- On the field, wording 1 changes nothing to four digits. A lone arrival onto a dark point is very rare in the mean (Π(1 − ρ) ×
+  Π(1 − arriving) ≈ .016 × .018 ≈ 3e-4).
+- On the rays wording 1 is about 4× more frequent: a dark point gets exactly one arrival with chance 24·.16·.84²³ ≈ .07.
+  That is still a 0.1% effect per point per tick.
+
+### 11b. The dark lifetime (rays, box 20, ticks 60–260, read at tick ends)
+
+| | dark share | stays dark a tick later | lifetime (ticks) |
+|---|---|---|---|
+| G | .0067 | .0013 | 1.001 |
+| 1 | .0067 | .0143 | 1.014 |
+| 2 | .0067 | .0017 | 1.002 |
+| 1+2 | .0069 | .0151 | 1.015 |
+
+- Wording 1 makes a dark point 11× likelier to stay dark, but from .13% to 1.4%.
+- Wording 2 hardly matters: a dark point is filled by arrivals, not by its own creation.
+- The lifetime stays at one tick in every wording. The dark vacuum is still refilled by the vacuum's own arrivals (3.8 a point a
+  tick) before a source's rays could pair in it.
+
+### 11c. The far response and its slope in brightness (field, box 52, ticks 150–190, b .03 / .1 / .3)
+
+Heading R²·Δ at b .1 (the flux, i.e. Newton), and slopes (.03→.1 / .1→.3):
+
+| | R 6 | R 8 | R 10 | R 12 | R 15 |
+|---|---|---|---|---|---|
+| G | −.828, 1.11/1.18 | −.793, 1.11/1.19 | −.726, 1.11/1.19 | −.634, 1.12/1.19 | −.443, 1.12/1.19 |
+| 1+2 | −.822, 1.11/1.18 | −.781, 1.11/1.18 | −.709, 1.11/1.19 | −.616, 1.11/1.19 | −.427, 1.11/1.19 |
+| 2 | −.836, 1.11/1.18 | −.801, 1.11/1.18 | −.734, 1.11/1.18 | −.642, 1.11/1.19 | −.449, 1.11/1.19 |
+
+- dark and made under 1+2 match G's within 2–12% at every R, with the same slopes: dark 1.11–1.19 from R 8, made 1.12–1.87.
+- The 1/R² flux survives, with the same Newton factor to 2–3%.
+- No part goes as b^½.
+
+**Rays, 1+2, box 36** (ticks 80–280, b .3 and 1):
+- The heading R²·Δ at b 1 is −12.0, −12.7, −12.7, −11.9 at R 3–6. That is the field's G value (−.83 at b .1, rising as
+  b^1.1–1.2).
+- Heading slope b .3→1: 1.13–1.5 at R 3–10, with an error of ±.2 in the slope.
+- dark and inR are noise-bound on the rays.
+
+**Wording 1's risk, the source's supply going as b².**
+- Not seen on the field: the slopes equal G's.
+- On the rays the heading slope (1.1–1.5) sits above the field's 1.19 at R 6–10, but within about 2σ. It could be a small b²
+  part from the source's lone rays bouncing off dark points.
+- That runs the wrong way for a root (it raises the slope, not lowers it).
+
+### 11d. Verdict
+
+- **No wording survives as a root.** All three keep the settled vacuum and Newton's 1/R² flux. But none changes the dark lifetime
+  beyond a tick, and none moves any far slope toward ½: every slope stays 1.1–1.2, as in G.
+- So there is nothing to put through SPARC or the Saturn residual. The algebra table in verdict 4 still applies only to a law
+  written in by hand.
+- **Why.** The vacuum's own rays reach a dark point about 3.8 times a tick, from every side. Keeping a point dark against a
+  lone stray (1), or stopping it lighting itself (2), leaves that refill untouched.
+- **What a dark-vacuum root would need instead.** Dark regions whose surroundings stop sending into them. In G's words that is a
+  dark point's neighbours withholding along the line toward it: the vacuum's own rays would have to avoid dark places, which
+  /c (straight on, always) forbids.
+- Any such wording changes Movement for every ray. It is a much larger change than 1–3 and should be the user's call before
+  it is tried.
+
+### 11e. Wording 2 alone, box 52, field
+
+- The vacuum: dark .01589, lit .15851, made .9364.
+- The heading (11c table): within 1% of G's.
+- dark and made: within 1–4% of G's at every R, with the same slopes (dark 1.11–1.20 / 1.19–1.47; made 1.12–1.49 / 1.21–1.94).
+- Same verdict as 1+2.
