@@ -117,3 +117,15 @@ The faults: shares or densities read where the rules keep heading; open ends clo
 Unchanged: bending away (now α ∝ 1/b on heading, plus a drag of Shapiro's sign), self-push (already a momentum read), Bell. The clock is not concluded: the "same to the bit" result near a mass is anomalous, since G's ordinary twins differ everywhere by t 20.
 
 Critic lesson, for every later round: judge a field by what the rules conserve (heading, polarity flux), through whole shells, in boxes well past the source, at the plateau. Never by a per-way share.
+
+## Units error in the ways-48 engine, and hyd §29 (2026-12-26)
+
+- **Withdrawn:** every "the nucleus is the same to the bit near a mass" / "nothing beyond ~4 steps" result from the ways-48 engine (hyd §28.4, the first clock runs, research §10.6). Points there sit 0.5 apart, so box N spans ±(N−1)/4. Sources placed beyond that matched no point, so those runs had no mass. That engine's vacuum churns like G's: a one-ray difference fills the box by t 10.
+- **Clock, with real sources:** a bombarded nucleus changes by 1–7%, with no trend against distance, but it dissolves. Not a clean clock. **Open.**
+- **hyd §29 (flux, box 52, plateau):**
+  - an intact nucleus is a mass: 1/r² outward heading flux, about +2500 a shell, and no polar field;
+  - a broken nucleus is a long-range − source, about −55 polarity flux a shell to r 10–13, with its reach set by the box end, not screening, and its strength by the broken loops;
+  - no shape per rung, no binding (the arriving − leaves, pushed by a field of its own sign);
+  - the cut's parted links drain like open ends.
+- **The charge package is in main (f8ef4153);** em.pass is proved by full derive.
+- **Critic lesson, added to the audit's:** check that a source actually sits on a point of the space (the units of position differ between engines) before reading "no effect".
