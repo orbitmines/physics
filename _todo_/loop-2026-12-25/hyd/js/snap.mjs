@@ -7,14 +7,14 @@ import { here } from './common.mjs'
 const { read } = await import(join(here, 'ray/Program.ts')), { AS_WRITTEN, World } = await import(join(here, 'physics/World.ts')), { Field } = await import(join(here, 'physics/Field.ts'))
 const theory0 = read.theory(readFileSync(join(here, 'physics/theories/XOR+XOR.ray'), 'utf8')), off = (process.env.RULESOFF ?? '').split(',').filter(Boolean), theory = off.length ? { ...theory0, rules: theory0.rules.filter(r => !off.includes(r.id ?? r.name)) } : theory0
 const [tag, N = '17', kind = 'S3', nuc = 'all', te = '0', t2 = '0', until = '90', TL = '20'] = process.argv.slice(2), tl = +TL
-const G = JSON.parse(readFileSync('/tmp/claude-1000/s/682900924797/scratchpad/hyd/graphs.json', 'utf8')).S3, X4 = G.X
+const G = process.env.GRAPH ? JSON.parse(readFileSync('/tmp/claude-1000/s/682900924797/scratchpad/hyd/graphs2.json', 'utf8'))[process.env.GRAPH] : JSON.parse(readFileSync('/tmp/claude-1000/s/682900924797/scratchpad/hyd/graphs.json', 'utf8')).S3, X4 = G.X
 const spaceSetup = { geometry: 'ways', ways: 48, fine: 2, dimension: 3, size: [+N, +N, +N], ends: ['open', 'open', 'open'] }
 const plain = new World({ theory, space: spaceSetup, events: [], readings: { ...AS_WRITTEN, carried: 'goes along' }, seed: 1, start: { lit: '.2' }, sources: [] }), s0 = plain.space
 const R = (n) => Math.hypot(s0.at[n * 3], s0.at[n * 3 + 1], s0.at[n * 3 + 2])
-const order = [...Array(s0.P).keys()].sort((a, b) => R(a) - R(b) || a - b), ball = order.slice(0, 120), inBall = new Set(ball)
+const order = [...Array(s0.P).keys()].sort((a, b) => R(a) - R(b) || a - b), ball = order.slice(0, X4.length), inBall = new Set(ball)
 // 600-cell vertex -> ball point: by how far its (x,y,z) is from the axis w, then by direction
-const vr = X4.map(v => Math.hypot(v[0], v[1], v[2])), vorder = [...X4.keys()].sort((a, b) => vr[a] - vr[b]), assign = new Array(120), taken = new Set()
-for (let i = 0; i < 120; ) { const shell = vorder.filter(v => Math.abs(vr[v] - vr[vorder[i]]) < 1e-6), pts = ball.slice(i, i + shell.length)
+const vr = X4.map(v => Math.hypot(v[0], v[1], v[2])), vorder = [...X4.keys()].sort((a, b) => vr[a] - vr[b]), assign = new Array(X4.length), taken = new Set()
+for (let i = 0; i < X4.length; ) { const shell = vorder.filter(v => Math.abs(vr[v] - vr[vorder[i]]) < 1e-6), pts = ball.slice(i, i + shell.length)
   for (const v of shell) { let best = -1, bd = -9; const u = X4[v].slice(0, 3).map(c => c / (vr[v] || 1)); for (const p of pts) if (!taken.has(p)) { const rp = R(p) || 1, d = (s0.at[p * 3] * u[0] + s0.at[p * 3 + 1] * u[1] + s0.at[p * 3 + 2] * u[2]) / rp; if (d > bd) { bd = d; best = p } } assign[v] = best; taken.add(best) }
   i += shell.length }
 const vertexAt = new Map(assign.map((p, v) => [p, v]))
@@ -23,7 +23,7 @@ if (kind === 'S3') {
   const W0 = s0.W; for (const a of ball) for (let d = 0; d < W0; d++) { const o = s0.across[a * W0 + d]; if (o >= 0) { const b = Math.floor(o / W0); if (inBall.has(b) && a < b) edits.push({ do: 'part', from: s0.key(a), to: s0.key(b) }) } }
   for (const [a, b] of G.E) edits.push({ do: 'join', from: s0.key(assign[a]), to: s0.key(assign[b]) })
 } else { const far = order[order.length - 1], far2 = order[order.length - 2]; edits.push({ do: 'join', from: s0.key(far), to: s0.key(far2) }) }
-const ballKeys = ball.map(n => s0.key(n)), shellKeys = [...Array(s0.P).keys()].filter(n => Math.abs(R(n) - 2.7) < .05).map(n => s0.key(n))
+const ballKeys = ball.map(n => s0.key(n)), shellKeys = [...Array(s0.P).keys()].filter(n => Math.abs(R(n) - +(process.env.SHELLR ?? 2.7)) < .05).map(n => s0.key(n))
 const pick = nuc === 'hemi' ? assign.filter((p, v) => X4[v][3] > 1e-9) : nuc === 'circle' ? assign.filter((p, v) => Math.abs(X4[v][2]) < 1e-9 && Math.abs(X4[v][3]) < 1e-9 || false) : ball
 const ev = []
 if (nuc !== 'none') ev.push({ tick: tl, edit: { do: 'light', points: { at: pick.map(n => s0.key(n)) }, polarity: nuc === 'minus' ? -1 : 1, charge: +(process.env.QN ?? 0), ...(process.env.FRAC ? { ways: `i - ${process.env.FRAC} * floor(i / ${process.env.FRAC}) == 0` } : {}) } })
@@ -39,7 +39,7 @@ const mk = (events) => { const w = new World({ theory, space: spaceSetup, events
       for (const a of ways) for (const b of ways) if (a < b) pairs.push([dir(a).reduce((x, c, i) => x + c * dir(b)[i], 0), a, b])
       pairs.sort((x, y) => x[0] - y[0]); for (const [, a, b] of pairs) if (free.has(a) && free.has(b)) { s.opposite[p * W + a] = p * W + b; s.opposite[p * W + b] = p * W + a; free.delete(a); free.delete(b) } }
     w.of.opposite.set(s.opposite) }
-  return { w, f: new Field(w) } }
+  const t_ = performance.now(), f = new Field(w); if (process.env.TIMEF) console.error('Field built in', ((performance.now() - t_) / 1000).toFixed(1), 's'); return { w, f } }
 const A = mk(ev), O = mk([]), s = A.w.space, W = s.W, names = A.f.species.map(x => x.name), pol = A.f.species.map(x => x.kind.polarity ?? 0)
 const idx = assign.map(p => s.index(s0.key(p)))
 const NB = 16, RM = (+N - 1) / 4, P = s.P
@@ -80,5 +80,5 @@ for (let t = 1; t <= +until; t++) { if (process.env.TRACE && t >= +(process.env.
   rows[t] = { J: JJ(A.f), JO: JJ(O.f), stuck, links, v, outside, proj: proj.map((p, k) => Array.from(p, (x, b) => wsum[k][b] ? x / wsum[k][b] : 0)) }
   if (t % 10 === 0) console.error(tag, t, ((performance.now() - t0) / 1000).toFixed(0) + 's', 'nucleus net', v.reduce((a, b) => a + b, 0).toFixed(2), 'jw', (rows[t].J[0] - rows[t].J[1]).toFixed(1), 'twin jw', (rows[t].JO[0] - rows[t].JO[1]).toFixed(1), 'outside', outside.toFixed(2)) }
 if (dumpT.size) writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/plane_${tag}.json`, JSON.stringify(dump))
-writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/snap_${tag}.json`, JSON.stringify({ W, RM, NB, rows, nball: 120, nshell: shellKeys.length, edits: edits.length }))
+writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/snap_${tag}.json`, JSON.stringify({ W, RM, NB, rows, nball: X4.length, nshell: shellKeys.length, edits: edits.length }))
 console.error(tag, 'done; W', W, 'edits', edits.length, 'shell points', shellKeys.length)

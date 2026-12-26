@@ -1565,6 +1565,67 @@ All works are cited inline above with journal and year. Those already in why.md'
 
 (The same text stands alone as hyd/nucleus-report.md.)
 
+## 23. Which suspect breaks the gate, Demkov–Ostrovsky on the rays, and the two-mouth film
+
+### 23.1 The gate: neither suspect
+**(a) The 36 bins.** I ran a short gate on a small nucleus so that exact steering is affordable. The setup:
+- the 24-cell nucleus in a 9³ box, with hand-back on its own ways (scratch HBR=own, LAND=dark);
+- EK 3 electrons (charge 1) at t24 and t40;
+- the shell at r = 2.1, run to t60;
+- rays: 6 seeds, CUT=one and CUT=off (js/rsnap.mjs). Field: js/snap.mjs.
+
+Exact steering at every point here was first unaffordable. The fine sweep took 87 s per field, because every point of a small open box with fine ways has a way that leads nowhere, so every point gets rows of its own. I keyed the sweep by row shape (patch23memo.py, also applied to hyd-main and the scratch engine) and used 720 sweep angles (SWEEPN, scratch only).
+
+Closed-way + (jw):
+
+| t | 24 | 28 | 30 | 32 | 34 | 36 | 40 | 50 | 60 |
+|---|---|---|---|---|---|---|---|---|---|
+| rays, no cut (6 seeds) | 192 | 173 | 152 | 144 | 144 | 136 | 135 | 100 | 93 |
+| rays, cut | 192 | | 150 | | | | 126 | 83 | 71 |
+| field, 36 bins, no cut | 192 | 177 | 151 | 102 | 56 | 35 | 40 | 57 | 63 |
+| field, exact steering, no cut | 192 | 179 | 155 | 110 | 64 | 39 | 39 | 57 | 64 |
+| field, 36 bins, cut | | | 151 | | | | 37 | 38 | 33 |
+| field, exact steering, cut | | | 155 | | | | 35 | 40 | 30 |
+
+- **The field matches the rays to 2% up to t30.** Then, from t31, it collapses (151 → 35 by t36) while the rays hold (152 → 136).
+- **This is the first electron's step**, before the second electron, and it is the same with exact steering (it only slows the fall: 110 against 102 at t32) and with or without the cut.
+- **So neither the bins nor the cut closes the step.** It is §15's "from t31 the field loses about 100 a tick in /c" again, now on a fixed kernel.
+
+**(b) The cut as a coin per link, measured on the rays** (CUTLOG; py/cutcorr.py):
+- **Clustering.** Pairs of links cut in the same tick that share a point are 1.4× (600-cell) and 1.5× (24-cell) what random placement gives. Weak, and few events.
+- **One end per fold.** In 101 cuts, the two ways of a link were never both struck in the tick it was cut. A fold strikes one end. So the field's PHALF (half the summed fold at both ends) is the wrong reading: the cut chance is the union, p_r + p_o.
+  - I ran that on the 600-cell gate (js/snap.mjs without PHALF): 1222 (t60) → 452 (t80) → 372 (t110). That is a deeper fall than with PHALF.
+  - The field already cuts 2–3× more links than the rays (106 against 13–46 by t110), because it folds more.
+- **Where the rays' state is not independent** (24-cell, 16 seeds, t26–38, no cut; PAIRLOG):
+  - Opposite pairs facing each other across a nucleus link are 2–4× fewer than independence gives (t36: 0.19 against 0.42).
+  - Alike + pairs are 20–25% more (t36: 63.5 against 50.9). Whole circles stay lit together.
+  - − on the nucleus's ways is tiny (0.5% a way), so annihilation on the links is not where the field's loss goes.
+
+**What closes it is not found.** Both suspects are cleared. The loss is in /c on the part-emptied nucleus. The measured correlation the field does not carry is that the + left on the nucleus stays together, on whole circles. Carrying the alike-pair correlation (above) in the field's /c, Dynamics.ts-style, is the next step. It is not done.
+
+### 23.2 Demkov–Ostrovsky on the rays
+**The idea.** Demkov & Ostrovsky (1972, Sov. Phys. JETP 35, 66) get the n + l filling order from a potential that is S³ seen through a conformal (stereographic) map. The degeneracy is in n + l, and the period doubling (2, 8, 8, 18, 18, …) is the same as the twin's (Kitagawara & Barut 1983, J. Phys. B 16, 3305; 1984, J. Phys. B 17, 4251). In our terms:
+- each twin family (an eigenspace of the twin 600-cell) is one n + l group;
+- the l inside a family are the eigenspaces of w² about the gluing axis, since w² is SO(3)-invariant about w;
+- Madelung inside a group (smaller n, so larger l, first) is ascending ⟨w²⟩.
+
+That gives **20 of 20 Madelung ends** as a shape order (and 8/12 the other way round). This checks the identification (elements/py/do41.py).
+
+**The reading on the rays.** I used the steady state (nothing lit, hand-back main20, 400 ticks, read over t150–400). Families were ordered with the uniform ones apart (§40 of elements) and then by the fluctuation reading; inside each family the l-blocks were ordered by the same reading.
+- **Radial gluing (24 seeds):** the rays order the l-blocks **against** Madelung. Within-family Kendall τ is −0.55 (cent) and −0.81 (relax), and MAD is 9/11 and 8/12. The rays put the s-like blocks first: the pole-heavy blocks fluctuate more slowly. That is the "wrong sign" of §31's pole cost, now measured as an order.
+- **Stereographic gluing** (new GLUE=stereo in elements/js/modes7.mjs: vertices onto the ball by their stereographic radius from w = −1; 8 seeds, elements/js/batch20.sh): τ −0.08 (cent) and −0.35 (relax), MAD 9/11 (halves 10, 11 and 10, 9). The stereographic map removes the radial gluing's anti-order but gives no Madelung order.
+- **So no.** On the rays, neither gluing gives n + l inside the groups without the pole sign. The group ends (the n + l grouping itself, 8 of 8 read apart) stand as before. The order inside a group is reversed on the radial gluing and unordered on the stereographic one.
+
+### 23.3 The two-mouth film
+pics/worm_two_mouths.webm (70 frames, every tick t1–70) and pics/worm_two_mouths_strip.png (t20, t27, t45).
+- **Setup:** the 600-cell split into two mouths at x = ±3 in a 21³ box; one electron (EK 3) at mouth A at t24; the y = 0 plane's closed-way +.
+- **Look:** the counted white-blue look with one scale for the whole film. The Poisson rate is taken ∝ content (power .5) instead of counted.py's .25, so that a mouth's dimming shows. No frame is blank: each is checked.
+- **Re-run of the two-mouth test at x = ±3** (the §22 run at ±5 had the mouths against the box's faces): both mouths drop together, 720/720 → 634/620 → 527/525 (seed 1) and 623/611 → 521/522 (seed 2), and then hold.
+
+### 23.4 Files
+- hyd: js/snap.mjs (GRAPH, SHELLR, TIMEF), js/rsnap.mjs (CUTLOG, PAIRLOG), py/cutcorr.py, py/wormfilm.py, patch23memo.py, s19/g23*.log, s19/W3e.log.
+- elements: js/modes7.mjs, js/batch20.sh, py/do41.py, derived/do41.json, raw 9z_T_* in the scratch modes folder.
+
 ## References (what each says, and what we used it for)
 - **Fock (1935)**, Z. Phys. 98, 145, "Zur Theorie des Wasserstoffatoms": hydrogen's bound states are the harmonics on S³ in momentum space, with radius √(−2mE). Used in section 9 to pick S³ and to explain why a fixed real-space S³ gives the counting but not 1/n².
 - **Madelung (1927)**, Z. Phys. 40, 322, and **Bohm (1952)**, Phys. Rev. 85, 166: Schrödinger's equation as a fluid with a "quantum pressure", whose stationary states are hydrostatic balances. Used as the model of what "the cloud's pressure" would have to be: an elastic, gradient-driven push. The rules' opposite-sign contact is annihilation, which has no such term (10.3).
@@ -1588,3 +1649,4 @@ All works are cited inline above with journal and year. Those already in why.md'
 - **Liquid-drop and shell refilling** (von Weizsäcker 1935, Z. Phys. 96, 431; Bohr and Wheeler 1939, Phys. Rev. 56, 426): a nucleus's binding grows with its volume, so it holds what its room allows. Used in 16.3 as the picture for hand-back's "refills to the room left".
 - **Pair (second-moment) closures for reaction–diffusion on lattices:** Matsuda, Ogita, Sasaki and Satō, Prog. Theor. Phys. 88, 1035 (1992), "Statistical mechanics of population: the lattice Lotka–Volterra model". The pair approximation carries ⟨n_i n_j⟩ alongside ⟨n_i⟩ where independence fails. Used in 17.1 for the form a carried correlation would take: a per-point pair moment with its own update.
 - **Section 22's literature** (Mayer; Haxel, Jensen & Suess; Arima & Iachello; Wheeler 1937; Hafstad & Teller; Freer et al.; Demkov & Ostrovsky; Houghton, Manton & Sutcliffe; Faddeev & Niemi; Battye & Sutcliffe; Vakulenko & Kapitanskii; Coleman; Bogolyubsky & Makhankov; Gleiser; Helmholtz; Kelvin; Moffatt; Bjerknes; Misner & Wheeler; Kaluza; Klein; Harris et al.; Perrard et al.; Sáenz et al.; Cole & Zou; Nelson; 't Hooft; Wolfram; Gorard; Penrose; Rovelli & Smolin; Ashtekar & Lewandowski; Bombelli et al.; Kottos & Smilansky; Anderson; Abou-Chacra et al.; Aharonov et al.; Meyer; Feynman & Hibbs; Bialynicki-Birula; Lisi; Distler & Garibaldi; Hopf; Misner, Thorne & Wheeler; Schrödinger 1940; Higgs; Ehrenfest) is cited in full where it is used, in §22.2.
+- **Kitagawara & Barut (1983)**, J. Phys. B 16, 3305, and **(1984)**, J. Phys. B 17, 4251: the Demkov–Ostrovsky model's dynamical symmetry and the period doubling in the n + l rule. Used in §23.2.

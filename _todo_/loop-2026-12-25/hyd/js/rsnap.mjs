@@ -54,6 +54,7 @@ for (let seed = +(process.env.SEED0 ?? 1); seed < +(process.env.SEED0 ?? 1) + se
   const s = w.space, W = s.W, idx = assign.map(p => s.index(s0.key(p))), acr = w.of.across, act = w.of.active, pol = w.of.polarity
   const links = []; for (const p of idx) for (let d = s0.W; d < W; d++) { const r = p * W + d, o = acr[r]; if (o > r) links.push([r, o]) }
   const nbr = (p) => { const out = []; for (let d = 0; d < s0.W; d++) { const o = acr[p * W + d]; if (o >= 0) out.push(Math.floor(o / W)) } return out }
+  const cutlog = {}, bothlog = {}, pairlog = {}
   const gone = new Set(), rows = []; let cuts = 0, joins = 0, handed = 0
   const plane = [...Array(s.P).keys()].filter(q => Math.abs(s.at[q * 3 + 1]) < .3); if (seed === 1) dump.at = plane.map(q => [s.at[q * 3], s.at[q * 3 + 2]])
   for (let t = 1; t <= +until; t++) {
@@ -64,7 +65,7 @@ for (let seed = +(process.env.SEED0 ?? 1); seed < +(process.env.SEED0 ?? 1) + se
       const tick = w.tick, made = (n) => w.of.made_at[n] === tick
       for (let k = 0; k < links.length; k++) { if (gone.has(k)) continue; const [r, o] = links[k], fr = w.of.struck[r] !== before[r], fo = w.of.struck[o] !== before[o]
         const yes = CUT === 'off' ? false : CUT === 'one' ? fr || fo : CUT === 'both' ? fr && fo : (fr || fo) && !act[r] && !act[o]
-        if (yes) { gone.add(k); cuts++; acr[r] = -1; acr[o] = -1 } }
+        if (yes) { gone.add(k); cuts++; acr[r] = -1; acr[o] = -1; if (process.env.CUTLOG) { (cutlog[t] ??= []).push(k); (bothlog[t] ??= []).push((fr ? 1 : 0) + (fo ? 2 : 0) + 4 * ((w.of.struck[r] - before[r]) + (w.of.struck[o] - before[o]))) } } }
       for (const k of [...gone]) { const [r, o] = links[k], a = Math.floor(r / W), b = Math.floor(o / W)
         if (!(t > tl + 0)) continue
         let back = false
@@ -81,9 +82,10 @@ for (let seed = +(process.env.SEED0 ?? 1); seed < +(process.env.SEED0 ?? 1) + se
     let v = 0; const pv = idx.map(q => { let x = 0; for (let e = 0; e < W; e++) x += act[q * W + e] * pol[q * W + e]; return x }); for (const x of pv) v += x
     if (process.env.DUMP && seed === 1) { dump.ticks[t] = plane.map(q => { let x = 0; for (let e = s0.W; e < W; e++) x += act[q * W + e] * pol[q * W + e]; return x }) }
     let jw = 0; for (const q of idx) for (let e = s0.W; e < W; e++) jw += act[q * W + e] * pol[q * W + e]
+    if (process.env.PAIRLOG && t >= 25 && t <= 45) (pairlog[t] = links.map(([r, o]) => [act[r] * pol[r], act[o] * pol[o]]))
     rows.push({ t, jw, net: v, links: links.length - gone.size, pv: t % 2 === 0 ? pv : undefined })
   }
-  runs.push({ seed, cuts, joins, rows })
+  runs.push({ seed, cuts, joins, rows, ...(process.env.CUTLOG ? { cutlog, bothlog, pairlog, links: links.map(([r, o]) => [Math.floor(r / W), Math.floor(o / W)]) } : {}) })
   console.error(tag, 'seed', seed, 'cuts', cuts, 'joins', joins, 'handed', handed, 'jw', [10, 40, 80, 120].filter(t => t <= +until).map(t => rows[t - 1].jw).join('/'), 'net/links at', [22, 30, 45, 58, 70, 98, 120, 140].filter(t => t <= +until).map(t => `${t}:${rows[t - 1].net}/${rows[t - 1].links}`).join(' '))
 }
 writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/rsnap_${tag}.json`, JSON.stringify(runs))

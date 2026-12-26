@@ -33,7 +33,7 @@
        const W3 = s.W, to = new Int32Array(W3 * STEER * 2), basis = new Float32Array(W3 * 6), cs = new Float32Array(STEER * 2), u = (d: number) => [0, 1, 2].map(i => s.unit[d * 3 + i] / 256.0001), tied: number[][] = Array.from({ length: W3 * STEER * 2 }, () => [])
        for (let k = 0; k < STEER; k++) { cs[k * 2] = Math.cos(2 * Math.PI * (k + .5) / STEER); cs[k * 2 + 1] = Math.sin(2 * Math.PI * (k + .5) / STEER) }
        for (let d = 0; d < W3; d++) {
-@@ -86,6 +90,69 @@
+@@ -86,6 +90,75 @@
        const back = new Int32Array(W3 * W3).fill(-1); into.forEach((ds, e) => ds.forEach((d, j) => { back[e * W3 + d] = j }))
        Object.assign(this.extra, { steer_slot: slot, steer_from: list, steer_into: back })
      }
@@ -80,14 +80,20 @@
 +      const into: number[][] = [...Array(R)].map(() => []), slot = new Int32Array(R * STEER * 2 * TIE).fill(-1)
 +      for (let row = 0; row < R; row++) { const d = row < W0 ? row : (row - base) % W; into[row] = [...new Set(tied.slice(row * 2 * STEER, (row * 2 + 2) * STEER).flat())].filter(e => e !== d).sort((a, b) => a - b) }
 +      // an own row is steered over the noise exactly (noise(), below): every way its choice can reach, from a fine sweep of B round it
++      const swept = new Map<string, Set<number>>()
 +      for (let row = base; row < R; row++) { const v = dir(row), d = (row - base) % W; if (!v || Math.hypot(...v) < 1e-6) continue
 +        const e1 = [0, 1, 2].map(i => basis[row * 6 + i]), e2 = [0, 1, 2].map(i => basis[row * 6 + 3 + i]), cand = cands(row), got = new Set(into[row])
++        // points alike in shape sweep alike: the sweep is kept by the row's direction, its frame and its candidates
++        const key = [v, e1, e2, ...cand.map(([e, w]) => [e, ...w])].flat().map(x => x.toFixed(4)).join(','), was = swept.get(key)
++        if (was) { for (const e of was) got.add(e); into[row] = [...got].sort((a, b) => a - b); continue }
++        const fresh = new Set<number>()
 +        for (const q of [1, -1]) for (let k = 0; k < 2880; k++) { const a = 2 * Math.PI * k / 2880, B = [0, 1, 2].map(i => Math.cos(a) * e1[i] + Math.sin(a) * e2[i]), c = cr(v, B).map(x => q * x)
 +          let best = -9, side = 0, pick = d
 +          for (const [e, w] of cand) { const over = w[0] * c[0] + w[1] * c[1] + w[2] * c[2], along = w[0] * v[0] + w[1] * v[1] + w[2] * v[2]
 +            if (e !== d && over > 0.0001 && (along > best + 0.001 || (along > best - 0.001 && over > side + 0.0001))) { best = along; side = over; pick = e } }
 +          if (pick !== d) for (const [e, w] of cand) { const over = w[0] * c[0] + w[1] * c[1] + w[2] * c[2], along = w[0] * v[0] + w[1] * v[1] + w[2] * v[2]
-+            if (e !== d && Math.abs(along - best) < 0.001 && Math.abs(over - side) < 0.0001) got.add(e) } }
++            if (e !== d && Math.abs(along - best) < 0.001 && Math.abs(over - side) < 0.0001) fresh.add(e) } }
++        swept.set(key, fresh); for (const e of fresh) got.add(e)
 +        into[row] = [...got].sort((a, b) => a - b) }
 +      WT = into.reduce((a, x) => Math.max(a, x.length), 1)
 +      for (let row = 0; row < R; row++) for (let k = 0; k < STEER * 2; k++) tied[row * 2 * STEER + k].forEach((e, j) => { slot[(row * 2 * STEER + k) * TIE + j] = into[row].indexOf(e) })
@@ -103,7 +109,7 @@
      // What a ray steps over is read off each ray beside in one piece, so the card fetches it at once: `pack` is a copy of a ray's
      // kinds (the charged first), then stp and stm, written just before it is read in the same pass.
      const slotOf = [...every.keys()].sort((a, b) => +!(every[a].charge ?? 0) - +!(every[b].charge ?? 0)), PK = Math.ceil((K + 2) / 8) * 8, TW = 2 * WT
-@@ -123,22 +190,41 @@
+@@ -123,22 +196,41 @@
      // Φ and φ, as a kernel counts them (Zelen and Severo, to 1e-7): written into a variable, `out`
      const pdf = (z: string) => `(0.3989422804 * exp(0 - (${z}) * (${z}) / 2))`
      const phi = (out: string, z: string) => `zz_ = ${z}\nza_ = max(zz_, 0 - zz_)\ntt_ = 1 / (1 + 0.2316419 * za_)\npp_ = ${pdf('za_')} * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))\n${out} = zz_ >= 0 ? 1 - pp_ : pp_`
@@ -153,7 +159,7 @@
      const copy = (name: string, rule: number, more = '') => kernels.push({ name: `${name}_done`, over: 'rays', rule, text: K1.map(i => `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') + more })
      const sum = (n: string) => K1.map(i => `${n}${i}[r]`).join(' + ')
      // The same outcomes for every chosen kind are said once: `terms` collects what is not nought.
-@@ -348,8 +434,8 @@
+@@ -348,8 +440,8 @@
          // nothing and are passed over: only the few `steer_from` lists are gone through, in the same order.
          const still = rest.every(j => [0, ...rest.map(i => i + 1)].every(a => Math.abs(t.both[a][0][j + 1] - (a === j + 1 ? 1 : 0)) < 1e-12))
          const folded = !noisy || !bends ? '' : (() => { const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]

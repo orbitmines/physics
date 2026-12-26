@@ -1447,6 +1447,37 @@ noble gases (of 7) / wrong.
 - **What "apart" assumes:** the nucleus's total + is not one of its states but its charge, held at hand-back's level. That is a
   reading, put in. Not adopted; for the user to decide.
 
+## 41. Demkov–Ostrovsky on the rays: the stereographic twin
+Done by the hydrogen agent while this agent is stopped (coordinator, 2026-12-26; also hyd why.md §23.2).
+
+**The idea.** Demkov & Ostrovsky (1972, Sov. Phys. JETP 35, 66) get the n + l filling order from a potential that is S³ seen through a
+conformal (stereographic) map, the Maxwell fish-eye. The degeneracy is in n + l, with the period doubling 2, 8, 8, 18, 18, … that
+the twin shows (Kitagawara & Barut 1983, J. Phys. B 16, 3305; 1984, J. Phys. B 17, 4251).
+
+**The identification** (py/do41.py):
+- Each twin family is one n + l group, which is the §40 "apart" grouping.
+- The l inside a family are the eigenspaces of w² restricted to it. w² is SO(3)-invariant about the axis w, so it is diagonal in l, and a larger l sits nearer the equator (smaller ⟨w²⟩).
+- Madelung inside a group (smaller n first, so larger l first) is ascending ⟨w²⟩. As a shape order that gives **20 of 20 ends, 0 wrong**; descending gives 8/12. This is §31's pole sign, written as l.
+
+**The question.** Does the rays' own steady-state order put the l-blocks in that order, with no sign put in, once the twin is glued stereographically?
+
+**Runs.**
+- GLUE=stereo (js/modes7.mjs): vertices onto the ball's points by their stereographic radius from w = −1, ρ = |xyz| / (1 − w), then by direction. w = −1 goes to the middle and w = +1 outermost. Radial gluing ranks by |xyz|, which puts both poles at the middle.
+- Twin S3x2, steady state as 9s (nothing lit, 400 ticks, rays, hand-back main20, graph cls12), 8 world seeds (js/batch20.sh, raw 9z_T_*). The radial runs are §35's 9s_T (24 seeds).
+- **Reading:** families with the uniform ones apart (first) and then by the fluctuation reading (cent or relax); inside each family the l-blocks by the same reading.
+
+| gluing | reading | MAD ends / wrong | halves | within-family τ against Madelung |
+|---|---|---|---|---|
+| shape, ascending ⟨w²⟩ (the pole sign) | – | 20 / 0 | – | +1 |
+| radial (24) | cent | 9 / 11 | 9, 9 | −0.55 |
+| radial (24) | relax | 8 / 12 | 9, 8 | −0.81 |
+| stereo (8) | cent | 9 / 11 | 10, 11 | −0.08 |
+| stereo (8) | relax | 9 / 11 | 10, 9 | −0.35 |
+
+- **Radial:** the rays order the l-blocks against Madelung (s-like before p-like). The pole-heavy blocks fluctuate more slowly: the "wrong sign" of §31, now as an order.
+- **Stereographic:** that anti-order goes away, but no Madelung order appears.
+- **Result:** no reading of the stereographic twin's rays gives n + l inside the groups with no pole sign. The grouping itself (§40, read apart) stands. The order inside a group still needs the pole sign.
+
 ## References (what each says, and what it was used for)
 - **Fock (1935)**, Z. Phys. 98, 145: hydrogen's bound states are the harmonics on S³ (momentum space), n² per level. Used as
   the one-sphere model (§2, 27 of 108).
@@ -1553,3 +1584,4 @@ noble gases (of 7) / wrong.
   steady-state fluctuation spectra.
 - **Franck & Hertz (1914)**, Verh. Dtsch. Phys. Ges. 16, 457: atoms take energy only at their level spacings. Used in §38 as the
   picture for the periodic drive.
+- **Demkov & Ostrovsky (1972)**, Sov. Phys. JETP 35, 66; **Kitagawara & Barut (1983, 1984)**, J. Phys. B 16, 3305 and 17, 4251: the n + l rule from a conformal S³ potential, and its period doubling. Used in §41.
