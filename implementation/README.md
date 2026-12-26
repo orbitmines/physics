@@ -169,6 +169,8 @@ Graph words (methods on Vertex / Ray / Boundary in `Theory.ray`), meanings fixed
 |---|---|
 | `a.fold(b)` | a meeting: record on `a` which exit `b` was behind (folds +1), and OFFER the swallow of `b` into `a` where both stand; `World.settle` takes it at the pass's end where each of the two went with the other, by the coin on their edge (space −1) |
 | `x.unfold` | clear `x`'s record, and hand back the point itself where `x` was folded away, its last held point where it stands — marked, standing again at the pass's end, once however many creations handed it back (space +1); with nothing to hand back, `grow` |
+| `x.lights_around` | (Vertex) a point lights the rays a step on along every line dark at it, both ways — none where one of those is lit already; true where it lit any (G /2 as it stood before round 6) |
+| `x.was.lights_around` | the same read off the tick's start, and lit on its own ways: the point lights its own two ways along every line dark at it as the tick began and still, none where a ray a step on was lit as the tick began (user 2026-12-26: "Adopt", spelling confirmed). Local: it reads only its own ways and the rays a step on, and writes only its own ways |
 | `r.hand(to)` | ray `r` steps onto boundary `to` as *arriving* (settled by the Arrival rule) |
 | `x.grow` | make a new point past boundary `x` at the frontier |
 | `this.leaving` | the boundary a ray exits by (its terminal) |
@@ -1136,6 +1138,11 @@ plus a fixture and requirements under its `tests/`. Run it with `npx ray test im
 - Ray: `joined` — a way that exists because space was joined (a `join` edit), past the geometry's own exits.
 - Array: `drawn(k)` — k of the list on the World's stream, in their order round the point from a start drawn there (one draw per point).
 - Number: `min(b)` — the smaller of the two, as `floor` and `sqrt` are methods.
+
+### Confirmed spellings (2026-12-26, for the cut; the user: "fine as long as they stay local")
+
+- Edge: `part` — the edge's two ways stop meeting: from the end of the pass that parts it, each leads nowhere (the `part` edit, done by a rule). Local: only the edge the rule is about.
+- "A link struck by a fold" needs no word of its own: it is the meeting rule's fold on that edge, `x.part if a.joined` written after `a.vertex.fold(b.vertex)` (`Ray.joined`, 2026-12-25).
 
 ## 7. Still to confirm (ask before use)
 

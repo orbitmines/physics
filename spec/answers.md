@@ -1044,3 +1044,8 @@ one which is dynamic, since this thing is actually dynamic right?"
   - **Creation at the tick's start,** the survivor "both, was, own": "Adopt, rework theorems". Put it in /2, rewrite the closed form, and investigate the 3 real failures.
   - **Recoil and momentum** (a debt on the way?): "Dont really want a store, want a dynamical way for it no?" No store; find a dynamical carrier for the unsent send's heading.
   - **Field speed fix** in (editor 9e34039a, bit-identical).
+- **Research round 6b (2026-12-26):**
+  - **Own-ways creation:** "Fix first" (hold it; make rays = field where it drifts, recheck 1/R² and superposition, study the oscillation as a possible wave).
+  - **Recoil:** "Keep as written" (/S.1 doesn't conserve heading; that is what makes gravity).
+  - **Charge:** "R1 + LANDQ" (package with tests and theorems; find the rays' 17% loss).
+  - **Ray word `x.was.lights_around`:** "Confirm".
