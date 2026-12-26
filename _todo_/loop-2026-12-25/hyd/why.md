@@ -2234,3 +2234,70 @@ Reading by reading:
 - But the only body that holds, the intact nucleus, has a frozen clock. Its update is the bounce, once a tick, and it is sealed from the outside.
 - A redshift would need the body's internal motion to depend on the vacuum round it. That needs an open way (a broken loop), and then the outside reaches it only within the screening length.
 - No picture: there is no rate difference to show.
+
+## 29 The cloud re-read by flux in a big box (after the researcher's audit, loop2/research.md §10)
+
+**Setup.**
+- Box 52 (open, 48 ways), with the 600-cell nucleus at the middle.
+- Rays, 1 seed, 420 ticks.
+- Read over four 40-tick windows (100–139, 200–239, 300–339, 380–419), with the plateau taken as the last.
+- Per whole shell r, against a twin run, I read:
+  - the net polarity;
+  - the outward polarity flux, Σ polarity × (way · r̂);
+  - the charge and its flux;
+  - the outward heading flux, Σ (way · r̂).
+- Twins:
+  - a plain lattice with nothing joined (PL0);
+  - the same joined space left unlit (BA0, BN0);
+  - the intact nucleus (BA).
+- Hits: four charged − regions at t24, 30, 36 and 42 on the R 3.6 shell. The cut is off, because a parted link is a dead end that drains like an open end (see below).
+- Scripts: js/rsnap.mjs `SHELLS=`, `ANG=`; py/flux29.py.
+- One engine fix was needed to build a joined space in a box this size. Space.ts line 209, `Math.max(...more)`, overflows the call stack when `more` has an entry per point (box ≳ 50). In scratch it is `more.reduce(...)`. The same bug is in the editor's Space.ts.
+
+**Noise level.** The twins differ by ±30 in polarity flux per shell from coin noise alone (BA0 − PL0, BN0 − BA0). Anything inside that is noise.
+
+### 29.1 The cloud of an intact nucleus: no polarity cloud, but a long-range heading flux
+- Polarity: intact against plain, the polarity flux is +1 to +50 per shell, inside the noise. The net polarity is noise too. The intact nucleus sends no polar cloud. Its + stays on its closed ways and its charge stays there (box charge 0).
+- Heading: **+2400 to +2600 of outward heading flux per shell, constant from r 2 to r 11.** It then falls towards the ends, from r 12 on. A conserved outward heading flux is a 1/r² field, and in the audit's terms that is what a mass does to the vacuum (a dim mass of b .01 gave .04–.08).
+- The unlit joined space against plain gives −200 to −800, a sink.
+- So on the rays the intact nucleus acts as a strong mass, not as a charge.
+
+### 29.2 The − round a broken nucleus: long-range, not localised, not captured
+At the plateau (t380–419), with 30 loops whole after the four hits:
+- broken against intact (BN − BA): polarity flux **−56 to −81 per shell from r 1 to 7, and −30 to −70 out to r 13**, then within the noise from r 15;
+- broken against the same hits with no nucleus (BN − BN0): about −50 per shell from r 1 to 7, falling to the noise by r 10–13;
+- the hits alone, without a nucleus (BN0 − BA0): inside the noise. The regions leave no steady source behind.
+
+So a broken nucleus is a steady source of −, about −55 polarity flux per shell. Its flux is roughly constant out to r 10–13, and its total in the box is −650 against the intact one. That is a 1/r-like − cloud grounded by the box's end, not a halo a few steps wide.
+- The old "−0.6 near the nucleus, gone by R 3" was a density read in a box of 17 (§27.5, §28.3).
+- The old "the − excess fills the whole box" was the same long-range field seen as density.
+- **Its scale is set by the box's end, not by the rules. Its strength is set by how many loops are broken**, through hand-back's rate.
+
+With the cut on, the reading is muddied: the hits alone (B40 − BA0) leave a steady polarity flux of −180 per shell to r 9. The parted links are dead ends that drain rays like an open end. The rule's cut (§28.2) has the same effect.
+
+### 29.3 The per-level shape, read by flux
+- **Baseline at the plateau** (BN − BN0, per point over r 4–10):
+  - the angular power of the polarity and of its flux is spread over l = 1–4 (0.12–0.30 each, as noise);
+  - the quadrupole against the broken loops (114 of 144) gives z = +0.90 (polarity) and +0.39 (flux).
+- **Reading 1** (lattice rays along whole-loop planes; BNP, 28 whole):
+  - it sends more − out (a further −15 to −114 flux per shell against BN, out to r 12), but no shape;
+  - z = +0.75 / +0.77 against BN0, and +0.02 / +0.59 against BN.
+- **Not rerun in the big box:**
+  - the turn readings (4), which wipe out the ladder whatever the observable;
+  - the spread nucleus (5), which has no rungs;
+  - reading 2, which is like 1 with fewer rays moved.
+- **Still no per-rung shape.** The quantity that changes with the rung is the strength of the 1/r − field, not its form.
+
+### 29.4 Binding of an arriving − region, with polarity long-range
+- The charged − regions leave the box entirely, with or without a nucleus. Box charge at t100–139: 2.3 with the nucleus, 3.4 without, 0.08 against 0.03 within r 6. From t200 on it is 0 in both.
+- **Nothing is captured.** The 1/r polarity field round a broken nucleus is of the same sign as the arriving region (−), so it would push the region away rather than hold it. An intact nucleus has no polar field at all.
+
+### 29.5 What changes from §27–28
+| item | before (density, box 13–17) | now (flux, box 52, plateau) |
+|---|---|---|
+| intact nucleus's cloud | none | no polar cloud, but a **1/r² heading flux** (+2500 a shell) |
+| − round a broken nucleus | halo to R ~3; excess fills the box | **long-range 1/r-like − source** (−55 flux a shell to r 10–13), grounded at the end |
+| its scale | screening | the box's end; its strength goes with the broken loops |
+| per-level shape | none | none (z < 1; reading 1 changes the amount, not the shape) |
+| binding | none | none: charge leaves; the field has the region's own sign |
+| the cut | — | parted links drain like open ends (a steady −180 flux), so it should be read with that in mind |
