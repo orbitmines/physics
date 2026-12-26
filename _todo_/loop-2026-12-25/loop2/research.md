@@ -1842,3 +1842,20 @@ The faults, in order of weight:
 | nucleus clock near mass | nothing past 4 steps | not concluded (nucleus intact, sealed) |
 | hydrogen cloud scale | set by screening | **its basis is gone**; needs a re-read in a box of 52+ (not done) |
 | rotation dark vacuum | — | the rotation agent's own fix (box 52, heading) is the same audit |
+
+### 10.8 The cloud body: points that step on their own (`r8/self/sp2.ts`; field, every rule, box 24 periodic; b .1, β .1; each point its own one-point body with its own momentum)
+- **19 independent points** (r² < 2.5): the total push along the motion is 3.9e-2 a tick and still rising at t 60. That is the same as the rigid 19-point body (4.0e-2) and 19× one point (2.1e-3).
+- **57 points** (r² < 5): 6.1e-2 and rising.
+- **At β = 0:** 1.8e-4, i.e. the arrangement's own asymmetry.
+- **Verdict: the self-push does not drop out** when the points step on their own. It is per point, whatever binds them.
+- **Caveat:** at the field level bodies are held and β is read, not stepped. On the rays the push is below the noise at these b (§9.3), so the rays can't yet test "stepping" itself.
+
+### 10.9 Plates as restricted spacings, read by momentum (`r8/plates/plates.ts`; G, field; two sheets of held dim bodies, b .03, across a periodic 12×12; x periodic over 48; plateau t 160–200; F = (push on right − push on left)/2 per plate point, < 0 means together)
+
+| g | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 10 | 12 | 16 | 24 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| as written (×1e-4) | −368 | +42 | −9.9 | −1.1 | −2.0 | −1.8 | −1.54 | −1.31 | −1.09 | −0.70 | 0 |
+| own-ways (×1e-4) | −236 | +31 | −12.1 | −4.2 | −5.1 | −4.5 | −3.9 | −3.3 | −2.8 | −1.8 | 0 |
+
+- **From g 5 on: a constant attraction**, less the periodic box's share: F = F₀(1 − g/24), with F₀ ≈ 2.3e-4 as written and 5.8e-4 under own-ways. Predicted at g 8, 12 and 16: 1.53, 1.15 and 0.77 (×1e-4); measured 1.54, 1.09 and 0.70. This is Gauss's law for infinite plates: the 1/r² field seen as planes. No decay, as the audit predicts.
+- **At g ≤ 4: a short-range part on top that alternates in sign**: strongly together at 1, apart at 2, together at 3, small at 4. It is gone by 5. This is the restricted-spacing effect, but it is lattice-scale and oscillating, not Casimir's smooth 1/g⁴.
