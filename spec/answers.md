@@ -1014,3 +1014,20 @@ one which is dynamic, since this thing is actually dynamic right?"
 - **Elements round six (2026-12-26):** weighted links (a link counting as several ways)? "Yes, try it". Read the rays' level order another way? "Permute readings". Spin: "Keep 2 as input" (no new ray property).
 - **Elements round seven (2026-12-26):** weighted joins: "Keep as a shape result". Counting: "Another reading" of the rays.
 - **After the full report (2026-12-26):** "The 6-step 1/R^2 cant be right, we've setup many things which gravity is working in so this cannot be right" (find the measurement error). "For the other ideas keep the loop going on how to fix them (including the 2 input)." Wants two dynamic films on the counted 3-sphere look: the nucleus bombarded by electron-like polarized regions jumping between levels, and what has to happen to let one go.
+- **The 14 decisions (2026-12-26):** "go with your recommendations except":
+  - **4 (charge at annihilation):** "Permute what makes more sense to say something like how reflection would happen, perhaps similar charge would need to still be steered in some way instead of just turning around."
+  - **6 (momentum):** "some way of dynamically phrasing what momentum is, somehow that inside makes dynamically sense of when one is actually moving/internally updating etc.. in a kind of 'everything is motion' kind of way."
+  - **9 (GR theorems):** "Yes, but try to fix them appropriately."
+  - **12 (elements):** "Yes total + is the charge, its an aggregate effect it can still have - in there. Everything is aggregate effect."
+  - **Energy:** "best phrased in frequency, how close together rays are, somehow closer together ones are more penetrating than if they arent and there's vacuum / alternating rays in between, so there would be a maximum energy given the space probably. See how far you can take that idea."
+  - **Article:** "Always keep the dynamics, surveyed section up-to-date with all these visuals and explanations, rechecking after each round." Also "cover explored paths which weren't useful according to your tests and why (mark them appropriately) using the article to keep score."
+  - **Recommendations so taken:**
+    - 1: look for a wave reading first;
+    - 2: creation reads the tick's start (`was`), then fix the field's 10%;
+    - 3: darkc once the 600-cell closure passes;
+    - 5: recoil only where it sends;
+    - 7: reading A not default;
+    - 8: article states local hidden variables honestly, test joins as wormholes;
+    - 10/11: hand-back and the cut once the suite passes / written in Ray;
+    - 13: not yet;
+    - field-fixes package: yes.
