@@ -22,7 +22,7 @@ This page covers the rules G, XOR and XOR+XOR as they stand on editor main fd835
 ## What fails (measured against data)
 - **Nothing propagates.**
   - Every channel diffuses, longitudinal and transverse.
-  - So there is no light at c, no gravitational waves (against GW170817, 10⁻¹⁵), no radiation and no interference (against Tonomura, Arndt).
+  - ~~So there is no light at c, no gravitational waves, no radiation and no interference.~~ **Withdrawn as a verdict (user, "Light is an aggregate"):** that judged light by a perfect, continuous long-wave mode. See the correction at the end.
   - A moving body's cloud lags behind it and pushes it.
 - **GR.**
   - The redshift between held clocks is 0 (against Pound–Rebka; Galileo 2.5×10⁻⁵).
@@ -69,3 +69,19 @@ This page covers the rules G, XOR and XOR+XOR as they stand on editor main fd835
 7. **Mark gravity.metric, gravity.deflection and gravity.horizon as not standing** (honesty).
 8. **Bell:** state that the rules are a local hidden-variable theory, or choose an escape.
 9. **Hand-back and the cut** into XOR+XOR.ray; **recoil only where it sends**; **sending while stepping**; **the uniform state** in the elements reading.
+
+
+## Correction (2026-12-26): light judged by a continuous mode
+
+The user: light is an aggregate, packets of rays with vacuum between them, spaced by their energy. A perfect oscillation is too much energy; only black-hole-like emitters make one, just as only bright bodies show bright effects (spec/dim-bodies.md). Where my rounds made this mistake:
+
+| where | what I judged | the right test | status now |
+|---|---|---|---|
+| critic-round1 #1 (and R1); round2 R1, row 1, Q-A; round3 row 1, Q1; this page | light needs ω = c\|k\| with Γ/ω → 0 as k → 0, "fatal" | a sparse packet train (spacing d ≫ 1, a few rays a packet) keeps its spacing and its speed, at c, over distances ≫ d, on rays and field | **open** (researcher round 8). Known: own-ways front exactly 1 a tick; λ 4–8 rings at .87–.94 c, Q ≤ 5.5 |
+| round1 #1 GW170817, round1 GW item (Hulse–Taylor, GW150914) | a dim source swung smoothly loses its swing (gravity.waves), "fatal" | a dim source's packets; a bright (black-hole-like) source swung smoothly, which is what LIGO's sources are | **open**: rerun at high b, and as packets |
+| round1 #3, round2 row 10, round3 row 11 (interference) | no complex amplitude in a continuous wave | fringes from packet trains through two slits: spacing/phase of arrivals, not a continuous ψ | open; the imaginary-time diffusion finding stands for the mean field only |
+| round1 #15 (radiation) | no radiation without a propagating mode | whether an accelerated body's sends form packet trains that keep their spacing | open |
+| round3 l.16–18 (a moving body's cloud lags) | "because the vacuum has no propagating mode" | the lag itself is measured and stands; its cause should not be stated as the missing continuous mode | reworded: cause open |
+| round4 S3/S1 (propagation fixes, a factor i from phase classes) | aimed at a continuous mode | aim at packet-train keeping; S1 failed as spin anyway (round 5) | – |
+
+The dispersion data (round 3 C6, round 7 §8.3) stand as measurements of the vacuum's linear response. They are no longer the verdict on light. Not affected: the cone (a front speed, which is a fair test either way), Lorentz rest frame, γ = −1 (a static metric result), Bell (CHSH bound holds for any local automaton).
