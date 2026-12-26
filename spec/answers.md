@@ -1049,3 +1049,4 @@ one which is dynamic, since this thing is actually dynamic right?"
   - **Recoil:** "Keep as written" (/S.1 doesn't conserve heading; that is what makes gravity).
   - **Charge:** "R1 + LANDQ" (package with tests and theorems; find the rays' 17% loss).
   - **Ray word `x.was.lights_around`:** "Confirm".
+- **Light is an aggregate (2026-12-26):** "Need to account for the fact that light is likely an aggregate effect as well, it wouldnt be perfect occiliation because that's too much energy, you again need to heed my comment that only blackholes or somethign like them are probably those perfect emitters, every other would be much less so, as it would for light. there would be distance between packets or more vacuum between them based on how much energy they had right?"
