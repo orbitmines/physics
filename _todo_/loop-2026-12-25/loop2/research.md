@@ -1005,11 +1005,26 @@ Rules as written; readings and probes only. Scripts and data are in `research/ro
 | A, 48: slope, corrected | | 1.84 | 2.32 | 2.33 | 2.44 | 2.50 |
 | A, 32: Ḡ | 7.03 | 7.57 | 7.08 | 6.73 | | |
 
-- **The inverse-square law fails on EVEN24 beyond R 6, under both readings.** The image-corrected slope is 2.00 only between R 4 and 6. It then steepens to 2.3–2.5, and Ḡ falls 37% from R 6 to R 20 (box 48).
-- **The two boxes disagree after the correction** (Ḡ at R 12: 6.59 in 32 against 5.84 in 48). So the box's copies with an even background (Ewald) are not the right correction for this vacuum. The pull is not 1/R² plus images.
-- Read as a screened pull, Ḡ(R) ∝ e^(−R/ℓ) from R 6 to 20 in the box of 48 gives ℓ ≈ 30 steps.
-- gravity.newton stands on R 6 and 8 only (|Ḡ6/Ḡ8 − 1| < .12 passes at 9–10%). **By the critic's rule it should stop standing.** The law it states holds over R 4–8 at best.
-- Rays at R ≤ 8 were not run: at b .01 the pull, ~10⁻⁷ a tick, is far below the rays' noise (C3: ~5 rays a pair). They can't check it by ensemble.
+**CORRECTION (after round 4): the failure above was my error. The inverse-square law holds to R 20.**
+
+- **The error:** N3 read the pull over ticks 30+R to 90+R. The pull between the two bodies takes much longer than that to settle, and the further apart they are, the longer it takes. So far pairs were read before their pull had built up.
+- **The check:** `settle.ts` (in `research/round4/`) runs the same runs to tick 300 and reads the pull every 10 ticks, with nothing else changed (c0, F64, b .01, wrapped boxes, the same Ewald).
+  - Read over N3's ticks, it reproduces N3's numbers exactly (Ḡ 4.606 at R 20 in the box of 48).
+  - Read once settled, it gives the table below.
+
+| box | R 4 | 6 | 8 | 10 | 12 | 20 |
+|---|---|---|---|---|---|---|
+| 32, Ḡ settled (×10⁶) | 7.44 | 7.60 | 7.23 | 7.19 | 7.12 | |
+| 48, Ḡ settled | | | 7.20 | | 7.12 | 6.99 |
+| 48, share of the settled pull N3 read | | | .90 | | .81 | .66 |
+
+- **The two boxes now agree:** 7.23 and 7.20 at R 8, and 7.12 and 7.12 at R 12. So the Ewald correction is right.
+- **From R 8 to R 20 the corrected slope is 2.03.** Ḡ drifts down 3% over that range, and R 20 was still rising by 0.26% every 20 ticks at tick 300, so the true slope is closer still to 2.
+- **R 6 is 5% high.** That is the near field: force.short and the body's excess, which reach a few steps.
+- **How long the pull takes to settle:** it reaches 90% at about tick 40 for R 8, 60 for R 12 and 140 for R 20, and later in the bigger box.
+- **Reading A** (box 32, R 12) settles to Ḡ 7.27, against 7.12 for c0.
+- **For the derivation:** gravity.newton stands, but it should be read later. It reads over ticks 30–90 at R 6 and 8 in a box of 20, and catches about 97% and 94% of the settled pull there. That alone shifts Ḡ6/Ḡ8 by about 3%. The off/heard theorems' "kept 1.4R̄ ticks" agrees with this slow settling.
+- The earlier memory result, "Newton to 5% to R 14", read from tick 300 to 600. That is why it never showed this.
 
 ## N4. The pass order: the precursor, and the automaton reading
 
@@ -1132,7 +1147,7 @@ At R 10: A gives .844 (N 19) and .787 (N 81); c0 gives .567 and .388. The defici
 | item | verdict |
 |---|---|
 | N1 aggregates (A) | **fails**: the step kick (Δv ≈ −1.1e-2) is the same for N 1 to 81 (each point's own cloud); the coasting push doesn't vanish with size; not a box effect. C1(d)'s N 81 jump was mostly the box |
-| N3 1/R² on EVEN24 | **fails beyond R 6**: the corrected slope is 2.00 at R 4–6, then 2.3–2.5; Ḡ falls 37% to R 20; the boxes disagree after Ewald. gravity.newton should stop standing |
+| N3 1/R² on EVEN24 | **holds (corrected)**: N3 read the pull before it had settled. Settled, the corrected slope is 2.03 from R 8 to 20 and the boxes agree; R 6 is 5% high (near field). gravity.newton stands, but should be read later |
 | N4(a) precursor | the front is strictly 3 a tick; outside the ray cone the amplitude falls exponentially at a fixed lag (e-fold 2–4 steps) |
 | N4(b) the user's automaton reading (WAS probe) | **a sane vacuum and a cone of ~1.5 on both levels**; costs a 10% rays/field density gap (.195 against .176) |
 | N2 a static charge (darkc) | **no field outside it at all**: the sealed nucleus holds 1440 + and the vacuum carries none. No Gauss-law charge |
@@ -1142,7 +1157,7 @@ At R 10: A gives .844 (N 19) and .787 (N 81); c0 gives .567 and .388. The defici
 **Questions for the user:**
 - **Q-R6b (sharpened):** the code relays news 3 steps a tick, against your automaton answer (12-21). Your reading, as the WAS probe, gives ~1.5 a tick and a steady vacuum, but the field then sits 10% under the rays. Adopt "creation reads the tick's start" in the lowering, and then fix the field's 10%?
 - **Q-field-fixes:** the package `research/round4/field-fixes.diff` (noisyfix21, shared rows, no tap smear) for main?
-- **Q-newton:** gravity.newton stands on R 6 and 8 only, and the pull steepens past R 6 on EVEN24. Withdraw it, or keep it with a range?
+- ~~Q-newton~~: withdrawn. Gravity is 1/R² once the pull has settled (see the N3 correction).
 - **Q-charge:** under darkc the only conserved charge is sealed and has no field. Is a Coulomb field expected from the rules at all, or is the polarity force to stay an emitter's?
 
 ## Round 4 pictures
