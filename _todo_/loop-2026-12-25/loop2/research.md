@@ -1868,3 +1868,21 @@ The faults, in order of weight:
   - a nucleus that stays broken without dissolving (a one-hit break is running);
   - a check of whether the ways-48 vacuum is alive: its churn, and how twin differences spread.
 - **One hit gives the same result.** A single electron (t 24, charge on) gives numbers identical to the four-hit runs at none and at 4. The first hit alone dissolves the nucleus; the later ones land on nothing. So this route offers no mild break. A partly broken, persisting nucleus needs a different trigger (a single link cut by an edit).
+
+### 10.11 The ways-48 engine's vacuum churns; "the same to the bit" was a source outside the box (`r8/churn/twin.ts`)
+- **One-ray twins** (lit, polarity +1; box 25, start .2):
+  - churn 23.6% of ways a tick under own-ways and 21.5% as written; lit share .134 and .124;
+  - the difference spreads at ~1.5–1.7 units a tick and fills the whole box by t 10, the same as G's EVEN24 (box filled by t 10).
+  - The vacuum is alive. It neither heals nor orders dead.
+  - Trap: a flip with polarity 0 is dropped by XOR+XOR at once and fakes healing.
+- **Units.** In the ways geometry (fine 2) points sit 0.5 apart, so box N spans ±(N−1)/4.
+  - hyd §28.4's sources at x = 5.5 and 7 in box 17 (span ±4) matched no point. So did mine at x ≥ 9 in box 33 and x = 12 in box 41.
+  - Every "the same to the bit" result had no mass at all. **Overturned:** "nothing reaches the nucleus beyond ~4 steps; the vacuum screens a dim source" (hyd why.md §28.4, and §10.6/10.10 above).
+  - "Steps" there are coordinate units, 2 lattice steps each.
+- **With real sources** (x 4–10 in box 41), a bombarded nucleus differs by 1–7% with flipping sign and no distance trend. It dissolves, so it is not a clean clock. Still open: a persisting single-link cut.
+- **Engine bug** (not fixed on main): `physics/Space.ts` ~line 208, `Math.max(...more)`, overflows the call stack for ways-geometry boxes of about 50 or more. Use a loop.
+
+### 10.12 A persisting partial break as a clock (`myclock.mjs CUT1=0`; one nucleus link parted by an edit at t 30, no electron; own-ways; box 41; mass b .2 at x = 4, 6 and 8, i.e. 5, 9 and 13 lattice steps from the nucleus's edge; 2 seeds; t 60–200)
+- **The broken nucleus persists and ticks.** 27 links are cut over 200 ticks (719 → 692), 1383 of its 1440 closed ways stay lit, and it makes 25.5 changes and 1.5 lap advances a tick. That is a usable clock.
+- **The mass leaves no measurable shift.** Changes a tick differ from no mass by −0.38 to +0.47 (about ±2%, sign flipping between seeds); advances by ±0.9; hand-back by −0.5 to +9.5, mostly positive but not ordered with distance. The resolution is ~2% at 2 seeds.
+- **Verdict:** no rate shift and no 1/r can be read at this resolution. The shift the 1/r count implies at b .2 is far smaller. A real test needs ~100× the statistics (seeds × ticks), or a source bright enough to see a shift and then a dim-limit extrapolation.
