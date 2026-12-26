@@ -1853,3 +1853,115 @@ It is a two-population field, and its coupling touches /M.1, /c (steering, landi
 - **Pair (second-moment) closures for reaction–diffusion on lattices** (used again in §24.5 as the form the missing link variable would take): Matsuda, Ogita, Sasaki and Satō, Prog. Theor. Phys. 88, 1035 (1992), "Statistical mechanics of population: the lattice Lotka–Volterra model". The pair approximation carries ⟨n_i n_j⟩ alongside ⟨n_i⟩ where independence fails. Used in 17.1 for the form a carried correlation would take: a per-point pair moment with its own update.
 - **Section 22's literature** (Mayer; Haxel, Jensen & Suess; Arima & Iachello; Wheeler 1937; Hafstad & Teller; Freer et al.; Demkov & Ostrovsky; Houghton, Manton & Sutcliffe; Faddeev & Niemi; Battye & Sutcliffe; Vakulenko & Kapitanskii; Coleman; Bogolyubsky & Makhankov; Gleiser; Helmholtz; Kelvin; Moffatt; Bjerknes; Misner & Wheeler; Kaluza; Klein; Harris et al.; Perrard et al.; Sáenz et al.; Cole & Zou; Nelson; 't Hooft; Wolfram; Gorard; Penrose; Rovelli & Smolin; Ashtekar & Lewandowski; Bombelli et al.; Kottos & Smilansky; Anderson; Abou-Chacra et al.; Aharonov et al.; Meyer; Feynman & Hibbs; Bialynicki-Birula; Lisi; Distler & Garibaldi; Hopf; Misner, Thorne & Wheeler; Schrödinger 1940; Higgs; Ehrenfest) is cited in full where it is used, in §22.2.
 - **Kitagawara & Barut (1983)**, J. Phys. B 16, 3305, and **(1984)**, J. Phys. B 17, 4251: the Demkov–Ostrovsky model's dynamical symmetry and the period doubling in the n + l rule. Used in §23.2.
+
+## 26. The sub-cycle closure: built, read from the rules, and gated
+
+### 26.1 What it is
+
+There are two populations:
+- the free rays, on the ordinary field;
+- for each whole sub-cycle c, the chance T_c that it is whole.
+
+Nothing in it is measured on the rays. It is written twice: as a layer around the scratch field (js/cyc.mjs, used by snap.mjs CYC=1) and inside the candidate's Field.ts (main).
+
+- **Found from the space** (`subCycles`, general):
+  - From a link's far end, the way straight on (`opposite`) is a closed way. The far end of that way's link, straight on again, is the next link of the sub-cycle. The walk goes on until it is back at the first link.
+  - A sub-cycle is kept only if a ray turned back on any of its ways (behind, then one step straight on: `opposite[across[opposite[w]]]`) lands on one of its ways. That is the rules' own landing, checked rather than assumed.
+  - It finds 32 sub-cycles of 3 links on the 24-cell, 144 of 5 on the 600-cell, and 2 of 3 on a joined hexagon. A plain space has none, and there the field is unchanged.
+- **Holds.** At the meeting each link of a sub-cycle is given the joint of the two branches as the covariance it adds to the product:
+  - cov_ab = H_a(r) H_b(o)/T + F_a(r) F_b(o)/(1 − T) − A_a(r) A_b(o);
+  - H is the whole branch's + at an end (T, split over the charges that end holds), and F = A − H is the free part;
+  - the meet table's covariance block from §24 takes it, now as an ordered covariance per pair of charges (`pair_ab`), with the marginals kept.
+  - The whole branch then bounces, and the field's own move sends bounced rays behind, so it lands back on its own ways.
+- **Breaks.** Before the move, the move is run once on the free part alone (the whole share taken off, the state put back afterwards). The − that this run lands on each of the sub-cycle's ways is q_w, and the sub-cycle stays whole with probability Π(1 − q_w). A parted link ends it.
+- **Forms.** Only the branch that was not whole can become whole, with Π_w (A_w − T)/(1 − T) over its ways. A sub-cycle that broke this tick is not counted as free rays that happened to meet whole. Without that condition (my first version, v1) every first step was too small by 1–2 sub-cycles.
+
+### 26.2 The gate
+
+Each cell gives whole sub-cycles / closed-way + on the nucleus. Rays are seed means: 24 seeds on the 24-cell, 8 on the 600-cell. Fields: scratch engine, XSOLD, v2. The cut is the per-link coin p_r + p_o (one field run).
+
+**24-cell**
+
+| | t28 | t32 | t40 | t45 | t50 | t60 |
+|---|---|---|---|---|---|---|
+| rays, darkc | 22.2 / 172.9 | 20.7 / 139.6 | 19.1 / 129.7 | 13.3 / 109.4 | 11.0 / 93.4 | 9.6 / 86.9 |
+| field, darkc | 24.3 / 178.0 | 23.1 / 150.4 | 21.0 / 134.5 | 14.3 / 104.3 | 12.5 / 89.1 | 9.6 / 78.7 |
+| rays, merge | 24.5 / 177.7 | 24.3 / 156.2 | 23.9 / 153.9 | 18.8 / 139.4 | 18.4 / 128.5 | 18.0 / 126.5 |
+| field, merge | 25.7 / 179.9 | 25.4 / 160.7 | 24.8 / 155.4 | 18.7 / 129.0 | 18.0 / 118.4 | 16.9 / 114.2 |
+| rays, darkc, cut | 22.2 / 172.3 | 20.3 / 137.3 | 18.4 / 123.7 | 11.5 / 99.0 | 9.1 / 76.6 | 7.3 / 64.9 |
+| field v1, darkc, cut | 25.7 / 178.2 | 24.2 / 155.3 | 19.4 / 127.4 | 11.1 / 90.6 | 9.6 / 72.8 | 5.0 / 48.7 |
+| rays, merge, cut | 24.4 / 177.1 | 24.1 / 154.6 | 23.6 / 149.7 | 18.3 / 134.4 | 17.8 / 123.1 | 17.5 / 119.8 |
+| field v1, merge, cut | 26.6 / 180.1 | 26.2 / 164.2 | 25.6 / 159.6 | 19.4 / 133.2 | 18.8 / 122.5 | 15.3 / 105.4 |
+
+**600-cell**
+
+| | t40 | t62 | t66 | t80 | t102 | t106 | t110 |
+|---|---|---|---|---|---|---|---|
+| rays, merge | 138.1 / 1407 | 137.6 / 1406 | 130.1 / 1389 | 136.0 / 1392 | 135.0 / 1384 | 126.6 / 1364 | 129.1 / 1359 |
+| field, merge | 140.3 / 1421 | 138.1 / 1420 | 133.7 / 1406 | 137.0 / 1404 | 134.3 / 1402 | 130.8 / 1392 | 132.9 / 1394 |
+| rays, merge, cut | 136.4 / 1394 | 136.0 / 1387 | 125.1 / 1366 | 131.5 / 1356 | 131.0 / 1348 | 119.9 / 1317 | 122.1 / 1310 |
+| field v1, merge, cut | 139.2 / 1416 | 138.3 / 1408 | 129.9 / 1382 | 132.9 / 1366 | 130.5 / 1338 | 125.2 / 1323 | 128.2 / 1321 |
+| rays, darkc | 135.1 / 1403 | 135.5 / 1395 | 122.2 / 1363 | 124.6 / 1339 | 125.5 / 1333 | 107.2 / 1287 | 108.0 / 1268 |
+| field, darkc | 137.1 / 1409 | 134.2 / 1400 | 126.4 / 1381 | 132.4 / 1387 | 130.0 / 1387 | 123.7 / 1373 | 126.1 / 1378 |
+| rays, darkc, cut | 131.6 / 1374 | 130.6 / 1356 | 112.9 / 1298 | 112.0 / 1244 | 110.8 / 1223 | 87.0 / 1126 | 85.9 / 1073 |
+| field, darkc, cut | 134.8 / 1396 | 129.4 / 1366 | 119.6 / 1330 | 127.1 / 1326 | 126.7 / 1316 | 119.7 / 1302 | 122.2 / 1304 |
+
+Before the closure the field fell through the rungs (§23: 452 at t80) or leaked between them (§24 with measured φ). With the closure, nothing measured:
+
+- **Merge (main's landing): passes on both nuclei.**
+  - On the 600-cell the whole sub-cycles stay within 1–4 of the rays at every rung, and the closed-way + within 0.1–2.6%.
+  - On the 24-cell the sub-cycles are within 1.2 and the + within 3% to t40. After the second electron the + is 7–10% under while the sub-cycles agree. The field's free part leaks a little after the electrons.
+- **darkc: passes on the 24-cell** (sub-cycles within 2.4, and exactly at t60; + within 10%), **but not on the 600-cell.**
+  - The electron steps are too small (−8 against −13, −6 against −18).
+  - Broken sub-cycles re-form in the field (119.6 → 127.1 by t80 with the cut) while the rays stay at 112.
+  - The likely cause is the forming term. It takes the free ways of a sub-cycle as independent. Under darkc, an alike extra is put on one of the point's dark ways, so the ways it could go to exclude one another. A product of marginals overstates the chance that all 10 are lit, and it does so more on a 10-way sub-cycle than on a 6-way one.
+  - The fix would be to read the darkc placement's exclusion into the forming chance. I did not do it.
+- **The cut:** merge with the cut is within 3–6 sub-cycles on both nuclei (v1 runs). darkc with the cut is the weakest case. The field's cut is still one sharp run of per-link coins.
+
+### 26.3 The candidate (main)
+
+hyd-main = main24 − the measured φ + the sub-cycle closure + rootfix25. Uncommitted.
+
+- **Field.ts:**
+  - `subCycles` (exported) is found at construction on spaces with joins, wherever the theory has a meeting, a move that sends turned-back rays behind, and polarity;
+  - the meet table's covariance block now takes `pair_ab`, the ordered covariance per pair of charges, filled by the closure;
+  - `whole` holds T_c (−1 once a link is parted);
+  - `closure()` runs in `step()`: before the meeting, before the move (the probe, run through `save`/`load` on the field's own state), and at the tick's end;
+  - the `pairs` option and the φ lists are gone.
+- **Tests:** test/field.test.ts drops §24's two φ tests and adds two.
+  - "the whole sub-cycles of a space are every other link round its great circles, found from the space alone": a hexagon has 2 sub-cycles of 3 links covering its 12 closed ways, and a plain space has none (no pair lists).
+  - "a whole sub-cycle holds in the vacuum, and electrons break it, on the rays and on the field": the whole hexagon keeps 12 on both levels with T = 1. With − lit at its points, rays 2.4 and field 3.2 at t20.
+- **Gate of the candidate itself** (main's merge, 24-cell; rays 24 seeds from the same checkout; field = main's internal closure). Each cell is whole sub-cycles / closed-way +:
+
+| | t28 | t32 | t40 | t45 | t50 | t60 |
+|---|---|---|---|---|---|---|
+| rays | 24.8 / 179.0 | 24.7 / 157.7 | 24.2 / 156.4 | 17.9 / 133.4 | 17.4 / 123.0 | 17.1 / 122.3 |
+| field | 26.5 / 181.3 | 26.3 / 164.8 | 25.9 / 161.1 | 20.4 / 138.1 | 19.9 / 128.9 | 19.1 / 126.7 |
+| rays, cut | 24.7 / 178.8 | 24.5 / 156.8 | 24.0 / 153.0 | 17.2 / 128.8 | 16.8 / 117.3 | 16.4 / 114.3 |
+| field, cut | 26.5 / 181.3 | 25.1 / 160.8 | 24.6 / 155.1 | 18.4 / 129.5 | 18.0 / 118.5 | 15.8 / 106.9 |
+
+  Sub-cycles are within 1.7–2.5 (the field keeps slightly more) and the + within 1.3–4.5%; with the cut, within 1.4 and 6.5%. Before (§24) main's merge was 27–40% under at t60 with measured φ.
+- **Test suite** (node --test test/*.test.ts, stopped by me after 50 min on a loaded machine, 32 passed by then): every field test passes, the two new ones included. The only failures by then, "A dark point lights, signed" and "the drawings say what the rules do", also failed in §24. The rest of the suite was not reached.
+
+### 26.4 The film
+
+pics/cycles_{a,b,c}.webm (8 fps, 101 frames, t20–120) and strips at t22, 50, 90, 118.
+- **Source:** one ray run on the 600-cell (darkc, cut, seed 3), every tick.
+- **Projection:** the nucleus's 720 links in the 600-cell's Coxeter plane, where the 120 vertices fall on 4 rings of 30. I found that plane by a search over planes.
+- **Look:** the counted white-blue look.
+- **Variants:**
+  - **a:** links of whole sub-cycles at full count, and every other link by its + ends at a fifth;
+  - **b:** only the whole sub-cycles;
+  - **c:** b, thicker and brighter. Its Poisson counts saturate, so it is not quite the counted look.
+- Whole links at the strip ticks: 720, 675, 565, 420. The rungs show as the pattern thinning at each electron and holding between.
+- Frames are in ~/Desktop/orbitmines/scratch-hyd-pics/cycles_{a,b,c}/. The user picks one.
+
+### 26.5 Files
+- hyd:
+  - js/cyc.mjs (the closure around a field) and js/snap.mjs (CYC=1, PAIRK=cov, rows.cyc);
+  - js/hex26.mts (hexagon check);
+  - py/gate26.py (whole sub-cycles and + against the rays), py/cycfilm.py, patch26.py;
+  - s24/gC*, gCB*, gMC* logs;
+  - rsnap_C25big_*.json and rsnap_MR26*.json (rays with lnext).
+- Scratch engine: hyd-wt Field.ts PAIRK=cov (ordered covariance lists `cv_ab`).
+- Candidate: main26.diff.
