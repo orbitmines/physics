@@ -1774,3 +1774,33 @@ Every pull is read at its plateau. Worktrees: res-wt6 (decision 2), res-wt8/res-
   - **The aggregate.** The heading of all rays within R_d 2, 3 and 5 of B still drifts at 100 ticks, alone as well (−3e-3 a tick within 5). Its odd part's rate (−1.7e-4 at R 6, −1.4e-4 at R 9, within 5) is 30–70× the point's and is set by that drift, so it can't yet be read as a force.
   - **Analytic point (for held bodies).** At a true plateau the cloud's heading is stationary, so d/dt(p_B + H_cloud) = dp_B/dt. The aggregate reading then gives the point's law back, whatever it is. Only a free body's cloud can differ.
 - Round 9 items 2–4 and 7–9 (packet bending, plates, cloud body, opacity, clock, moving pair). Item 5 is covered by 9.2 for trains. The clock sanity part is covered too: received spacing = sent spacing exactly where measurable.
+
+## 10. Audit: "everything dies in a few steps" was the measurement (user: "Fix this idea that everything quickly dies in a few steps")
+
+**The finding.** Every "gone within 2–5 steps" verdict that I checked was read on the wrong observable, often with an open end close behind the source as well. The rules carry heading (momentum) exactly: `heading.kept`, every rule to the last ray. Any signal that injects heading therefore cannot die. It can only spread, or leave through an end. Shares and densities (lit share, count excess, one way's occupancy) do fall within a few steps, but they are not where the signal is.
+
+The faults, in order of weight:
+1. **Wrong observable.**
+   - Light trains were read as the excess on the single +x way of a plane. That is under 1% of the train's heading. The rest sits on every forward-leaning way as a small anisotropy.
+   - The dim-mass and dark-vacuum results read shares and densities.
+   - The pull reads momentum, which is why it alone was seen to reach R 20.
+2. **An open end close behind the source.** The light emitter sat 2 planes from the open −x end, so half the heading diffused out the back. That made the total look like it was decaying and the centroid look like it was moving forward. The rotation agent found the same with vacuum ends: boxes of 36 or less hide the slow tail, which starts bending ~6–7 steps inside the ends (rotation/why.md §7, §9).
+3. **Reading before the plateau / stopping on a loose criterion.** The Coulomb runs stopped at t ≈ 90 on a "< 0.5% change" test. The common drift of a lone B (8e-4 a tick) is 100× the odd signal, so that test passes long before R 12–16 have settled. These are now rerun at a fixed 220 ticks. The first such case was the "6-step 1/R² break".
+
+### 10.1 Light trains, fixed (`r8/light/train3.ts`; field; plane wave across 8×8 periodic, x periodic over 160; S = 4, 6 packets)
+- **Observable:** the plane's total x-heading excess, Σ over every way of (occupancy excess) × (way · x̂), against the emitter-less twin.
+- **Heading is exactly kept.** It stays at 242.88 (as written) and 241.70 (own-ways) from the train's end (t 25) to t 200, to the last digit. **Nothing dies.** The count excess goes to ~0 (0.24) and the one-way excess stays tiny, which is all the old reading saw.
+- **It spreads diffusively, not ballistically.** The heading centroid barely moves (1 → 2.2 as written, 1 → 3.8 under own-ways, over 170 ticks). The spread grows as √t: 5.9, 11.2 and 18.6 at t 30, 79 and 199 (as written); 6.7, 12.8 and 21.2 (own-ways). That gives D ≈ 0.87 and 1.13 steps² a tick. The heading beyond 15 planes grows steadily: 3, 30 and 62 (as written); 6, 42 and 76 (own-ways), of 242.
+- **So:** a train carries its momentum to R 20+ intact. It reaches R 20 after ~R²/2D ≈ 200 ticks, as one smooth pulse. The packet spacing is lost to the spreading, not to absorption. Only the count front moves at c.
+- **Verdicts overturned:** §9.2 "the vacuum absorbs sparse light within ~5 steps" and "reach is 5–9 planes" are wrong. The new verdict is that light's momentum is conserved and diffuses, the received spacing smears out, and it travels as momentum diffusion, not as a wave at c. - **Rays agree** (own-ways, 16 seeds, x periodic). Total heading stays 236–249 from t 20 to 199, with no decay, and 56–74 of it lies beyond 15 planes late on, against the field's 64–75.
+- **A dense beam drifts; a sparse train only spreads.** For a continuous beam (S = 1, injected every tick for 200 ticks), the heading centroid moves forward at v ≈ 2·centroid/t: 0.18 steps a tick as written, 0.26 under own-ways. Its front is at 57 and 72 by t 199, and 29% (as written) and 45% (own-ways) of the heading lies beyond 30 planes. A sparse train (S = 4) drifts at only ~0.02. This is the user's energy picture again, now in momentum: denser trains (more energy) carry forward, sparse ones diffuse in place. The maximum is the full beam.
+
+### 10.2 A dim mass in the vacuum (`r8/audit/grav.ts`; G, field; b .01 held at the centre; box 36 open; plateau t 240; per shell)
+- **Outward heading flux.** Per point it falls as 1/r². The flux through each whole shell is constant from r 3 to 13, out to the edge:
+  - as written: .038–.058;
+  - own-ways: .056–.077.
+  A conserved outward flux: a 1/r² field all the way out.
+- **Count excess.**
+  - As written: a short-range part (r ≤ 3) and then a flat offset of ~2.4e-6 (the open box's level shift). This is the "nothing beyond 2.5–4 steps" read.
+  - Own-ways: c·r = 7.7–7.9e-5, constant from r 5 to 13. **The count itself falls as 1/r**, a long-range potential.
+- **Verdicts overturned:** "a dim mass changes the vacuum nothing beyond 2.5–4 steps" (density read). It reaches the edge, as heading flux on both rules and as a 1/r count under own-ways.
