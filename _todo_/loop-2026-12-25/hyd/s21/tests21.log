@@ -1,0 +1,455 @@
+✔ the vacuum is worked out from the rules, and the closed form says the same (1290.400344ms)
+✔ every rule keeps the total heading, to the last ray (1154.201774ms)
+✔ the box's images are Newton's in a wrapped box (7.946466ms)
+✔ every theorem of G stands, and every step that opens one opens one that is there (632.416984ms)
+✔ Newton's G is the same at two distances, once the box is taken out (475.582356ms)
+✖ the drawings say what the rules do (698.749411ms)
+✔ a drawing changed and read again is the drawing (5124.237425ms)
+✔ turning back drawn into G marks the ray, and the mark is heeded (160.238536ms)
+✔ the equation of G is read off its rules (366.223998ms)
+✔ every rule has its pictures (1346.01565ms)
+✔ from the same start, the rays are what the field says (8658.490803ms)
+✔ G alone beats in the field too (380.07026ms)
+✔ the settled vacuum of G: the rays are what the field says (17358.534194ms)
+✔ space grows alike on the rays and the field: the room made, the folds, the creations, and nothing taken back (3946.325292ms)
+✔ a body pressed against another does not charge up: it steps round it, and lets go of nothing it stored (60425.04791ms)
+✔ a dilute gas of bodies does not jam: bodies that meet step round each other, and none shares a point (12684.052716ms)
+✔ two bodies thrown at each other turn round each other where they touch, and keep what they carry together (1441.24687ms)
+✔ a body of many points weighs what it sends: what crosses a far shell is as much a unit of mass for one point as for 19 or 81 (102712.572543ms)
+✔ a body's push keeps every pull it is given, however near a whole step what it is owed already is (3464.521273ms)
+﹣ a body pulls with what it weighs at every brightness and size: what crosses a far shell per unit of mass is one number (0.460974ms) # what a bright body pulls with per unit of mass is a rule choice (round 8 hole 2; gravity.equivalence)
+✔ the S hold holds what a body meets, not what it is pushed back by for what it sends (135.686922ms)
+✔ on a space with joins or parts the field trades nothing, as the rays do not, and keeps the rays' vacuum (3927.010613ms)
+✔ a creation at a point with closed ways hands its + to them and its − to the lattice, on the rays and on the field (20731.279686ms)
+✔ what a creation hands its own rays is read off the rule, whatever it says: the other way round, the closed ways gather − (16890.698857ms)
+✔ Annihilation, a tick at a time: run and drawn (60.786943ms)
+✔ Creation, a tick at a time: run and drawn (43.603678ms)
+✔ Movement, a tick at a time: run and drawn (15.30321ms)
+✔ Emission, a tick at a time: run and drawn (39.372341ms)
+✔ Transport, a tick at a time: run and drawn (90.301989ms)
+✔ Space growing from one point: run and drawn (108.799241ms)
+✔ Two opposite rays meet: run and drawn (17.725146ms)
+✔ Two alike rays meet: run and drawn (18.547235ms)
+✖ A dark point lights, signed: run and drawn (29.39676ms)
+✔ gravity.shadow paints (261.299096ms)
+✔ hydrogen.n1l0m0 paints (49686.297181ms)
+✔ hydrogen.n2l0m0 paints (44770.059283ms)
+✔ hydrogen.n2l1m0 paints (46326.783218ms)
+✔ hydrogen.n2l1m1 paints (57840.283633ms)
+✔ hydrogen.n3l0m0 paints (51316.979424ms)
+✔ hydrogen.n3l1m0 paints (24259.432259ms)
+✔ hydrogen.n3l2m0 paints (21283.579703ms)
+✔ hydrogen.n3l2m1 paints (26213.713586ms)
+✔ hydrogen.n4l0m0 paints (22804.230969ms)
+✔ hydrogen.n4l1m0 paints (21384.039112ms)
+✔ hydrogen.n4l2m1 paints (20958.743202ms)
+✔ hydrogen.n4l3m2 paints (19771.85546ms)
+✔ hydrogen.signed.n1l0m0 paints (19766.432029ms)
+✔ hydrogen.signed.n2l0m0 paints (19657.11231ms)
+✔ hydrogen.signed.n2l1m0 paints (20737.643213ms)
+✔ hydrogen.signed.n2l1m1 paints (20013.437513ms)
+✔ hydrogen.signed.n3l0m0 paints (24763.033503ms)
+✔ hydrogen.signed.n3l1m0 paints (21913.164795ms)
+✔ hydrogen.signed.n3l2m0 paints (21377.437994ms)
+✔ hydrogen.signed.n3l2m1 paints (22248.842429ms)
+✔ hydrogen.signed.n4l0m0 paints (21251.169162ms)
+✔ hydrogen.signed.n4l1m0 paints (21350.179241ms)
+✔ hydrogen.signed.n4l2m1 paints (21196.847411ms)
+✔ hydrogen.signed.n4l3m2 paints (22028.91275ms)
+✔ hydrogen.both.n1l0m0 paints (20619.235705ms)
+✔ hydrogen.both.n2l0m0 paints (21038.722675ms)
+✔ hydrogen.both.n2l1m0 paints (21196.046926ms)
+✔ hydrogen.both.n2l1m1 paints (22242.155307ms)
+✔ hydrogen.both.n3l0m0 paints (22052.913591ms)
+✔ hydrogen.both.n3l1m0 paints (20576.025993ms)
+✔ hydrogen.both.n3l2m0 paints (19940.597992ms)
+✔ hydrogen.both.n3l2m1 paints (20432.32535ms)
+✔ hydrogen.both.n4l0m0 paints (19766.306923ms)
+✔ hydrogen.both.n4l1m0 paints (19536.267978ms)
+✔ hydrogen.both.n4l2m1 paints (19926.926786ms)
+✔ hydrogen.both.n4l3m2 paints (22006.135122ms)
+✔ hydrogen.form.n1l0m0 paints (23307.123973ms)
+✔ hydrogen.form.n2l0m0 paints (20327.975172ms)
+✔ hydrogen.form.n2l1m0 paints (20205.867919ms)
+✔ hydrogen.form.n2l1m1 paints (20119.813261ms)
+✔ hydrogen.form.n3l0m0 paints (20053.627161ms)
+✔ hydrogen.form.n3l1m0 paints (21376.107177ms)
+✔ hydrogen.form.n3l2m0 paints (20711.329861ms)
+✔ hydrogen.form.n3l2m1 paints (21263.72628ms)
+✔ hydrogen.form.n4l0m0 paints (20646.646722ms)
+✔ hydrogen.form.n4l1m0 paints (21723.627314ms)
+✔ hydrogen.form.n4l2m1 paints (20160.899442ms)
+✔ hydrogen.form.n4l3m2 paints (20467.813112ms)
+✔ hydrogen3d.n1l0m0 paints (20841.837459ms)
+✔ hydrogen3d.n2l0m0 paints (20239.551861ms)
+✔ hydrogen3d.n2l1m0 paints (20188.796792ms)
+✔ hydrogen3d.n2l1m1 paints (20317.345743ms)
+✔ hydrogen3d.n3l0m0 paints (19605.505789ms)
+✔ hydrogen3d.n3l1m0 paints (19219.452485ms)
+✔ hydrogen3d.n3l2m0 paints (18516.245485ms)
+✔ hydrogen3d.n3l2m1 paints (18470.222223ms)
+✔ hydrogen3d.n4l0m0 paints (18207.509807ms)
+✔ hydrogen3d.n4l1m0 paints (18267.351655ms)
+✔ hydrogen3d.n4l2m1 paints (19603.059794ms)
+✔ hydrogen3d.n4l3m2 paints (18481.098488ms)
+✔ gravity.rain paints (4565.550525ms)
+✔ gravity.rest paints (4426.787581ms)
+✔ gravity.pass paints (4470.540234ms)
+✔ gravity.pull paints (4554.133679ms)
+✔ solar.inner paints (1162.672713ms)
+✔ lattice.ball.2d paints (39.907532ms)
+✔ lattice.ball.3d paints (37.932523ms)
+✔ galaxy.point paints (26.70484ms)
+✔ galaxy.many paints (20.171343ms)
+✔ galaxy.curves paints (351.820763ms)
+✔ galaxy.simulation paints (37.108269ms)
+✔ galaxy.formed paints (930.828905ms)
+✔ galaxy.medium paints (555.41666ms)
+✔ galaxy.rar paints (20.505943ms)
+✔ video paints (7.56079ms)
+✔ video.to-source paints (8.79174ms)
+✔ video.to-solar paints (10.744647ms)
+✔ video.end paints (4.596948ms)
+✔ video.to-milkyway paints (1017.349287ms)
+✔ video.milkyway paints (684.625466ms)
+✔ video.to-milkyway.measured paints (1041.357241ms)
+✔ video.milkyway.measured paints (670.996128ms)
+✔ video.andromeda paints (1055.670514ms)
+✔ video.andromeda.measured paints (1170.364248ms)
+✔ video.to-andromeda paints (32426.032866ms)
+✔ video.collision paints (3537.139571ms)
+✔ video.to-andromeda.measured paints (42934.050499ms)
+✔ video.collision.measured paints (4194.344655ms)
+✔ every offered formula reads, in every space (53.8116ms)
+✔ nothing speaks of an axis the space has not (1.847484ms)
+✔ words offered follow the space and the fields (1.262569ms)
+✔ a formula is carried to another dimension: up stays up, what is gone is 0 (7.479419ms)
+✔ every kind of thing that can be described has words offered for it, in every space (3.351296ms)
+✔ a shape moved holds where it held, moved (43.236867ms)
+✔ a body turned over holds where it held, mirrored (12.781839ms)
+✔ a body moved or sized on the world is the same shape there, written as one would (3.199422ms)
+
+<--- Last few GCs --->
+
+[234655:0x18807000]   275640 ms: Scavenge (during sweeping) 4087.8 (4091.5) -> 4087.8 (4092.5) MB, pooled: 0.0 MB, 10.77 / 0.00 ms (average mu = 0.186, current mu = 0.201) allocation failure; 
+[234655:0x18807000]   280162 ms: Incremental Mark-Compact (reduce) 4088.0 (4092.5) -> 4088.0 (4090.7) MB, pooled: 0.0 MB, 3911.17 / 0.00 ms (+ 4.2 ms in 2 steps since start of marking, biggest step 4.1 ms, walltime since start of marking 3925 ms) (average
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x842e50  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 2: 0x8430bd node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 3: 0xcd716b  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 4: 0xf46aa5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 5: 0xf44cac  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 6: 0xe8753f  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 7: 0x13d06d5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 8: 0x771daee3ea76 
+✖ test/presets.0.test.ts (282100.303133ms)
+
+<--- Last few GCs --->
+
+[234661:0x3244f000]   242925 ms: Scavenge (during sweeping) 4085.5 (4091.0) -> 4085.5 (4094.0) MB, pooled: 0.0 MB, 21.17 / 0.00 ms (average mu = 0.231, current mu = 0.191) allocation failure; 
+[234661:0x3244f000]   249021 ms: Incremental Mark-Compact (reduce) 4085.7 (4094.0) -> 4085.7 (4088.2) MB, pooled: 0.0 MB, 5144.70 / 0.00 ms (+ 7.3 ms in 3 steps since start of marking, biggest step 5.1 ms, walltime since start of marking 5172 ms) (average
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x842e50  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 2: 0x8430bd node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 3: 0xcd716b  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 4: 0xf46aa5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 5: 0xf44cac  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 6: 0xe8753f  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 7: 0x13d06d5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 8: 0x7f7bbde3ea76 
+✖ test/presets.1.test.ts (251609.920353ms)
+
+<--- Last few GCs --->
+
+[234667:0x24769000]   248091 ms: Scavenge (during sweeping) 4085.2 (4090.7) -> 4085.2 (4093.7) MB, pooled: 0.0 MB, 22.82 / 0.00 ms (average mu = 0.224, current mu = 0.184) allocation failure; 
+[234667:0x24769000]   258655 ms: Incremental Mark-Compact (reduce) 4085.3 (4093.7) -> 4085.3 (4088.0) MB, pooled: 0.0 MB, 9642.42 / 0.00 ms (+ 7.0 ms in 2 steps since start of marking, biggest step 6.9 ms, walltime since start of marking 9660 ms) (average
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 0x842e50  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 2: 0x8430bd node::OOMErrorHandler(char const*, v8::OOMDetails const&) [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 3: 0xcd716b  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 4: 0xf46aa5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 5: 0xf44cac  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 6: 0xe8753f  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 7: 0x13d06d5  [/home/fadi/.nvm/versions/node/v26.13.1/bin/node]
+ 8: 0x773fbfe7ea76 
+✖ test/presets.2.test.ts (260800.188189ms)
+✔ a link says what someone may (7850.354397ms)
+✔ nobody writes outside their session, or who may what (67.492726ms)
+✔ what one does the other sees, and can take back (237.604338ms)
+✔ the first runs it; when that one leaves the next goes on with what it had (96.812953ms)
+✔ numbers come out of a pack as they went in (9.604402ms)
+✖ a model works in a session as anyone does (63124.102675ms)
+✖ measuring and other languages run here, and give the same world (189383.70196ms)
+✔ beginning and seeing sessions is for who has it running (75.794705ms)
+✖ what is described reaches a model with what it is about, and what it offers is there to pick from (2759.043722ms)
+✔ a session goes on from where it was (127.682083ms)
+✔ undo takes back only one's own steps, also after coming back (31.055815ms)
+✖ one page: its home is the solar system, to change for who runs it and to look at for everyone else (33.998057ms)
+✖ a run is kept for its parameters, and shown again only for the same (17.619641ms)
+✔ a theory of one's own is kept on the server under its name, for anyone here; one that only looks cannot keep one (32.77744ms)
+✖ what the package works out is remembered for a picture, and what made a picture is read off the repository's Ray (19.821952ms)
+✖ every dataset is read and changed the same way by a page and a model; a change is told to every page and taken back (31.556403ms)
+✖ the repository is only for who sits here, and for a model only where it is lent (18.361342ms)
+✖ a model opens a picture and changes it, with what is wrong refused (12.954326ms)
+✖ the page put together as it is asked for gets the socket it cannot start without, from any name it is opened by (19.386252ms)
+✔ a session is renamed and removed from the list of projects by whoever runs this, and by nobody else (42.403257ms)
+✔ what one takes back is taken back on one's own page too, not only on the others' (313.419289ms)
+✔ a tile is not made of a picture that shows nothing (42.617259ms)
+✔ a theory reads back as it was written (86.264904ms)
+✔ a lone ray steps once a tick (54.675598ms)
+✔ G alone beats: every edge meets, every point is made again (322.412088ms)
+✔ on twenty-four ways the trades melt the beat: about a fifth lit, a body in it (12274.383567ms)
+✔ the density is what is held, always (267.999108ms)
+✔ a world is taken over where it was left (337.994278ms)
+✔ two bodies after one point: a draw has it, not the list, and they never share a point (7278.041435ms)
+▶ every language gives the same world
+  ✔ G in js (1971.6856ms)
+  ✔ G in ts (1932.989906ms)
+  ✔ G in py (1979.460094ms)
+  ✔ G in c (2908.749362ms)
+  ✔ G in cpp (2613.27181ms)
+  ✔ G in rs (7050.485283ms)
+  ✔ XOR in js (1355.676028ms)
+  ✔ XOR in ts (1682.383553ms)
+  ✔ XOR in py (2789.206842ms)
+  ✔ XOR in c (2376.519885ms)
+  ✔ XOR in cpp (2388.946434ms)
+  ✔ XOR in rs (6512.208109ms)
+  ✔ XOR+XOR in js (913.813455ms)
+  ✔ XOR+XOR in ts (1102.925174ms)
+  ✔ XOR+XOR in py (3513.529738ms)
+  ✔ XOR+XOR in c (1919.031793ms)
+  ✔ XOR+XOR in cpp (2207.462914ms)
+  ✔ XOR+XOR in rs (6120.759776ms)
+✔ every language gives the same world (7979.649046ms)
+ℹ tests 181
+ℹ suites 0
+ℹ pass 165
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 1508710.010602
+
+✖ failing tests:
+
+test at test/drawing.test.ts:11:1
+✖ the drawings say what the rules do (698.749411ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   of: 'trade'
+  -   back: true,
+  -   lit: true,
+  -   of: 'make',
+  -   sign: 'one'
+    }
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/drawing.test.ts:14:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { of: 'trade' },
+    expected: { of: 'make', lit: true, sign: 'one', back: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test/films.test.ts:12:24
+✖ A dark point lights, signed: run and drawn (29.39676ms)
+  AssertionError [ERR_ASSERTION]: a ray somewhere
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/films.test.ts:21:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/presets.0.test.ts:1:1
+✖ test/presets.0.test.ts (282100.303133ms)
+  'test failed'
+
+test at test/presets.1.test.ts:1:1
+✖ test/presets.1.test.ts (251609.920353ms)
+  'test failed'
+
+test at test/presets.2.test.ts:1:1
+✖ test/presets.2.test.ts (260800.188189ms)
+  'test failed'
+
+test at test/server.test.ts:64:1
+✖ a model works in a session as anyone does (63124.102675ms)
+  AssertionError [ERR_ASSERTION]: This takes longer than 60 seconds: fewer ticks, fewer points, or fewer runs
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:68:148)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:72:1
+✖ measuring and other languages run here, and give the same world (189383.70196ms)
+  Error: Nothing came: m => m.n === k
+      at Timeout._onTimeout (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:29:114)
+      at listOnTimeout (node:internal/timers:685:17)
+      at process.processTimers (node:internal/timers:618:7)
+
+test at test/server.test.ts:82:1
+✖ what is described reaches a model with what it is about, and what it offers is there to pick from (2759.043722ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /"Bad" can't be done/. Input:
+  
+  '→ Offered. What they pick is put in for them: end here, and say in a sentence what sets them apart'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:95:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '→ Offered. What they pick is put in for them: end here, and say in a sentence what sets them apart',
+    expected: /"Bad" can't be done/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:111:1
+✖ one page: its home is the solar system, to change for who runs it and to look at for everyone else (33.998057ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'solar.inner'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:115:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'solar.inner',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:125:1
+✖ a run is kept for its parameters, and shown again only for the same (17.619641ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  405 !== 204
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:128:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:142:1
+✖ what the package works out is remembered for a picture, and what made a picture is read off the repository's Ray (19.821952ms)
+  AssertionError [ERR_ASSERTION]: one that only looks adds nothing
+  
+  405 !== 403
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:145:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:152:1
+✖ every dataset is read and changed the same way by a page and a model; a change is told to every page and taken back (31.556403ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!listed.error, listed.text)
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:154:55)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:163:1
+✖ the repository is only for who sits here, and for a model only where it is lent (18.361342ms)
+  Error: That can't be asked
+      at Object.ask (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:31:276)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:164:109)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/server.test.ts:169:1
+✖ a model opens a picture and changes it, with what is wrong refused (12.954326ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(JSON.stringify(list).includes('solar.inner'))
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:170:81)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:176:1
+✖ the page put together as it is asked for gets the socket it cannot start without, from any name it is opened by (19.386252ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Opening the editor/. Input:
+  
+  'Internal Server Error'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-main/physics.orbitmines.com/test/server.test.ts:177:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Internal Server Error',
+    expected: /Opening the editor/,
+    operator: 'match',
+    diff: 'simple'
+  }

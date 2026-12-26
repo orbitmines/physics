@@ -30,6 +30,7 @@ if (nuc !== 'none') ev.push({ tick: tl, edit: { do: 'light', points: { at: pick.
 if (+te) ev.push({ tick: +te, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: +(process.env.QE ?? 0), ...(process.env.EK ? { ways: `i - ${process.env.EK} * floor(i / ${process.env.EK}) == 0` } : {}) } })
 for (const tx of (process.env.MORE ?? '').split(',').filter(Boolean)) ev.push({ tick: +tx, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: +(process.env.QE ?? 0), ...(process.env.EK ? { ways: `i - ${process.env.EK} * floor(i / ${process.env.EK}) == 0` } : {}) } })
 if (+t2) ev.push({ tick: +t2, edit: { do: 'light', points: { at: shellKeys }, polarity: -1, charge: +(process.env.QE ?? 0) } })
+for (const it of (process.env.ADDN ?? '').split(';').filter(Boolean)) { const [tx, pol, q, ways] = it.split(':'); ev.push({ tick: +tx, edit: { do: 'light', points: { at: ballKeys }, polarity: +pol, charge: +q, ways: ways === 'all' ? 'i >= 0' : ways === 'lat' ? `i < ${s0.W}` : ways === 'clo3' ? `i >= ${s0.W} & i - 3 * floor(i / 3) == 0` : `i >= ${s0.W}` } }) }
 const mk = (events) => { const w = new World({ theory, space: spaceSetup, events: [...edits.map(edit => ({ tick: 0, edit })), ...events], readings: { ...AS_WRITTEN, carried: 'goes along', holds: process.env.HOLDS ?? 'one' }, seed: 1, start: { lit: '.2' }, sources: [] })
   const s = w.space
   if (kind === 'S3') { const W = s.W, WAYS = s0.W

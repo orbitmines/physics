@@ -1,0 +1,2 @@
+joins true noisy |field - rays mean over 24 seeds| summed 1228.4 off by > 0.75: 1203
+joins true old |field - rays mean over 24 seeds| summed 58.4 off by > 0.75: 13

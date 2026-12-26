@@ -1,0 +1,23 @@
+G21nocut 10 27s nucleus net 983.25 jw 1440.0 twin jw 537.7 outside 313.90
+G21nocut 20 50s nucleus net 785.53 jw 1440.0 twin jw 660.8 outside 136.12
+G21nocut 30 73s nucleus net 762.94 jw 1418.8 twin jw 616.8 outside -96.71
+G21nocut 40 96s nucleus net 691.22 jw 1366.6 twin jw 627.4 outside -26.46
+G21nocut 50 119s nucleus net 706.97 jw 1379.0 twin jw 633.2 outside 2.83
+G21nocut 60 142s nucleus net 704.20 jw 1375.0 twin jw 633.8 outside -2390.59
+G21nocut 70 165s nucleus net 663.64 jw 1348.6 twin jw 634.5 outside -119.60
+G21nocut 80 188s nucleus net 643.57 jw 1314.5 twin jw 635.0 outside -17.06
+G21nocut 90 212s nucleus net 533.55 jw 1194.4 twin jw 635.2 outside 37.77
+G21nocut 100 234s nucleus net 372.19 jw 1038.4 twin jw 635.2 outside -2344.15
+G21nocut 110 257s nucleus net 248.05 jw 918.8 twin jw 635.2 outside -73.43
+G21nocut 120 280s nucleus net -72.58 jw 610.4 twin jw 635.2 outside 39.38
+G21nocut 130 302s nucleus net -48.39 jw 620.5 twin jw 635.2 outside 46.21
+G21nocut 140 325s nucleus net -33.08 jw 628.7 twin jw 635.2 outside -2363.42
+G21nocut 150 347s nucleus net -48.94 jw 628.4 twin jw 635.2 outside -109.77
+G21nocut 160 368s nucleus net -35.78 jw 635.0 twin jw 635.2 outside -20.47
+G21nocut 170 389s nucleus net -29.44 jw 636.1 twin jw 635.2 outside 14.16
+G21nocut 180 409s nucleus net -27.56 jw 636.0 twin jw 635.2 outside -2374.78
+G21nocut 190 430s nucleus net -46.15 jw 630.5 twin jw 635.2 outside -113.01
+G21nocut 200 451s nucleus net -34.03 jw 634.0 twin jw 635.2 outside -19.99
+G21nocut 210 472s nucleus net -28.97 jw 635.5 twin jw 635.2 outside 15.52
+G21nocut 220 492s nucleus net -27.55 jw 635.7 twin jw 635.2 outside 28.16
+G21nocut done; W 60 edits 2185 shell points 120

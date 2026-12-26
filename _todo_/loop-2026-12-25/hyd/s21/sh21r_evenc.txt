@@ -1,0 +1,9 @@
+noisy lit, rays 2305.7 field 2300.5 | on ways to nowhere, rays 0.0 field 0.0
+noisy error inside 72.1 of 350.7 | within two of the faces 195.1 of 1950.7
+joins false noisy |field - rays mean over 24 seeds| summed 267.2 off by > 0.75: 32
+old lit, rays 2305.7 field 2317.5 | on ways to nowhere, rays 0.0 field 0.0
+old error inside 98.9 of 350.7 | within two of the faces 324.3 of 1950.7
+joins false old |field - rays mean over 24 seeds| summed 423.2 off by > 0.75: 1
+exact lit, rays 2305.7 field 2300.5 | on ways to nowhere, rays 0.0 field 0.0
+exact error inside 72.1 of 350.7 | within two of the faces 195.1 of 1950.7
+joins false exact |field - rays mean over 24 seeds| summed 267.2 off by > 0.75: 32

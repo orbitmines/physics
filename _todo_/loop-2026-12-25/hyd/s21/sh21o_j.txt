@@ -1,0 +1,2954 @@
+file:///tmp/claude-1000/s/682900924797/scratchpad/hyd/eng21/physics/Field.ts:459
+    const made = kernels.map(k => { try { return { rule: k.rule, kernel: { name: k.name, over: k.over, body: read.program(k.text) }           } } catch (e) { throw new Error(`${k.name}: ${(e         ).message}\n${k.text}`) } })
+                                                                                                                                                                    ^
+
+Error: field1_noise: Too long to read
+n := quotient(r, W)
+d := r - n * W
+dr := steer_of[r]
+vx := real(unit[r * 3 + 0]) / 256.0001
+vy := real(unit[r * 3 + 1]) / 256.0001
+vz := real(unit[r * 3 + 2]) / 256.0001
+mx := real(0)
+my := real(0)
+mz := real(0)
+spread := real(0)
+px := real(0)
+Array.range(W).for(e => {
+if e != d {
+w := n * W + e
+m := (0 - f0[w] - f1[w] - f2[w] - f3[w] - f4[w] - f5[w] + f6[w] + f7[w] + f8[w] + f9[w] + f10[w] + f11[w])
+o := f0[w] + f1[w] + f2[w] + f3[w] + f4[w] + f5[w] + f6[w] + f7[w] + f8[w] + f9[w] + f10[w] + f11[w]
+ex := real(unit[w * 3 + 0]) / 256.0001
+ey := real(unit[w * 3 + 1]) / 256.0001
+ez := real(unit[w * 3 + 2]) / 256.0001
+mx = mx + m * ex
+my = my + m * ey
+mz = mz + m * ez
+vv := max(real(0), o - m * m)
+spread = spread + vv
+al := ex * vx + ey * vy + ez * vz
+px = px + vv * (1 - al * al)
+}
+})
+sp_ := real(0)
+sm_ := real(0)
+if dr > 48 {
+sgp := sqrt(max(real(0), spread - px))
+sgq := sqrt(max(real(0), px / 2))
+e1x := steer_basis[dr * 6]
+e1y := steer_basis[dr * 6 + 1]
+e1z := steer_basis[dr * 6 + 2]
+e2x := steer_basis[dr * 6 + 3]
+e2y := steer_basis[dr * 6 + 4]
+e2z := steer_basis[dr * 6 + 5]
+Array.range(20).for(j => {
+tow[r * 20 + j] = real(0)
+})
+sp_ = real(0)
+sm_ = real(0)
+bx_ := real(0)
+by_ := real(0)
+bz_ := real(0)
+tt := real(0)
+wab := real(0)
+nrm := real(0)
+cx := real(0)
+cy := real(0)
+cz := real(0)
+best := real(0)
+side := real(0)
+nt := 0
+lx := real(0)
+ly := real(0)
+lz := real(0)
+wab = (sgq > 0.000001 ? real(0.5333333333) : real(1)) * (sgq > 0.000001 ? real(0.5333333333) : real(1))
+if wab > 0 {
+bx_ = mx + sgq * (0 * e1x + 0 * e2x)
+by_ = my + sgq * (0 * e1y + 0 * e2y)
+bz_ = mz + sgq * (0 * e1z + 0 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.5333333333) : real(1)) * (sgq > 0.000001 ? real(0.222075922) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (0 * e1x + 1.35562618 * e2x)
+by_ = my + sgq * (0 * e1y + 1.35562618 * e2y)
+bz_ = mz + sgq * (0 * e1z + 1.35562618 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.5333333333) : real(1)) * (sgq > 0.000001 ? real(0.222075922) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (0 * e1x + (0 - 1.35562618) * e2x)
+by_ = my + sgq * (0 * e1y + (0 - 1.35562618) * e2y)
+bz_ = mz + sgq * (0 * e1z + (0 - 1.35562618) * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.5333333333) : real(1)) * (sgq > 0.000001 ? real(0.0112574113) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (0 * e1x + 2.8569700139 * e2x)
+by_ = my + sgq * (0 * e1y + 2.8569700139 * e2y)
+bz_ = mz + sgq * (0 * e1z + 2.8569700139 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.5333333333) : real(1)) * (sgq > 0.000001 ? real(0.0112574113) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (0 * e1x + (0 - 2.8569700139) * e2x)
+by_ = my + sgq * (0 * e1y + (0 - 2.8569700139) * e2y)
+bz_ = mz + sgq * (0 * e1z + (0 - 2.8569700139) * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.222075922) : real(0)) * (sgq > 0.000001 ? real(0.5333333333) : real(1))
+if wab > 0 {
+bx_ = mx + sgq * (1.35562618 * e1x + 0 * e2x)
+by_ = my + sgq * (1.35562618 * e1y + 0 * e2y)
+bz_ = mz + sgq * (1.35562618 * e1z + 0 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.222075922) : real(0)) * (sgq > 0.000001 ? real(0.222075922) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (1.35562618 * e1x + 1.35562618 * e2x)
+by_ = my + sgq * (1.35562618 * e1y + 1.35562618 * e2y)
+bz_ = mz + sgq * (1.35562618 * e1z + 1.35562618 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.222075922) : real(0)) * (sgq > 0.000001 ? real(0.222075922) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (1.35562618 * e1x + (0 - 1.35562618) * e2x)
+by_ = my + sgq * (1.35562618 * e1y + (0 - 1.35562618) * e2y)
+bz_ = mz + sgq * (1.35562618 * e1z + (0 - 1.35562618) * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.222075922) : real(0)) * (sgq > 0.000001 ? real(0.0112574113) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (1.35562618 * e1x + 2.8569700139 * e2x)
+by_ = my + sgq * (1.35562618 * e1y + 2.8569700139 * e2y)
+bz_ = mz + sgq * (1.35562618 * e1z + 2.8569700139 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.222075922) : real(0)) * (sgq > 0.000001 ? real(0.0112574113) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (1.35562618 * e1x + (0 - 2.8569700139) * e2x)
+by_ = my + sgq * (1.35562618 * e1y + (0 - 2.8569700139) * e2y)
+bz_ = mz + sgq * (1.35562618 * e1z + (0 - 2.8569700139) * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.222075922) : real(0)) * (sgq > 0.000001 ? real(0.5333333333) : real(1))
+if wab > 0 {
+bx_ = mx + sgq * ((0 - 1.35562618) * e1x + 0 * e2x)
+by_ = my + sgq * ((0 - 1.35562618) * e1y + 0 * e2y)
+bz_ = mz + sgq * ((0 - 1.35562618) * e1z + 0 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.222075922) : real(0)) * (sgq > 0.000001 ? real(0.222075922) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * ((0 - 1.35562618) * e1x + 1.35562618 * e2x)
+by_ = my + sgq * ((0 - 1.35562618) * e1y + 1.35562618 * e2y)
+bz_ = mz + sgq * ((0 - 1.35562618) * e1z + 1.35562618 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.222075922) : real(0)) * (sgq > 0.000001 ? real(0.222075922) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * ((0 - 1.35562618) * e1x + (0 - 1.35562618) * e2x)
+by_ = my + sgq * ((0 - 1.35562618) * e1y + (0 - 1.35562618) * e2y)
+bz_ = mz + sgq * ((0 - 1.35562618) * e1z + (0 - 1.35562618) * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.222075922) : real(0)) * (sgq > 0.000001 ? real(0.0112574113) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * ((0 - 1.35562618) * e1x + 2.8569700139 * e2x)
+by_ = my + sgq * ((0 - 1.35562618) * e1y + 2.8569700139 * e2y)
+bz_ = mz + sgq * ((0 - 1.35562618) * e1z + 2.8569700139 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.222075922) : real(0)) * (sgq > 0.000001 ? real(0.0112574113) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * ((0 - 1.35562618) * e1x + (0 - 2.8569700139) * e2x)
+by_ = my + sgq * ((0 - 1.35562618) * e1y + (0 - 2.8569700139) * e2y)
+bz_ = mz + sgq * ((0 - 1.35562618) * e1z + (0 - 2.8569700139) * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.0112574113) : real(0)) * (sgq > 0.000001 ? real(0.5333333333) : real(1))
+if wab > 0 {
+bx_ = mx + sgq * (2.8569700139 * e1x + 0 * e2x)
+by_ = my + sgq * (2.8569700139 * e1y + 0 * e2y)
+bz_ = mz + sgq * (2.8569700139 * e1z + 0 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.0112574113) : real(0)) * (sgq > 0.000001 ? real(0.222075922) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (2.8569700139 * e1x + 1.35562618 * e2x)
+by_ = my + sgq * (2.8569700139 * e1y + 1.35562618 * e2y)
+bz_ = mz + sgq * (2.8569700139 * e1z + 1.35562618 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.0112574113) : real(0)) * (sgq > 0.000001 ? real(0.222075922) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (2.8569700139 * e1x + (0 - 1.35562618) * e2x)
+by_ = my + sgq * (2.8569700139 * e1y + (0 - 1.35562618) * e2y)
+bz_ = mz + sgq * (2.8569700139 * e1z + (0 - 1.35562618) * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.0112574113) : real(0)) * (sgq > 0.000001 ? real(0.0112574113) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (2.8569700139 * e1x + 2.8569700139 * e2x)
+by_ = my + sgq * (2.8569700139 * e1y + 2.8569700139 * e2y)
+bz_ = mz + sgq * (2.8569700139 * e1z + 2.8569700139 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.0112574113) : real(0)) * (sgq > 0.000001 ? real(0.0112574113) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * (2.8569700139 * e1x + (0 - 2.8569700139) * e2x)
+by_ = my + sgq * (2.8569700139 * e1y + (0 - 2.8569700139) * e2y)
+bz_ = mz + sgq * (2.8569700139 * e1z + (0 - 2.8569700139) * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.0112574113) : real(0)) * (sgq > 0.000001 ? real(0.5333333333) : real(1))
+if wab > 0 {
+bx_ = mx + sgq * ((0 - 2.8569700139) * e1x + 0 * e2x)
+by_ = my + sgq * ((0 - 2.8569700139) * e1y + 0 * e2y)
+bz_ = mz + sgq * ((0 - 2.8569700139) * e1z + 0 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.0112574113) : real(0)) * (sgq > 0.000001 ? real(0.222075922) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * ((0 - 2.8569700139) * e1x + 1.35562618 * e2x)
+by_ = my + sgq * ((0 - 2.8569700139) * e1y + 1.35562618 * e2y)
+bz_ = mz + sgq * ((0 - 2.8569700139) * e1z + 1.35562618 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.0112574113) : real(0)) * (sgq > 0.000001 ? real(0.222075922) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * ((0 - 2.8569700139) * e1x + (0 - 1.35562618) * e2x)
+by_ = my + sgq * ((0 - 2.8569700139) * e1y + (0 - 1.35562618) * e2y)
+bz_ = mz + sgq * ((0 - 2.8569700139) * e1z + (0 - 1.35562618) * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.0112574113) : real(0)) * (sgq > 0.000001 ? real(0.0112574113) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * ((0 - 2.8569700139) * e1x + 2.8569700139 * e2x)
+by_ = my + sgq * ((0 - 2.8569700139) * e1y + 2.8569700139 * e2y)
+bz_ = mz + sgq * ((0 - 2.8569700139) * e1z + 2.8569700139 * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+wab = (sgq > 0.000001 ? real(0.0112574113) : real(0)) * (sgq > 0.000001 ? real(0.0112574113) : real(0))
+if wab > 0 {
+bx_ = mx + sgq * ((0 - 2.8569700139) * e1x + (0 - 2.8569700139) * e2x)
+by_ = my + sgq * ((0 - 2.8569700139) * e1y + (0 - 2.8569700139) * e2y)
+bz_ = mz + sgq * ((0 - 2.8569700139) * e1z + (0 - 2.8569700139) * e2z)
+tt = real(0)
+lx = bx_ + sgp * 0 * vx
+ly = by_ + sgp * 0 * vy
+lz = bz_ + sgp * 0 * vz
+tt = tt + (sgp > 0.000001 ? real(0.6666666667) : real(1)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * 1.7320508076 * vx
+ly = by_ + sgp * 1.7320508076 * vy
+lz = bz_ + sgp * 1.7320508076 * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+lx = bx_ + sgp * (0 - 1.7320508076) * vx
+ly = by_ + sgp * (0 - 1.7320508076) * vy
+lz = bz_ + sgp * (0 - 1.7320508076) * vz
+tt = tt + (sgp > 0.000001 ? real(0.1666666667) : real(0)) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))
+cx = (vy * bz_ - vz * by_)
+cy = (vz * bx_ - vx * bz_)
+cz = (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + js] = tow[r * 20 + js] + wab * tt / real(nt)
+sp_ = sp_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+cx = 0 - (vy * bz_ - vz * by_)
+cy = 0 - (vz * bx_ - vx * bz_)
+cz = 0 - (vx * by_ - vy * bx_)
+nrm = sqrt(cx * cx + cy * cy + cz * cz)
+if nrm > 0.000001 {
+cx = cx / nrm
+cy = cy / nrm
+cz = cz / nrm
+best = real(-9)
+side = real(0)
+nt = 0
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {
+best = along
+side = over
+}
+})
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+nt = nt + 1
+}
+})
+if nt > 0 {
+Array.range(W).for(e => {
+w := n * W + e
+over := real(unit[w * 3 + 0]) / 256.0001 * cx + real(unit[w * 3 + 1]) / 256.0001 * cy + real(unit[w * 3 + 2]) / 256.0001 * cz
+along := real(unit[w * 3 + 0]) / 256.0001 * vx + real(unit[w * 3 + 1]) / 256.0001 * vy + real(unit[w * 3 + 2]) / 256.0001 * vz
+if e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001 {
+js := steer_into[dr * W + e]
+if js >= 0 {
+tow[r * 20 + 10 + js] = tow[r * 20 + 10 + js] + wab * tt / real(nt)
+sm_ = sm_ + wab * tt / real(nt)
+}
+}
+})
+}
+}
+}
+stp[r] = sp_
+stm[r] = sm_
+} else {
+sg := sqrt(max(real(0.000001), spread / 3))
+mu := sqrt(mx * mx + my * my + mz * mz)
+a := mu / sg
+turn := real(0)
+sx := real(0)
+cdf := real(0)
+zz_ := real(0)
+za_ := real(0)
+tt_ := real(0)
+pp_ := real(0)
+za := real(0)
+zb := real(0)
+zc := real(0)
+zd := real(0)
+sx = 1 / sg
+zz_ = sx - a
+za_ = max(zz_, 0 - zz_)
+tt_ = 1 / (1 + 0.2316419 * za_)
+pp_ = (0.3989422804 * exp(0 - (za_) * (za_) / 2)) * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))
+za = zz_ >= 0 ? 1 - pp_ : pp_
+zz_ = 0 - sx - a
+za_ = max(zz_, 0 - zz_)
+tt_ = 1 / (1 + 0.2316419 * za_)
+pp_ = (0.3989422804 * exp(0 - (za_) * (za_) / 2)) * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))
+zb = zz_ >= 0 ? 1 - pp_ : pp_
+zz_ = sx
+za_ = max(zz_, 0 - zz_)
+tt_ = 1 / (1 + 0.2316419 * za_)
+pp_ = (0.3989422804 * exp(0 - (za_) * (za_) / 2)) * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))
+zc = zz_ >= 0 ? 1 - pp_ : pp_
+cdf = a > 0.0001 ? za - zb - ((0.3989422804 * exp(0 - (sx - a) * (sx - a) / 2)) - (0.3989422804 * exp(0 - (sx + a) * (sx + a) / 2))) / a : 2 * zc - 1 - 2 * sx * (0.3989422804 * exp(0 - (sx) * (sx) / 2))
+up_ := max(real(0), 1 - cdf)
+amep_ := (0 - (mu)) / sg
+bmep_ := (1 - (mu)) / sg
+zz_ = amep_
+za_ = max(zz_, 0 - zz_)
+tt_ = 1 / (1 + 0.2316419 * za_)
+pp_ = (0.3989422804 * exp(0 - (za_) * (za_) / 2)) * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))
+za = zz_ >= 0 ? 1 - pp_ : pp_
+zz_ = bmep_
+za_ = max(zz_, 0 - zz_)
+tt_ = 1 / (1 + 0.2316419 * za_)
+pp_ = (0.3989422804 * exp(0 - (za_) * (za_) / 2)) * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))
+zb = zz_ >= 0 ? 1 - pp_ : pp_
+ep_ := (mu) * (mu) * (zb - za) + 2 * (mu) * sg * ((0.3989422804 * exp(0 - (amep_) * (amep_) / 2)) - (0.3989422804 * exp(0 - (bmep_) * (bmep_) / 2))) + sg * sg * ((zb - za) + amep_ * (0.3989422804 * exp(0 - (amep_) * (amep_) / 2)) - bmep_ * (0.3989422804 * exp(0 - (bmep_) * (bmep_) / 2)))
+amen_ := (0 - (0 - mu)) / sg
+bmen_ := (1 - (0 - mu)) / sg
+zz_ = amen_
+za_ = max(zz_, 0 - zz_)
+tt_ = 1 / (1 + 0.2316419 * za_)
+pp_ = (0.3989422804 * exp(0 - (za_) * (za_) / 2)) * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))
+za = zz_ >= 0 ? 1 - pp_ : pp_
+zz_ = bmen_
+za_ = max(zz_, 0 - zz_)
+tt_ = 1 / (1 + 0.2316419 * za_)
+pp_ = (0.3989422804 * exp(0 - (za_) * (za_) / 2)) * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))
+zb = zz_ >= 0 ? 1 - pp_ : pp_
+en_ := (0 - mu) * (0 - mu) * (zb - za) + 2 * (0 - mu) * sg * ((0.3989422804 * exp(0 - (amen_) * (amen_) / 2)) - (0.3989422804 * exp(0 - (bmen_) * (bmen_) / 2))) + sg * sg * ((zb - za) + amen_ * (0.3989422804 * exp(0 - (amen_) * (amen_) / 2)) - bmen_ * (0.3989422804 * exp(0 - (bmen_) * (bmen_) / 2)))
+uu_ := 1 / (2 * sg * sg)
+turn = (a > 0.0001 ? (ep_ - en_) / mu : 1.5957691216 * sg * (1 - (1 + uu_) * exp(0 - uu_))) + up_
+pl := mx * vx + my * vy + mz * vz
+qx := mx - pl * vx
+qy := my - pl * vy
+qz := mz - pl * vz
+b1 := qx * steer_basis[dr * 6] + qy * steer_basis[dr * 6 + 1] + qz * steer_basis[dr * 6 + 2]
+b2 := qx * steer_basis[dr * 6 + 3] + qy * steer_basis[dr * 6 + 4] + qz * steer_basis[dr * 6 + 5]
+sp := sqrt(max(real(0.000001), px / 2))
+k2 := sqrt(b1 * b1 + b2 * b2) / sp
+c1 := k2 > 0.000001 ? b1 / (k2 * sp) : real(1)
+c2 := k2 > 0.000001 ? b2 / (k2 * sp) : real(0)
+tp0 := real(0)
+tm0 := real(0)
+tp1 := real(0)
+tm1 := real(0)
+tp2 := real(0)
+tm2 := real(0)
+tp3 := real(0)
+tm3 := real(0)
+tp4 := real(0)
+tm4 := real(0)
+tp5 := real(0)
+tm5 := real(0)
+tp6 := real(0)
+tm6 := real(0)
+tp7 := real(0)
+tm7 := real(0)
+tp8 := real(0)
+tm8 := real(0)
+tp9 := real(0)
+tm9 := real(0)
+sum := real(0)
+smin := real(1)
+Array.range(36).for(k => {
+ct := steer_cs[k * 2] * c1 + steer_cs[k * 2 + 1] * c2
+if ct > 0 {
+smin = min(smin, max(real(0), 1 - ct * ct))
+}
+})
+Array.range(36).for(k => {
+ct := steer_cs[k * 2] * c1 + steer_cs[k * 2 + 1] * c2
+st2 := max(real(0), 1 - ct * ct)
+kc := k2 * ct
+zz_ = kc
+za_ = max(zz_, 0 - zz_)
+tt_ = 1 / (1 + 0.2316419 * za_)
+pp_ = (0.3989422804 * exp(0 - (za_) * (za_) / 2)) * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))
+zd = zz_ >= 0 ? 1 - pp_ : pp_
+g := exp(0 - k2 * k2 * (1 - smin) / 2) + kc * 2.5066283 * zd * exp(0 - k2 * k2 * (st2 - smin) / 2)
+sum = sum + g
+Array.range(1).for(j => {
+ep := steer_slot[((dr * 2) * 36 + k) * 1 + j]
+em := steer_slot[((dr * 2 + 1) * 36 + k) * 1 + j]
+if ep == 0 {
+tp0 = tp0 + g
+}
+if em == 0 {
+tm0 = tm0 + g
+}
+if ep == 1 {
+tp1 = tp1 + g
+}
+if em == 1 {
+tm1 = tm1 + g
+}
+if ep == 2 {
+tp2 = tp2 + g
+}
+if em == 2 {
+tm2 = tm2 + g
+}
+if ep == 3 {
+tp3 = tp3 + g
+}
+if em == 3 {
+tm3 = tm3 + g
+}
+if ep == 4 {
+tp4 = tp4 + g
+}
+if em == 4 {
+tm4 = tm4 + g
+}
+if ep == 5 {
+tp5 = tp5 + g
+}
+if em == 5 {
+tm5 = tm5 + g
+}
+if ep == 6 {
+tp6 = tp6 + g
+}
+if em == 6 {
+tm6 = tm6 + g
+}
+if ep == 7 {
+tp7 = tp7 + g
+}
+if em == 7 {
+tm7 = tm7 + g
+}
+if ep == 8 {
+tp8 = tp8 + g
+}
+if em == 8 {
+tm8 = tm8 + g
+}
+if ep == 9 {
+tp9 = tp9 + g
+}
+if em == 9 {
+tm9 = tm9 + g
+}
+})
+})
+sp_ = real(0)
+sm_ = real(0)
+tp0 = sum > 0 ? turn * tp0 / sum : real(0)
+tm0 = sum > 0 ? turn * tm0 / sum : real(0)
+sp_ = sp_ + tp0
+sm_ = sm_ + tm0
+tow[r * 20 + 0] = tp0
+tow[r * 20 + 10] = tm0
+tp1 = sum > 0 ? turn * tp1 / sum : real(0)
+tm1 = sum > 0 ? turn * tm1 / sum : real(0)
+sp_ = sp_ + tp1
+sm_ = sm_ + tm1
+tow[r * 20 + 1] = tp1
+tow[r * 20 + 11] = tm1
+tp2 = sum > 0 ? turn * tp2 / sum : real(0)
+tm2 = sum > 0 ? turn * tm2 / sum : real(0)
+sp_ = sp_ + tp2
+sm_ = sm_ + tm2
+tow[r * 20 + 2] = tp2
+tow[r * 20 + 12] = tm2
+tp3 = sum > 0 ? turn * tp3 / sum : real(0)
+tm3 = sum > 0 ? turn * tm3 / sum : real(0)
+sp_ = sp_ + tp3
+sm_ = sm_ + tm3
+tow[r * 20 + 3] = tp3
+tow[r * 20 + 13] = tm3
+tp4 = sum > 0 ? turn * tp4 / sum : real(0)
+tm4 = sum > 0 ? turn * tm4 / sum : real(0)
+sp_ = sp_ + tp4
+sm_ = sm_ + tm4
+tow[r * 20 + 4] = tp4
+tow[r * 20 + 14] = tm4
+tp5 = sum > 0 ? turn * tp5 / sum : real(0)
+tm5 = sum > 0 ? turn * tm5 / sum : real(0)
+sp_ = sp_ + tp5
+sm_ = sm_ + tm5
+tow[r * 20 + 5] = tp5
+tow[r * 20 + 15] = tm5
+tp6 = sum > 0 ? turn * tp6 / sum : real(0)
+tm6 = sum > 0 ? turn * tm6 / sum : real(0)
+sp_ = sp_ + tp6
+sm_ = sm_ + tm6
+tow[r * 20 + 6] = tp6
+tow[r * 20 + 16] = tm6
+tp7 = sum > 0 ? turn * tp7 / sum : real(0)
+tm7 = sum > 0 ? turn * tm7 / sum : real(0)
+sp_ = sp_ + tp7
+sm_ = sm_ + tm7
+tow[r * 20 + 7] = tp7
+tow[r * 20 + 17] = tm7
+tp8 = sum > 0 ? turn * tp8 / sum : real(0)
+tm8 = sum > 0 ? turn * tm8 / sum : real(0)
+sp_ = sp_ + tp8
+sm_ = sm_ + tm8
+tow[r * 20 + 8] = tp8
+tow[r * 20 + 18] = tm8
+tp9 = sum > 0 ? turn * tp9 / sum : real(0)
+tm9 = sum > 0 ? turn * tm9 / sum : real(0)
+sp_ = sp_ + tp9
+sm_ = sm_ + tm9
+tow[r * 20 + 9] = tp9
+tow[r * 20 + 19] = tm9
+stp[r] = sp_
+stm[r] = sm_
+}
+pack[r * 16 + 0] = f0[r]
+pack[r * 16 + 1] = f1[r]
+pack[r * 16 + 8] = f2[r]
+pack[r * 16 + 9] = f3[r]
+pack[r * 16 + 2] = f4[r]
+pack[r * 16 + 3] = f5[r]
+pack[r * 16 + 4] = f6[r]
+pack[r * 16 + 5] = f7[r]
+pack[r * 16 + 10] = f8[r]
+pack[r * 16 + 11] = f9[r]
+pack[r * 16 + 6] = f10[r]
+pack[r * 16 + 7] = f11[r]
+pack[r * 16 + 12] = sp_
+pack[r * 16 + 13] = sm_
+    at file:///tmp/claude-1000/s/682900924797/scratchpad/hyd/eng21/physics/Field.ts:459:165
+    at Array.map (<anonymous>)
+    at new Field (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd/eng21/physics/Field.ts:459:26)
+    at mkF (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd/js/sharpens.mjs:9:128)
+    at file:///tmp/claude-1000/s/682900924797/scratchpad/hyd/js/sharpens.mjs:13:31
+    at Array.map (<anonymous>)
+    at file:///tmp/claude-1000/s/682900924797/scratchpad/hyd/js/sharpens.mjs:13:18
+
+Node.js v26.13.1

@@ -1,0 +1,6 @@
+old lit, rays 1316.4 field 1375.5 | on ways to nowhere, rays 1025.8 field 1052.3
+old error inside 1.9 of 142.2 | within two of the faces 57.4 of 2199.9
+joins true old |field - rays mean over 24 seeds| summed 59.4 off by > 0.75: 20
+noisy lit, rays 1316.4 field 653.8 | on ways to nowhere, rays 1025.8 field 594.0
+noisy error inside 10.1 of 142.2 | within two of the faces 1249.8 of 2199.9
+joins true noisy |field - rays mean over 24 seeds| summed 1259.9 off by > 0.75: 1227

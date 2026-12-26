@@ -1,0 +1,3 @@
+noisy lit, rays 1316.4 field 782.6 | on ways to nowhere, rays 1025.8 field 616.1
+noisy error inside 10.1 of 142.2 | within two of the faces 1094.0 of 2199.9
+joins true noisy |field - rays mean over 24 seeds| summed 1104.1 off by > 0.75: 1074
