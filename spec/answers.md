@@ -1031,3 +1031,8 @@ one which is dynamic, since this thing is actually dynamic right?"
     - 10/11: hand-back and the cut once the suite passes / written in Ray;
     - 13: not yet;
     - field-fixes package: yes.
+- **Research round 5 (2026-12-26):**
+  - **Decision 2** (`was` + lights its own ways): "Keep testing", permute more forms before adopting.
+  - **Decision 5** (recoil only where it sends; it reverses gravity): "Keep looking" for a form that keeps both momentum and attraction.
+  - **Decision 4:** "Permute landings first", find the landing that keeps charge, then rejudge R1 against R2.
+  - **Energy as frequency:** "Yes, go further".
