@@ -362,7 +362,7 @@ The rules obey CHSH ≤ 2, against S = 2.42 ± 0.20 (Hensen et al. 2015) and 2.0
 
 ### Verdict
 - **Coulomb: fails as written.** It is massive with ℓ ≈ 5, and the force is not odd in the charges.
-- **But the mechanism is now located and one reading moves it a long way.** κ is 100% the landing merge. Bounce, the rules' own alike turn-back applied at landing, lengthens ℓ 2.5× on the rays and 6× on the field. The rays and the field have to be brought together under bounce first.
+- **But the mechanism is now located and one reading moves it a long way.** κ is 100% the landing merge. Bounce, the rules' own alike turn-back applied at landing, lengthens ℓ 2.5× on the rays and 2.1× on the field (round 2: the field's 6× was a defect, now fixed).
 - **Charge conservation: fails.** /M.1 and /c each delete about half of what is sent. The one-ray-a-way rule plus "opposite polarities annihilate whatever their charges" deletes charge by construction.
 - **The sign:** the polarity-odd part is right-signed but small. The even part dominates at b .1.
 
@@ -558,3 +558,143 @@ From the same first-difference maps (box 40, 3 seeds, no body), the front's mean
 - `r3_orbit_hold_on.png` / `.webm`: the launched body leaving.
 - `r4_polarity_{rays,field}_strip.png` / `.webm`: a polarity pulse through space and time (down is time, warm +, cool −). Left is merge (as written), right is bounce. Under bounce it lives visibly longer and wider.
 - `r6_front_strip.png` / `.webm`: the first-difference front from one flipped point (a z slice, t 3 / 6 / 9, warm = differs, fading with age), with the square a ray can reach drawn over it. The front runs past that square in every direction.
+
+---
+
+# Round 2 (2026-12-26): field defects and readings within the rules
+
+Same worktree, CPU only. Field reals are 64-bit wherever a force is read. Scripts, logs and diffs are in `research/round2/`. The worktree's whole probe diff is `research/round2/worktree-probes-round2.diff`; the one fix is `research/round2/bounce-fix.diff`.
+
+## 2.1. R1's field defect (/t off): a missing pair correlation, not lost heading
+
+**Before.**
+- With /t off (box 32×8×8, heading ripple m = 1), the rays stream: the heading current oscillates with a period of about 32 ticks (ω/k ≈ 1.0) and decays slowly (Γ ≈ .02).
+- The field relaxes monotonically: the current .79 → .09 in 40 ticks (Γ = .057, D_eff = Γ/k² ≈ 1.5).
+- Dropping one more rule on the field: without /1 or without /2 it streams (period ≈ 34). Only the two together overdamp it.
+
+**What each rule does, pass by pass** (`perpass.ts`, twin differences after every pass; rays averaged over 7 seeds, field 1 run):
+- /2 changes the heading current by under 1% a pass on both levels. /1 takes 1.3% a pass on the field (.0100 of .746) and 0.2% on the rays (.0010 of .487). That accounts for about a fifth of the field's Γ = .057, and it has the same cause as below (the field's /1 meets 25× as often). **No field step loses heading by itself**: what /1 removes is in head-on pairs, whose net heading is zero, so the rest comes from the density it pins.
+- The difference is in the density that streaming builds (the sin component):
+
+| | field | rays |
+|---|---|---|
+| fraction of the streamed density excess /1 removes a pass | **60%** (.051 of .084) | **6–9%** (.006 of .105) |
+| fraction of a *randomly lit* excess /1 removes a pass (k = 0, /t on) | 43.5% | 42.0% |
+| the same at k = 2π/32 (/t off): first tick, then later ticks | 39%, 40%, 35% | 31%, 15%, 7% |
+
+- So on the rays, density stops being annihilated soon after it is made, while the field keeps destroying it. With density pinned that hard, the field's current can only diffuse (the telegraph equation's overdamped branch, D = c²/κ).
+
+**Why (`local.ts`).** In the settled vacuum, count at pass /1 how often a lit ray has a lit ray facing it across its edge:
+
+| | /t on | /t off |
+|---|---|---|
+| rays: partner lit | **20.0%** (117084 / 585200) | **0.8%** (4964 / 617056) |
+| field: assumes | ρ ≈ 19.8% | ρ ≈ 19.8% |
+| a ray with a lit partner annihilated | 100% | 100% |
+
+- Without /t, two rays on one line approach at 2 steps a tick, so they meet only if their separation is odd. The pairs that can meet meet, and the survivors are all even-spaced: they pass through each other for ever.
+- More exactly: a +u ray's phase (position along its line + tick) and a −u ray's phase (position − tick) are each kept; they meet iff the phases' sum is odd.
+- A creation lights its two rays with an even sum, so a created pair never meets itself. Only rays from different creations meet.
+- So **without /t the rays carry a pair correlation (ray, the ray across its edge) that the field's meeting, which reads each way's mean independently, does not carry.**
+- With /t on, the trades scramble the phases and the rays' partner rate is ρ (20.0% against .198), so **the field's meeting is right for the rules as written.** That is also why the /t-off rays settle at ρ = .208 while the field stays at .1979.
+
+**The fix this needs (not made).** A phase-resolved field: each kind's share split by the parity of (its place along its line ± the tick), with meetings only between complementary phases, and a creation lighting an even pair. That doubles every list of the field and changes nothing with /t on (the trades mix the phases each pass). It only matters for the /t-off probe, so I didn't build it.
+
+**Item 1b, /t on: the field's long-wave heading against the rays'.** D = 0.93 (field) against 1.06 ± 0.14 (rays, 8 seeds, R1). They agree within 1σ. No fix is needed at this level.
+
+**Verdict:** **holds as written, a probe-only defect.** The test is `round2/local.ts`, the partner-lit rate on the rays against ρ: it passes at 20.0% against 19.8% with /t on and fails at 0.8% with /t off.
+
+## 2.2. R4's field defect (bounce): the field bounced every lost ray
+
+**The defect.** In hyd §13.1's field bounce, the alike ray a landing would drop at way o is put on the way opposite at the same point, as `min(lost, room)`. That is all of it wherever the opposite way has room on the mean.
+- On the rays it is put there only if that way **is** dark: probability lost × P(dark).
+- So the field bounced back about 1/P(dark) ≈ 1.25× too often, and since a bounce saves polarity, it lost almost none.
+- **Fix:** `k := room` in place of `k := a > room ? room / a : real(1)` (`round2/bounce-fix.diff`; the old form stays behind env `BOUNCE=min`).
+- The same `min` is in the `wait` and `dark` readings; I left those as they are.
+
+**Before and after** (polarity ripple, λ 64 and 32, XOR, box 64×8×8; rays 4 seeds each):
+
+| | Γ(λ 64) | Γ(λ 32) | D_p | κ | ℓ = √(D/κ) | ρ |
+|---|---|---|---|---|---|---|
+| rays, bounce | .0122 | .0336 | .74 | **.0051** | **12.1** | .2146 |
+| field, bounce before | .0069 | .0255 | .64 | .0007 | 29.6 | .2140 |
+| field, bounce after | **.0121** | .0309 | .65 | **.0058** | **10.6** | .2135 |
+| rays, merge (for reference) | .0322 | .0505 | .63 | .0262 | 4.9 | .2133 |
+
+- The field now has κ within 14% of the rays' (it was 7× off), and the long-wave rate within 1%. The vacuum is unchanged.
+- The test is `round2/test_bounce.sh`: the field's κ must be within 25% of the rays'. It passes after the fix and failed before.
+- **So bounce lengthens ℓ 2.5× on both levels** (4.9 → 12 on the rays, 5.0 → 10.6 on the field), and it removes 80% of the vacuum's polarity loss.
+
+**The Coulomb sign test under bounce** (field, fixed bounce, b .1, box 24; F on B = both − B alone):
+
+| R | F_like | F_unlike | ratio, bounce | ratio, merge (round 1) |
+|---|---|---|---|---|
+| 4 | −2.04e-4 | −7.75e-4 | **.26** | .32 |
+| 6 | −3.86e-4 | −4.67e-4 | **.83** | .85 |
+| 8 | −2.19e-4 | −2.57e-4 | **.85** | .88 |
+
+- Bounce barely moves the sign. Like and unlike still both attract, and the polarity-odd part is still 8–58% of the even part.
+- A longer range for polarity's *screening* is not a force between polarities: the even part (gravity's fold push) is untouched by how a landing is resolved.
+- **On the rays** (b 1, 6 seeds × 200 ticks, R 4): bounce gives like −.005 ± .008 and unlike +.023 ± .016; merge gives like −.013 ± .011 and unlike −.004 ± .022.
+  - All four are within 1.4σ of nought. The field at b 1 would give about −.02 to −.08 (×100 the b .1 field).
+  - The rays' momentum comes in whole rays, kicked about .15 times a tick (R5), which drowns it. R 6 and 8 were stopped as uninformative.
+
+**The charge and polarity ledger under bounce** (rays, box 12, 3 seeds × 40 ticks; `round2/ledger_bounce.txt`):
+
+| | merge (round 1) | bounce |
+|---|---|---|
+| /c Σ polarity, vacuum: rms a pass | 8.4 | **3.9** |
+| /c Σ polarity, with bodies: mean | −1.31 | −1.15 (XOR) / −0.63 (XOR+XOR) |
+| /M.1 Σ charge, with bodies: mean | −1.12 | −1.16 |
+| /c Σ charge, with bodies: mean | −0.97 | −0.88 |
+| /S.1 sent | +2.02 / +2.06 | +1.84 / +1.92 |
+
+- Bounce halves the vacuum's polarity churn at landing.
+- **Charge is still deleted, −2.04 a pass against +1.92 sent.** /M.1's "opposite polarities annihilate whatever their charges" is untouched by a landing reading. That is Q-R4 from round 1, still open.
+
+## 2.3. A dim orbit on the 64-bit field: blocked by the step itself
+
+**The field's momentum is whole rays too.** The field adds the fold push to a real `push`, but hands it to `momentum` (Int32) one whole ray at a time, and a body's step is decided from `momentum` alone (Kernel.ts `deciding`). So on the field as on the rays, p < 1 ray can't be posed.
+- **Probe (`round2/orbitf.ts`, field-only).** B's momentum is kept as a real number in the script. Each tick it is written to `momentum` at K = 5 × 10⁴ times, with B's mass at K × its sends, so the step decision reads p/m to 1/K. The push the field hands B, and any change the transport makes (÷K), is added back to the real p.
+- **A second limit, the engine's speed resolution.** The step decision reads speed in 1/1024 of a step a tick, per axis (`ix := quotient(px * 1024 * FINE, size)`), truncated. So a dim orbit's speed (~10⁻³) has only 1–3 levels. In the b .016 equal pair at R 6 (v_c ≈ 1.2 × 10⁻³, launched at 1/1024), the speed split between two axes truncates to 0 on both once the pull turns it. B never steps in 2500 ticks.
+
+**The runs** (64-bit, hold off, box 24):
+
+| A (held) | B (free) | R | launch | what happened |
+|---|---|---|---|---|
+| b .016 | b .016, m .384 | 4 | 2/1024 | **pushed away**: dp_x = +2.1 × 10⁻⁵ a tick outward (the near-field dark push, 240× the R 6 pull) |
+| b .016 | b .016 | 6 | 1/1024 (.84 v_c) | pulled in at −8.9 × 10⁻⁸ a tick; never stepped in 2500 ticks (the speed truncates) |
+| b .16 | b .016 | 6 | 3/1024 (≈ .8 v_c) | pulled at −4.2 × 10⁻⁶ a tick for 490 ticks. **At its first step it was kicked +0.065 rays outward: 58× its momentum (.0011).** From then on it ran about the box at |p| ≈ 1 (β ≈ .9): **unbound** |
+
+- The kick at the first step, 0.065 rays, is the same as round 1's slow-body runs (`slow.jsonl`: −0.066 at the first step, b .001–.016 alike). **It doesn't depend on the body's brightness or mass.**
+- An orbit needs p = m·v_c = √(F R m), about 10⁻⁴–10⁻³ rays for any dim pair (b ≤ .016, R 6). So every step a dim body takes delivers 10²–10³ × its momentum.
+- **Bound or unbound: unbound. Precession and growth: undefined;** it never completed a fraction of a turn.
+- Picture: `pics/r3_dim_field.png` / `.webm`. B sits on its launch circle while the pull builds, then is thrown off at its first step.
+
+**What it would take, plainly.** This is field-only (the rays can't pose p < 1 at all), and even the field needs three things the engine doesn't have:
+1. A body's momentum as a real number, or a unit far below one ray.
+2. A speed resolution far below 1/1024 a tick.
+3. A step that costs no momentum: the 0.065-ray kick per step is the vacuum's reaction to the body's hole moving (dynamics.selfpush).
+
+The third is physics, not resolution. It is what round 1's R5 found as the b-independent drag, and no orbit can exist while it is 10²–10³ × a dim body's momentum.
+
+## 2.4. Third law, the 64-bit unequal pairs that were stopped (b_B = .004)
+
+| ratio | R | F_A | F_B | (F_A + F_B)/|F_A| |
+|---|---|---|---|---|
+| 3 | 12 | +1.058e-8 | −1.065e-8 | **−.006** |
+| 10 | 6 | +2.75e-7 | −8.10e-8 | **.71** |
+| 10 | 8 | +1.44e-7 | −1.37e-7 | **.047** |
+| 10 | 12 | +3.35e-8 | −3.62e-8 | **−.083** |
+
+So in 64 bits, at b .004:
+- the third law holds to 0.6% (ratio 3) and 8% (ratio 10) at R 12, and to 5–9% at R 8;
+- at R 6 it fails by 68% (ratio 3) and 71% (ratio 10): the dimmer body feels a third of the brighter one's pull.
+
+That is the near field, where the dark push (∝ b_A alone) is as large as the pull. The R 4 orbit run above shows the same push outright: B was pushed away.
+
+Updated R5 table: the 32-bit rows for ratio 3 R 12 and ratio 10 are now superseded by these.
+
+## Round 2 pictures
+- `pics/r4_polarity_field_strip.png` / `.webm`: redrawn with the fixed bounce. Left is merge, right is bounce; the right one now fades as the rays' does.
+- `pics/r3_dim_field.png` / `.webm`: the dim body on the field (2.3), thrown off at its first step.

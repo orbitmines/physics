@@ -1,0 +1,11 @@
+--- physics/Field.ts (hyd s13 bounce)	2026-12-26 04:01:30.140859219 +0100
++++ physics/Field.ts (bounce fixed)	2026-12-26 04:01:30.116859553 +0100
+@@ -365,7 +365,7 @@
+           return K1.map(j => `ls${j}[r] = ${rest.includes(j) && pol(j) && pairs.length ? pairs.map(([g, h]) => `(${g}${j} * ${P_(h, j)} + ${h}${j} * ${P_(g, j)}) / 2`).join(' + ') : 'real(0)'}`).join('\n') })() : ''}` })
+         if (LAND !== 'merge') { // LANDING (scratch): what the alike merge would lose is placed instead, as far as there is dark room for it
+           const G = (x: string) => `(${K1.map(i => `g${i}[${x}]`).join(' + ')})`, L = (x: string) => `(${K1.map(i => `ls${i}[${x}]`).join(' + ')})`
+-          if (LAND === 'bounce') kernels.push({ name: `${name}_land`, over: 'rays', rule: t.rule, text: `o := opposite[r]\nroom := max(real(0), 1 - ${G('r')})\na := ${L('o')}\nk := a > room ? room / a : real(1)\n${K1.map(i => `g${i}[r] = g${i}[r] + k * ls${i}[o]`).join('\n')}` })
++          if (LAND === 'bounce') kernels.push({ name: `${name}_land`, over: 'rays', rule: t.rule, text: `o := opposite[r]\nroom := max(real(0), 1 - ${G('r')})\na := ${L('o')}\nk := ${(globalThis as any).process?.env?.BOUNCE === 'min' ? 'a > room ? room / a : real(1)' : 'room'}\n${K1.map(i => `g${i}[r] = g${i}[r] + k * ls${i}[o]`).join('\n')}` })
+           if (LAND === 'wait') kernels.push({ name: `${name}_land`, over: 'rays', rule: t.rule, text: `x := across[r]\nif x >= 0 {\no := opposite[x]\nroom := max(real(0), 1 - ${G('r')})\na := ${L('o')}\nk := a > room ? room / a : real(1)\n${K1.map(i => `g${i}[r] = g${i}[r] + k * ls${i}[o]`).join('\n')}\n}` })
+           if (LAND === 'dark') kernels.push({ name: `${name}_land`, over: 'points', rule: t.rule, text: `R := real(0)\nA := real(0)\n${K1.map(i => `L${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\nif across[r] >= 0 {\nR = R + max(real(0), 1 - ${G('r')})\n}\n${K1.map(i => `L${i} = L${i} + ls${i}[r]`).join('\n')}\n})\n${K1.map(i => `A = A + L${i}`).join('\n')}\nif A > 0 & R > 0 {\nk := A > R ? 1 / A : 1 / R\nArray.range(W).for(d => {\nr := n * W + d\nif across[r] >= 0 {\nroom := max(real(0), 1 - ${G('r')})\n${K1.map(i => `g${i}[r] = g${i}[r] + k * room * L${i}`).join('\n')}\n}\n})\n}` })
+         }
