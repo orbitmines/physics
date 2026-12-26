@@ -50,13 +50,16 @@ export function closure(F, W, WAYS, env = process.env) {
     for (let k = 0; k < cyc.length; k++) { if (!alive[k] || T[k] <= 0) continue
       for (const w of cyc[k].ways) { const s = sum(plus(w)), keep = s > 0 ? Math.max(0, 1 - T[k] / s) : 1; for (let i = 0; i < sp.length; i++) if (cls[i] >= 0) F.of[sp[i].name][w] *= keep } }
     F.step(); q = cyc.map((c, k) => alive[k] ? c.ways.map(w => Math.min(1, Math.max(0, minus(w)))) : null); F.load(S) }
+  let brk = 0, frm = 0, dk = 0, dump = null, tick = 0
   const end = () => { // after the tick: holds and breaks, then forms
-    check()
+    check(); brk = 0; frm = 0; dk = 0; tick++; dump = (env.CDUMP ?? '').split(',').includes(String(tick)) ? [] : null
     for (let k = 0; k < cyc.length; k++) { if (!alive[k]) continue; const ws = cyc[k].ways
       const t = T[k], stay = q && q[k] ? ws.reduce((a, w, i) => a * (1 - q[k][i]), 1) : 1, A = ws.map(w => sum(plus(w)))
       // only the branch that was not whole can become whole: a sub-cycle that broke this tick is not free rays that met whole
       const form = 1 - t > 1e-9 ? A.reduce((a, v) => a * Math.min(1, Math.max(0, (v - t) / (1 - t))), 1) : 0
+      if (dump) dump.push({ k, t, stay, form, A: A.map(v => +v.toFixed(4)), q: q && q[k] ? q[k].map(v => +v.toFixed(4)) : null })
+      brk += t * (1 - stay); frm += (1 - t) * form; dk += (1 - t) * A.reduce((a, v) => a + (1 - Math.min(1, Math.max(0, (v - t) / (1 - t)))), 0)
       T[k] = Math.min(t * stay + (1 - t) * form, Math.min(...A)) }
     q = null }
-  return { cyc, T, alive, meet, probe, end, whole: () => T.reduce((a, b) => a + b, 0) }
+  return { cyc, T, alive, meet, probe, end, whole: () => T.reduce((a, b) => a + b, 0), stats: () => ({ dump, brk, frm, dk: dk / Math.max(1e-9, cyc.length - T.reduce((a, b) => a + b, 0)) }) }
 }

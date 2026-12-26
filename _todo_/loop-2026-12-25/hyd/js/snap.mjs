@@ -112,7 +112,7 @@ for (let t = 1; t <= +until; t++) { if (process.env.TRACE && t >= +(process.env.
   for (const [q, b, ys] of cell) { const d = netAt(A.f, q) - netAt(O.f, q); outside += d; ys.forEach((y, k) => proj[k][b] += d * y) }
   if (dumpT.has(t)) dump.ticks[t] = plane.map(q => +(netAt(A.f, q) - netAt(O.f, q)).toPrecision(5))
   const JJ = (F) => { const J = [0, 0, 0, 0]; for (const q of idx) for (let e = 0; e < W; e++) for (let i = 0; i < names.length; i++) if (pol[i]) { const x = F.of[names[i]][q * W + e]; J[(e >= s0.W ? 0 : 2) + (pol[i] > 0 ? 0 : 1)] += Number.isFinite(x) ? x : 0 } return J.map(x => +x.toFixed(2)) }
-  rows[t] = { cyc: CYC ? CYC.whole() : A.f.whole ? Array.from(A.f.whole).reduce((a, b) => a + Math.max(0, b), 0) : undefined, J: JJ(A.f), JO: JJ(O.f), stuck, links, v, outside, proj: proj.map((p, k) => Array.from(p, (x, b) => wsum[k][b] ? x / wsum[k][b] : 0)) }
+  rows[t] = { cst: CYC ? CYC.stats() : undefined, cyc: CYC ? CYC.whole() : A.f.whole ? Array.from(A.f.whole).reduce((a, b) => a + Math.max(0, b), 0) : undefined, J: JJ(A.f), JO: JJ(O.f), stuck, links, v, outside, proj: proj.map((p, k) => Array.from(p, (x, b) => wsum[k][b] ? x / wsum[k][b] : 0)) }
   if (t % 10 === 0) console.error(tag, t, ((performance.now() - t0) / 1000).toFixed(0) + 's', 'nucleus net', v.reduce((a, b) => a + b, 0).toFixed(2), 'jw', (rows[t].J[0] - rows[t].J[1]).toFixed(1), 'twin jw', (rows[t].JO[0] - rows[t].JO[1]).toFixed(1), 'outside', outside.toFixed(2)) }
 if (dumpT.size) writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/plane_${tag}.json`, JSON.stringify(dump))
 writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/snap_${tag}.json`, JSON.stringify({ W, RM, NB, rows, nball: X4.length, nshell: shellKeys.length, edits: edits.length }))
