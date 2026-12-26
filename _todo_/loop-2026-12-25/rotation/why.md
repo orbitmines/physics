@@ -514,3 +514,71 @@ Heading R²·Δ at b .1 (the flux, i.e. Newton), and slopes (.03→.1 / .1→.3)
 - The heading (11c table): within 1% of G's.
 - dark and made: within 1–4% of G's at every R, with the same slopes (dark 1.11–1.20 / 1.19–1.47; made 1.12–1.49 / 1.21–1.94).
 - Same verdict as 1+2.
+
+## 12. Does darkness cascade? Holes as moving things (user, "Darkness cascades"; G as written, no rule changes)
+
+### 12a. On paper, from /c, /1 and /2
+
+**One way at a time.**
+- /c moves every ray straight on, onto the same way of the next point. Movement is a permutation of each way's line, so the
+  absence of a ray on a way (a way-hole) is carried along that line exactly as a ray is: at c, straight on.
+- /1 makes way-holes in pairs: two rays meet, and both ways go dark.
+- /2 fills them in pairs: a line lights both rays a step on.
+- So way-holes are entities, made and lost two at a time, as the user pictures. But 84% of ways are dark in the settled vacuum
+  (lit .16). A source changes their number by a small fraction of that level, so the pair balance is linear (§10a with ρ and
+  1 − ρ swapped).
+
+**A whole point (dark = all 24 ways empty at once).**
+- A wholly dark point is a coincidence of 24 way-holes, arriving from 24 directions.
+- A tick later each way-hole has moved on along its own way, to 24 different points, so the coincidence comes apart.
+- The ray that refills n along d leaves m = n − d empty on way d. But m is wholly dark only if its other 23 ways are empty too.
+  Those are fed by m's own neighbours, independent of n.
+- **Expected:** P(m dark next tick | n refilled from m) ≈ the base dark share. Darkness as a point-hole is not handed on; it
+  dissolves into 24 way-holes.
+
+### 12b. Measured on the rays (`js/hole.ts`, box 20, vacuum ends, calm shell left out, 300 ticks)
+
+For each wholly dark point n at tick t, and each way d lit at n at t+1, m = n − d is where the lighting ray came from (by /c, and
+by /2 alike). Hole chains link a dark n to n itself and to every dark m at t+1.
+
+| reading | base dark | m dark at t+1 (hand-on) | m − d dark | n still dark | any link | chain life, mean (ticks) | lives ≥ 2 ticks | merges a dark point |
+|---|---|---|---|---|---|---|---|---|
+| tick end, empty | .0068 | .0066 (0.97×) | .0050 | .0009 | 3.1% | 1.03 | 3.1% | .002 |
+| creation-pass start, empty | .0185 | .0222 (1.20×) | .0174 | .0090 | 8.7% | 1.09 | 8.6% | .007 |
+| tick end, ball b 1 | .0043 | .0050 (1.16×) | .0033 | .0014 | 2.6% | 1.02 | 2.5% | .002 |
+
+- **Darkness is handed on only weakly.** At the tick end it isn't handed on at all (0.97× base). At the creation-pass start, the
+  moment the user's picture is about (after the rays have stepped, before creation fills), it is 1.2× base. One step further
+  back it is at or below base.
+- **Hole chains are not long-lived.** They last 1.03–1.09 ticks on average. Of about 8,700 chains in the empty run, 698 lived 2
+  ticks, 51 lived 3, and 2 lived 4.
+- **How they move.** Mean square displacement: 0.66 at age 2 and 1.4 at age 3 (steps²). That is less than one step a tick, with
+  no straight run along the incoming line: neither c nor a sustained walk.
+- **Pairs.** About 92–97% of dark points are new holes (births per dark point .92–.97). Two chains merge at .2–.7% of dark
+  points. Holes are neither made nor lost in pairs to any measurable degree.
+
+### 12c. Root check
+
+- The point-hole is not a lasting entity: life ~1 tick, hand-on 1.0–1.2× base, merges under 1%. So no hole excess can build up
+  and be lost in pairs.
+- The way-holes that are entities, made and lost in pairs, sit on a background of 84%, so their response is linear.
+- The hole density round a source has already been measured as the dark share: box 52, field, R 6–15, slope 1.11–1.20 in b
+  (§7); rays, box 28, about linear (§2b).
+- **No part has slope ½.** On G as written the cascade is real but faint, and it is not the dark-vacuum root.
+
+### 12d. The field
+
+- The field is a product of per-way means, so it carries no two-time, two-point link between dark places. It predicts a hand-on
+  of exactly base.
+- The rays measure 1.0× (tick end) to 1.2× (creation-pass start). A Dynamics.ts-style measured factor, P(m dark | n refilled from
+  m) / base = 1.2, read at the creation-pass start, would carry it.
+- Together with the field's 12–14% shortfall in equal-time dark points (§2b), that is the whole correlation the field lacks for
+  holes. Neither factor changes any slope.
+
+### 12e. What would make darkness cascade
+
+For the point-hole to be handed back along the line, m's other ways would have to be empty because n was. That needs the 24 ways
+of a point to move together, not each straight on. G's /t trade (two lit for two dark, heading kept) is the only rule that couples
+a point's ways, and it acts within a point, not along a line. So on G as written a dark place is a coincidence, not a thing.
+Turning it into a thing that travels needs a rule coupling neighbouring points' ways along a line. That is a change to Movement or
+the trade, which the user has ruled out for now ("Don't touch Movement").
