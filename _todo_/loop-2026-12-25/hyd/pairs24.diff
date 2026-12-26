@@ -1,0 +1,64 @@
+--- nf/Field.main.pre24.ts	2026-12-26 05:06:09.373131646 +0100
++++ ../hyd-main/physics.orbitmines.com/physics/Field.ts	2026-12-26 05:06:09.425131009 +0100
+@@ -15,6 +15,9 @@
+ /** A unit of round-off of a 32-bit real (2^-24): the field keeps its numbers as these, on the processor and on the card. */
+ const UNIT = '0.000000059604645'
+ type FieldState = { tick: number, pass: number, state: Int32Array, reals?: Float32Array, twin?: FieldState }
++/** The charges a pair across an edge is given by (`pairs`): -1, 0, +1, and the six unordered pairs of them. */
++const C3 = ['m', 'z', 'p'], pairKey = (a: string, b: string) => C3.indexOf(a) <= C3.indexOf(b) ? a + b : b + a, PAIRS = ['mm', 'mz', 'mp', 'zz', 'zp', 'pp']
++
+ export class Field {
+   readonly world: World
+   readonly setup: Setup
+@@ -34,7 +37,7 @@
+    * `world` gives the space and the bodies, and is not run itself. `sent`: bodies take in only what they are sent, without S
+    * holding it - what the derivation measures Newton's G on (gravity.newton); held is what they feel (rotation.curve).
+    */
+-  constructor(world: World, sent = false) {
++  constructor(world: World, sent = false, given: { pairs?: boolean } = {}) {
+     this.world = world; this.setup = world.setup
+     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
+     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
+@@ -174,7 +177,7 @@
+     // kinds (the charged first), then stp and stm, written just before it is read in the same pass.
+     const slotOf = [...every.keys()].sort((a, b) => +!(every[a].charge ?? 0) - +!(every[b].charge ?? 0)), PK = Math.ceil((K + 2) / 8) * 8, TW = 2 * WT
+     const pk = (r: string, i: number | 'p' | 'm') => `pack[${r} * ${PK} + ${i === 'p' ? K : i === 'm' ? K + 1 : slotOf.indexOf(i)}]`
+-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(HB ? H!.draws.flatMap((_, j): [string, number][] => [[`hg${j}`, P * W], [`hs${j}`, P]]) : []), ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
++    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ...(given.pairs ? PAIRS.map((k): [string, number] => [`pair_${k}`, P * W]) : []), ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(HB ? H!.draws.flatMap((_, j): [string, number][] => [[`hg${j}`, P * W], [`hs${j}`, P]]) : []), ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
+     // Each list starts where a binding of the card may (256 bytes), so a card can hold them in more than one (Device.ts).
+     // `pushl` is what a body's push owes past what its 32-bit `push` holds (owe, below): the two are the push.
+     lists.push(['pushl', 3 * Math.max(1, world.S)])
+@@ -275,12 +278,31 @@
+ taken[r] = s\n}` })
+         }
+         const X = ['da', ...K1.map(i => `a${i}`)], Y = ['db', ...K1.map(i => `b${i}`)]
+-        const table = (f: (x: number, y: number) => number) => terms(X.flatMap((x, i) => Y.map((y, j): [number, string] => [f(i, j), `${x} * ${y}`])))
++        // WHAT IS GIVEN OF THE PAIRS ACROSS AN EDGE (`pairs`). The table above takes the two ends of an edge as independent. Where
++        // they are not, the measured correlation of the two ends can be given (Dynamics.ts): pair_ab[r] is the correlation
++        // coefficient of a + ray of charge a on r's end and a + ray of charge b on the far end, counted on the rays (m, z, p for
++        // charge -1, 0, +1). The joint of the two ends is then the product plus that covariance, with the marginals kept: + with +
++        // gains it, what a row or a column gains is taken from its dark, and dark with dark gets the rest back. `lam` scales it back
++        // where a term would fall below nought. Nothing given (all nought) is the table as it was, to the bit.
++        const pk = given.pairs === true, cls = (k: number) => C3[(every[k].charge ?? 0) + 1], pos = (k: number) => (every[k].polarity ?? 0) > 0
++        const pairT = (x: string, i: number, y: string, j: number) => {
++          if (!pk) return `${x} * ${y}`
++          const pi = i > 0 && pos(K1[i - 1]), pj = j > 0 && pos(K1[j - 1])
++          return pi && pj ? `${x} * ${y} * (1 + lam * kx_${cls(K1[i - 1])}${cls(K1[j - 1])})` : pi && j === 0 ? `${x} * (${y} - lam * R${cls(K1[i - 1])})`
++            : i === 0 && pj ? `(${x} - lam * C${cls(K1[j - 1])}) * ${y}` : i === 0 && j === 0 ? `(${x} * ${y} + lam * (${C3.map(c => `A${c} * R${c}`).join(' + ')}))` : `${x} * ${y}` }
++        const pairs = !pk ? '' : [
++          ...C3.flatMap(c => [`A${c} := ${['real(0)', ...K1.filter(k => pos(k) && cls(k) === c).map(k => `a${k}`)].join(' + ')}`, `B${c} := ${['real(0)', ...K1.filter(k => pos(k) && cls(k) === c).map(k => `b${k}`)].join(' + ')}`]),
++          ...C3.flatMap(a => C3.map(b => `kx_${a}${b} := A${a} * B${b} > real(0.000000001) ? pair_${pairKey(a, b)}[r] * sqrt(A${a} * (1 - A${a}) * B${b} * (1 - B${b})) / (A${a} * B${b}) : real(0)`)),
++          ...C3.flatMap(c => [`R${c} := ${C3.map(d => `B${d} * kx_${c}${d}`).join(' + ')}`, `C${c} := ${C3.map(d => `A${d} * kx_${d}${c}`).join(' + ')}`]),
++          'lam := real(1)',
++          ...C3.flatMap(c => [`if R${c} > 0 & R${c} * lam > db {\nlam = db / R${c}\n}`, `if C${c} > 0 & C${c} * lam > da {\nlam = da / C${c}\n}`]),
++          `ex := ${C3.map(c => `A${c} * R${c}`).join(' + ')}`, 'if ex < 0 & 0 - ex * lam > da * db {\nlam = da * db / (0 - ex)\n}', ''].join('\n')
++        const table = (f: (x: number, y: number) => number) => terms(X.flatMap((x, i) => Y.map((y, j): [number, string] => [f(i, j), pairT(x, i, y, j)])))
+         // Over a few places a step each, what faces a ray is read off each in one piece (`pack`), copied out just before.
+         if (T > 1) kernels.push({ name: `${name}_pack`, over: 'rays', rule: t.rule, text: K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n') })
+         kernels.push({ name, over: 'rays', rule: t.rule, text: `${K1.map(i => `a${i} := f${i}[r]`).join('\n')}\n${T > 1 ? facing(K1.map(i => `f${i}`), i => pk('max(o, 0)', i)) : facing(K1.map(i => `f${i}`))}
+ da := max(real(0), 1 - (${K1.map(i => `a${i}`).join(' + ')}))\ndb := max(real(0), 1 - (${K1.map(i => `b${i}`).join(' + ')}))
+-${K1.map(i => `g${i}[r] = ${table((x, y) => t.after[x][y][i + 1])}`).join('\n')}
++${pairs}${K1.map(i => `g${i}[r] = ${table((x, y) => t.after[x][y][i + 1])}`).join('\n')}
+ held[r] = held[r] + ${table((x, y) => t.fold[x][y])}
+ back := opposite[r]\nlit := ${K1.map(i => `f${i}[back]`).join(' + ')}
+ grew[r] = (${table((x, y) => t.behind[x][y][0])}) * max(real(0), 1 - lit) + (${table((x, y) => t.behind[x][y][1])}) * min(real(1), lit)

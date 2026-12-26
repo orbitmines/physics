@@ -54,7 +54,7 @@ for (let seed = +(process.env.SEED0 ?? 1); seed < +(process.env.SEED0 ?? 1) + se
   const s = w.space, W = s.W, idx = assign.map(p => s.index(s0.key(p))), acr = w.of.across, act = w.of.active, pol = w.of.polarity
   const links = []; for (const p of idx) for (let d = s0.W; d < W; d++) { const r = p * W + d, o = acr[r]; if (o > r) links.push([r, o]) }
   const nbr = (p) => { const out = []; for (let d = 0; d < s0.W; d++) { const o = acr[p * W + d]; if (o >= 0) out.push(Math.floor(o / W)) } return out }
-  const cutlog = {}, bothlog = {}, pairlog = {}
+  const cutlog = {}, bothlog = {}, pairlog = {}, opplog = {}, turnlog = {}, ptlog = {}, pairlog2 = {}
   const gone = new Set(), rows = []; let cuts = 0, joins = 0, handed = 0
   const plane = [...Array(s.P).keys()].filter(q => Math.abs(s.at[q * 3 + 1]) < .3); if (seed === 1) dump.at = plane.map(q => [s.at[q * 3], s.at[q * 3 + 2]])
   for (let t = 1; t <= +until; t++) {
@@ -82,10 +82,16 @@ for (let seed = +(process.env.SEED0 ?? 1); seed < +(process.env.SEED0 ?? 1) + se
     let v = 0; const pv = idx.map(q => { let x = 0; for (let e = 0; e < W; e++) x += act[q * W + e] * pol[q * W + e]; return x }); for (const x of pv) v += x
     if (process.env.DUMP && seed === 1) { dump.ticks[t] = plane.map(q => { let x = 0; for (let e = s0.W; e < W; e++) x += act[q * W + e] * pol[q * W + e]; return x }) }
     let jw = 0; for (const q of idx) for (let e = s0.W; e < W; e++) jw += act[q * W + e] * pol[q * W + e]
-    if (process.env.PAIRLOG && t >= 25 && t <= 45) (pairlog[t] = links.map(([r, o]) => [act[r] * pol[r], act[o] * pol[o]]))
+    if (process.env.PTLOG && t >= 26 && t <= 44 && t % 2 === 0) (ptlog[t] = idx.map(q => Array.from({ length: W }, (_, e) => act[q * W + e] * pol[q * W + e])))
+    if (process.env.TURNLOG && t >= 28 && t <= 40) { const un = w.of.unit; let sum = 0, cnt = 0, sz = 0; for (const q of idx) for (let e = s0.W; e < W; e++) { const r = q * W + e; if (!act[r] || pol[r] <= 0) continue
+        let bx = 0, by = 0, bz = 0; for (let f = 0; f < W; f++) { const x = q * W + f; if (f === e || !act[x]) continue; bx += pol[x] * un[x * 3]; by += pol[x] * un[x * 3 + 1]; bz += pol[x] * un[x * 3 + 2] }
+        const b = Math.hypot(bx, by, bz) / 256; sum += Math.min(1, b); sz += b; cnt++ } (turnlog[t] = [sum, cnt, sz]) }
+    if (process.env.PAIRLOG && t >= 20 && t <= 120) { const ch = w.of.charge, bo = w.of.bounced, code = (r) => act[r] ? 1 + (pol[r] > 0 ? 6 : 0) + (ch[r] + 1) * 2 + bo[r] : 0; (pairlog2[t] = links.map(([r, o]) => [code(r), code(o)])) }
+    if (process.env.PAIRLOG && t >= 20 && t <= 90) (pairlog[t] = links.map(([r, o]) => [act[r] * pol[r], act[o] * pol[o]]))
+    if (process.env.PAIRLOG && t >= 25 && t <= 45) { const op = w.of.opposite, out = []; for (const q of idx) for (let e = s0.W; e < W; e++) { const r = q * W + e, o = op[r]; if (acr[r] >= 0 && o > r) out.push([act[r] * pol[r], act[o] * pol[o], Math.floor(o / W) === q && (o % W) >= s0.W ? 1 : 0]) } (opplog[t] = out) }
     rows.push({ t, jw, net: v, links: links.length - gone.size, pv: t % 2 === 0 ? pv : undefined })
   }
-  runs.push({ seed, cuts, joins, rows, ...(process.env.CUTLOG ? { cutlog, bothlog, pairlog, links: links.map(([r, o]) => [Math.floor(r / W), Math.floor(o / W)]) } : {}) })
+  runs.push({ seed, cuts, joins, rows, ...(process.env.CUTLOG ? { cutlog, bothlog, pairlog, pairlog2, opplog, turnlog, ptlog, units: process.env.PTLOG ? idx.slice(0, 24).map(q => Array.from({ length: W * 3 }, (_, i) => w.of.unit[(q * W) * 3 + i])) : [], acr0: process.env.PTLOG ? idx.map(q => Array.from({ length: W }, (_, e) => acr[q * W + e])) : [], links: links.map(([r, o]) => [Math.floor(r / W), Math.floor(o / W)]) } : {}) })
   console.error(tag, 'seed', seed, 'cuts', cuts, 'joins', joins, 'handed', handed, 'jw', [10, 40, 80, 120].filter(t => t <= +until).map(t => rows[t - 1].jw).join('/'), 'net/links at', [22, 30, 45, 58, 70, 98, 120, 140].filter(t => t <= +until).map(t => `${t}:${rows[t - 1].net}/${rows[t - 1].links}`).join(' '))
 }
 writeFileSync(`/tmp/claude-1000/s/682900924797/scratchpad/hyd/rsnap_${tag}.json`, JSON.stringify(runs))

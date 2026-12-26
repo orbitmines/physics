@@ -1,0 +1,15 @@
+Mphicut 10 181s nucleus net 155.42 jw 192.0 twin jw 44.9 outside 12.77
+Mphicut 20 334s nucleus net 135.04 jw 192.0 twin jw 63.5 outside 3.72
+Mphicut 30 502s nucleus net 100.85 jw 165.7 twin jw 66.4 outside -18.12
+Mphicut t 31 parted 1 links; left 95
+Mphicut t 38 parted 1 links; left 94
+Mphicut 40 669s nucleus net 64.02 jw 126.1 twin jw 62.2 outside -2.63
+Mphicut t 41 parted 1 links; left 93
+Mphicut t 44 parted 2 links; left 91
+Mphicut 50 820s nucleus net 26.12 jw 82.4 twin jw 55.4 outside -12.23
+Mphicut t 52 parted 2 links; left 89
+Mphicut t 54 parted 1 links; left 88
+Mphicut t 57 parted 1 links; left 87
+Mphicut t 58 parted 2 links; left 85
+Mphicut 60 956s nucleus net 19.20 jw 67.3 twin jw 46.6 outside -1.49
+Mphicut done; W 56 edits 233 shell points 84

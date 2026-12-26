@@ -139,3 +139,6 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO] Neither suspect explains why the averaged version can't follow a hit nucleus. With the exact steering, and with or without cutting, it matches the rays until a few steps after the first electron, then loses most of the nucleus in a few steps while the rays keep it. On the rays the charge left on the nucleus stays together, on whole circles. The averaged version treats each way as on its own, so it misses that.
 
 [TODO] Seen through the map that turns a closed three-sphere into flat space, the twin nucleus's own flicker still doesn't put the states inside each group in the order the periodic table has. With the plain gluing it puts them the other way round.
+
+
+[TODO §24] The field's nucleus gate fails for one reason: it takes the two ends of a nucleus link as independent. On the rays a charged + link is lit at both ends or at neither (φ ≈ 0.9). Both ends then bounce and stay, where the field steers half of them out. Given the rays' measured φ, the field holds the rungs and follows the 24-cell ladder within 10–21% (scratch landing). On main's merge landing it still leaks between rungs, and on the 600-cell it under-steps the later electrons. The step from here is a pair closure: the link as a variable, so the field makes φ itself instead of being given it.
