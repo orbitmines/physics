@@ -101,3 +101,19 @@ The dispersion data (round 3 C6, round 7 §8.3) stand as measurements of the vac
 | Rotation curves | G as written answers a weak pull linearly at the boundary on both levels, so there is no root. The user chose "never-settling room"; it is being tested. | open |
 
 Critic note on round 5's ranking: cosmology (a) moved, as predicted, but to q = 0, not q < 0. Light's packet test now fails on reach, not on the picture. So round 5 #7 (opacity mimicking acceleration) is now the question of how much opacity: ~5 steps is far too much for any distance measure.
+
+## Audit (research §10, 2026-12-26): "dies within a few steps" was the measurement
+
+The faults: shares or densities read where the rules keep heading; open ends close to the source; reads before the plateau. These verdicts above are overturned:
+
+| entry | was | now | status |
+|---|---|---|---|
+| Light trains | absorbed in 5–9 planes ("fails, reach") | heading exactly kept over 200 ticks; spreads as √t; dense beams drift 0.18 c (0.26 own-ways), sparse ~0.02 c: denser is more penetrating; spacing smears out, nothing is absorbed | **open** (no lines: dim gaps are random) |
+| A dim mass's reach | nothing past 2.5–4 steps | 1/r² heading flux to the box edge on both rules; under own-ways the count falls as 1/r | measured |
+| Polarity screening | ℓ ≈ 3–9 (em.cloud, hydrogen scale) | flux constant through every shell to r 13; p ∝ 1/r, grounded at the open ends | **screening withdrawn everywhere**; memory "hydrogen-scale-is-screening" and "em-on-new-g" ℓ claims are superseded |
+| Coulomb | R^−3.8, then 2.1 | 1.93 from R 8 to 12, settled; R 16–20 in box 52 to confirm | open |
+| Rotation | — | far response reaches R 15 (heading), still linear in b; three dark-stays-dark rule changes under test | open |
+
+Unchanged: bending away (now α ∝ 1/b on heading, plus a drag of Shapiro's sign), self-push (already a momentum read), Bell. The clock is not concluded: the "same to the bit" result near a mass is anomalous, since G's ordinary twins differ everywhere by t 20.
+
+Critic lesson, for every later round: judge a field by what the rules conserve (heading, polarity flux), through whole shells, in boxes well past the source, at the plateau. Never by a per-way share.
