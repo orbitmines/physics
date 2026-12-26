@@ -85,3 +85,19 @@ The user: light is an aggregate, packets of rays with vacuum between them, space
 | round4 S3/S1 (propagation fixes, a factor i from phase classes) | aimed at a continuous mode | aim at packet-train keeping; S1 failed as spin anyway (round 5) | – |
 
 The dispersion data (round 3 C6, round 7 §8.3) stand as measurements of the vacuum's linear response. They are no longer the verdict on light. Not affected: the cone (a front speed on ordinary connections, a fair test either way), the Lorentz rest frame, and γ = −1 (a static metric result). Bell is revised separately (item 8): it is a test on the joins, not a verdict.
+
+## Update after research round 8 and hyd §28 (2026-12-26)
+
+| entry | now | status |
+|---|---|---|
+| Light (packet trains) | Under own-ways creation, front exactly 1 a tick; received spacing = sent spacing while visible. Packets merge within 1.5–3 planes; the excess fades in ~5 (sparse) or ~9 (full beam): extreme opacity. A dim emitter's gaps are geometric (coin a tick), so no period and no lines. Energy = ray count, not Planck. | **fails** (reach, lines) |
+| dynamics.selfpush | 8e-4 to 2e-3 a tick per point, at β .03 to β*; doesn't vanish as b → 0 (fold-sinking of the body's points); constant over 1000 ticks; neighbours don't cancel it (a dense background cuts ~30%); 270× (b .1) to 10⁴–10⁵× (b .01) a neighbour's pull. Excluded by ephemerides by orders of magnitude. Reading A: exactly 0. | **fails** (concrete) |
+| Bell across a throat | The throat carries rays; |S| ≤ 0.30; with probes into the throat the far marginal moves (signalling, 2.7σ). Consistent with graph-locality, no violation. Crude (one probe, heading sign). | open |
+| Coulomb (full landing) | Odd part slope ~2.1 at R 6–9 (was 3.8); even part still larger at b .1. R 12–20 in a box of 45, at the plateau, to confirm. | open |
+| em.pass | Field lands every arrival at once (sum states); predicted/measured rays:field 1.27/1.31, within tolerance; regenerate the stored theorem. | passes, pending derive |
+| Cosmology | Growth coasts in 3D under both creations: r grows 1.17 a tick, L ∝ t, q = 0. The old t^{1/3} is withdrawn; no acceleration. | fails (q₀ ≈ −0.55) |
+| Clock | The user's reading (a body's clock = its internal update) is right, but: an intact nucleus never changes inside (its clock is the global tick); a broken one ticks at a rate set by broken loops; a dim mass changes nothing beyond ~4 steps (bit-identical at 5.5 and 7). A moving nucleus can't be run (joins are fixed in space). | open (no shifting clock found) |
+| Hydrogen | The cut is in Ray (`Edge.part`) and passes. None of the five pattern readings survives. Rungs are an even count of loops (no 1/n²), no lines (red trickle), no cloud per level. The − halo round a broken nucleus is made by hand-back, not captured, and spreads through the box. | fails (levels, lines, shapes) |
+| Rotation curves | G as written answers a weak pull linearly at the boundary on both levels, so there is no root. The user chose "never-settling room"; it is being tested. | open |
+
+Critic note on round 5's ranking: cosmology (a) moved, as predicted, but to q = 0, not q < 0. Light's packet test now fails on reach, not on the picture. So round 5 #7 (opacity mimicking acceleration) is now the question of how much opacity: ~5 steps is far too much for any distance measure.
