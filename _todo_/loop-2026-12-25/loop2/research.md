@@ -1665,3 +1665,112 @@ Every pull is read at its plateau. Worktrees: res-wt6 (decision 2), res-wt8/res-
   - 10 of the fails are server and session tests. All 10 fail the same way on bde016db in a worktree, so they come from the environment.
   - The other 2 are drawing and films (pre-existing, §8.2).
 - **The generated folders** (`languages/` etc.) need `npx ray gen` after the .ray edits, because XOR+XOR /M.1 changed.
+
+## 9. Round 8 (files in `research/round8/`)
+
+### 9.1 em.pass: the field's landing for 3+ arrivals (`charge-R1-landq-sum.diff`, against 9e34039a; supersedes round7's diff)
+- **The field now lands like the rays.** It folds every arrival at a way into one distribution over the summed (polarity, charge), |·| ≤ 3, and reads the landing's outcome table for each sum. The table is built in Reading by running the rays' own landing (`p.eachRun`) with the sums set directly. Nothing is fitted.
+  - It is on by default. `LANDSUM=0` turns it off.
+  - It costs about 30% more per field tick on 24³ XOR+XOR.
+  - `SUM=2` breaks polarity conservation at the clamp, so `SUM=3` is kept.
+- **What em.pass was really missing.** The /c gap was not the triple landing. On the rays, 2-ray landings lose .0045 and 3+ landings .0015, with no darkc failures. The rest is the shared-B steering correlation that em.pass already excuses through `sharedField`. That ratio assumed merge losses (n − 1), so it was wrong under the landing. It now uses the landing's own loss (n − m).
+  - The predicted rays/field ratio is now 1.268; the measured one is 1.313. The difference is within em.pass's tolerance (.064).
+  - The derive that confirms this is running. The stored-theorem test still reads the old "em.pass: not yet: /c part" until it is regenerated.
+- **Ledger (Q, 80 ticks).** Total charge and polarity are exact on the rays and on the field: q .0423 and .0443, pol .0037 and .0039, constant from t0 to t80. |q| per way falls the same way on both levels (.161 → .043 on the rays, .159 → .045 on the field).
+- **Suite.** 155 of 159 pass; the new charge-and-polarity test passes. Of the 3 failures:
+  - drawings and "A dark point lights" are pre-existing (they fail on bde016db too);
+  - "every theorem stands" fails on stored em.pass, pending the derive.
+
+### 9.2 Light as an aggregate (`r8/light/train.ts`; `round8/light_trains_spacetime.png`, `light_trains.webm`)
+- **Set-up.** One plane lights its +x way every S ticks (S = 1, 2, 3, 4, 6, 8; 6 packets, 40 for S = 1), at fill 1 and .3, into the settled vacuum of a 72×8×8 box. Measured: the excess +x share at depths 1–48, every tick, on the field and on the rays (6 seeds), under the rules as written and under own-ways creation.
+- **Speed.** The front moves at exactly 1 step a tick under own-ways creation, on the field and on the rays (10% arrival at depth k at tick k, or k + 1 on the rays). The field as written slows to ~0.7 past 4 planes.
+- **Spacing (frequency).** Where a train is still visible it arrives with exactly the spacing it was sent with, as the critic's stationarity theorem says.
+  - But the packets do not keep their identity. The 1/S line in the received signal falls by e within ~1.5 planes at S = 2 and ~2.5–3 planes at S = 4–8.
+  - Past ~4 planes every train has merged into one smooth excess.
+  - The same holds as written and under own-ways creation, and at fill .3.
+- **Reach (energy).** What carries on is that smooth excess. Its e-fold length is ~8.7 planes for the full beam (S = 1) and ~4.5–5.5 for any gap.
+  - This repeats round 6: reach jumps between "no gaps" and "any gap", and barely changes with S.
+  - On the rays the excess sinks into the vacuum noise (±.06 per way) by ~8 planes.
+- **Does a dim emitter make trains on its own?** Yes, but not regular ones. /S.1 lights each way on its own coin every tick (`rnd < bright`, Kernel `emits`).
+  - So a source of brightness b sends packets with vacuum between them, with mean gap 1/b, as the user pictured.
+  - The gaps are geometric (memoryless). There is no period and no spectral line: brightness sets a rate, not a frequency.
+- **Energy against spacing.** Energy is the ray count, so a train's flux is ∝ 1/S, with its maximum at S = 1: one ray a way a tick, the full beam, the black-hole limit.
+  - A single packet's energy does not depend on S, so this is not Planck's E = hν per quantum.
+  - What does change with spacing is reach, and only as gap against no gap.
+- **Verdict for the critic and the article.** The earlier verdict ("no long-wave mode, so not light") judged the rules against the wrong target. Read as aggregates:
+  - light is a stream of packets sent at a coin-set rate, with a front at exactly c;
+  - the vacuum takes it in within ~5 steps (sparse) or ~9 (full beam);
+  - received spacing is kept while anything is left.
+  - What fails now is distance, not the picture: nothing sparse survives more than a few steps. Under the round-5 entry 8(b) reading this is extreme opacity, with colour dependence only between gap and no gap.
+
+### 9.3 dynamics.selfpush made concrete (`r8/self/sp.ts`; field, every rule, settled vacuum, box 24, held body, M = 2000 so β reads exactly; force = Δp a tick)
+- **Against b.** At β = .1 the force is 7.8e-4 (b = 0), 7.8e-4 (b = .0003), 8.1e-4 (b = .003), 8.9e-4 (.01), 1.14e-3 (.03) and 2.1e-3 (.1).
+  - **It does not vanish as b → 0.** A body that sends nothing is pushed along just as hard. The push comes from the body's points in the vacuum's folds (/1, "the half of each fold taken there that is its point sinking"), not from what it sends.
+  - In acceleration with the body's own mass (24b in these units): a = 3.7e-3 steps/tick² at b = .01 (0.24 a₀) and 8.8e-4 at b = .1 (0.056 a₀). As b → 0 it grows without bound.
+- **Against β.** At b = .1:
+  - β = .01: 0 (to 1e-9) within 60 ticks;
+  - β = .03: −1.2e-3 (still settling);
+  - β = .1: 2.1e-3;
+  - β = .3: 2.9e-3.
+  - It is odd in β to the last digit. It is step-like, not ∝ β: once a body is going, the push is nearly the same at any speed. Earlier: it reverses past β* ≈ .7–.9.
+- **Time.** The force is constant over 1000 ticks (b .01, β .1: 8.92e-4 in every 100-tick window after the first). It neither saturates nor decays.
+  - On the rays, 4 seeds give ±.04 noise against a 9e-4 signal, so they can't resolve it at this b.
+- **Environment.** The force is unchanged by:
+  - a like body beside it at R 6, 10 or 16;
+  - a ring of 8 at R 8;
+  - a body behind it at R 6.
+
+  It changes only as follows:
+  - a body ahead at R 6 changes it as the body closes in (−3.0e-3, 2.1e-3, then 1.1e-2);
+  - a background of dim bodies at 20% of points (b .01) lowers it by ~30% (1.43e-3 once the background's own pull is subtracted), but does not cancel it;
+  - a 19-point body gets 19× the force (per point the same), so per unit mass it is the same.
+- **Against gravity.** The pull from a like b = .1 neighbour is 1.63e-5 at R 6, 7.8e-6 at R 8 and 3.3e-6 at R 10 (box 24, steeper than 1/R² from images), and scales as b².
+  - So at b = .1 the self-push is ~270× the pull at R 8 (and ~1700× at R 20 by 1/R²).
+  - At b = .01 it is ~10⁴× (R 8) and ~7×10⁴× (R 20).
+  - Neighbours of any density tried do not bring it below their own pull.
+- **Under reading A** ("pushed by what it sends") the self-push is exactly 0 at every b and β.
+- **Honest statement, for the article.** In the rules as written, an isolated body of brightness b ≤ .1 moving at any β between ~.03 and β* gains ~8e-4 to 2e-3 units of momentum a tick, along its motion:
+  - it is constant in time and independent of b at small b;
+  - it is per point, so the same per unit mass;
+  - it is 10²–10⁵ times the pull from a like neighbour at R 8–20;
+  - neighbours and backgrounds don't cancel it.
+
+  It is not slow. Scale only, not SI:
+  - if a₀ maps to ~1e-10 m/s², this is ~1e-11 m/s² on every moving body;
+  - planetary ephemerides bound anomalous accelerations near 1e-13–1e-14 m/s², and pulsar timing bounds even smaller;
+  - the Pioneer anomaly (8.7e-10 m/s²) was thermal.
+
+  So as written it is excluded by orders of magnitude. It is a partial first-law violation only under the readings that keep the fold-sinking push on a body's own points. Reading A has none.
+
+### 9.4 Bell / CHSH across a throat (`r8/bell/bell.ts`; G as written, EVEN24, L 12, D ±4, 8 seeds × 60 branches = 480 per setting pair)
+- **The throat carries rays.** Two joins, made straight on with A's −x lanes and B's +x lanes. With only /c on, a ray sent along +x at x = −6 is at −4, then at B (+4), then at +5 one tick later.
+- **Measurement.** At each mouth a probe is lit on the lattice way nearest the setting angle, with each setting on its own branch. K ticks later the mouth reads ±1, the sign of its lit ways' heading along the setting.
+
+| case | S (±.09) | marginals depend on the far setting? |
+|---|---|---|
+| no throat | 0.01 | no |
+| throat, K 1 | −0.23 | no |
+| throat, K 2 | 0.03 | no |
+| own-ways creation, throat, K 1 | −0.25 | no |
+| throat, settings that send the probe into the throat, K 1 | −0.30 | no |
+| throat, settings that send the probe into the throat, K 2 | −0.11 | yes: A's mean moves .16 → .41 with B's setting (2.7σ) |
+
+- **Reading.** Through the throat a setting does reach the far end within one step, which is local on the space's own connections, as the user says. Under these rules it shows up as plain signalling (the far marginal moves), and the correlations stay far inside |S| ≤ 2.
+  - Nothing in the rules hides the arriving influence from the marginals. A Tsirelson-like S > 2 without signalling would need outcomes that are balanced on their own (here the marginals are biased .2–.5) and an outcome that is a parity of the local coin with what arrives.
+  - This measurement is crude: one probe ray, heading sign.
+  - Verdict: consistent with the user's point (no inconsistency); no Bell violation produced by the rules.
+
+### 9.5 Cosmology's growth (round 9 item 1; `r8/grow/grow.ts`, rays, 81³, open, from one point)
+- **Radius.** Taken from the point count, r = (3n/4π)^{1/3}. It grows at a constant 1.17 steps a tick, as written and under own-ways creation alike, from t ≈ 6 to 32. That is d ln r/d ln t = 0.98 and 0.97, so L ∝ t, H = 1/t, q = 0 (coasting). 1.17 is EVEN24's mean step: the edge of space moves with the light front.
+  - A 3³ seed in a 41³ box gives the same.
+- **Not t^{1/3}.** The earlier law (point counts under G/2's old reading) is not what either creation gives in 3D. q > 0 is gone; q < 0 does not appear either.
+
+### 9.6 Not reached this round
+- Own-ways per-point mixture field (item 4).
+- **Coulomb, and the force on the whole charge** (round 9 item 6; `r8/coul/agg.ts`; res-q with the full charge package, i.e. sum-state landing; field; box 20, open; b .1; 100 ticks)
+  - **The point's odd part.** +4.6e-6 at R 6 and +2.0e-6 at R 9: a slope of **2.1**. It was R^−3.8 (3.7e-6 and 7.8e-7) under round 7's pairwise landing. The 3+-arrival landing seems to have restored 1/R².
+    - This is two points in a small box (B at x = +5, 5 from the open end at R 9), read at a fixed 100 ticks where round 7 waited for 0.5% convergence. So R 12–20 in a box of 45, at a converged plateau, must confirm it.
+    - The even part is −1.2e-5 and −1.35e-5: attractive, barely changing with R (box-dominated). It still outweighs the odd part at b .1.
+  - **The aggregate.** The heading of all rays within R_d 2, 3 and 5 of B still drifts at 100 ticks, alone as well (−3e-3 a tick within 5). Its odd part's rate (−1.7e-4 at R 6, −1.4e-4 at R 9, within 5) is 30–70× the point's and is set by that drift, so it can't yet be read as a force.
+  - **Analytic point (for held bodies).** At a true plateau the cloud's heading is stationary, so d/dt(p_B + H_cloud) = dp_B/dt. The aggregate reading then gives the point's law back, whatever it is. Only a free body's cloud can differ.
+- Round 9 items 2–4 and 7–9 (packet bending, plates, cloud body, opacity, clock, moving pair). Item 5 is covered by 9.2 for trains. The clock sanity part is covered too: received spacing = sent spacing exactly where measurable.
