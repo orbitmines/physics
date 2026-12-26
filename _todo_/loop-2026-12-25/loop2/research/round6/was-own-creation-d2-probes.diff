@@ -1,0 +1,115 @@
+diff --git a/physics.orbitmines.com/physics/Field.ts b/physics.orbitmines.com/physics/Field.ts
+index 6adb87fe..543db2e4 100644
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -359,10 +359,13 @@ ${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${
+         // light dark. What lands on a ray comes from the one point behind it.
+         const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`, G = (x: string) => `lsum[${x}]`
+         // How lit each ray is, added once for the gain to read (a point reads its neighbours' twice over).
+-        kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `lsum[r] = ${L('r')}` })
+-        kernels.push({ name: `${name}_gain`, over: 'points', rule: t.rule, text: `all := real(1)\nnone := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nall = all * (1 - dl * (1 - t1 * t2))\nnone = none * (1 - dl)\n}\n})
++        // (`x.was.lights_around`: read as the tick began, before any rule of it has run - a kernel of no rule runs at the tick's start)
++        kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.was ? -1 : t.rule, text: `lsum[r] = ${L('r')}` })
++        const OWNB = !!t.was && (globalThis as any).process?.env?.D2 === 'both,was,own', OWNF = !!t.was && (!!(globalThis as any).process?.env?.OWN || OWNB) // PROBE (round 6): creation lights its own ways, both dark still (F4)
++        const KAPPA = Number((globalThis as any).process?.env?.KAPPA ?? 0), PAIR = KAPPA ? `(t1 * t2 + ${KAPPA} * (1 - t1) * (1 - t2))` : 't1 * t2' // PROBE: the two rays a line lights lit together
++        kernels.push({ name: `${name}_gain`, over: 'points', rule: t.rule, text: `all := real(1)\nnone := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})${OWNB ? ` * max(real(0), 1 - ${L('r')}) * max(real(0), 1 - ${L('b')})` : ''}\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nall = all * (1 - dl * (1 - ${PAIR}))\nnone = none * (1 - dl)\n}\n})
+ made := there[n] == 1 ? max(real(0), all - none) : real(0)\nmade_at_[n] = made
+-Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\nif q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}\n}\n})`.replace('made_at_[n]', 'wdark[n]') })
++Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})${OWNB ? ` * max(real(0), 1 - ${L('r')}) * max(real(0), 1 - ${L('b')})` : ''}\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - ${PAIR})\np := rest > 0.000001 ? all / rest * dl * ${PAIR} : real(0)\n${OWNF ? `po := ${OWNB ? 'p' : `p * max(real(0), 1 - ${L('r')}) * max(real(0), 1 - ${L('b')})`}\ngain[r] = gain[r] + po\ngain[b] = gain[b] + po` : `if q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}`}\n}\n})`.replace('made_at_[n]', 'wdark[n]') })
+         // Where rays carry a polarity, a line lights an opposite pair: each ray it lights is + or − alike often, and nothing else.
+         const paired = PAIRED.fields.filter(f => every.some(k => k[f] !== undefined)), made = every.map((k, i) => ({ k, i })).filter(({ k }) => paired.length ? Object.entries(k).every(([f, v]) => paired.includes(f) ? v !== 0 : v === 0) : true), share = made.length ? 1 / made.length : 1
+         kernels.push({ name, over: 'rays', rule: t.rule, text: `if gain[r] > 0 {\nroom := max(real(0), 1 - ${L('r')})\ngot := min(room, gain[r])\n${(made.length ? made : [{ i: 0 }]).map(({ i }) => `f${i}[r] = f${i}[r] + got * ${num(share)}`).join('\n')}\ngain[r] = real(0)\n}` })
+diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
+index 0f17cd07..b567e478 100644
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -194,7 +194,7 @@ class Lowering {
+       if (name === 'density') return { is: 'number', text: `density[${n}]` }
+       if (name === 'busy') return { is: 'truth', text: `source[${n}] >= 0 | ${this.lit(n, x.then)} > 0` }
+       if (name === 'neutral') return { is: 'truth', text: `source[${n}] < 0 & ${this.lit(n, x.then)} == 0` }
+-      if (x.then && !['source', 'vacuum'].includes(name)) return this.no(`Of how a point stood when the tick began only \`neutral\`, \`busy\` and its \`rays\` can be read`)
++      if (x.then && !['source', 'vacuum', 'lights_around'].includes(name)) return this.no(`Of how a point stood when the tick began only \`neutral\`, \`busy\` and its \`rays\` can be read`)
+       if (name === 'folds') { const c = this.fresh(); this.out.push(`${c} := 0`); this.loop(n, (_, r) => this.out.push(`${c} = ${c} + folds[${r}]`)); return { is: 'number', text: c } }
+       if (['unfold', 'grow', 'trade', 'lights_around'].includes(name)) { this.act(x, name, []); return name === 'lights_around' ? { is: 'truth', text: '0 == 0' } : { is: 'none' } }
+     }
+@@ -265,7 +265,7 @@ class Lowering {
+     }
+     if (x.is === 'vertex') {
+       if (name === 'trade') { this.trading = true; return }
+-      if (name === 'lights_around') { this.touched.light = true; this.out.push(`ar_${x.n} := 0`); this.around = x.n; return }
++      if (name === 'lights_around') { this.touched.light = true; this.out.push(`ar_${x.n} := 0`); this.around = x.n; this.around_was = !!x.then; return }
+       if (name === 'unfold') {
+         this.touched.returns = this.makes = true
+         this.loop(x.n, (_, r) => this.out.push(`folds[${r}] = 0`))
+@@ -299,6 +299,8 @@ class Lowering {
+   turning = false
+   trading = false
+   around = ''
++  /** `x.was.lights_around`: the lines are read dark or lit as they stood when the tick began, so creation is the same in any order of the rules (the automaton reading). */
++  around_was = false
+   keeping = false
+   /** Whether it can make a point of space stand. */
+   makes = false
+@@ -521,13 +523,24 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K:
+     out.push(K(name, 'points', `if there[n] == 1 {\noff := rnd(${(i + 1) * 16 + 12}, n) % ${NT}\npick := rnd(${(i + 1) * 16 + 13}, n) % ${strides.length * 2}\nst := ${strides[0]}\n${strides.map((v, j) => `if pick % ${strides.length} == ${j} {\nst = ${v}\n}`).join('\n')}\nArray.range(${trades.length}).for(j => {\nk := (j * st + off) % ${NT}\nif pick >= ${strides.length} {\nk = ${NT} - 1 - k\n}\nif rnd(${(i + 1) * 16 + 11}, n * ${NT} + k) % 2 == 0 {\na := n * W + trade_of[k * 4]\nb := n * W + trade_of[k * 4 + 1]\ne := n * W + trade_of[k * 4 + 2]\nf := n * W + trade_of[k * 4 + 3]\nif active[a] > 0 & active[b] > 0 & active[e] == 0 & active[f] == 0 {\nactive[a] = 0\nactive[b] = 0\nactive[e] = 1\nactive[f] = 1\n${carry('a', 'b', 'e', 'f')}} else {\nif active[a] == 0 & active[b] == 0 & active[e] > 0 & active[f] > 0 {\nactive[a] = 1\nactive[b] = 1\nactive[e] = 0\nactive[f] = 0\n${carry('e', 'f', 'a', 'b')}}\n}\n}\n})\n}`))
+   }
+   else if (l.around) {
++    // `x.was.lights_around`: the lines it reads dark, and the rays a step on it checks, as they stood when the tick began
++    const A_ = l.around_was ? 'was' : 'active'
+     // Where the rays carry a polarity, the two rays a line lights carry opposite ones - which is which on an even coin, a coin to
+     // a line - and nothing else: the pair is made from nothing, so it adds up to nothing.
+     const paired = PAIRED.fields.filter(f => theory.fields.some(x => x.name === f)), polar = paired.length > 0, salt = (f: string, k: number) => (i + 1) * 16 + (f === 'polarity' ? 14 : 12) + k
+     const pair = paired.map(f => `\nput_${f}[opposite[q]] = put_${f}[opposite[q]] + (rnd(${salt(f, 0)}, min(r, b)) % 2 == 0 ? 1 : -1) * (r < b ? 1 : -1)`).join('')
+     // A point lights the rays a step on along every line dark at it, both ways, as the pass began - all of them, or none where one is
+     // lit already. Read off the tick as it stood, so it is the same in any order; what two points light at once is lit once.
+-    out.push(K(name, 'points', `${before}\nif there[n] == 1 & ${where} {\nok := 1\nany := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nany = 1\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\nif active[opposite[q]] > 0 {\nok = 0\n}\n}\n}\n})\nif ok == 1 & any == 1 {\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\ngave[opposite[q]] = gave[opposite[q]] + 1${pair}\n}\n}\n})\n${l.out.filter(x => !x.startsWith('ar_')).join('\n')}\n}\n}`))
++    // PROBE (round 6, decision 2): env D2 = "line,check,light" - line: was|now|both (when a line reads dark); check: none|was|now|both|own
++    // (what a line's rays a step on, or for own its own ways now, must be for any light at all); light: step|own (what it lights).
++    // Defaults: the wording (`was` read as written: ${A_}, ${A_}, step). OWN=1 / WAS2=1 as round 5.
++    const env = (globalThis as any).process?.env ?? {}, [D2L, D2C, D2T] = ((l.around_was ? env.D2 : undefined) ?? `${l.around_was ? 'was' : 'now'},${env.WAS2 ? 'both' : (l.around_was ? 'was' : 'now')},${env.OWN ? 'own' : 'step'}`).split(',')
++    const dark = (x: string) => D2L === 'was' ? `was[${x}] == 0` : D2L === 'both' ? `was[${x}] == 0 & active[${x}] == 0` : `active[${x}] == 0`
++    const lineDark = l.around_was || D2L !== 'now' ? `${dark('r')} & ${dark('b')}` : `active[r] == 0 & active[b] == 0`
++    const tlit = (x: string) => D2C === 'was' ? `was[${x}] > 0` : D2C === 'now' ? `active[${x}] > 0` : D2C === 'both' ? `was[${x}] > 0 | active[${x}] > 0` : '0 > 1'
++    const check = D2C === 'own' ? `if active[r] > 0 | active[b] > 0 {\nok = 0\n}` : `q := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\nif ${tlit('opposite[q]')} {\nok = 0\n}\n}`
++    const light = D2T === 'own' ? `if active[r] == 0 & active[b] == 0 {\ngave[r] = gave[r] + 1\ngave[b] = gave[b] + 1\n}` : `q := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\ngave[opposite[q]] = gave[opposite[q]] + 1${pair}\n}`
++    out.push(K(name, 'points', `${before}\nif there[n] == 1 & ${where} {\nok := 1\nany := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif ${lineDark} {\nany = 1\n${check}\n}\n})\nif ok == 1 & any == 1 {\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif ${lineDark} {\n${light}\n}\n})\n${l.out.filter(x => !x.startsWith('ar_')).join('\n')}\n}\n}`))
+     out.push(K(`${name}_done`, 'rays', `if gave[r] > 0 {\nactive[r] = 1\ngave[r] = 0\n${polar ? `${theory.fields.filter(f => !paired.includes(f.name)).map(f => `${f.name}[r] = 0\n`).join('')}${paired.map(f => `${f}[r] = put_${f}[r] > 0 ? 1 : (put_${f}[r] < 0 ? -1 : (rnd(${salt(f, 1)}, r) % 2 == 0 ? 1 : -1))\nput_${f}[r] = 0\n`).join('')}` : ''}}`))
+     if (l.touched.returns) out.push(K(`${name}_lose`, 'points', `if returning[n] == 1 {\nk := into[n]\non := k >= 0 ? 1 : 0\nArray.range(64).for(i => {\nif on == 1 {\nlose[k] = lose[k] + density[n]\nif returning[k] == 1 | into[k] < 0 {\non = 0\n} else {\nk = into[k]\n}\n}\n})\n}`),
+       K(`${name}_return`, 'points', `density[n] = density[n] - lose[n]\nlose[n] = 0\nif returning[n] == 1 {\ninto[n] = -1\nreturning[n] = 0\n}`),
+diff --git a/physics.orbitmines.com/physics/Reading.ts b/physics.orbitmines.com/physics/Reading.ts
+index 1eadf801..2f3fac5c 100644
+--- a/physics.orbitmines.com/physics/Reading.ts
++++ b/physics.orbitmines.com/physics/Reading.ts
+@@ -61,7 +61,7 @@ export type Carrying = { does: 'carry', rule: number }
+ /** Two lit ways for two dark ones with the same sum (Kernel.ts `trade`). */
+ export type Trading = { does: 'trade', rule: number }
+ /** A point lights the rays a step on along every line dark at it (Kernel.ts `lights_around`); `back`: and hands a point back. */
+-export type Around = { does: 'around', rule: number, back: boolean }
++export type Around = { does: 'around', rule: number, back: boolean, /** `x.was.lights_around`: read as the tick began */ was?: boolean }
+ export type Table = Meeting | Making | Sending | Moving | Carrying | Trading | Around
+ /** What each rule does to how likely each kind of ray is. Throws where a rule is more than a field can say, and says why. */
+ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: number): { kinds: Kind[], tables: Table[] } {
+@@ -86,7 +86,7 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
+       out.push(t); return
+     }
+     if (rule.over === 'Vertex' && words.includes('trade')) { out.push({ does: 'trade', rule: i }); return }
+-    if (rule.over === 'Vertex' && words.includes('lights_around')) { out.push({ does: 'around', rule: i, back: words.includes('unfold') }); return }
++    if (rule.over === 'Vertex' && words.includes('lights_around')) { out.push({ does: 'around', rule: i, back: words.includes('unfold'), was: words.includes('was') }); return }
+     if (rule.over === 'Vertex') {
+       const p = patch(small(theory, readings, { space: { geometry: 'SQUARE4', size: [5, 5, 1], ends: ['closed', 'closed', 'closed'] } })), { of: l, space: s } = p.world, n = s.index('0,0,0'), mine = p.mine = i => i === n || Math.floor(i / s.W) === n, fill = () => { for (let r = 0; r < s.P * s.W; r++) if (Math.floor(r / s.W) !== n) p.put(r, every[0]) }
+       void mine; const lit = zero(K + 1); let grows = 0
+diff --git a/physics.orbitmines.com/physics/theories/G.ray b/physics.orbitmines.com/physics/theories/G.ray
+index 36fc0905..a7e0e21a 100644
+--- a/physics.orbitmines.com/physics/theories/G.ray
++++ b/physics.orbitmines.com/physics/theories/G.ray
+@@ -19,8 +19,8 @@ G: Theory = class {
+   /* two lit ways of a point for two dark ones with the same sum, at random: the heading kept, the rays refracted */
+   rule /t "Refraction" | ν (x: Vertex) => x.trade
+ 
+-  /* a point lights the rays a step on along every line dark at it, both ways - and where it lit them it is handed back a point */
+-  rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
++  /* a point lights the rays a step on along every line dark at it as the tick began, both ways - and where it lit them it is handed back a point */
++  rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.was.lights_around
+ 
+   /* a body sends on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
+   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {

@@ -1,0 +1,99 @@
+diff --git a/physics.orbitmines.com/physics/Field.ts b/physics.orbitmines.com/physics/Field.ts
+index 6adb87fe..9773718a 100644
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -12,6 +12,8 @@ import { JavaScript, COUNTING } from '../languages/JavaScript.ts'
+ import { formula, place } from './Formula.ts'
+ import { selected, structural, space, type Edit } from './Space.ts'
+ 
++/** Sweeps of a row's steering already made (Field, ON AN EDITED SPACE), by the row's way, direction, frame and candidates. */
++const SWEPT = new Map<string, Set<number>>()
+ /** A unit of round-off of a 32-bit real (2^-24): the field keeps its numbers as these, on the processor and on the card. */
+ const UNIT = '0.000000059604645'
+ type FieldState = { tick: number, pass: number, state: Int32Array, reals?: Float32Array, twin?: FieldState }
+@@ -25,7 +27,7 @@ export class Field {
+   readonly layout: Layout = {}
+   readonly of: Record<string, Float32Array> = {}
+   readonly kernels: { kernel: Kernel, run: () => void, rule: number }[]
+-  readonly extra: Record<string, Int32Array | Float32Array> = {}
++  readonly extra: Record<string, Int32Array | Float32Array | Float64Array> = {}
+   tick = 0
+   pass = 0
+   private setTick: (t: number) => void
+@@ -144,13 +146,22 @@ export class Field {
+         // points alike in shape sweep alike: the sweep is kept by the row's direction, its frame and its candidates
+         const key = [v, e1, e2, ...cand.map(([e, w]) => [e, ...w])].flat().map(x => x.toFixed(4)).join(','), was = swept.get(key)
+         if (was) { for (const e of was) got.add(e); into[row] = [...got].sort((a, b) => a - b); continue }
+-        const fresh = new Set<number>()
+-        for (const q of [1, -1]) for (let k = 0; k < 2880; k++) { const a = 2 * Math.PI * k / 2880, B = [0, 1, 2].map(i => Math.cos(a) * e1[i] + Math.sin(a) * e2[i]), c = cr(v, B).map(x => q * x)
+-          let best = -9, side = 0, pick = d
+-          for (const [e, w] of cand) { const over = w[0] * c[0] + w[1] * c[1] + w[2] * c[2], along = w[0] * v[0] + w[1] * v[1] + w[2] * v[2]
+-            if (e !== d && over > 0.0001 && (along > best + 0.001 || (along > best - 0.001 && over > side + 0.0001))) { best = along; side = over; pick = e } }
+-          if (pick !== d) for (const [e, w] of cand) { const over = w[0] * c[0] + w[1] * c[1] + w[2] * c[2], along = w[0] * v[0] + w[1] * v[1] + w[2] * v[2]
+-            if (e !== d && Math.abs(along - best) < 0.001 && Math.abs(over - side) < 0.0001) fresh.add(e) } }
++        // (the same sweep, quicker: what each candidate is along the ray is the same at every angle, and a candidate not near the
++        // best along cannot be picked or tie, so how far it is over is only worked out for those that are; alike rows on any field
++        // built in this process sweep once - SWEPT)
++        const once = `${d}|${key}`, kept = SWEPT.get(once), fresh = kept ?? new Set<number>()
++        if (!kept) { const ce = cand.map(([e]) => e), cw = cand.map(([, w]) => w), cal = cw.map(w => w[0] * v[0] + w[1] * v[1] + w[2] * v[2]), N = cand.length
++          for (const q of [1, -1]) for (let k = 0; k < 2880; k++) { const a = 2 * Math.PI * k / 2880, ca = Math.cos(a), sa = Math.sin(a)
++            const B0 = ca * e1[0] + sa * e2[0], B1 = ca * e1[1] + sa * e2[1], B2 = ca * e1[2] + sa * e2[2]
++            const c0 = q * (v[1] * B2 - v[2] * B1), c1 = q * (v[2] * B0 - v[0] * B2), c2 = q * (v[0] * B1 - v[1] * B0)
++            let best = -9, side = 0, pick = d
++            for (let i = 0; i < N; i++) { const e = ce[i], along = cal[i]; if (e === d || !(along > best - 0.001)) continue
++              const w = cw[i], over = w[0] * c0 + w[1] * c1 + w[2] * c2
++              if (over > 0.0001 && (along > best + 0.001 || (along > best - 0.001 && over > side + 0.0001))) { best = along; side = over; pick = e } }
++            if (pick !== d) for (let i = 0; i < N; i++) { const e = ce[i], along = cal[i]; if (e === d || !(Math.abs(along - best) < 0.001)) continue
++              const w = cw[i], over = w[0] * c0 + w[1] * c1 + w[2] * c2
++              if (Math.abs(over - side) < 0.0001) fresh.add(e) } }
++          SWEPT.set(once, fresh) }
+         swept.set(key, fresh); for (const e of fresh) got.add(e)
+         into[row] = [...got].sort((a, b) => a - b) }
+       WT = into.reduce((a, x) => Math.max(a, x.length), 1)
+@@ -162,7 +173,22 @@ export class Field {
+       FROM = from.reduce((a, x) => Math.max(a, x.length), 1); const list = new Int32Array(R * FROM * 2).fill(-1)
+       for (let row = 0; row < R; row++) from[row].sort((a, b) => a[0] - b[0]).forEach(([e, j], k) => { list[(row * FROM + k) * 2] = e; list[(row * FROM + k) * 2 + 1] = j })
+       const back = new Int32Array(R * W).fill(-1); into.forEach((ds, row) => ds.forEach((d, j) => { back[row * W + d] = j }))
+-      Object.assign(this.extra, { steer_to: to, steer_basis: basis, steer_cs: cs, steer_slot: slot, steer_from: list, steer_into: back, steer_of: rowOf, steer_gh: new Float32Array([...GH5, ...GH3].flat()) })
++      // what each way of an own row is along the row's way, and its direction, as the steering over the noise reads them at every node
++      // (worked out here once, in the same steps the kernel took: the same numbers)
++      const al = new Float64Array(R * W), uw = new Float64Array(R * W * 3)
++      for (let row = base; row < R; row++) { const n = own[Math.floor((row - base) / W)], d = (row - base) % W, iv = (s.extra ? n * W + d : d) * 3, vx = s.unit[iv] / 256.0001, vy = s.unit[iv + 1] / 256.0001, vz = s.unit[iv + 2] / 256.0001
++        for (let e = 0; e < W; e++) { const iu = (s.extra ? n * W + e : e) * 3, ux = s.unit[iu] / 256.0001, uy = s.unit[iu + 1] / 256.0001, uz = s.unit[iu + 2] / 256.0001
++          al[row * W + e] = ux * vx + uy * vy + uz * vz; uw[(row * W + e) * 3] = ux; uw[(row * W + e) * 3 + 1] = uy; uw[(row * W + e) * 3 + 2] = uz } }
++      // and its ways in rings by how far along they are, the furthest first: a ring holds the ways each within 0.0012 of the next,
++      // so that rings are more than 0.0012 apart. A way of a ring further along than the best is always taken over it, and one of a
++      // ring less far never: the rule's choice is made in the first ring with a way on c's side, going through that ring's ways in
++      // their order, as going through all of them finds it; and a tie (within 0.001) is only within that ring
++      const le = new Int32Array(R * W).fill(-1), lb = new Int32Array(R * W)
++      for (let row = base; row < R; row++) { const n = own[Math.floor((row - base) / W)], d = (row - base) % W
++        const es = [...Array(W).keys()].filter(e => e !== d && s.across[n * W + e] >= 0).sort((a, b) => al[row * W + b] - al[row * W + a] || a - b)
++        const rings: number[][] = []; for (const e of es) { const last = rings[rings.length - 1]; if (last && !(al[row * W + last[last.length - 1]] - al[row * W + e] > 0.0012)) last.push(e); else rings.push([e]) }
++        let k = 0; for (const ring of rings) { ring.sort((a, b) => a - b).forEach((e, j) => { le[row * W + k] = e; lb[row * W + k] = j === 0 ? 1 : 0; k++ }) } }
++      Object.assign(this.extra, { steer_to: to, steer_basis: basis, steer_cs: cs, steer_slot: slot, steer_from: list, steer_into: back, steer_of: rowOf, steer_gh: new Float32Array([...GH5, ...GH3].flat()), steer_al: al, steer_u: uw, steer_le: le, steer_lb: lb })
+     }
+     // What a ray steps over is read off each ray beside in one piece, so the card fetches it at once: `pack` is a copy of a ray's
+     // kinds (the charged first), then stp and stm, written just before it is read in the same pass.
+@@ -208,17 +234,17 @@ export class Field {
+     const exact = () => {
+       // the nodes as loops over a table (`steer_gh`: 5 across, then 3 along), not written out: a kernel is read up to 100,000 characters
+       const at = (k: string, s_: string) => `(${s_} > 0.000001 ? steer_gh[${k} * 2 + 1] : (${k} == 0 ? real(1) : real(0)))`
+-      const dot = (x: string) => `${unit('w', 'e', 0)} * ${x}x + ${unit('w', 'e', 1)} * ${x}y + ${unit('w', 'e', 2)} * ${x}z`
++      const dot = (x: string) => x === 'v' ? 'steer_al[dr * W + e]' : `steer_u[(dr * W + e) * 3] * ${x}x + steer_u[(dr * W + e) * 3 + 1] * ${x}y + steer_u[(dr * W + e) * 3 + 2] * ${x}z`
+       const tie = `e != d & over > 0.0001 & across[w] >= 0 & max(along - best, best - along) < 0.001 & max(over - side, side - over) < 0.0001`
+       return `sgp := sqrt(max(real(0), spread - px))\nsgq := sqrt(max(real(0), px / 2))\ne1x := steer_basis[dr * 6]\ne1y := steer_basis[dr * 6 + 1]\ne1z := steer_basis[dr * 6 + 2]\ne2x := steer_basis[dr * 6 + 3]\ne2y := steer_basis[dr * 6 + 4]\ne2z := steer_basis[dr * 6 + 5]
+-Array.range(${2 * WT}).for(j => {\ntow[r * ${TW} + j] = real(0)\n})\nsp_ = real(0)\nsm_ = real(0)\nbx_ := real(0)\nby_ := real(0)\nbz_ := real(0)\ntt := real(0)\nwab := real(0)\nnrm := real(0)\ncx := real(0)\ncy := real(0)\ncz := real(0)\nbest := real(0)\nside := real(0)\nnt := 0\nlx := real(0)\nly := real(0)\nlz := real(0)\nqs := real(0)
++Array.range(${2 * WT}).for(j => {\ntow[r * ${TW} + j] = real(0)\n})\nsp_ = real(0)\nsm_ = real(0)\nbx_ := real(0)\nby_ := real(0)\nbz_ := real(0)\ntt := real(0)\nwab := real(0)\nnrm := real(0)\ncx := real(0)\ncy := real(0)\ncz := real(0)\nbest := real(0)\nside := real(0)\nnt := 0\nlx := real(0)\nly := real(0)\nlz := real(0)\nqs := real(0)\nk0 := -1\nk1 := -1\nk2 := -1\nk3 := -1\npk_ := 0\ndn_ := 0\ncur_ := 0\nbl_ := 0
+ Array.range(5).for(ia => {\nArray.range(5).for(ib => {\nwab = ${at('ia', 'sgq')} * ${at('ib', 'sgq')}\nif wab > 0 {
+ bx_ = mx + sgq * (steer_gh[ia * 2] * e1x + steer_gh[ib * 2] * e2x)\nby_ = my + sgq * (steer_gh[ia * 2] * e1y + steer_gh[ib * 2] * e2y)\nbz_ = mz + sgq * (steer_gh[ia * 2] * e1z + steer_gh[ib * 2] * e2z)\ntt = real(0)
+ Array.range(3).for(il => {\nlx = bx_ + sgp * steer_gh[10 + il * 2] * vx\nly = by_ + sgp * steer_gh[10 + il * 2] * vy\nlz = bz_ + sgp * steer_gh[10 + il * 2] * vz\ntt = tt + (sgp > 0.000001 ? steer_gh[10 + il * 2 + 1] : (il == 0 ? real(1) : real(0))) * min(real(1), sqrt(lx * lx + ly * ly + lz * lz))\n})
+ Array.range(2).for(iq => {\nqs = iq == 0 ? real(1) : real(-1)\ncx = qs * (vy * bz_ - vz * by_)\ncy = qs * (vz * bx_ - vx * bz_)\ncz = qs * (vx * by_ - vy * bx_)\nnrm = sqrt(cx * cx + cy * cy + cz * cz)\nif nrm > 0.000001 {\ncx = cx / nrm\ncy = cy / nrm\ncz = cz / nrm\nbest = real(-9)\nside = real(0)\nnt = 0
+-Array.range(W).for(e => {\nw := n * W + e\nover := ${dot('c')}\nalong := ${dot('v')}\nif e != d & over > 0.0001 & across[w] >= 0 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {\nbest = along\nside = over\n}\n})
+-Array.range(W).for(e => {\nw := n * W + e\nover := ${dot('c')}\nalong := ${dot('v')}\nif ${tie} {\nnt = nt + 1\n}\n})
+-if nt > 0 {\nArray.range(W).for(e => {\nw := n * W + e\nover := ${dot('c')}\nalong := ${dot('v')}\nif ${tie} {\njs := steer_into[dr * W + e]\nif js >= 0 {\ntow[r * ${TW} + iq * ${WT} + js] = tow[r * ${TW} + iq * ${WT} + js] + wab * tt / real(nt)\nif iq == 0 {\nsp_ = sp_ + wab * tt / real(nt)\n} else {\nsm_ = sm_ + wab * tt / real(nt)\n}\n}\n}\n})\n}\n}\n})\n}\n})\n})\nstp[r] = sp_\nstm[r] = sm_`
++pk_ = 0\ndn_ = 0\ncur_ = 0\nbl_ = 0\nArray.range(W).for(k => {\nif dn_ == 0 {\ne := steer_le[dr * W + k]\nif e < 0 {\ndn_ = 1\n} else {\nif steer_lb[dr * W + k] == 1 {\nif pk_ == 1 {\ndn_ = 1\n} else {\ncur_ = k\n}\n}\nif dn_ == 0 {\nalong := ${dot('v')}\nif along > best - 0.001 {\nover := ${dot('c')}\nif over > 0.0001 & (along > best + 0.001 | (along > best - 0.001 & over > side + 0.0001)) {\nbest = along\nside = over\npk_ = 1\nbl_ = cur_\n}\n}\n}\n}\n}\n})
++k0 = -1\nk1 = -1\nk2 = -1\nk3 = -1\ndn_ = pk_ == 1 ? 0 : 1\nArray.range(W).for(k => {\nif dn_ == 0 {\nj_ := bl_ + k\nif j_ >= W {\ndn_ = 1\n} else {\ne := steer_le[dr * W + j_]\nif e < 0 | (k > 0 & steer_lb[dr * W + j_] == 1) {\ndn_ = 1\n} else {\nw := n * W + e\nalong := ${dot('v')}\nover := ${dot('c')}\nif ${tie} {\nif nt == 0 {\nk0 = e\n}\nif nt == 1 {\nk1 = e\n}\nif nt == 2 {\nk2 = e\n}\nif nt == 3 {\nk3 = e\n}\nnt = nt + 1\n}\n}\n}\n}\n})
++if nt > 0 & nt <= 4 {\nArray.range(4).for(kk => {\nke := kk == 0 ? k0 : (kk == 1 ? k1 : (kk == 2 ? k2 : k3))\nif ke >= 0 {\njs := steer_into[dr * W + ke]\nif js >= 0 {\ntow[r * ${TW} + iq * ${WT} + js] = tow[r * ${TW} + iq * ${WT} + js] + wab * tt / real(nt)\nif iq == 0 {\nsp_ = sp_ + wab * tt / real(nt)\n} else {\nsm_ = sm_ + wab * tt / real(nt)\n}\n}\n}\n})\n}\nif nt > 4 {\nArray.range(W).for(e => {\nw := n * W + e\nif e != d & across[w] >= 0 {\nalong := ${dot('v')}\nif max(along - best, best - along) < 0.001 {\nover := ${dot('c')}\nif ${tie} {\njs := steer_into[dr * W + e]\nif js >= 0 {\ntow[r * ${TW} + iq * ${WT} + js] = tow[r * ${TW} + iq * ${WT} + js] + wab * tt / real(nt)\nif iq == 0 {\nsp_ = sp_ + wab * tt / real(nt)\n} else {\nsm_ = sm_ + wab * tt / real(nt)\n}\n}\n}\n}\n}\n})\n}\n}\n})\n}\n})\n})\nstp[r] = sp_\nstm[r] = sm_`
+     }
+     const noise = (sign: (f: string, of: string) => string) => `n := quotient(r, W)\nd := r - n * W\ndr := ${XS ? 'steer_of[r]' : 'd'}
+ vx := ${unit('r', 'd', 0)}\nvy := ${unit('r', 'd', 1)}\nvz := ${unit('r', 'd', 2)}

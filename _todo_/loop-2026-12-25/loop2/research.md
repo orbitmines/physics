@@ -1374,3 +1374,122 @@ T-M1 (moving sealed spaces need an engine change); F1(ii)–(iii) (zone-corner d
 | F1(i) phase class | **fails as spin:** each great circle settles into one class (50–57 of 72 by t 160) |
 | F2(a) charge as a rate | **passes on the field under darkc:** 1/r to ±5%, ∝ b. (b): sign right, but R^−4 in a small box |
 | F5(a) river | **fails:** the drift is outward ∝ r^−2.2 |
+
+# Round 6
+
+Every pull is read at its plateau. Worktrees: res-wt6 (decision 2), res-wt8/res-wt (decisions 5 and 4), res-wt9 (the plateau diff). Scripts are in `research/round6/`, data in `research/round6/data/`.
+
+## 0. gravity.newton must attract
+`round5/newton-plateau.diff` now also requires Ḡ > 0 at 6 and at 8 (`stands: r6.G > 0 && r8.G > 0 && |r6.G/r8.G − 1| < .12`). Under round 5's decision-5 rules (G −0.00279) it would no longer stand.
+
+## 1. Decision 2: forms of the tick-start reading, permuted (rays: `one.sh` / `all.sh`; probe env D2 = "line,check,light")
+- **line** says when a line reads dark: `was` (as the tick began), `both` (then and now), or `now`.
+- **check** is what must be dark for any light at all: `was` or `now` (the rays a step on), `both`, `own` (its own ways now), or `none`.
+- **light** is what it lights: `step` (the rays a step on, as written) or `own` (its own two ways, where they are dark still).
+- Heading: Σ|Δheading| at /2 over 40 ticks, box 12. ρ: rays at tick 300 from .198 and from .02, box 16. Front: box 32, 2 seeds, ticks 1–10.
+
+| line, check, light | heading | ρ (from .198 / .02) | front |
+|---|---|---|---|
+| now, now, step (as written) | 0 | .201 / .195 | 3, 5, 7, 9, 11, … (3 a tick) |
+| was, was, step (round 5's `was`) | **872** | .195 / .199 | ~1.4 |
+| was, both, step (W2) | 0 | .134 / .134 | ~1.7 |
+| was, now, step | 0 | .248 / .253 | ~2.5 |
+| was, none, step | 2414 | .480 | 1 |
+| was, own, step | 899 | .206 | ~1.5 |
+| both, was, step | 853 | .209 | ~1.5 |
+| both, now, step | 0 | .273 | ~2.7 |
+| both, both, step | 0 | .147 | ~1.7 |
+| **was, was, own** (round 5's F4) | 0 | .161 / .164 | **1, 2, …, 10** |
+| was, own, own | 0 | .188 / .192 | **1 a tick** |
+| was, none, own / both, none, own / both, own, own | 0 | .43 | 1 a tick |
+| was, now, own | 0 | .218 | ~1.4 |
+| was, both, own | 0 | .123 | ~1.3 |
+| both, both, own | 0 | .146 | ~1.3 |
+| **both, was, own** | **0** | **.200 / .198** | **1, 2, …, 10** |
+
+- **The survivor is "both, was, own":** a point lights its own two ways along every line that is dark at it both as the tick began and now, unless one of the rays a step on was lit as the tick began.
+  - **It keeps the heading.**
+  - **It keeps the vacuum as written** (ρ .200/.198, the same as as-written's .198).
+  - **Its news front is exactly 1 a tick.**
+- **Its field version** (Field.ts, gated on the rule reading `was` and on D2):
+  - the line is dark at the start (`lsum`, tick start) × dark now (L);
+  - the targets are checked at the start;
+  - the light goes to its own two ways.
+  - **The field's ρ is .201 from .198 and from .02, against the rays' .200/.198.** No measured correlation (κ) is needed.
+  - **The field's front is exactly 1 a tick** (1, 2, …, 10).
+  - For was, was, own the field is ρ .164 against the rays' .163, front 1.
+- **Wording for the user** (to confirm: `x.was.lights_around`, and "own ways"):
+  ```
+  /* a point lights its own ways along every line dark at it, as the tick began and still, both ways - none where a ray a step on was lit as the tick began - and where it lit them it is handed back a point */
+  rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.was.lights_around
+  ```
+- **Theorems** (derive G with D2 = both,was,own; `data/G_bwo.md`): **heading.kept, gravity.newton (with the sign check's premise: G > 0), outflow.kept and gravity.mass stand**. As written, 3 fail; this form fails **7 more**:
+  - vacuum.occupancy, dynamics.correlation, dynamics.equivalent and dynamics.attractor fail because the closed form in Derivation.ts is still as written's (ρ∞ .2015, `(1 − L(1 − L))`). The rays in box 12 settle at .1965, which is .005 off, against the field's measured .201. Those four await the closed form written for "own ways".
+  - dynamics.wave fails: the levels part, with Γ(2k)/Γ(k) = 11 against 4.
+  - gravity.superposition fails: the shapes are off by up to 18%.
+  - gravity.shielding fails: it is not a screen.
+
+  For comparison, round 5's `was` failed 20.
+
+## 2. Decision 5: recoil forms that keep momentum (rays heading with a held b .3 body, `headb.ts`; field dim pull, b .01, R 8, box 32, at plateau; `d5/*.ray`)
+| form of /S.1 | /S.1 heading (rays + body) | dim pull γ (− = together) |
+|---|---|---|
+| G0 as written: recoil on every send | (10, 7, 22) + (−13, −11, −31): **not kept** | **−9.7e-8** (together) |
+| G5 recoil only where it sends (round 5) | kept | +6.3e-7 (apart) |
+| Gi: onto a lit way, it takes the incoming ray behind it and recoils | **kept** | +6.3e-7 (apart) |
+| Gk: onto a lit way, it takes that outgoing ray in, and is pushed along | **kept** | +1.0e-6 (apart) |
+| Gb: onto a lit way, it lights the way behind (a pulse back) | not kept: (4, −1, 32) + (1, 2, −31) | — |
+
+- **Why:** as written, a held body recoils from every send, so its recoil is even all round. The pull toward A comes from the sends that *don't happen*: the ways toward A that A's rays have lit still recoil it toward A.
+  - Any form that conserves the heading must put the momentum of an unsent send somewhere among the rays. Every place tried (the ray behind, the ray ahead, a pulse) turns the pull into a push apart.
+- **So within the rules' words, momentum and attraction exclude each other at /S.1.** A form that has both needs the unsent send's heading carried by something that is not a ray on that way: a debt on the way, or a pulse that waits. That is a new state, which is a rule for the user to choose. The ledger shows what it must do: carry (−13, −11, −31) − (−10, −7, −22) per 30 ticks per b .3, toward the other body.
+
+## 3. Decision 4: landings first (res-wt, LAND=darkc; probe LANDQ)
+- **The landing:** two opposite polarities that land on one way with charges that don't cancel go on. One stays on the way (a coin for which polarity) with the charge between them (a coin where it is ±1). The other is placed on a dark way of the point (darkc's coin).
+- Ledger (20 ticks, 12³, net + start):
+
+  | | /M.1 Δcharge | /c Δcharge | /c Δpolarity | charge left t 80 (from .0424) |
+  |---|---|---|---|---|
+  | R0 + LANDQ | −1555 | −39 | −2 | — |
+  | **R1 + LANDQ** | 0 | **−111** (was −1449) | −11 | **.0350** (rays) |
+  | **R2 + LANDQ** | 0 | **−137** | −11 | **.0344** |
+  | R3 + LANDQ | 0 | −206 | −15 | — |
+
+  - Charge now drains by −17% in 80 ticks, against −100% in 40.
+  - The rest is lost where a point has no dark way to place the ray on. Polarity loses the same −11.
+- **The field doesn't follow LANDQ:** its landing table is read off a rays patch, where the coin is fixed per way, so the table is biased. Its polarity drifts (−.16 by t 80). The opposite-pair landing must be written into Field.ts's landing table by hand: kept-kind mixture ½/½, and the placed kind into `ls`. Not done.
+- **So R1 against R2 can't yet be judged on rays = field or on the Coulomb sign with landings.** On the rays both conserve charge alike (−17%, −18%). Round 5's field results without landings stand: R1 keeps polarity's sign, and R2 gives charge its larger force but flips polarity's sign.
+
+## 4. Energy as frequency, further (`beam2.ts`)
+| beam (G, EVEN24) | sent a tick a point | e-fold reach (planes) | past a wall (b .3 slab at depth 10), against before it |
+|---|---|---|---|
+| every tick, full | .75 | **21.6** | **.104** |
+| every tick, half the plane at random | .39 | 11.8 | .035 |
+| every tick, a quarter | .20 | 10.8 | |
+| every 2nd tick, full | .39 | 11.9 | .073 |
+| every 2nd, half | .20 | 8.0 | |
+| every 3rd / 4th / 5th / 6th / 8th | .26 / .20 / .16 / .14 / .10 | 9.8 / 10.9 / 14.1 / 8.2 / 12.0 | P4: ~0 (−.06) |
+
+- **It is not frequency, it is filling:** at every density below "every way every tick", whether the gaps are in time or in the plane, the reach is ~8–14 (noise ±3). Only the full column, one ray a way a tick, reaches twice as far.
+- **No ladder:** reach doesn't step with spacing, and it doesn't follow the number of rays per tick.
+- **Through a body:** the full beam gets .10 of itself past a b .3 wall, every-2nd .07, half .035, every-4th nothing. Something like a threshold, then: **only dense beams get through a body**, and more of them the denser they are.
+- **The space's way count** (ways 48, fine 2): the full beam reaches **117** planes against EVEN24's 21.6, and every-2nd reaches 41.6. More ways means a much deeper dense beam, and the gap between dense and gapped widens (×2.8 against ×1.8). So the maximum (one ray a way a tick) is set by the space, and grows with its way count. Ways 96 did not finish.
+- **The nucleus** (does only the gapless beam break a loop?): not run. The sealed S³ takes nothing in (round 4 N2); it needs hyd's cut or hand-back, which are hyd's tools.
+
+## 5. The rest
+- **F2(b) in a box of 45** (darkc, b .1, `data/cx45_*`): the charge part (like − unlike)/2 is +3.73e-6, +5.60e-7 and +1.62e-7 at R 6, 10 and 14. It falls as **R^−3.7** both between 6 and 10 and between 10 and 14, against R^−3.9 in box 29. So it is not the box: **charge's force on the field under darkc falls as ~R^−3.7, not as 1/R²**. The sign is the same as round 5's.
+- T-M1, F1(ii)–(iii), F3, F6: not done this round (time spent on 1–4).
+
+## 6. Speed: the field-fixes package's hydrogen slowdown, fixed (bit-identical; `field-speed.diff`, on bde016db)
+- **The cause** (profiled on hydrogen.n2l1m0, 57³, ways 48, open ends):
+  - **noisyfix21's exact steering** (`exact()` in the `_noise` kernel) runs on the 20% of points near the box's faces (36,316 points, 124 kinds). Per ray it loops over 25 nodes × 2 charges × 3 passes × 48 ways, recomputing each way's direction and how far along it is. That made the noise kernel 168 s a tick against 42 s before the package.
+  - **The rows' exact sweep** took 42 s per Field built (2880 angles × 2, ×48 candidates, for every row of its own).
+  - **NOTAP made /c's step faster**: 24 s down to 5 s.
+  - **The shared-rows lookup costs little**: 3 s.
+- **The fix:**
+  - The sweep works out what each candidate is along the ray once, and only works out how far over it is for candidates near the best. Sweeps are kept for every Field built in the process (`SWEPT`).
+  - The kernel reads how far along each way of an own row is, and its direction, from tables computed once, the same doubles (`steer_al`, `steer_u`).
+  - The rule's choice is found in rings of ways by how far along they are (`steer_le`, `steer_lb`; rings more than 0.0012 apart). A way further along than the best always wins and one less far never does, so the first ring with a way on c's side, gone through in way order, gives the same pick and ties as going through all 48.
+  - The tie count and its share are done in one pass (up to 4 ties held, more falls back to the full pass).
+- **Bit-identical:** sha256 over every field and world list after 1 tick and after 3 ticks matches on hydrogen.n2l1m0 (1b52a883…, 67960e6c…). After 4 ticks it matches on 9 other setups: the electron in its own box, EVEN24 open, ways 48 open and mixed ends, ways 96 open, and edited spaces (join + part + remove) on EVEN24 closed and ways 48 open and closed, where the space has `extra`.
+- **Time,** run side by side under the same load: hydrogen.n2l1m0 with Field and 3 ticks takes **332 s against bde016db's 739 s and the pre-package 329 s**. Small edited boxes are 2–4× faster (75 s → 18–22 s).

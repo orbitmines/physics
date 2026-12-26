@@ -1,0 +1,6 @@
+electron as is               4cb249e957b8b531 6.5s P 9261 W 24 extra false
+electron open even24 15      bb44b6823e99f263 8.8s P 3375 W 24 extra false
+electron ways48 open 15      a310ed7008be27f9 83.3s P 3375 W 48 extra false
+electron ways48 mixed 15     e5601661b331c893 34.3s P 3375 W 48 extra false
+electron ways96 open 11      7b934d8c48185f50 706.6s P 1331 W 96 extra false
+h n2l1m0 shrunk 21           f4c12c24e8417bbc 187.5s P 9261 W 48 extra false

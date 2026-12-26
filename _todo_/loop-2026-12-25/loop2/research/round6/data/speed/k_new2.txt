@@ -1,0 +1,25 @@
+XS {
+  same: true,
+  plainP: 185193,
+  P: 185193,
+  plainExtra: false,
+  extra: false,
+  kinds: 124,
+  ownPoints: 36316
+}
+XT rows 3418.0498709999993
+XT swept 14073.151004000001
+XT end 14147.000095999998
+field1_noise 102689
+field2 6761
+field1_step 5886
+field0 3204
+field0_take 1994
+field0_face 631
+field0_done 536
+field1_done 379
+field3_gain 363
+field0_prod 314
+field3 256
+field3_lit 177
+{"ID":"hydrogen.n2l1m0","level":"field","size":[57,57,57],"ends":["open","open","open"],"geo":"ways","P":185193,"W":48,"world":3216,"field":30207,"first":123960,"perTick":0,"hash":919303386528688}

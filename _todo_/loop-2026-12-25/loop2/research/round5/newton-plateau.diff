@@ -1,5 +1,5 @@
 diff --git a/physics.orbitmines.com/physics/Derivation.ts b/physics.orbitmines.com/physics/Derivation.ts
-index 43e29389..015810d9 100644
+index 43e29389..e1913d95 100644
 --- a/physics.orbitmines.com/physics/Derivation.ts
 +++ b/physics.orbitmines.com/physics/Derivation.ts
 @@ -103,12 +103,17 @@ export function alone(theory: Theory, N: number, bright: string, ticks = 80): Al
@@ -23,3 +23,12 @@ index 43e29389..015810d9 100644
  }
  
  /**
+@@ -530,7 +535,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
+         })
+       }
+       out.push({
+-        id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [ORBIT_NOT_RUN, THIRD_NOT_HELD],
++        id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: r6.G > 0 && r8.G > 0 && Math.abs(r6.G / r8.G - 1) < .12, /* it must pull them together (G > 0), and alike at 6 and 8 */ notes: [ORBIT_NOT_RUN, THIRD_NOT_HELD],
+         line: a0 === undefined ? NEWTON : R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, beneath: [...(a0 === undefined ? [] : [R`F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}`]), R`\bar{G} = ${f(Gm, 3)} \aside{a tick}, \quad a_{0} = ${f(a0r, 4)} \aside{steps a tick²}`, ...(n.offs?.length ? [R`\bar{m}, \bar{R} \aside{as each was when it sent, at least} \bar{R} \aside{ticks back}`] : [])],
+         says: `each pulled toward the other alike, as m m' / R² G = ${f(Gm, 3)} a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak`,
+         steps: [

@@ -1,0 +1,45 @@
+/* G, the gravity theory, in the words the editor knows. This gives the rules' names and their wording; what a rule does is its lowering, readings AS_WRITTEN: Kernel.ts on the rays, Field.ts on the field. /S.v is `x.move`, which no Ray here defines: the push per fold (`carried: 'is pushed'`), the S hold and its ν (`keeps: 'what it meets'`), the mass a body weighs (World.ts), FINE, stand and contact are that lowering's, not words of this file. (The physics repository's implementation/physics.ray/theories/G/G.ray is an older theory, BCC8 with /4 and no /t: not these rules.) */
+G: Theory = class {
+  name = "G"
+
+  rule /1 "Annihilation" | σ (x: 1 Edge{active}) => {
+    a := x.initial.ray
+    b := x.terminal.ray
+    a.deactivate
+    b.deactivate
+    /* each ray leaves the point behind it, where the way behind it is dark */
+    a.behind.leaving.grow if !(a.behind.active)
+    b.behind.leaving.grow if !(b.behind.active)
+    a.vertex.fold(b.vertex)
+  }
+
+  /* straight on, onto the same way of the point across, landing when the pass is over: where no point is there yet it makes the room, and past the edge of a box it is gone */
+  rule /c "Movement" | σ (x: Ray{active}) => x.hand(x.steps)
+
+  /* two lit ways of a point for two dark ones with the same sum, at random: the heading kept, the rays refracted */
+  rule /t "Refraction" | ν (x: Vertex) => x.trade
+
+  /* a point lights the rays a step on along every line dark at it, both ways - and where it lit them it is handed back a point */
+  rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
+
+  /* a body sends on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
+  rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+    s := x.vertex.source
+    out := x.ray
+    if out != None {
+      if !(out.active) {
+        out.activate
+        s.momentum = s.momentum - x.ray.along
+      } else {
+        if out.behind.active {
+          out.behind.deactivate
+          s.momentum = s.momentum - x.ray.along
+        }
+      }
+    }
+  }
+
+  /* a body is pushed toward what would swallow its points, and goes a step once it has earned one */
+  /* ... where its step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */
+  rule /S.v "Transport" (x: Source{moves}) => x.move
+}
