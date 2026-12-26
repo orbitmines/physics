@@ -62,7 +62,7 @@ Heading (channel b), every rule on:
   - So it is /1 + /2 that remove the sound. Annihilation and creation don't conserve the number of rays: they pull ρ back to ρ∞ in about a tick. With no conserved density, there is no pressure to push back, and the longitudinal heading wave becomes a momentum diffusion, D ≈ c_s²/γ.
 - **With /t off the rays stream freely at c.** On the axis family, ω/k → 1.007 at λ 8, which is light-like. So it is /t that turns a ray's straight line into a walk (it keeps 0.29 of its heading a tick).
 - **The field doesn't follow the rays with /t off.** It goes diffusive where the rays stream.
-  - The likely reason (read in the code, not isolated by a run) is in Field.ts: `_turn`/`_mean` replace a turned ray's share by the mean over all ways. On the rays a turn goes along a folded way "still heading as it was" (Kernel.ts `turn`).
+  - ~~The likely reason … `_turn`/`_mean` …~~ Wrong; see round 2 §2.1 (a missing pair correlation, not lost heading).
   - With every rule on, the trade dominates and the two levels agree (D .93 against 1.06 ± .14). But the field's turn loses heading the rays keep.
   - **This is a field to fix**, logged here. The full-rule numbers don't move, so I didn't change it.
 
@@ -92,7 +92,7 @@ No reading of the present rules propagates, so this needs a decision rather than
   - If amplitude is required, the rules need a conserved quantity that /1 and /2 don't destroy, with a pressure on it. The nearest in hand is space (points − rays is conserved exactly, one-kind-of-ray-pipeline).
   - Measured here: heading carries space, and nothing pushes back on it. A creation rate that rises with the space a point holds would push back, and gives sound with c_w² = c_s² · (dρ_eq/ds) · (ds carried per heading).
   - Wording, if wanted: "/2 … a point that holds more space lights more of its dark lines" (to be prototyped only if asked; B, "creation in proportion to held space", is a different rule: it makes room, not rays).
-- **Field fix (no decision needed):** Field.ts `_turn` should keep heading on a turn as the rays do (a turned share goes onto folded ways keeping its way's heading, not into the all-ways mean). It is invisible with every rule on.
+- ~~**Field fix (no decision needed):** Field.ts `_turn` should keep heading on a turn as the rays do.~~ **WITHDRAWN (round 3, critic r2 H2).** Round 2 §2.1 found that no field step loses heading. The /t-off gap is a pair correlation the field doesn't carry (partner lit 0.8% on the rays against ρ ≈ 19.8%), and it is absent with every rule on. Do not apply this fix.
 
 [TODO] article.md paragraph written (R1).
 
@@ -184,6 +184,8 @@ No reading of the present rules propagates, so this needs a decision rather than
 - Brownian motion is the closest physical picture of the rays' kicked body. There, the kick size is set by the medium's particles against the body's much larger mass (Einstein 1905, Langevin 1908), so a heavy body barely moves. Here the kick (one ray) is 40× the dim body's mass.
 
 ### Verdict: **fails at O(b⁰)**, the order the critic calls a law violation, not a bright-body prediction
+
+> **Round 3 note (critic r2 H3/H4).** Newton I on a one-point body is the wrong object: the brief's test is an aggregate (Round 3 C1(d)). The momentum unit (whole rays against /S.v's MASS) is a wording question for the user (Q-D), not a failure. Reading A cuts the coast drag 250× but leaves it b-independent; see Round 3 C1(b).
 1. **The moving dim body.** It is driven or dragged by ~10⁻³ (β ≥ .1) or ~5 × 10⁻⁵ (β .02) a tick, independent of b.
 2. **The resting dim body on the rays** random-walks at 0.89 c.
 3. **The third law at b ≤ .001** breaks by 50–60% (R 8) for unequal pairs, and the dimmer body is pushed away at R 6.
@@ -289,14 +291,23 @@ No reading of the present rules propagates, so this needs a decision rather than
 3. **Measurement.** The theory has no measurement rule, so S can't even be formed on the rays yet. Any measurement rule that reads a region obeys the theorem above.
 
 ### Verdict: **fails, by structure** (it can't be fixed by a reading)
+
+> **Round 3 note (critic r2 H7/H8).** The bound needs the hash to behave as independent randomness. Options are restated below the Q-R7 list.
 The rules obey CHSH ≤ 2, against S = 2.42 ± 0.20 (Hensen et al. 2015) and 2.0747 ± 0.0033 with space-like separation (Storz et al., Nature 617, 265, 2023). The only escapes are:
 - a seed hash chosen to correlate, which is superdeterminism and not a rule;
 - links that carry rays, which signal.
 
+**Corrected (round 3, critic r2 H7).** The verdict is "CHSH ≤ 2, **given that the hash behaves as independent randomness**". Premise (ii), pseudo-independent draws for different (k, i), *is* the measurement-independence assumption.
+
 **Q-R7 (for the user).** Which escape, if any, should the theory take?
 - (a) Accept that the rules are a local hidden-variable theory, and state in the article that they can't reproduce entanglement.
 - (b) Look for a non-local structure that doesn't signal. In an automaton that is impossible by the argument above: any link that carries anything can signal.
-- (c) Superdeterminism: the coins are not free, they are a function of the whole state. That is a rule change to (ii): `rnd` would read the state.
+- ~~(c) Superdeterminism: `rnd` would read the state.~~ **Mis-stated (critic r2 H7).** A coin that reads the local state keeps the rules local and deterministic, so the theorem still holds and CHSH ≤ 2.
+- **Restated options (as critic r2 Q-F):**
+  - (a) State that the rules are a local hidden-variable theory, which can't reproduce entanglement.
+  - (b) Joins as wormholes: they shorten the graph, so their correlations come with signals in the graph's own terms. That is causal in the graph's metric, and forbidden only if space's metric is the embedding's (N6).
+  - (c) Superdeterminism: the settings correlated with the shared past through the seed's hash (the whole history is one function of one seed). That is a global constraint, not a rule ('t Hooft 2016 ch. 3.8; Hossenfelder & Palmer, Front. Phys. 8, 139, 2020).
+- **The join test's null result (H8)** is not cited as "joins give neither" any more. It differs from hyd's two-mouth test T1, where joins do carry rays, and why is open.
 
 [TODO] article.md paragraph written (R7).
 
@@ -361,6 +372,8 @@ The rules obey CHSH ≤ 2, against S = 2.42 ± 0.20 (Hensen et al. 2015) and 2.0
 - Charge conservation: Borexino (PRL 115, 231802, 2015). Neutrality to 10⁻²¹ e (Bressi et al. 2011).
 
 ### Verdict
+
+> **Round 3 note (critic r2 H9/H10).** Yukawa rested on a two-point fit, and the landing comparison is redone in Round 3 C2. "κ is 100% merge" and "bounce removes 80%" agree: all of κ is lost in /c (the landing), and bounce keeps 70–74% of what merge drops.
 - **Coulomb: fails as written.** It is massive with ℓ ≈ 5, and the force is not odd in the charges.
 - **But the mechanism is now located and one reading moves it a long way.** κ is 100% the landing merge. Bounce, the rules' own alike turn-back applied at landing, lengthens ℓ 2.5× on the rays and 2.1× on the field (round 2: the field's 6× was a defect, now fixed).
 - **Charge conservation: fails.** /M.1 and /c each delete about half of what is sent. The one-ray-a-way rule plus "opposite polarities annihilate whatever their charges" deletes charge by construction.
@@ -461,6 +474,8 @@ From the same first-difference maps (box 40, 3 seeds, no body), the front's mean
 - Collins et al. (PRL 93, 191301, 2004): a preferred frame in a discrete regulator leaks into low energies unless something protects it.
 
 ### Verdict: **fails on all three**
+
+> **Round 3 note (critic r2 H12).** "Faster than light" was damage spreading, pending a mean-signal test. Round 3 C3 runs it: the field's mean answers at t ≈ r/2.8, through the push carry's crediting of the sender.
 - What a body feels (the fold push) arrives at 1.3–2 × c̄.
 - A drifting vacuum pushes held bodies by 10³ × their pull, and changes the pull with direction.
 - Rays have two speeds.
@@ -519,6 +534,8 @@ From the same first-difference maps (box 40, 3 seeds, no body), the front's mean
 - **The falsifiable sign:** a screened (Yukawa) pull binds 2s below 2p, and loses bound states as ℓ shrinks (Rogers, Graboske & Harwood, PRA 1, 1577, 1970: 1s is lost at ℓ < 0.84 a₀, and 2s/2p split with 2s lower). Hydrogen's 2s and 2p are degenerate apart from the Lamb shift (1057.8 MHz, 4 × 10⁻⁶ of the 2s binding). So if the rules ever bind a cloud by a screened polarity pull, their 2s–2p splitting is ~(a₀/ℓ)² of the binding. At ℓ = 12 steps, an atom of a few steps across would show a splitting of order 10%: 10⁴ × the Lamb shift. That is the first thing to check.
 
 ### Verdict
+
+> **Round 3 note (critic r2 H13/H14).** Rumer–Fet is cited second-hand, and the w = 1 exception test is conditional. N7: the hierarchy is inverted (the polarity force is ≲ gravity in the dim field), so the article must not claim EM ≫ gravity.
 - Elements: the shape result is Rumer–Fet's structure with a geometric doublet. Cite it; the exception test points the right way but is weak (4 periods).
 - Hydrogen: no well. The screened-pull prediction is written down.
 
@@ -530,13 +547,13 @@ From the same first-difference maps (box 40, 3 seeds, no body), the front's mean
 **Inputs:**
 - gravity.shielding: s ≈ 0.52·b_C for a point C (dim).
 - For a body of depth 2R points along the line, thin limit: s ≈ 0.52·b·2R. This assumes shielding adds along a line, which is not checked.
-- LLR's Majorana-type bound (Eckhardt, PRD 42, 2144, 1990): the Earth's shielding of the Sun's pull on the Moon, as a fraction, ≲ 10⁻¹¹, the critic's figure. So **b_E·R_E ≲ 10⁻¹¹**.
+- LLR's Majorana-type bound (Eckhardt, PRD 42, 2144, 1990): h < 10⁻²¹ m²/kg. ~~fraction ≲ 10⁻¹¹~~ **Corrected (critic r2 H15):** the Earth's fractional shielding is h·ρ_E·2R_E = 10⁻²¹ × 5500 × 1.27×10⁷ ≈ **7×10⁻¹¹**. So **b_E·R_E ≲ 6.7×10⁻¹¹**.
 
 **Mass as sends:**
 - Ḡ·m̄/R = GM/(c²R).
-- For the Earth that is 7 × 10⁻¹⁰, with m̄ = 24·b_E·(4/3)πR_E³. So b_E·R_E² = 7 × 10⁻¹⁰ / (4.5 × 10⁻⁴ × 24 × 4.19) = **1.5 × 10⁻⁸**.
+- For the Earth that is 7 × 10⁻¹⁰. **Corrected:** m̄ counts what crosses the shells, 0.277 of sends at b ≤ .02 (gravity.mass), so m̄ = 0.277·24·b_E·(4/3)πR_E³, and b_E·R_E² = 7 × 10⁻¹⁰ / (4.5 × 10⁻⁴ × 0.277 × 24 × 4.19) = **5.6 × 10⁻⁸** (was 1.5 × 10⁻⁸ without the 0.277).
 
-**Both together:** R_E ≳ 1500 steps, so **a step ≲ 4 km**, and b_E ≲ 7 × 10⁻¹⁵ a way.
+**Both together (corrected):** R_E ≳ 840 steps, so **a step ≲ 8 km**, and b_E ≲ 8 × 10⁻¹⁴ a way. (It was 1500 steps, 4 km and 7 × 10⁻¹⁵: the two errors partly cancelled.)
 - So the theory's first anchor to real matter is an upper bound on the step, and the Earth is extremely dim, as dim-bodies.md says it should be.
 - The anchor rests on two things not checked: s adding linearly along a line, and Ḡ = 4.5 × 10⁻⁴ holding at that scale (critic #9: Ḡ moves 2.4× between fine 2 and 3).
 
@@ -698,3 +715,236 @@ Updated R5 table: the 32-bit rows for ratio 3 R 12 and ratio 10 are now supersed
 ## Round 2 pictures
 - `pics/r4_polarity_field_strip.png` / `.webm`: redrawn with the fixed bounce. Left is merge, right is bounce; the right one now fades as the rays' does.
 - `pics/r3_dim_field.png` / `.webm`: the dim body on the field (2.3), thrown off at its first step.
+
+---
+
+# Round 3 (2026-12-26): reading A with real momentum, the landing table, the signal cone, the tap smear, transverse modes and odd/even forces
+
+Rules as written; readings and probes only. The engine constants below (F64, real momentum by the K-trick, SPEED = 2²⁰) are **probe-only** and are not proposed for the source. Scripts, diffs and data are in `research/round3/`.
+- `res-wt-round3.diff` is the editor at fd835af8 plus the LAND readings, the bounce fix, darkc on the rays and the NOTAP fix.
+- `res-wtA-round3-vs-6e347377+all.diff` is impl1's all.diff plus F64 and SPEED.
+
+## Corrections to rounds 1–2 (critic r2)
+Applied in place, each marked "Round 3 note" or struck through:
+- **H2:** R1's field fix is withdrawn.
+- **H7:** the Bell verdict is conditional on the hash, and options (a)/(b)/(c) are restated as Q-F.
+- **H8:** the join test's null result is no longer cited as "joins give neither".
+- **H15:** the shielding is recomputed. b_E R_E ≲ 6.7×10⁻¹¹ and b_E R_E² ≈ 5.6×10⁻⁸, so R_E ≳ 840 steps, a step ≲ 8 km and b_E ≲ 8×10⁻¹⁴.
+- **H3/H4:** R5's Newton I is redone on aggregates (C1(d)), and the momentum unit is Q-D.
+- **H9/H10:** the landings are redone (C2).
+- **H12:** "faster than light" is now a mean-signal result (C3).
+- **H13/H14:** R8 is second-hand and conditional.
+- **N7:** the hierarchy is inverted; confirmed below in C6(b).
+
+Not done this round: N8 (ensemble Shapiro), N9, N4 (64-bit rerun of the committed dim theorems) and H13's source check. They stay open.
+
+## C1. Reading A, 64-bit, real momentum, speed step 2⁻²⁰
+
+**Check.** A b .3 at R 8 gives a = −1.090e-5 (b .001) and −1.069e-5 (b .01), with the dark push ~4e-11. That reproduces impl1. Under c0 it is −1.14e-6 / −9.51e-6, with the dark push 5e-9.
+
+**(a) Third law** (field, F64, hold off; F_A and F_B are each body's pull, imbalance = (F_A + F_B)/|F_B|):
+
+| b_B | ratio | R 6 | R 8 | R 12 |
+|---|---|---|---|---|
+| .001 | 1 | .000 | .000 | .000 |
+| .001 | 3 | −.006 | −.006 | −.006 |
+| .001 | 10 | −.026 | −.026 | −.026 |
+| .004 | 1 | .000 | .000 | .000 |
+| .004 | 3 | −.023 | −.023 | −.023 |
+| .004 | 10 | −.108 | −.109 | −.109 |
+
+- Under A the imbalance does **not depend on R** (c0's did: ratio 10 at b .004 went .71/.047/−.083).
+- It grows as ≈ 2.4·b_A (b_A = .003, .01, .012, .04 give .006, .026, .023, .109), so it vanishes in the dim limit.
+- **Pass** for b_A ≲ .02 (within 5% at every R). Ratio 10 at b_B .004 (b_A .04) is an 11% bright-body effect.
+- The pull itself falls faster than 1/R² in this box (equal pairs at b .001: exponent 2.5 from R 6→8 and 3.6 from R 8→12). The box is closed at L 20, so R 12 is near the walls.
+
+**(b) A moving dim body** (coasting, hold off; dp is the momentum change a tick, in rays):
+
+| reading | b | β .02 dp/b | β .1 dp/b | β .3 dp/b |
+|---|---|---|---|---|
+| A | .001 | −2.5e-4 | +3.1e-3 | +3.4e-3 |
+| A | .004 | −2.3e-4 | +3.2e-3 | +3.4e-3 |
+| A | .016 | −1.7e-4 | +3.4e-3 | +3.6e-3 |
+| c0 | .001 | −6.0e-2 | +7.8e-1 | +8.8e-1 |
+| c0 | .016 | −1.8e-3 | +6.0e-2 | +7.1e-2 |
+
+- A removes the dark push: the force is 250× smaller than c0's at b .001.
+- But dp/b is **constant in b**, so the acceleration dp/m (m = 24·b sends a tick) does not vanish in the dim limit.
+- It is a drag at β .02 (a ≈ −1e-5 a tick) and a **push forward** at β ≥ .1 (a ≈ +1.4e-4 a tick: c in ~700 ticks).
+- **Fails:** dp/dt/b does not go to 0. c0's dp/b grows as 1/b (a b-independent dark force), so c0 fails worse.
+
+**(c) Orbit** (b_A .04 held, b_B .004 free, R 8, box 24, A, hold off, K-trick, SPEED 2²⁰; measured pull a = −1.56e-6, so v_c = 3.53e-3 and the period is ≈ 14,200 ticks):
+- B does not orbit. At its first whole step (t 285, y 0→1) its own field kicks it back. The push on B reads −2.3e-4, −1.7e-4, −1.4e-4, −1.1e-4, … a tick, a decaying series of total ≈ −1.2e-3 rays. That is 3.5× its momentum (3.39e-4), so B reverses.
+- Each later step adds a smaller kick (0.13–0.5× its momentum), now along its motion. B runs off at a growing speed: p_y = −2.1e-3 by t 1000 and −8e-3 by t 1900, and falls inward from x 8 to 5.
+- The kick is **its own**:
+  - mirror-symmetric (launched in −y it is the exact mirror: +3.09e-4 after the first step, then +8.5e-4, +1.03e-3);
+  - the same with b_A .16 (≈ −1.2e-3 after the first step);
+  - in velocity it is Δv ≈ 1.2e-2 a step, independent of b (Δp ∝ m), so no dim orbit with v_c ≲ 10⁻² survives it.
+- **c0** is the same picture ×100: p_y −0.04 after the first step, and then the body crosses the box.
+- **What it is:** after a step, B's settled cloud (its own sent rays and the vacuum's answer) is centred on the old place. Under both readings the push is folds its own rays take part in, so the off-centre cloud pushes it.
+  - It is the field form of round 2's "kick at the first step" (2.3).
+  - It is not a resolution artefact: it remains with real momentum and a speed step of 2⁻²⁰.
+  - The hold isn't the cause either: the runs are hold-off with was_p kept equal, and the trace is identical with the hold on.
+- **Fails** (unbound in the first step). Picture: `pics/r3_orbit_A.png` / `.webm`. The dim body starts beside the held one and runs off along a straight line after its first step.
+
+**(d) Newton I for aggregates on the rays** (N = 1, 7, 19, 81 points, b .004, β .1, hold off, K-trick with fold_p, 8 seeds, 150 ticks):
+
+| reading | N | m (sends/tick) | D_p (rays²/tick, a transverse axis) | D_v = D_p/m² | ⟨v_x⟩ at t 150 (v₀ .10) |
+|---|---|---|---|---|---|
+| A | 1 | .096 | .005 | .50 | +6.6 ± 3.9 |
+| A | 7 | .67 | .049 | .11 | −2.3 ± 1.8 |
+| A | 19 | 1.82 | .108 | .033 | +1.6 ± 1.2 |
+| A | 81 | 7.8 | 1.73 | .029 | +0.55 ± .34 |
+| c0 | 1 | .096 | .051 | 5.5 | −2.5 ± 5.5 |
+| c0 | 7 | .67 | .173 | .38 | +5.3 ± 2.3 |
+| c0 | 19 | 1.82 | .397 | .12 | −0.5 ± 0.8 |
+| c0 | 81 | 7.8 | .451 | .007 | +0.15 ± .50 |
+
+- D_v ∝ 1/N holds roughly from N 1 to 19 under both readings: D_p ≈ .05–.07·m under A, i.e. the recoil walk of whole-ray sends. Under A it breaks at N 81, where D_p jumps to .22·m.
+- Persistence of the mean can't be resolved. After 150 ticks the noise (D_p t)^½ is 2–20× the initial momentum at every N.
+- To resolve it at N 81 would need ~10³ seeds or ~10⁴ ticks. **Open, not failed.**
+
+**A's extended-body deficit** (impl1, not rerun): extended bodies fall 14–17% slow under A. Together with (b) and (c) this is the price of A. A removes the dark push and fixes the third law in the dim limit, but leaves a b-independent self-force on a moving body.
+
+## C2. Landings: merge, bounce (fixed) and darkc, rays against field
+
+First, the field `dark` (darkc's field form) has **no min defect** in substance. It spreads all of the alike excess over the point's dark ways in proportion to darkness, and the rays place it if any dark way exists (P ≈ 1). Only the `wait` reading keeps a min.
+
+| test | merge | bounce (fixed) | darkc |
+|---|---|---|---|
+| (i) Γ(k), λ 32/64/128/256 (rays, 4 seeds; field) | rays Γ = .0264 + .67k², field .0274 + .68k² | rays .0060 + .60k², field .0053 + .65k² | rays .0006 + .64k², field .0004 + .66k² |
+| (ii) k = 0 uniform bias, decay a tick | rays .026–.029, field .027 | rays .0055, field .0052 | **0 and 0** (exactly conserved) |
+| (iii) per-pass ledger, polarity change at m = 0 (per pass, 30 ticks) | /c −.057 (rays and field); every other rule 0 | /c −.017 rays, −.015 field | 0 in every rule |
+| (iv) cloud field/rays at r 1.2 / 2.2 / 2.7 / 3.2 | .80 / .80 / .71 / .74 | 1.12 / 1.30 / 1.35 / 1.46 | .94 / .88 / 1.04 / 1.02 |
+| (v) 600-cell ladder, rays (hyd 14.2) | 4 levels | 4 levels | 4 levels |
+
+- **κ is all in the landing.** (iii) puts every bit of the polarity loss in /c, and bounce keeps 70% of what merge drops. Round 1's "100% merge" and round 2's "bounce removes 80%" are the same fact.
+- **Form test (ii):**
+  - merge and bounce lose a uniform bias at k = 0, which is a mass term: Proca-like. It is not Debye screening, which conserves the charge.
+  - darkc conserves polarity exactly on both levels, so it has no screening from the landing at all (Γ(0) ≈ 0, pure diffusion D ≈ .65).
+- **Pulse at λ ≫ ℓ** (L 192, 6 seeds):
+  - merge κ rays .019 against field .027, D .69;
+  - bounce κ .0062 against .0050 (ℓ_field 11.5);
+  - darkc κ 0 against 0, D .76 against .68.
+- **Survivor: darkc.**
+  - It is the only landing where field = rays on all of (i)–(iv) within ~10%: (iv) .88–1.04.
+  - bounce still has the field's cloud 30–46% high at r 2–3 (the fixed field, so not the round 2 defect), and merge is 20–30% low.
+  - darkc also gives **exact charge (polarity) conservation**, which round 1's critic required (#16).
+  - The price: the polarity field is no longer screened by the landing. The em.* theorems' ℓ ≈ 4–9 and the hydrogen cloud's screening scale must then come from elsewhere. hyd §13–14 finds the cloud and the ladder unchanged under darkc, so the cloud isn't set by κ.
+- (i) agrees with (ii) on every landing: Γ(k → 0) is κ, and D ≈ .6–.7 on both levels. Rays and field differ by ≤ 4% in Γ(0) for merge, 12% for bounce, and are ≈ 0 for darkc.
+- The ladder (v) does not tell the landings apart (4 levels each, on the rays).
+
+## C3. The mean signal cone: R6(b) stands, and creation is the reason
+
+**Field** (64-bit, deterministic twin): flip every way of one point at the origin for one tick at T0; a held body b .1 at (r, 0, 0), box 48.
+
+| r | first tick with Δp ≠ 0 | r/t | |Δp| at t = r/2 | at t = r | at t = r + 5 |
+|---|---|---|---|---|---|
+| 8 | 3 | 2.7 | 6.8e-6 | 3.7e-5 | 4.8e-5 |
+| 14 | 5 | 2.8 | 3.9e-8 | 1.9e-6 | 4.6e-6 |
+| 20 | 7 | 2.9 | 8.1e-10 | 1.7e-7 | 5.2e-7 |
+
+- The mean answer arrives at **t ≈ r/2.8**, nearly 3× the rays' speed (1 axis step a tick).
+- The early part is small and falls steeply with r: at t = r/2 it is .18, .02 and .005 of the answer at t = r.
+- This box is EVEN24 (the axis step is 1 a tick, the diagonal √2). But it is a **mean, deterministic signal**, not damage spreading. A bit sent by flipping a point is readable at r 8 at t 3 (Δp 1.9e-7) by a deterministic reader.
+- **Where it comes from** (control: the twin difference of each point's lit density along +x, no body):
+  - the news front moves 3 points at t 1, 6 at t 2, 8 at t 3;
+  - **with /2 (creation) dropped it moves 1 a tick**, the rays' speed;
+  - with /t dropped, 2 a tick; with /1 dropped, 3.
+- So the sequential passes of one tick hand news on several hops. It is movement, then creation, which reads the neighbourhood (`x.lights_around`) and lights a step on, and the trade relays in between.
+- **Verdict: "faster than light" stands, as a mean signal at up to ~3 steps a tick**, wherever creation is on (both levels: the rays run the same passes).
+  - It isn't a reading; it is the order of the passes within a tick.
+  - A one-hop-per-tick cone needs either creation that reads the tick's start state with no step-on, or the step-on counted as the tick's light step. Both are rule questions (**Q-R6b** for the user).
+- **Rays:** 200 independent-seed pairs at r 8 (box 24, b .1, flipped set on seeds 100000+s).
+  - Δp(on − off) is −.11 ± .16 (t 2), −.32 ± .19 (t 3), −.27 ± .21 (t 4), −.26 ± .31 (t 8), +.17 ± .38 (t 12): all within 1.7σ of 0.
+  - The field's mean signal (2e-7 to 4e-5 rays) would need 10¹⁰–10¹⁵ pairs to show at 2σ.
+  - So the rays can't decide it by ensemble. The rule's reach (the control above) decides it for both levels, since the rays run the same passes.
+- Front speed by direction on 'ways' 48 fine 3: not run (memory). The rule-reach argument holds on every space.
+
+## C4. The fine-way tap smear: found and fixed; γ(R) not settled
+
+- **Found.** On 'ways' spaces with fine > 1 the field spreads a step over T = 2^D lattice taps (trilinear), while a ray steps to the nearest place (its rounded way, `across`).
+  - With /c only and 3 rays at fine 2, Σ|field − rays| = 5.93 by tick 6.
+  - **Fix** (probe flag NOTAP, Field.ts: `T = NOTAP ? 1 : s.spread`): the field steps a fine way exactly as a ray does. Σ|field − rays| = **0.000 at every tick**. Diff in `research/round3/notap-fix.diff`.
+  - The vacuum stays uniform either way (interior lit a place 5.519, relative sd 0).
+- **γ(R)** (two held points b .01, 'ways' 48 fine 2, physical box 16 closed, field F64, F on B = both − B alone):
+
+| R | F, taps | F, no taps (as rays) |
+|---|---|---|
+| 3 | −6.00e-7 | −4.81e-6 |
+| 4 | −6.16e-7 | −4.56e-7 |
+| 5 | −3.44e-7 | −1.65e-7 |
+| 6 | −1.82e-7 | −8.13e-8 |
+
+  - Local slopes without taps: 4.6 (R 4→5) and 3.9 (R 5→6). With taps: 0 (R 3→4), 2.6 (R 4→5), 3.6 (R 5→6).
+  - The dark control (B alone) reads up to −1.8e-5 at R 3 without taps (+2.2e-7 at R 4). In a box of 16 the position-dependent wall terms are as big as the pull.
+  - **Not settled.** This box is too small to show 1/R² either way.
+  - Fine 3 at physical 16 (48³ places × 48 ways, ~1.5 GB) and boxes of 32 at fine 3–4 exceed the 8 GB cap with two boxes, so R up to 24 could not be run.
+  - What C4 delivers: the smear is real and is fixed, so field = rays exactly on fine 'ways'. Round 1's 2.00 at R 5–6 fine 3 was measured with the smear, so it is **withdrawn as evidence**.
+
+## C6. Transverse modes and the odd/even force
+
+**(a) Transverse modes** (twin method, a cos kx perturbation, λ 16/32/64/128, rays 8 seeds plus field; `disp2.ts`):
+- **Shear heading** (G: a lit way swapped toward +y with chance ε·cos kx; the field moves ε·cos kx·u_y of its share):
+  - The transverse current decays without oscillating (ω = 0 at every λ).
+  - Γ = .0004 + .131k² (rays) against −.0002 + .153k² (field); per λ, rays .0205/.0066/.0014/.0002 against field .0234/.0057/.0012/.0002.
+  - So transverse momentum is a conserved, diffusing density: shear viscosity ν ≈ .13–.15, rays and field within 15%.
+  - **No transverse wave**: the vacuum has no shear rigidity, so no light-like transverse mode in heading.
+- **Transverse polarity current** (XOR: polarity set to sign(cos kx·u_y) with chance ε|cos kx|):
+  - It dies in about a tick at every λ: first-tick ratio .22–.23 (rays) against .35–.36 (field), so Γ ≈ 1.5 against 1.05, independent of k.
+  - No longitudinal polarity or heading is made (|qc|, |jc| ≲ .03 rays, 0 field).
+  - **No transverse polarity mode**; the field keeps ~50% more of it per tick than the rays do.
+- So neither channel has a propagating transverse mode. A Maxwell-like light with two polarisations is not in the vacuum's linear response.
+
+**(b) Odd/even force on the 64-bit field** (EVEN24 box 28, held points, F on B = both − B alone, negative = toward A; even = (like + unlike)/2, odd = (like − unlike)/2, odd > 0 means alike repel relative to opposite, EM's sign):
+
+| theory, reading, landing | b | R 4 | R 6 | R 8 | R 12 |
+|---|---|---|---|---|---|
+| XOR pol, c0, merge | .01 | even +1.21e-6, odd +2.36e-7 | even −9.6e-8, odd +6.9e-8 | even −7.40e-8, odd +2.24e-8 | even −1.69e-8, odd +2.60e-9 |
+| XOR pol, c0, merge | .03 | even +8.29e-7, odd **+1.82e-6** | | even −7.13e-7, odd +1.70e-7 | |
+| XOR pol, c0, merge | .1 | even −2.76e-5, odd +1.16e-5 | even −1.66e-5, odd +3.14e-6 | even −7.59e-6, odd +9.67e-7 | |
+| XOR pol, c0, darkc | .01 | even +1.38e-6, odd +2.55e-7 | even −8.7e-8, odd +8.0e-8 | | |
+| XOR pol, c0, darkc | .1 | even −2.56e-5, odd +1.29e-5 | even −1.65e-5, odd +3.70e-6 | even −7.57e-6, odd +1.26e-6 | |
+| XOR pol, A, merge | .01 | even −4.92e-7, odd **−9.9e-9** | even −2.01e-7, odd −3.4e-9 | even −8.77e-8, odd −1.2e-9 | |
+| XOR pol, A, merge | .1 | even −4.51e-5, odd **−6.75e-6** | even −1.82e-5, odd −2.35e-6 | even −7.95e-6, odd −8.4e-7 | |
+
+(b .01 R 4/6 for c0 are from the first, stopped batch: like/unlike +1.45e-6/+9.78e-7 and −2.69e-8/−1.66e-7, merge; darkc +1.64e-6/+1.13e-6 and −6.2e-9/−1.67e-7.)
+
+- **c0:** the odd part has EM's sign everywhere (alike repel relative to opposite).
+  - It falls faster than the even part: at b .1 the exponents are 3.2 (R 4→6) and 4.1 (R 6→8), against the even part's 1.2 and 2.7. At b .01 from R 8→12 it is 5.3 against 3.6.
+  - So the polarity force is screened, even under darkc, where polarity is exactly conserved: the screening is not the landing's κ.
+- **N7 (hierarchy): |odd| < |even| in every cell but one** (b .03, R 4: odd/even = 2.2). The polarity force is weaker than gravity at R ≥ 6 and at b .1, which inverts the real hierarchy (EM/gravity ≈ 10³⁶ for two protons).
+- **A:** the odd part has the **wrong sign** (alike attract relative to opposite), at 1–2% of the even part at b .01 and 10–15% at b .1. A cures gravity's third law but spoils the polarity force's sign.
+- At b .01–.03, R 4, c0's even part is **repulsive** (+): the near-field dark push again.
+
+- **Charge in XOR+XOR** (polarity +1 on both, charge alike against opposite, b .1):
+  - c0 merge R 4: like +1.729e-5, unlike +1.721e-5, so odd/even = **.002**;
+  - A merge R 4: +5.33e-6 / +5.28e-6, so .004 (EM's sign);
+  - c0 darkc R 4: +3.135e-5 / +3.124e-5, so .002.
+  - R 6–12 were stopped (about 45 CPU-minutes a cell).
+  - With polarity fixed, charge makes almost no force: the second XOR's field is not felt by a held body.
+  - The even part is repulsive at R 4 here: two alike-polarity bodies.
+
+## Round 3 summary
+
+| item | verdict |
+|---|---|
+| C1(a) third law, A | **passes in the dim limit**: imbalance ≈ 2.4·b_A, independent of R |
+| C1(b) moving dim body, A | **fails**: dp/b is constant in b (a drag at β .02, a forward push at β ≥ .1); 250× smaller than c0 |
+| C1(c) dim orbit, A | **fails**: the first whole step kicks B back by 3.5× its momentum (its own cloud); c0 ×100 worse |
+| C1(d) Newton I, aggregates, rays | D_v ∝ 1/N for N 1–19 (A breaks at 81); persistence unresolved by noise: **open** |
+| C2 landings | **darkc survives**: field = rays on Γ(k), k = 0, the ledger and the cloud; exact polarity conservation; the landing gives no screening |
+| C3 signal cone | **R6(b) stands**: the mean signal moves up to ~3 steps a tick, by creation's reach within a tick (1 a tick with /2 off) |
+| C4 tap smear | **found and fixed** (field = rays exactly on fine 'ways'); γ(R) **not settled** (box too small for memory) |
+| C6(a) transverse modes | **none**: shear diffuses (ν ≈ .13–.15), the transverse polarity current dies in a tick |
+| C6(b) odd/even | c0: EM's sign but screened and ≲ gravity (N7 inverted); A: the wrong sign; charge with polarity fixed ≈ no force |
+
+**Questions for the user:**
+- **Q-R6b.** Within a tick, creation reads the neighbourhood after movement and lights a step on, so news crosses ~3 steps a tick against a ray's 1. Should creation read the tick's start state (a rule-order question), or is the light speed the news speed (3), with the rays sub-luminal?
+- **Q-land.** darkc (a coin among the point's dark ways) is the single landing where the rays and the field agree, and it conserves polarity exactly. Adopt it as the reading of /c's landing? It removes the landing's screening; the polarity force stays screened without it (C6(b)).
+- **Q-A.** Reading A fixes the third law in the dim limit and flips the polarity force's sign. Its moving-body self-force does not vanish in the dim limit. Keep c0, take A, or neither?
+- **Q-D** (still open, from round 2): the momentum unit, whole rays against /S.v's MASS.
+
+## Round 3 pictures
+- `pics/r3_orbit_A.png` / `.webm`: C1(c). The dim body starts beside the held one; after its first step it turns back and runs off in a straight line.
+- `pics/r3_cone.png` / `.webm`: C3. One flipped point's news on a plane. Left: the rules as written; it fills a square three times as wide as the ring a ray can reach. Right: creation off; it stays inside the ring.

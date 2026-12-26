@@ -1,0 +1,7 @@
+     if (s.weight) this.of.tap_weight.set(s.weight)
+ 
+-    const kernels: { name: string, over: Kernel['over'], text: string, rule: number }[] = [], K1 = [...every.keys()], T = s.spread, flat = s.D < 3
++    const kernels: { name: string, over: Kernel['over'], text: string, rule: number }[] = [], K1 = [...every.keys()], T = (globalThis as any).process?.env?.NOTAP ? 1 : s.spread, flat = s.D < 3
+     // What a body b sends on a way (Kernel.ts `spare`): what it stands of its step, alike on every way.
+     const spares = theory.rules.some(r => JSON.stringify(r).includes('"spare"'))
+     const spareOf = (b: string) => spares ? `\nsp := real(stand[${b}]) / 1024` : '\nsp := real(1)'
