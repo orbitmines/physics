@@ -1162,3 +1162,215 @@ At R 10: A gives .844 (N 19) and .787 (N 81); c0 gives .567 and .388. The defici
 
 ## Round 4 pictures
 - `pics/r4_cone_was.png` / `.webm`: one flipped point's news on a plane. Left: as written, a square three times the ray ring. Right: the automaton reading (creation reads the tick's start); it stays near the ring, about one and a half rings by tick 7.
+
+# Round 5
+
+Every pull here is read at its plateau (the round-4 lesson). Worktrees are on editor main bde016db; nothing is committed. Scripts are in `research/round5/`, data in `research/round5/data/`.
+
+## 0. gravity.newton read at the plateau (candidate `research/round5/newton-plateau.diff`)
+- **The change:** `pair()` in Derivation.ts no longer reads ticks 30–90.
+  - From tick 30 it reads 10 ticks at a time, and stops once two windows in a row agree to 0.2%, at most at tick 600.
+  - The change is in the lowering, not in the rules.
+- **Ḡ6/Ḡ8** (box 20, b .04, both levels' derive set-up, 32- and 64-bit alike):
+  - **1.0781 at the plateau**, against 1.0758 over ticks 30–90.
+  - In the box of 20 the pull settles fast: R 6 is at 99% by tick 50, R 8 by tick 60.
+  - So the committed theorem moves by 0.2%, and gravity.newton stands as before.
+  - The early read only mattered at large R, and in big boxes (N3).
+
+## 1. Decision 2: creation reads the tick's start (`was`) — candidate `research/round5/was-creation-with-probes.diff` (the wording and lowering; env probes KAPPA, WAS2, OWN)
+- **Wording** (G.ray /2), using the editor's existing `was` (`x.was.neutral` and `x.was.rays` are already words):
+  ```
+  /* a point lights the rays a step on along every line dark at it as the tick began, both ways - and where it lit them it is handed back a point */
+  rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.was.lights_around
+  ```
+  - `x.was.lights_around` is **to confirm**: `was` on a point today allows only `neutral`, `busy` and `rays`.
+- **Lowering:**
+  - Kernel.ts: a point read `.was` may now light around. The creation kernel reads `was[...]` for the lines and for the rays a step on.
+  - Reading.ts: `Around.was`.
+  - Field.ts: creation's `lsum` is taken at the tick's start, as a kernel of rule −1.
+  - Every other rule and kernel is unchanged.
+  - It reproduces round 4's WAS probe: rays .194–.200, field .176.
+- **The field's 10% gap, found** (`gap.ts`, `gap3.ts`: rays stepped pass by pass, read at the start of /2):
+  - On the rays, 0.0805 of the points create a tick. The field's own formula, at the rays' tick-start ρ (.1948), gives 0.0449: 44% too few.
+  - The per-line numbers agree: a line is dark .650 (field .648), and a target is dark given a dark line .803 (1 − ρ = .805).
+  - What the field misses is **correlation between the two rays a line lights**:
+    - given a dark line, both of its targets are dark .674 of the time, against .645 independent: κ = .77 in P(both dark) = t² + κ(1 − t)²;
+    - P(ok | k dark lines) falls by ~.70 a line, against .648 independent: κ_eff ≈ 1.4.
+  - **Why:** creation makes the pair together, and the two rays then go apart symmetric about the point that made them. So at a tick's start, the rays round a point are dark or lit together more than chance. As written, creation reads after /1, /c and /t have mixed them; that is why the gap only appears under `was`.
+- **The fix, as a measured correlation** (env KAPPA in the gain kernel: `t1·t2 → t1·t2 + κ(1 − t1)(1 − t2)`). Field ρ:
+
+  | κ | 0 | .77 (per-line pair, measured) | 1 | 1.4 (k-resolved, measured) | 2.4 |
+  |---|---|---|---|---|---|
+  | field ρ | .176 | .188 | .193 | .202 | .240 |
+
+  The rays are at .195, so the two measured correlations bracket them: −3.6% and +3.6%. κ ≈ 1.15 lands on them.
+  **Open:** a closed form for κ, or the field carrying the pairs themselves (round 2's phase-resolved field). Until then it is a measured constant, not a derived one.
+- **Theorems with `was`** (derive G, 32-bit; κ off): **21 of the theorems stop standing** (3 as written).
+  - The cause is **heading.kept**: creation under `was` no longer keeps the heading (`head.ts`: Σ|Δheading| at /2 = 872 over 40 ticks in a 12³ box, against 0 as written).
+  - Reading the tick's start, a point lights a pair whose ray a step on was dark when the tick began. But 12% of those ways have a ray on them by /2 (`litNowAtTargets`), and one ray a way means only one ray of the pair is new. So creation makes heading.
+  - With it go vacuum.occupancy (field ρ∞ .176), outflow.kept (Φ₀ = −17.8), gravity.mass/newton/superposition/shielding/phase/waves, force.short, and the dynamics.* family.
+- **The one permutation that keeps the heading, W2** (env WAS2 in the diff): the point lights only where the rays a step on are dark both as the tick began and now.
+  - Σ|Δheading| = 0.
+  - The rays' vacuum settles at **.131**, not .198.
+  - The news front is ~1.6–1.8 a tick, against 1.4 under `was` and 3 as written (box 32, 2 seeds: 2,4,5,7,9,12,13,15,16).
+  - Its field lowering and its theorems are not done yet. That is the next step if the user wants `was` with heading kept.
+  - **Decision 2 as worded is therefore not adoptable.** W2 is its only heading-keeping form, and it changes the vacuum (ρ .131).
+
+## 2. Decision 5: recoil only where a body sends — candidate `research/round5/recoil-only-where-it-sends.diff`
+- **Wording:** the critic-round3 #5 wording. In G.ray /S.1, `s.momentum = s.momentum - x.ray.along` moves inside `if !(out.active) { … }`, with the comment "it is pushed back only by what it sends".
+- **Lowering:** none needed on either level. The rays lower the rule as written, and the field reads its recoil per what stands on the way off the rule (Reading.ts `kick`).
+- **The dim-limit pull** (field F64, at plateau, both b .01, box 32, R 8; positive = apart):
+  - as written, γ = **−1.03e-7** (they attract);
+  - with recoil only where it sends, γ = **+6.47e-7** (they push apart, six times as hard).
+- **The bright cost**, rechecked: a dim B (b .001) beside a bright A (b .3) at R 6, box 24:
+  - B is pushed away at +6.6e-6 (as written +1.3e-6);
+  - the part only there because both send is +4.6e-6 (as written −7.5e-7).
+- **So decision 5 turns gravity into a push apart, in the dim limit too.** This is not a bright-body effect. G's pull is made of the recoil of sends onto ways that are already lit.
+  - **Recommend not adopting it.**
+  - If heading.kept must hold with bodies, it needs another route (M1/M4, or a /S.1 that keeps the lit-way recoil and gives it to the ray it would have lit).
+- heading.kept with bodies, from its derive: **gravity.phase stops standing (4 in all)**. More important, **gravity.newton keeps "standing" with G = −0.00279** (they push apart), against +0.000446.
+  - gravity.newton's test is only |Ḡ6/Ḡ8 − 1| < .12. **It never checks the sign of Ḡ**: a theorem defect to fix in Derivation.ts.
+  - heading.kept with a body (`headb.ts`, a held b .3 source, 30 ticks): under decision 5 /S.1 is exact (rays +(10, 7, 22), body −(10, 7, 22)). As written the body takes −(13, 11, 31) for the same rays.
+  - So decision 5 does fix /S.1's share. The fold push /1 gives a held body, (1, 1, −1), is left in both, and that is the pull.
+
+## 3. Decision 4: what happens when opposite polarities meet but their charges don't cancel (permuted; `R0–R4.ray`, `ledger.ts`, `d4.ts`, `coul.ts`)
+The readings (XOR+XOR /M.1; `a.charge + b.charge == 0` is **to confirm**, since `+` on carried fields is not yet a word):
+- **R0** as written: annihilate, so charge is deleted.
+- **R1** turned back (bounce), as same polarities are.
+- **R2** passed on, steered: they don't meet, and /c steers each by its charge (the user's "steered instead of turning around").
+- **R3** turned back *and* steered: /c's bounce branch becomes `x.behind.steered.steps`.
+- **R4** only the uncharged one goes.
+
+| | R0 | R1 | R2 | R3 | R4 |
+|---|---|---|---|---|---|
+| Δcharge at /M.1 (20 ticks, 12³, net + start) | −973 | **0** | **0** | **0** | **0** |
+| Δpolarity at /M.1 | 0 | 0 | 0 | 0 | **+94** (broken) |
+| Δcharge at /c (the landing merge) | −788 | −1506 | −1523 | −1541 | −1523 |
+| charge left at t 40, rays / field (per way, from .042) | 0 / 0 | .0010 / .0008 | .0008 / .0008 | .0008 / .0008 | .0010 / .0008 |
+| charge-odd pull (like − unlike)/2, field, b .1, R 6 | +5.8e-9 | +1.6e-8 | **+3.2e-8** | = R1 | +1.6e-8 |
+| polarity-odd pull ((+,+) − (+,−))/2 | **+1.8e-6** | +0.2e-6 | **−0.3e-6** (wrong sign) | = R1 | +1.5e-6 |
+
+- **Every reading but R0 conserves charge at the meeting.** But **/c's landing then deletes it instead**: two rays onto one way merge, and two of one charge become one. The total drains in ~40 ticks under every reading.
+  - darkc (round 3), which keeps polarity at landings, doesn't keep charge: /c still loses −1450 with R1–R3.
+  - **So decision 4 needs its landing twin:** the same rule where two rays land on one way. A charge that can't merge is placed or steered, not dropped.
+- **Coulomb sign:** charge's own (odd) part has the right sign in every reading (like charges push apart). It is tiny: 0.1–0.4% of the polarity part, and largest in R2.
+- **Rays and field agree** on the charge's decay in R0–R2 and R4, within ~12%. **R3 is lowered on the field exactly as R1** (identical to every digit), so the field doesn't follow `behind.steered`. That is a field defect if R3 is wanted.
+- **Survivor:**
+  - **R1 (turned back)** conserves charge and polarity at /M.1, has the field follow, and has charge's sign right. Its cost is that the polarity force is 9× weaker.
+  - **R2 (steered on)**, the user's picture, does the same but flips the polarity force's sign.
+  - Neither conserves total charge until the landing is fixed. **Next:** the landing twin, then the Coulomb test again.
+
+## 4. Energy as frequency (`beam.ts`): how close a beam's rays are, against how far it gets
+- **The set-up:** a plane beam on way +x, sent from one plane every P-th tick into the settled vacuum (EVEN24, 80×8×8, open along x). The excess +x rays by plane, against a beamless twin; 4 seeds, ticks 40–200.
+
+| beam | rays sent a tick a point | e-fold depth (planes) | excess held, per ray sent a tick |
+|---|---|---|---|
+| G, every tick | .75 | **21.6** | 4.9 |
+| G, every 2nd | .39 | 11.9 | 3.4 |
+| G, every 3rd | .26 | 9.8 | 3.2 |
+| G, every 4th | .20 | 10.9 | 3.1 |
+| XOR+XOR, every tick, + | .80 | 6.5 | 1.4 |
+| XOR+XOR, every tick, alternating ± | .80 | 6.9 | 1.3 |
+| XOR+XOR, every 2nd | .41 | 5.4 | 1.2 |
+
+- **Closer rays go further, as the user guessed.** A beam with a ray every tick reaches twice as deep as one with gaps (21.6 against ~10–12 planes). Its leading rays meet the oncoming vacuum rays and clear the way for the ones behind.
+- **There is a maximum, set by the space:** one ray a way a tick is the densest a beam can be ("one ray a way"), and it has the longest reach.
+- **Not Planck-like in reach:** from every 2nd to every 4th tick the reach hardly changes (12 → 11). The step is between "no gap" and "any gap". The energy a beam carries (rays a tick) is ∝ frequency by construction; its reach is not.
+- **XOR+XOR's beams reach less** (6–7 planes), and alternating polarity changes nothing (6.9 against 6.5). Same-polarity rays turn back instead of going through.
+- **Next:**
+  - beams with gaps shorter than the vacuum's mean free path;
+  - the reach against the plane's width;
+  - the same on the field.
+
+## 5. Momentum as motion
+- **T-M4, the dressed momentum** (`tm4.ts`: N1's kick set-up, A, F64, K-trick, SPEED 2²⁰, b .004, N 1/19/81). Each tick: the body's p, and its cloud's net heading within R_d 2, 4 and 6 of its centroid.
+  - At a step, p doesn't jump. It falls over the next ~20 ticks by Δp/m = −1.1e-2 (N 1, 19, 81 alike: N1(b)'s kick).
+  - Meanwhile the cloud's heading jumps at the step: +.13 (N 19, R_d 4), against Δp = −.021. That is the body's own outflow, seen from its new centre. It then relaxes to 0 by ~40 ticks.
+  - **The dressed sum doesn't hold the momentum:** the cloud ends where it began, and p ends Δp lower.
+  - **T-M4 fails.** The kick is real, not bookkeeping: the momentum the body loses doesn't stay in its cloud (within 6 steps). A dressed mass can't be defined this way.
+- **T-M1** (a moving sealed 24-cell): not built this round. It needs closed spaces whose joins move with their centroid, which is an engine change for edited spaces. It is next if the user wants M1 tried.
+
+## 6. F1(i): the phase class on the sealed 600-cell (`f1.mjs`; rays, XOR+XOR, /t off, nucleus half lit (hemi), 5 seeds)
+- **The class:** (place along its great circle + tick) mod 2, on 72 great circles of 10.
+- **What the rules do to it:**
+  - movement keeps it, and so does turning back;
+  - a meeting takes one ray of each class (a meeting is across an edge);
+  - creation adds two of one class.
+- **Measured:**
+
+  | t | 20 | 40 | 80 | 120 | 160 |
+  |---|---|---|---|---|---|
+  | circles holding one class only (of 72) | 2–5 | 14–26 | 41–46 | 46–55 | 49–57 |
+
+  By t 160, 87% of the rays are the class imbalance.
+- **So the classes don't coexist: each circle settles into one class.** Opposite classes on a circle meet; one class never meets itself, so it lasts. With the nucleus fully lit, both classes are full, trivially.
+- **F1(i) fails as a factor 2:** a state is held in one class per circle, not in both. The class is a per-circle choice the dynamics makes, a Z₂ per circle. (Each circle's origin is arbitrary, so only the imbalance is meaningful.)
+
+## 7. F4: the automaton with its own ways — **a cone of exactly 1** (rays; env OWN, WAS2 in the diff)
+- **The reading:** `was` creation (the lines read dark as the tick began) that lights **its own dark line**, both of its ways and only where they are dark now as well, instead of the rays a step on. This is S4's "lights its own dark ways, as the tick began".
+
+| | as written | `was` | W2 (`was`, pair whole) | **`was` + own ways** | W2 + own |
+|---|---|---|---|---|---|
+| Σ|Δheading| at /2 (40 ticks) | 0 | 872 | 0 | **0** | 0 |
+| rays' vacuum ρ | .198 | .195 | .131 | **.162** (from .02, .198 and .6 alike: .163–.165) | .127 |
+| damage front a tick (box 32) | ~2 (field 3) | ~1.4 | ~1.7 | **1, 2, 3, …, 10: exactly 1** | — |
+
+- So **`was` with own ways passes F4 on the rays.**
+  - The news front is exactly the ray's: 1 a tick, both seeds, every tick.
+  - The heading is kept.
+  - It settles to one vacuum (ρ .163) from three starts, with no parity order (.50).
+- **Not done:** its field lowering (Field.ts creation lights a step on), so rays = field is unchecked; and its theorems.
+- **The wording for the user** (to confirm, since `was` on `lights_around` is not yet a word):
+  ```
+  /* a point lights its own ways along every line dark at it as the tick began, both ways, where they are dark still - and where it lit them it is handed back a point */
+  rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.was.lights_around
+  ```
+  The "own ways" and "dark still" are the lowering's for now. Whether `lights_around` is to mean "its own ways" is the user's to say.
+- **This is the best candidate for decision 2:** `was` alone breaks heading.kept, and W2 thins the vacuum to .131.
+
+## 8. F2: charge as a rate (darkc, open box: the faces absorb; field F64, at plateau; `pol.ts`, `coulx.ts`)
+- **(a) A steady + sender, XOR, box 33 open.** The net polarity against r, against Laplace's 1/r − 1/16.5 (a sphere at the box's half-width):
+
+  | | pol / (1/r − 1/16.5) at r 2, 4, 6, 8, 10, 12, 14 | screening ℓ (r·pol, r 4–12) |
+  |---|---|---|
+  | as written (merge), b .1 | .143 .128 .097 .080 .069 .067 .076 | 4.9 |
+  | **darkc, b .1** | **.195 .212 .200 .202 .207** .233 .304 | 8.9 |
+  | **darkc, b .03** | **.057 .063 .059 .060 .061** .069 .090 | 8.9 |
+
+  - **Under darkc, a sender's polarity is Laplace's 1/r to ±5% from r 2 to 10**, the rise past 12 being the cube's corners against a sphere.
+  - **It is in proportion to the rate it sends:** .20/.06 = 3.3 for b .1/.03.
+  - As written it is screened (ℓ ≈ 5).
+  - **So F2(a) passes on the field: charge as a rate, with a Coulomb potential.** The rays are not checked; that is next.
+- **(b) Two senders, like against unlike polarity** (b .1, box 29 open, R 6 and 10). The odd part (positive = like ones push apart):
+  - darkc: +3.6e-6 at R 6, +4.9e-7 at R 10;
+  - merge: +3.1e-6, +3.3e-7.
+  - **The sign is right** (alike push apart), but the force falls as R^−3.9 (darkc) and R^−4.4 (merge), not R^−2. The even part (−1.7e-5, −4.4e-6) is the gravity-like pull.
+  - Box 29 is small for R 10 (B is 9.5 from a face). A box of 45 is the check. **Open.**
+- (c) and (d) were not run.
+
+## 9. F5(a): the vacuum's drift round a held dim body (field F64, box 32, at plateau, `drift.ts`)
+- The mean radial heading per point, less a twin, at r 1–16:
+  - b .004: 2.9e-4 at 2, 1.0e-4 at 4, 2.4e-5 at 8, 9.0e-6 at 12, 3.2e-6 at 16;
+  - b .016: exactly 4× that.
+- **Fit over r 4–12: r^−2.20, outward**, in proportion to b. That is the outflow, 1/r², with a little loss.
+- The lit excess is 1.3e-6 a point, flat past r 4. That is the box's raise.
+- **The river picture needs an inflow ∝ r^−1/2: F5(a) fails.** The settled vacuum round a body flows out as 1/r², and there is no r^−1/2 drift.
+- (b), S7's body that trades places, was not run.
+
+## 10. Not done in round 5
+T-M1 (moving sealed spaces need an engine change); F1(ii)–(iii) (zone-corner dispersion, fringes); F2(c)–(d); F3 (B with the int32 fix, H(t)); F5(b); F6.
+
+## Round 5 summary
+
+| item | verdict |
+|---|---|
+| 0. gravity.newton at plateau | Ḡ6/Ḡ8 1.0758 → **1.0781** (box 20 settles fast). Found: gravity.newton never checks Ḡ's sign |
+| D2 `was` creation | **breaks heading.kept** (21 theorems fall). The field's 10% gap is creation's pair correlation, closed to ±3.6% by measured κ. W2 keeps heading but ρ .131 |
+| F4 `was` + own ways | **cone exactly 1, heading kept, one vacuum ρ .163 from three starts** (rays). Field and theorems not done |
+| D5 recoil only where it sends | /S.1 keeps heading exactly, but **gravity becomes a push** (G −0.00279 against +0.000446; dim pair +6.5e-7 against −1.0e-7). Recommend no |
+| D4 charge at meetings | R1 (turn back) and R2 (steered on) make /M.1 exact. But **/c's landing merge drains all charge anyway**. Charge's sign is right but tiny; R2 flips polarity's sign; R3 isn't followed by the field. Next: the landing twin |
+| Energy as frequency | **closer rays go further:** every tick 21.6 planes against ~11 with any gap; max = one ray a way a tick. Reach is not ∝ frequency |
+| T-M4 dressed momentum | **fails:** the lost momentum doesn't stay in the cloud; the kick is real |
+| F1(i) phase class | **fails as spin:** each great circle settles into one class (50–57 of 72 by t 160) |
+| F2(a) charge as a rate | **passes on the field under darkc:** 1/r to ±5%, ∝ b. (b): sign right, but R^−4 in a small box |
+| F5(a) river | **fails:** the drift is outward ∝ r^−2.2 |
