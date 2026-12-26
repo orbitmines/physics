@@ -333,3 +333,93 @@ three things, each local:
 - "Screened within about 4 steps" (§§1, 2b, 3.1, 4) is the near field. The far response is long-range (§7). The verdicts (no
   √b, field = rays) stand.
 - Verdict 2's reason is analyticity in b at any distance, not screening.
+
+## 10. A local dynamical root with no count? (user, "Rotation root without a count")
+
+The user asked for a mechanism made only of what rays and points already do: no store, no counter. Every way a root can form
+dynamically (a linear supply balanced by a loss in pairs, or the √N of fluctuations) only shows when the source's part beats the
+vacuum's own part at the place where it forms. Otherwise the vacuum's own share turns the loss linear. This section checks that
+condition with the numbers already measured (box 52, field, §7) and the rules' own formulas.
+
+### 10a. Pair losses already in G
+
+- **/1 Annihilation.** Two rays facing across an edge: loss ∝ ρ_a ρ_b.
+  - With the vacuum at ρ and a source excess δ, the loss of the excess is 2ρδ + δ². It is linear until δ ≈ 2ρ.
+  - G's vacuum has ρ ≈ .16 per way (lit share).
+  - The source's excess far out: δ = 2.1–2.8e-5 at R 6–15 for b .1. So δ/2ρ ≈ 1e-4, and the pair (root) part is a ten-thousandth
+    of the linear part.
+  - Even next to the brightest source run (b 1, R 2), δ = .043 against 2ρ = .32.
+  - So nowhere, for any b ≤ 1, is a source's excess pair-limited. It is always lost against the vacuum's own rays: linear.
+- **/2 Creation, blocked by a ray a step on.** All or none: blocked if any of the rays a step on is lit, so it is a threshold
+  on a count.
+  - For a small added count n the chance of a block moves as 1 − e^(−n) ≈ n: linear.
+  - Measured: the far made-deficit goes as b^1.12 (§7).
+- **/t Refraction.** A trade needs two lit and two dark ways at one point, so it is a pair process too. But it keeps the number
+  of rays and their summed heading exactly (heading-flux note), so it loses nothing and can't balance a supply.
+
+### 10b. Fluctuations instead of the mean
+
+- **On the field:** no fluctuations exist (one mean state). Nothing to read.
+- **On the rays:** the heading a body meets has rms σ ≈ .45 a tick (σ² ≈ .2) from the vacuum alone. Of n extra rays a tick
+  from the source, the size of the sum goes as σ√(2/π)·(1 + n/2σ²) while n ≪ σ², and as √n only once n ≫ σ².
+  - n at a dim body is far below .2 (a b .02 body at 6 from a b 1 ball gets a mean push of ~1e-4).
+  - So the fluctuation route is linear too, for the same reason: the vacuum's own share is larger.
+
+### 10c. The pull read over a moving body's crossing
+
+Already run (spec/answers.md 12-23, `root7`, `coast`):
+- A moving body's push on the field equals a held body's at the same place (ratio .97–1.01).
+- The push comes as a fixed kick per step, which the vacuum next to the body forgets within 4–5 ticks.
+- No growth with speed or acceleration, so no root from crossing.
+
+That forgetting is a near-field reading of the zone next to the body. §7's lesson applies: the far heading is long-range, but it
+is linear in b, so a crossing reading of it is linear as well.
+
+### 10d. Fold hubs on the rays
+
+- Room travels only along hub chains, and a hub takes in what folds into it.
+- A hub's growth is a pair process: a fold needs two rays to meet. But it is against the vacuum's rays again, so it is linear
+  in a weak source by 10a.
+- Not measured directly: the rays' room is too noisy shell by shell (§8).
+
+### 10e. Verdict
+
+**No part of G as written goes as b^½: near, far, mean, fluctuation or crossing.** Every pair or threshold process in the rules
+sees a weak source only as a small addition to the vacuum's own share, so it answers linearly.
+
+The one place where the vacuum's own share is zero is the dark vacuum: points with no rays. There, a source's rays would meet
+only each other, so their loss would be pairwise and their level would go as the root of the supply. That is the user's picture
+in dynamical form. But in G a dark point does not stay dark:
+- about 24 × .16 ≈ 3.8 vacuum rays land on a point every tick;
+- the chance none do, (1 − .16)^24 ≈ .015, is about the dark share itself (.0157);
+- so a dark point lasts about a tick and holds no rays to pair.
+
+### 10f. The closest mechanism, and the smallest change that would make it pair-limited
+
+- **The mechanism.** A source's rays, arriving where the vacuum is dark, are lost only by meeting each other (/1). The supply goes
+  as M/R², the pair loss sets the level at √(M)/R, and the pull read off it has the closing's shape. There is no count: it is
+  the rays' own level in dark places.
+- **What blocks it.** The vacuum's own rays refill dark places in about a tick, so the source's rays always meet vacuum rays
+  first.
+- **The smallest change in wording, no new state.** It has to keep the vacuum's own rays out of a dark region while letting a
+  body's rays in, and the rays carry no owner (levels audit: no ray owners). Candidates, each to be permuted, nothing adopted,
+  spelling to confirm:
+  1. **/c Movement:** "a ray stepping onto a point that has no ray on it at the tick's start (`x.was.neutral`) and no other ray
+     landing does not land: it goes back along its way". Dark points then stay dark against single strays. Pairs, from two
+     sides at once, still land.
+     - **Gives:** a dark region filled only by rays that arrive together, so a pairwise fill.
+     - **Risk:** it also stops the source's single rays, so the source would have to send in coincident pairs. That is
+       brightness squared, the wrong way round.
+  2. **/2 Creation:** "a wholly dark point lights nothing" (only points with a lit way create). Dark places then are not relit
+     from inside, only from outside.
+     - **Gives:** longer dark lifetimes.
+     - **Risk:** the settled vacuum moves (creation in an empty vacuum is started by dark points). It must be re-measured for
+       a vacuum and for 1/R².
+  3. **/1 Annihilation:** "two rays meet on a point too (`meets: 'on a point too'`) where it was dark at the tick's start". This
+     is an existing reading, restricted to dark points.
+     - **Gives:** the pair loss acts exactly in the dark vacuum, against arrivals there.
+     - **Risk:** dark points are still relit by vacuum rays within a tick, so alone it does not remove the vacuum's share.
+- **Which needs testing first.** Only (1) and (2) change how long a place stays dark. That is the quantity that decides whether
+  the root can form: the dark lifetime must exceed the time a source's rays take to pair there (∝ 1/√supply).
+- **Plan.** Permute (1), (2), (1+2) on the field and the rays in box 52. Read the far heading slope in b and the dark lifetime,
+  and check the vacuum and 1/R² survive. Not run: each changes a rule, so it needs the user's go-ahead.
