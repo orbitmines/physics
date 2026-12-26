@@ -134,7 +134,8 @@ function grid(setup: SpaceSetup): Space {
     const reach = Math.max(1, ...ways.flat().map(Math.abs)) + (fine > 1 ? 1 : 0), deep = 4 * reach; out.calm = new Float32Array(P)
     for (let n = 0; n < P; n++) { const p = where(order[n]); for (let i = 0; i < D; i++) if (setup.ends[i] === 'vacuum') { const d = Math.min(p[i] - low[i], low[i] + size[i] - 1 - p[i]); if (d < deep) out.calm[n] = Math.max(out.calm[n], d < reach ? 1 : ((deep - d) / (deep - reach + 1)) ** 2) } }
   }
-  if (setup.geometry === 'ways' && fine > 1) between(out, exact, size, low, setup, (x, y, z) => id[cell(x, y, z)])
+  // (A ray on a fine 'ways' space steps to the place nearest its way's end, `across`; the field steps there too, as the rays do -
+  // spreading the step over the places around that end (`between`) made the field's rays go where no ray goes.)
   return out
 }
 /** A step that ends between places ends at each of those around it, by how near they are. */
