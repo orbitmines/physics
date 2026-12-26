@@ -1804,3 +1804,41 @@ The faults, in order of weight:
   - As written: a short-range part (r ≤ 3) and then a flat offset of ~2.4e-6 (the open box's level shift). This is the "nothing beyond 2.5–4 steps" read.
   - Own-ways: c·r = 7.7–7.9e-5, constant from r 5 to 13. **The count itself falls as 1/r**, a long-range potential.
 - **Verdicts overturned:** "a dim mass changes the vacuum nothing beyond 2.5–4 steps" (density read). It reaches the edge, as heading flux on both rules and as a 1/r count under own-ways.
+
+### 10.3 Packet bending and delay round a body, on heading (round 9 item 2; `r8/bend/bend2.ts`; G, field, four twins of body × beam; box 48×40×16, open; body b .1 held at the origin; full beam (S = 1) from a 3×3 patch at x = −7, y = +b; read the beam's total heading excess, with the body against without)
+- **Sign.** The beam bends **away** from the body on both rules. Its y-heading grows positive (+y is away), and so does its x-heading centroid (yB − yN = +0.010 at b 4, t 110).
+- **Size.** α = ΔPy/Px = 7.9e-4 (b 4) and 3.6e-4 (b 8) as written; 8.8e-4 and 4.4e-4 under own-ways. The ratio is 2.2 and 2.0, so **α ∝ 1/b**, the GR/Newton form with the wrong sign. It was still growing at t 110, so this is a lower bound.
+- **Delay.** The beam's forward heading is lower with the body there. ΔPx = −0.64 (b 4) and −0.09 (b 8) as written; −0.62 and −0.10 under own-ways. A body slows what passes it, which is the sign of a Shapiro delay, but the effect falls off roughly as b^−2.8, not as a logarithm.
+- **Verdict.** The magnitude (heading is right; no early read) does not change the earlier verdict "light bends away". It now has a measured 1/b law and a drag. The 1/r count of own-ways creation does not flip the sign.
+
+### 10.4 Polarity "screening", fixed (`r8/audit/pol.ts`; Q rules = charge package, field; one sender b .1 (+, +) at the centre; box 28, open; 200 ticks; against a sender-less twin)
+- **Total Σp in the box saturates at 120** (t 160–200). That is the steady state in which what is sent equals what leaves by the open ends.
+- **The outward polarity flux through each whole shell is constant**, 0.87–1.17 from r 1 to r 13, out to the edge. A conserved flux: nothing is screened.
+- **The profile is the unscreened diffusive one, grounded at the open ends:** p(r) ∝ 1/r − 1/R_end with R_end = 14. Predicted p(2)/p(7) = 7.7, measured 7.7. Predicted p(2)/p(12) = 36, measured 30.5; the ends are cube faces, not a sphere. Charge q follows the same form.
+- **Verdict overturned:** "the polarity field is screened, ℓ ≈ 3–5.5 / 4–9" (em-on-new-g, hydrogen-scale-is-screening). That length was the open end, 10–14 steps away, bending a 1/r profile, plus a per-point density read in a small (20) periodic box. Polarity is a long-range 1/r field. So the hydrogen cloud's size can no longer be put down to screening, and must be re-read in a big box (not done here).
+
+### 10.5 Coulomb at R 8–16, at a fixed 220 ticks (`r8/coul/one.ts`; charge package with landing sums of 4; field; box 32, open; b .1)
+- **Odd part (like − unlike)/2 of B's push**, mean of the last 40 ticks: 3.96e-6 (R 8), 1.81e-6 (R 12), 0.83e-6 (R 16).
+  - The slope is **1.93** from R 8 to 12.
+  - From 12 to 16 it is 2.7, but R 16 is still rising: 0.53e-6 at t 150, 0.90e-6 at t 220. Its sources also sit 8 steps from the open ends, inside the ~6–7-step zone where ends bend profiles.
+- **Verdict.** 1/R² holds wherever a reading has settled. The old R^−3.8 came from round 7's pairwise landing plus early reads. R 16–20 needs a box of 52 or more and more than 250 ticks.
+- **The even part still dominates.** B's common push is ~2e2× the odd part, though that push is mostly box drift; this is unchanged from 10.4's reading.
+
+### 10.6 The nucleus clock near a dim mass (`r8/clk/`: rsnap.mjs copy with THFILE; engine `res-clk` = hyd-wt + own-ways merged; XOR+XOR with `/M.2 … if x.was.lights_around` for own-ways; box 33, ways 48; source b .2, charge 0, at x = 5–13; electron at t 30; t 60–150; 2 seeds)
+- **The nucleus never broke** (0 cuts in 150 ticks, both rules), so its clock stayed frozen: 0 changes and 0 advances a tick. Only the hand-back count moves: 805 a tick under own-ways, 11.6 as written.
+- **At x ≥ 9 (7.5 steps from the nucleus's edge) the nucleus's rays are the same to the bit as with no mass**, on both rules. At 5 and 7 they differ by ±0.6 to ±6 per seed, with no sign.
+- **This is anomalous.** On G's rays, the same twin test (`r8/audit/damage.ts`, box 36, b .01) gives twins that differ everywhere by t 20, about 35% of all ray bits, out to the box edge, on both rules. So "the same to the bit" is not the vacuum screening a dim source. It must be the intact nucleus being sealed: it bounces every closed way every tick. Possibly the hyd engine keys its coins differently as well. A real clock test needs a broken nucleus (CUT trigger, or a hit that lands) and a check of the hyd engine's twin coins. **Not concluded.**
+
+### 10.7 What changes, item by item
+| item | old verdict | with heading/flux, big box, plateau |
+|---|---|---|
+| light trains | absorbed in ~5–9 planes | **overturned**: momentum exactly kept, diffuses (D ≈ 1); dense beams drift 0.2–0.26 c; spacing smears out |
+| dim mass on the vacuum | nothing beyond 2.5–4 steps | **overturned**: 1/r² heading flux to the edge; own-ways count ∝ 1/r |
+| polarity screening ℓ ≈ 3–5 | screened | **overturned**: unscreened 1/r, grounded at the open end |
+| Coulomb slope | R^−3.8 | **overturned**: 1.93 (R 8–12) where settled |
+| bending | away | **confirmed** away, now α ∝ 1/b; a drag (delay sign) |
+| self-push environment | 10²–10⁵ × the pull | unchanged (already a momentum read, held bodies, periodic box) |
+| Bell | no violation | unchanged (local heading read at the mouth) |
+| nucleus clock near mass | nothing past 4 steps | not concluded (nucleus intact, sealed) |
+| hydrogen cloud scale | set by screening | **its basis is gone**; needs a re-read in a box of 52+ (not done) |
+| rotation dark vacuum | — | the rotation agent's own fix (box 52, heading) is the same audit |
