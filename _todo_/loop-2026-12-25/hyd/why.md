@@ -1965,3 +1965,155 @@ pics/cycles_{a,b,c}.webm (8 fps, 101 frames, t20–120) and strips at t22, 50, 9
   - rsnap_C25big_*.json and rsnap_MR26*.json (rays with lnext).
 - Scratch engine: hyd-wt Field.ts PAIRK=cov (ordered covariance lists `cv_ab`).
 - Candidate: main26.diff.
+
+## 27 The nucleus's interactions, the candidate on bde016db, and the cloud per rung
+
+
+## 27. darkc on the 600-cell; the candidate checked
+
+### 27.1 darkc: the guessed cause is wrong, and the real cause is found
+
+§26 guessed that darkc's landing makes a sub-cycle's ways exclude one another. The rule text rules this out. darkc places each lost alike ray on one dark way of the same point (Kernel.ts `darkc` xland: one `to` per extra, drawn among the point's dark ways). So it couples ways only at one point. A sub-cycle's 10 ways sit at 10 different points: on the 600-cell every one of the 144 sub-cycles has 10 distinct points, and each point is on 12 sub-cycles, two ways each. So no exclusion from the landing can reach the forming term, and I made no forming fix from it.
+
+What does differ is the following (rays: py/trans27.py, 8 seeds; field: the closure's own break and form sums, `cst`, run CBdc3/CBdc4):
+
+| per window | rays breaks / forms | field breaks / forms |
+|---|---|---|
+| electron 1 (t24–30) | 23.5 / 9.4 | 46.0 / 35.4 |
+| between (t31–59) | 7.9 / 9.4 | 29.3 / 33.5 |
+| electron 2 (t60–70) | 30.9 / 11.0 | 53.1 / 42.9 |
+| between (t71–99) | 7.3 / 7.4 | 23.3 / 31.9 |
+| electron 3 (t100–110) | 34.0 / 8.3 | 51.4 / 44.0 |
+
+- **The field churns 2–4× as much as the rays.** Its sub-cycles are not whole-or-broken. Nearly all sit at T ≈ 0.9–0.99 (quantiles at t75: 0.87 / 0.93 / 0.96 / 0.98), and every way carries a thin darkness (A_w ≈ 0.95–0.999).
+- On the rays a sub-cycle is either whole, or broken with 1 dark way just after the break and 5–6 dark ways a few ticks later. The holes cluster, because a link with a dark end stops bouncing and its other ray goes straight on, off the sub-cycle.
+- The field's free branch, (A_w − T)/(1 − T) per way, independent across ways, reads that thin spread darkness as about 0.7–0.9 lit on each way. So it re-forms 0.1–0.45 of its free branch every tick.
+- **Merge shows the same break/form pattern on the rays** (electron 1: 21.1 / 9.3, between: 3.9 / 10.0). So the clustering is not a feature of the landing. Merge passes only because its field churn happens to be smaller.
+- **What would fix it:** a third population per sub-cycle, one with holes. Rules for it, read from the rule text:
+  - a hole spreads to its link's other end next tick (that end's ray is not bounced, so it goes straight on, off the sub-cycle);
+  - a broken sub-cycle forms again only if every hole is refilled.
+
+  I did not build it. It needs the hole's spreading read off the move rule, and the gates take 20 minutes or more each.
+
+### 27.2 The candidate's checks
+
+- **Inert where there are no sub-cycles** (js/inert27.mts, inert27c.mts, inert27d.mts):
+  - **Plain spaces** (G, XOR and XOR+XOR, BCC8 and EVEN24, 30 ticks, no source): the rays are the same to the bit. The field is the same to the bit for G and XOR. For XOR+XOR every species and state list is the same; only the noisy steering's scratch buffers (pack, tow, stp, stm) differ.
+  - **A charged nucleus source on a plain walled box** (the EM cloud's setup): the field differs from tick 2. Bisected by swapping files: the cause is **noisyfix21** (§21), not the closure and not hand-back. With the candidate's Field.ts and the pre-§24 Field.ts the result is the same to the bit, so the closure and rootfix are inert.
+  - Two parts of noisyfix21 act on ordinary spaces, and §21's claim "every ordinary space bit-identical" was wrong:
+    - at a box face, the field no longer steers onto a way that leads nowhere (the rule takes only ways that lead somewhere);
+    - each angle's weight is now taken against the nearest angle's, which gives the same shares but different rounding.
+- **Theorems:** `npm run derive G` (G with electro) on the candidate and on pristine `fd835af8`. Pristine reproduces the committed derivations/G.json exactly; only `made` differs.
+  - The candidate's derivations/G.md (the theorems as written) is the same as pristine's, character for character.
+  - In G.json only `electro.EM` field-level numbers move, at most 2.6e-5 relative (cloud and small cloud, field values; steer.field; 3 pass entries). `electro.text.EM` moves because it is the XOR+XOR rule text with hand-back. No ray number and no G number moves.
+- **Full editor suite:** **306 tests: 293 pass, 12 fail, 1 skipped** (node --test --test-concurrency=2 test/*.test.ts, run alone, 3 h 37 min; log s24/suiteL.log). All three preset files pass; layer 1's dedupe fixed the earlier out-of-memory. **All 12 failures also fail on pristine bde016db** (scratchpad/hyd-P), test for test:
+  - 10 in test/server.test.ts (sessions, page, socket, repository, datasets, package; e.g. a 405 where 204 is expected). Pristine also fails 10 of 21, the same 10;
+  - "the drawings say what the rules do" (drawing.test.ts);
+  - "A dark point lights, signed: run and drawn" (films.test.ts).
+  None is new with layer 2.
+
+### 27.3 Two films of the 600-cell nucleus, on the rays (the layered candidate: merge landing, hand-back in the rules)
+
+Each film is three panels, every tick, no text, counted look, with one brightness scale per film:
+- **left:** the lattice's y = 0 plane round the nucleus. The vacuum's rays are faint white-blue, the nucleus's own joined-way + is brighter white-blue in the middle, and the **charged − rays of the incoming region are warm**.
+- **middle:** the nucleus's 720 links in the 600-cell's Coxeter plane. Links of whole loops are white-blue. **A loop that just broke is warm and fades over 6 ticks.** Other links are faint by their + ends.
+- **right:** each of the 144 loops is one mark, in 6 rows (the 6 Hopf fibrations, each loop's plane sorted by the self-dual part of its bivector) of 24 marks (12 great decagons, their two loops side by side). Whole loops are white-blue; just broken, warm and fading; broken longer, a dim mark.
+
+The films:
+- **nuc_bombard.webm** (t20–120, strip at t22, 26, 28, 33, 57). Box 17, CUT=one; a − region (charge −1, all 48 ways) is lit on the shell at R = 3.6 at t24, 50, 76 and 102. The nucleus has radius 1.5.
+  - At t26 the warm ring closes in on the nucleus. At t28, 24 loops break at once: warm links and warm marks.
+  - In the following 8–12 ticks most of them re-form (120 → 140), as the − rays leave outward and the + bounces back onto its own ways.
+  - The count then holds until the next region. Hits and rungs: 144 → (120) → 140 → (124) → 136 → (107) → 119 → (81) → 86, where the bracketed number is the low just after each hit.
+  - Each step is a hit. Between hits the level is flat.
+- **nuc_letgo.webm** (t20–160, strip at t22, 31, 40, 52, 150). Box 17, CUT=off; regions at t24, 30, 36 and 42, one after another, which drives the nucleus far down. Then nothing more comes in.
+  - Loops go 144 → 131 → 81 → 49. Hand-back then refills the dark joined ways with + (closed-way + climbs back to about 770). But **the loops do not come back** (43 whole at t150): the + it hands sits scattered, not round whole circles.
+  - So "letting one go" happens in two parts:
+    - The re-forming inside a few ticks after a light hit (seen in the bombard film): the − leaves outward and the loop closes again.
+    - A real climb back up the ladder. For that, the rules would need the + to come back round whole circles. Hand-back alone does not do that.
+  - On the rays the nucleus does not climb rungs.
+- The cycles films from §26 looked the same because 85–98% of the + sits in whole loops, so variants a and b differ only in a faint background, and c is b drawn thicker. These two films show each break in warm and keep a per-loop mark panel. Each hit shows as warm, and the count shows as gaps in the marks.
+- **worm_two_mouths** (§22–23): the closed-way + of the two-mouth nucleus (two balls joined by a wormhole-like set of joins) on the y = 0 plane. It shows both mouths holding + as one nucleus, and one dimming when an electron hits the other.
+
+### 27.4 Energy as frequency (the user's idea), measured on the rays
+
+- **A rung's energy as spacing.** A whole loop has + on every way round its circle (spacing 1, the densest). A rung is how many circles are at spacing 1. The closed-way + density per rung (1440 → 1404 → 1331 → 1066 in the bombard run) is the same count read as spacing. That is a renaming, not a new result.
+- **Density of the incoming region.** One − region, lit on the shell at R = 2.7 at t24, with n of a point's 48 ways lit, CUT=one, 4 seeds, box 13 (py/freq27.py):
+
+| ways lit n | 8 | 12 | 16 | 24 | 32 | 48 |
+|---|---|---|---|---|---|---|
+| loops lost by t60 (of 144) | 2.0 | 2.8 | 7.5 | 11.0 | 25.0 | 39.5 |
+| loops lost per lit way | 0.25 | 0.23 | 0.47 | 0.46 | 0.78 | 0.82 |
+| links cut | 2.5 | 3.2 | 9.8 | 16.2 | 34.5 | 42.8 |
+
+  - **A denser region does more per ray**, about 3.5× more per ray from the sparsest to the densest. That matches the user's "closer together ones are more penetrating".
+  - It saturates near the full 48 ways. That is the maximum the space allows: one ray per way.
+- **Gaps in the region weaken it.** Alternating + rays between the − (EAlt: 16 −, 16 + interleaved) does less than the same 16 − alone (loops lost 6.0 against 7.5; cuts 5.8 against 9.8).
+- **Same count, different clustering:** inconclusive. The 16 ways with the lowest indices are closer in angle (27.9° to the nearest against 38.0°) but also one-sided (mean direction 0.67), and they gave about the same as 16 spread ways (6.5 against 7.5 loops).
+- **The maximum given the space:** a loop has 10 ways, and a region can light at most 48 ways a point. Both bounds are reached: whole loops, and the 48-way region that saturates.
+- **Not yet:** a frequency in time (a region lit every k ticks) and its threshold. That is the next run.
+
+### 27.5 Hydrogen's interactions on the rays (600-cell nucleus, hand-back in the rules, merge landing)
+
+Each item: does it happen with the existing rules, and the numbers.
+
+1. **Collisional de-excitation (down a rung): yes.** This is the bombard film. Each − region breaks loops at once, most re-form within 8–12 ticks, and the level then holds: 144 → 140 → 136 → 119 → 86.
+2. **Absorption (up a rung): yes, weakly, and only with a charged + beam.** Setup: knocked down by − regions at t24, 30 and 36 (box 13, CUT=off), then + rays lit on the R = 3.6 shell from t50 to t69. Gain in whole loops at t110 over no beam, same seeds (4 seeds):
+   - charged +, 24 ways every tick: +2.0 (per seed −1, 1, 5, 3);
+   - charged +, 48 ways every 2nd tick (same total): +4.0 (9, −1, 4, 4);
+   - charged +, 48 ways every tick (twice the total): +5.0 (10, 0, 5, 5).
+   - Uncharged +: about 0.
+
+   The climb holds: in seed 11, 88 → 100 by t84 and flat to t110, against 88 → 90 with no beam. It is a few loops back out of 15–56 lost. **A gapless beam does no better than a gapped one of the same total**, so the frequency idea does not show here; the total amount of charged + does. Film: nuc_climb.webm.
+3. **Emission: a trickle, not a line.** After a hit, the nucleus's own kind of ray (+, charge +) leaves outward through the shell at R 1.9–2.5. Per seed (hit minus no hit, same seeds) 24, 24, 42 and 15 rays over t27–50, spread over about 15 ticks. That is about half of the closed-way + lost (39, 21, 50, 46). No pulse with a spacing set by the rung gap: the excess comes out at 1–4 rays a tick, on most ticks for 15 ticks. So there is no spectral line in the rules as they are.
+4. **Ionization: nothing binds, so there is nothing to ionize.** The − region's charged rays pass through the nucleus and out within about 10 ticks (outward excess at R ~2.2: 65, 80, 42, 22, 10 … at t27–31). As the elements work found, Z electrons' worth of − is gone from outside the nucleus in 2–15 ticks.
+5. **Capture/recombination: no.** No − region stays round the nucleus (item 4).
+6. **Collisional excitation (Franck–Hertz): no.** Every − region lowers. A denser one lowers more, about 3.5× more per ray (§27.4), but none lifts.
+7. **Stimulated emission: no.** A charged + beam (every tick or every 2nd tick) on an intact nucleus breaks nothing: 144 whole throughout, 4 seeds.
+8. **The cloud with each rung: it changes only in its spherical part.** Bombard config, box 17, 2+2 seeds plus a no-hit baseline (same seeds), py/cloud27.py. The lattice's net polarity is averaged over the 10 ticks before each hit, at R 1.6–4.3, and fitted shell by shell with real Y_lm, l ≤ 4.
+   - The baseline's angular power is that of noise: fractions ≈ 0.05, 0.12, 0.19, 0.27, 0.37 for l = 0–4, in proportion to 2l + 1.
+   - As the nucleus steps down, only l = 0 grows: 0.29–0.40 at 57–89 whole loops, against 0.02–0.13 at 144. The radial profile goes negative near the nucleus (−0.5 to −0.64 at R ≈ 1.75, falling off by R ≈ 3).
+   - So the cloud becomes a deeper spherical − halo. No higher-l lobe, no radial node, and no m picked by which Hopf rows broke.
+   - **Why not:** each nucleus point sends + into the lattice through its lattice ways, and its loops are its joined ways, which never leave the nucleus. What the lattice sees is only the total + lost, spread over all fibrations, then screened over 3–5 places.
+   - **For the pattern to change**, the rules would need what a point sends to depend on which of its loops are whole (for example, sending along a whole loop's plane), held coherent over many ticks.
+
+**Summary:**
+- The ladder exists: down by − regions, a little way up only by charged + beams.
+- What leaves at each step is a trickle with no line.
+- The cloud only deepens as a spherical halo.
+- Excitation by collision, capture, stimulated emission and a line spectrum all need something the rules do not do.
+
+### 27.6 Does a reading of the existing rules let the cloud follow which loops are whole?
+
+Same bombard setup (box 17, 2+2 seeds). The cloud is the lattice's net polarity at R 1.6–4.3.
+
+1. **The trade (/t) on.** Every earlier run had /t off (`RULESOFF=/t`), so this turns it on everywhere, including at the boundary points where joined and lattice ways meet (runs CT1, CT2).
+   - The nucleus steps down faster: 40–86 whole after four hits, against 57–98 with /t off.
+   - The cloud does the same as without the trade. Only l = 0 grows (0.31–0.37 at 40 whole), and the radial profile goes to −0.6 to −0.68 near the nucleus.
+   - l = 1–4 stay at their noise shares. Survives: no.
+2. **Steering at the boundary,** where the B a ray sees includes the closed ways' polarity. This is already in every run, since steering is on. The test is whether the cloud's anisotropy points where the broken loops sit (py/aniso27.py, runs CA1/CA2):
+   - The cloud's traceless quadrupole (net polarity over the 10 ticks after each hit) is compared with the quadrupole of the broken loops' link midpoints, against 300 random loop sets of the same size.
+   - Over 16 seed-and-hit cases the z-scores are +0.8, −0.8, −0.4, −0.1, −1.6, −0.8, −0.7, +1.5, +0.1, −1.2, +1.7, −0.3, −0.6, −1.8, −1.9, −0.3. The mean is −0.4 and none reaches |z| = 2.
+   - No alignment. Survives: no.
+3. **Hand-back's `drawn` order.** The confirmed reading is "k of them, from a start drawn at the point, then in order round it" (Kernel.ts). The start is a coin and the order is the lattice ways' own order round the point, so nothing ties the − to the dark joined ways' directions. A reading where the start follows the dark joined ways would be a new rule, not a reading of this one. Survives: no, as written.
+4. **The emission trickle's directions.** The trickle leaves through the same lattice ways, and it is part of the cloud's net polarity in item 2. The cloud's anisotropy has no tie to the broken loops, so neither does the trickle at the resolution measured. Survives: no.
+
+**None survives.** The smallest wording that would do it, as a proposal only (not built in main):
+
+> *A nucleus point sends its lattice rays along the planes of its whole loops.*
+
+On the rays, this means: a point that makes rays lights the lattice ways nearest in direction to the 3D chords of its whole joined links, and none when all its loops are broken. Then which loops are whole sets which lattice directions carry +, and so the cloud's l and m. Because a loop's plane is a Hopf fibre's plane, each fibration would pick an axis, which would pick m.
+
+Two cheaper variants:
+- (a) hand-back's `drawn` starts at the lattice way nearest the first dark joined way;
+- (b) the trade at a boundary point only trades with lattice ways in the plane of a whole loop.
+
+### 27.7 A bigger climb
+
+- **A charged + beam held on.** Same knock-down, then + lit on every way of the R = 3.6 shell every tick from t50 to t200 (runs K3/K3b, 4 seeds):
+  - whole loops 118.8 with no beam (flat from t70) against 124.5 at t100, 126.5 at t130, 128.0 at t160 and 130.2 at t200;
+  - per seed the gain at t200 is +30, +3, +6, +7 (mean +11.5), still rising slowly;
+  - the best seed (11) lost 56 and got 30 back.
+  - **This is the largest climb that holds.** It is slow (about 0.1 loop a tick at best) and needs the beam kept on.
+- **Converging from more directions:** the shell beam already lights every way on the shell, so it comes from every direction at once.
+- **A + region that stays (a bound + cloud):** not possible with the rules as they are. A + region passes through and out as a − region does (§27.5 item 4).
+- **A beam closer in** (R = 2.2) also puts the electrons closer, and they then break far more (29 whole). The beam recovers +9 (27 → 36), the most in absolute terms, but from a far lower rung.

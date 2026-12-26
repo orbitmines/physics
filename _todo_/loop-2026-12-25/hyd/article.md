@@ -146,3 +146,13 @@ These follow the existing paragraph "So the rules can hold a hydrogen atom. ... 
 [TODO §25] A nucleus link's next state is read from the two links two steps along its great circle, never from itself. So no closure on link pairs can hold the nucleus: taken as independent, those neighbours lose 15–30% of the whole links a tick. The variable that closes is the whole even sub-cycle (every other link round a great circle: 3 links on the 24-cell, 5 on the 600-cell). A whole one maps onto itself under the rules, stays whole 98–100% a tick and almost never forms anew. The ladder is a count of these: each electron breaks some (600-cell: 144 → 131 → 112 → 86).
 
 [TODO §26] The nucleus's ladder is a count of whole sub-cycles of its great circles (every other link round). A field that carries, beside the free rays, the chance that each sub-cycle is whole (holds: the whole branch meets alike and turns back onto it; breaks: what the move lands on it; forms: only from the branch that was not whole) follows the rays' rungs on the 24-cell and the 600-cell with main's landing, with nothing measured. The other landing (darkc) passes on the 24-cell but re-forms too much on the 600-cell.
+
+[TODO §27] On the 600-cell nucleus with hand-back in the rules:
+- − regions step it down a rung at a time and the rungs hold;
+- only a charged + beam lifts it, a few loops, and more the longer the beam stays on (+11.5 of 15–56 lost over 150 ticks);
+- what leaves at a step is a trickle of + with no spacing tied to the rung, so there is no line spectrum;
+- nothing binds outside the nucleus, so there is no capture or ionization;
+- no collision lifts it and no beam triggers a fall;
+- the cloud changes only by deepening its spherical − halo; no lobe and no m follows which loops broke, under any reading of the rules (trade on, boundary steering, drawn order, the trickle's directions).
+
+Patterns per level would need a point to send along the planes of its whole loops, which the rules do not say. [explored, not useful: frequency at the nucleus's climb (gapless no better than gapped at the same total); darkc on the 600-cell.]

@@ -1,0 +1,191 @@
+✔ a link says what someone may (2158.28192ms)
+✔ nobody writes outside their session, or who may what (17.841991ms)
+✔ what one does the other sees, and can take back (211.650125ms)
+✔ the first runs it; when that one leaves the next goes on with what it had (35.158835ms)
+✔ numbers come out of a pack as they went in (2.757484ms)
+✖ a model works in a session as anyone does (60303.754353ms)
+✖ measuring and other languages run here, and give the same world (93732.809898ms)
+✔ beginning and seeing sessions is for who has it running (18.34796ms)
+✖ what is described reaches a model with what it is about, and what it offers is there to pick from (1000.953972ms)
+✔ a session goes on from where it was (109.815202ms)
+✔ undo takes back only one's own steps, also after coming back (4.659508ms)
+✖ one page: its home is the solar system, to change for who runs it and to look at for everyone else (8.379087ms)
+✖ a run is kept for its parameters, and shown again only for the same (6.175862ms)
+✔ a theory of one's own is kept on the server under its name, for anyone here; one that only looks cannot keep one (9.664409ms)
+✖ what the package works out is remembered for a picture, and what made a picture is read off the repository's Ray (7.675723ms)
+✖ every dataset is read and changed the same way by a page and a model; a change is told to every page and taken back (21.43991ms)
+✖ the repository is only for who sits here, and for a model only where it is lent (5.9562ms)
+✖ a model opens a picture and changes it, with what is wrong refused (4.390642ms)
+✖ the page put together as it is asked for gets the socket it cannot start without, from any name it is opened by (5.303097ms)
+✔ a session is renamed and removed from the list of projects by whoever runs this, and by nobody else (17.652119ms)
+✔ what one takes back is taken back on one's own page too, not only on the others' (309.167078ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 11
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162924.944783
+
+✖ failing tests:
+
+test at test/server.test.ts:64:1
+✖ a model works in a session as anyone does (60303.754353ms)
+  AssertionError [ERR_ASSERTION]: This takes longer than 60 seconds: fewer ticks, fewer points, or fewer runs
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:68:148)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:72:1
+✖ measuring and other languages run here, and give the same world (93732.809898ms)
+  Error: Nothing came: m => m.n === k
+      at Timeout._onTimeout (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:29:114)
+      at listOnTimeout (node:internal/timers:685:17)
+      at process.processTimers (node:internal/timers:618:7)
+
+test at test/server.test.ts:82:1
+✖ what is described reaches a model with what it is about, and what it offers is there to pick from (1000.953972ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /"Bad" can't be done/. Input:
+  
+  '→ Offered. What they pick is put in for them: end here, and say in a sentence what sets them apart'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:95:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '→ Offered. What they pick is put in for them: end here, and say in a sentence what sets them apart',
+    expected: /"Bad" can't be done/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:111:1
+✖ one page: its home is the solar system, to change for who runs it and to look at for everyone else (8.379087ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'solar.inner'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:115:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'solar.inner',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:125:1
+✖ a run is kept for its parameters, and shown again only for the same (6.175862ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  405 !== 204
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:128:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:142:1
+✖ what the package works out is remembered for a picture, and what made a picture is read off the repository's Ray (7.675723ms)
+  AssertionError [ERR_ASSERTION]: one that only looks adds nothing
+  
+  405 !== 403
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:145:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 405,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:152:1
+✖ every dataset is read and changed the same way by a page and a model; a change is told to every page and taken back (21.43991ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!listed.error, listed.text)
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:154:55)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:163:1
+✖ the repository is only for who sits here, and for a model only where it is lent (5.9562ms)
+  Error: That can't be asked
+      at Object.ask (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:31:276)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:164:109)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at test/server.test.ts:169:1
+✖ a model opens a picture and changes it, with what is wrong refused (4.390642ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(JSON.stringify(list).includes('solar.inner'))
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:170:81)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test/server.test.ts:176:1
+✖ the page put together as it is asked for gets the socket it cannot start without, from any name it is opened by (5.303097ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Opening the editor/. Input:
+  
+  'Internal Server Error'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/hyd-P/physics.orbitmines.com/test/server.test.ts:177:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Internal Server Error',
+    expected: /Opening the editor/,
+    operator: 'match',
+    diff: 'simple'
+  }
+EXIT 1
