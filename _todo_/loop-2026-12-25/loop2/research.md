@@ -1859,3 +1859,12 @@ The faults, in order of weight:
 
 - **From g 5 on: a constant attraction**, less the periodic box's share: F = F₀(1 − g/24), with F₀ ≈ 2.3e-4 as written and 5.8e-4 under own-ways. Predicted at g 8, 12 and 16: 1.53, 1.15 and 0.77 (×1e-4); measured 1.54, 1.09 and 0.70. This is Gauss's law for infinite plates: the 1/r² field seen as planes. No decay, as the audit predicts.
 - **At g ≤ 4: a short-range part on top that alternates in sign**: strongly together at 1, apart at 2, together at 3, small at 4. It is gone by 5. This is the restricted-spacing effect, but it is lattice-scale and oscillating, not Casimir's smooth 1/g⁴.
+
+### 10.10 The clock with a broken nucleus (`r8/clk/myclock.mjs`; res-clk, XOR+XOR with own-ways creation; box 41 (53 overflows the engine's `Math.max(...)` in Space.ts); ways 48; mass b .2, charge 0, at x = 4–12, i.e. 2.5–10.5 steps from the nucleus's edge; nucleus and shells charge 1; electrons at t 24, 50, 76 and 102; 2 seeds; t 30–200)
+- **The bombarded nucleus is not a clock. It dissolves.** All 720 links are cut by t ~140. Its lit closed ways fall 480 → 105 → 18 → 3, and advances fall 90 → 2 a tick.
+- **Near the mass**, at 2.5, 4.5, 6.5 and 8.5 steps, the counts move by 1–7% from the no-mass run, with signs that flip between windows and no trend with distance. That is noise, not a rate shift.
+- **At 10.5 steps the nucleus's rays are again the same to the bit as with no mass**, over 200 ticks, while the nucleus is breaking up. On G's rays (EVEN24), twins differ in ~35% of all bits across a whole box of 36 by t 20 (§10.6). So this engine (ways 48, XOR+XOR, hand-back, own-ways) does not carry any difference beyond ~10 steps in 200 ticks. Either its vacuum heals perturbations or it has ordered into a dead state (compare "the `was` reading orders the vacuum").
+- **Verdict:** no 1/r clock shift can be read here. A test needs:
+  - a nucleus that stays broken without dissolving (a one-hit break is running);
+  - a check of whether the ways-48 vacuum is alive: its churn, and how twin differences spread.
+- **One hit gives the same result.** A single electron (t 24, charge on) gives numbers identical to the four-hit runs at none and at 4. The first hit alone dissolves the nucleus; the later ones land on nothing. So this route offers no mild break. A partly broken, persisting nucleus needs a different trigger (a single link cut by an edit).
