@@ -204,7 +204,7 @@ index c54909a5..55f080d3 100644
    return out
  }
 diff --git a/physics.orbitmines.com/physics/Reading.ts b/physics.orbitmines.com/physics/Reading.ts
-index fa0ad0e5..5d420b15 100644
+index fa0ad0e5..6105269d 100644
 --- a/physics.orbitmines.com/physics/Reading.ts
 +++ b/physics.orbitmines.com/physics/Reading.ts
 @@ -6,7 +6,7 @@
@@ -241,7 +241,7 @@ index fa0ad0e5..5d420b15 100644
  export type Sending = { does: 'send', rule: number, /** it lights its own ray, not the one a step on */ own?: boolean, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][], /** kick[before]: how often it is pushed back by a send there (G/S.1's recoil), on the mean. */ kick: number[] }[] }
 -export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][] }
 +/** How far the sums a landing reads are told apart (Reading.ts bySum); beyond, they are read as this. */
-+export const SUM = 3
++export const SUM = +((globalThis as any).process?.env?.LANDSUMN ?? 4)
 +export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][], /** placed[a][b]: what of the two the landing puts on a dark way of the point instead (LAND, scratch), so often; 0 none. */ placed?: number[][][], /** by what came, summed (a landing that keeps the fewest rays that carry it, Kernel.ts landOf): bySum[Σpolarity + SUM][Σcharge + SUM] what stays, putSum how many of each kind it puts on the point's dark ways, so often. */ bySum?: number[][][], putSum?: number[][][] }
  export type Carrying = { does: 'carry', rule: number }
  /** Two lit ways for two dark ones with the same sum (Kernel.ts `trade`). */
