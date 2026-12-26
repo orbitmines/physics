@@ -12,7 +12,7 @@ NOBLE = [1, 5, 9, 18, 27, 43, 59]; MAD = [1, 2, 5, 6, 9, 10, 15, 18, 19, 24, 27,
 def adj(name):
     f = os.path.join(D, f'{name}.json'); f = f if os.path.exists(f) else '/home/fadi/Desktop/orbitmines/scratch-elements-pics/derived/graphs/' + name + '.json'
     S = json.load(open(f)); n = len(S['X']); A = np.zeros((n, n))
-    for a, b in S['E']: A[a, b] = A[b, a] = 1
+    for a, b in S['E']: A[a, b] += 1; A[b, a] += 1   # parallel ways (§31) count each
     return A, np.array(S['X'])
 def fams(M):
     e, U = np.linalg.eigh(M); e = e[::-1]; U = U[:, ::-1]; out = []; i = 0

@@ -74,7 +74,8 @@ const mk = (events) => { const w = new World({ theory, space: spaceSetup, events
     for (const p of ballAll) { const [sh, v] = vertexAt.get(p), ways = [...Array(W - WAYS).keys()].map(k => WAYS + k).filter(d => s.across[p * W + d] >= 0)
       const other = d => vertexAt.get(Math.floor(s.across[p * W + d] / W)), inS = ways.filter(d => other(d)[0] === sh)
       const dir = d => { const u = other(d)[1], sg = X4[u].reduce((x, c, i) => x + c * X4[v][i], 0) >= 0 ? 1 : -1; return X4[u].map((c, i) => sg * c - X4[v][i]) }   , free = new Set(inS), pairs = []   // dir: on RP3 the representative nearest v, free = new Set(inS), pairs = []
-      if (G.pair) { const wayTo = new Map(inS.map(d => [other(d)[1], d])); for (const [u, u2] of G.pair[v]) { const a = wayTo.get(u), b = wayTo.get(u2); if (a == null || b == null) throw new Error('pair not found'); s.opposite[p * W + a] = p * W + b } continue }
+      if (G.pair) { const wayTo = new Map(); for (const d of inS) { const u = other(d)[1]; if (!wayTo.has(u)) wayTo.set(u, []); wayTo.get(u).push(d) }   // parallel ways (§31): the i-th to u, by index
+        for (const [u, u2, i = 0] of G.pair[v]) { const a = wayTo.get(u)?.[i], b = wayTo.get(u2)?.[i]; if (a == null || b == null) throw new Error('pair not found'); s.opposite[p * W + a] = p * W + b } continue }
       for (const a of inS) for (const b of inS) if (a < b) pairs.push([dir(a).reduce((x, c, i) => x + c * dir(b)[i], 0), a, b])
       pairs.sort((x, y) => x[0] - y[0]); for (const [, a, b] of pairs) if (free.has(a) && free.has(b)) { s.opposite[p * W + a] = p * W + b; s.opposite[p * W + b] = p * W + a; free.delete(a); free.delete(b) } }
     w.of.opposite.set(s.opposite) }

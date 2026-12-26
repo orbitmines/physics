@@ -41,3 +41,8 @@ derived/modes/ (9.5 MB of per-run JSON) is kept outside git in ~/Desktop/orbitmi
   ~/Desktop/orbitmines/scratch-elements-pics/derived/graphs/); js/modes6.mjs (modes.mjs + G.pair, SYMM=anti|sym, GRAPHDIR);
   js/batch12.sh → raw 6r_*, 6h_*, 6s_*, 6sh_*; js/batch13.sh → raw 7u_*; py/modes6.py → derived/modes6.json, modes7u.json;
   py/pics_twist.py → pics/twist_sector.*.
+- Round seven (why.md §31–34): py/weights.py (whole-number weights per class; forms from the space) → derived/weights.json;
+  py/wgraph.py → derived/w122.json, w543.json (parallel ways, pairs with a copy index); js/modes6.mjs reads parallel ways;
+  py/modes6.py counts them in the adjacency; js/batch14.sh (d, h, e, f runs; elem-wt20 = editor + hyd/main20.diff) and
+  js/batch15.sh (fill with a world seed per start) → raw 8d_, 8h_, 8e_, 8f_ (one world, superseded), 8g_; py/readings7.py →
+  derived/readings7.json; py/pics_fill_parity.py → pics/fill_sheet_parity.*.

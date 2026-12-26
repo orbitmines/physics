@@ -99,3 +99,11 @@ the order of the table; the best closes at five of the seven noble gases. In run
 every space tried, the state where the whole nucleus has one sign is the first to go.
 
 Pictures (round six): pics/twist_sector.webm, pics/twist_sector_strip.jpg.
+
+[TODO] **Weights order the shape, not the motion.** If each link may count as several ways, the 3-sphere's own blocks can be
+put in the order of the periods: joining three families of great circles, one of them with single ways and two with double
+ways, closes at all seven noble gases. But in runs the rays order the blocks their own way, and they close at no more than
+three. One reason shows in every run: rays go straight, and straight lines on the sphere join opposite points, so what they
+build is the same at opposite points. The periods need a second block that is not.
+
+Pictures (round seven): pics/fill_sheet_parity.webm, pics/fill_sheet_parity_strip.jpg.

@@ -81,6 +81,18 @@ What is the least that has to be said, per element, about that space?
   - The rays always lose the uniform state first.
   - The order still comes from the twin's shape plus the pole sign.
 
+**Round seven (§31–34):**
+- **Weighted links** (k parallel ways per link): the fewest chosen numbers for all seven noble gases on one 3-sphere is one
+  (classes .809 ×1, .5 ×2, −.309 ×2).
+  - A form read off the 600-cell (diameter + 1 − distance) does it too, but only on a chosen set of three classes.
+  - On the rays these spaces give at most 3 of 7 under any reading.
+- **Readings permuted:** decay either way, held after hand-back, fill from empty either way, order of appearance either way, and
+  what an electron removes or keeps.
+  - None reaches the shape's count on any space.
+  - Fill puts the uniform state first everywhere (He right), but on one sheet it fills even patterns before odd ones. That blocks
+    the periods' odd second block.
+- **Spin:** the factor 2 is an input (user); the search is stopped.
+
 So the minimal parameterization for the counting has **zero free numbers**: one space for every element, and Z only counts what
 is put in. It is not a different space per element. For the shapes, the rules supply nothing yet to constrain.
 
@@ -1159,6 +1171,122 @@ pole sign.
 3. **Spin:** with every picture reduced to the charge, the double cover, the way directions or two copies, the factor 2 has
    no source in the rules as written. A source would need a ray property with two values that the meeting rules don't compare,
    which is a new rule. Should that be considered, or should the factor 2 stay put in?
+
+## 31. Round seven: links that count as several ways
+The user (spec/answers.md, "Elements round six"):
+- weighted links: "Yes, try it";
+- the order's readings: "Permute readings";
+- spin: "Keep 2 as input". The spin search is stopped; the factor 2 is an input, like the pole sign.
+
+Scripts: py/weights.py, py/wgraph.py, js/modes6.mjs (parallel ways), js/batch14.sh, js/batch15.sh, py/readings7.py. Numbers:
+derived/weights.json, readings7.json. Raw runs: ~/Desktop/orbitmines/scratch-elements-pics/derived/modes/8*.
+
+**How a weight is built with one ray per way.** k join edits between the same two points; Space.ts `rejoin` makes each a way of
+its own. The i-th way to a neighbour continues straight onto the i-th way to the opposite neighbour (the same class step on,
+along the same great circle). So a class c joined with weight k_c means k_c parallel ways per link, k_c a whole number.
+
+**The fewest weights (py/weights.py).** Every k_c from 0 to 5 over the eight classes was tried (5⁸ − 1 spaces). Kept: those with
+all seven noble gases on one sheet and no wrong end. 2378 do it.
+- **Fewest chosen numbers: one.** The classes of real part .809 with 1 way, .5 with 2 and −.309 with 2 (degree 76; or .809 with
+  2, .5 with 2, −.309 with 1).
+  - Order: 1 | 2 | 2′ | 3 | 3′ | 4 | 4′ | 6.
+  - The chosen things are the number 2 and which classes are joined. The classes are the same three as the unweighted 5-of-7
+    join (§28.1).
+  - No space with a single weight value does it. 1 and 2 are the fewest values.
+- **Weights from the space itself.** Each form was tried as k_c, on every subset of classes and on all of them:
+
+| k_c = | best subset | on all classes |
+|---|---|---|
+| circle length (the class's order) | 6/7 (1 wrong) | 4/7 |
+| half the circle length | 6/7 | – |
+| class size / 12, or class size / its gcd | 6/7 | class size itself: 1/7 |
+| distance from 1 on the 600-cell (1–5) | 6/7 (1 wrong) | 1/7 |
+| **(diameter + 1) − distance** (= 5, 4, 3 for .809, .5, −.309) | **7/7**, on the same three classes | 3/7 |
+| diameter − distance | – | 3/7 |
+| 60 // distance | 5/7 | – |
+
+  - So one whole-number form read off the 600-cell, its diameter + 1 − distance, gives all seven. But only on the three
+    classes, and choosing those three is a choice. On every class at once it gives 3 of 7.
+  - **Counted honestly:**
+    - either one chosen number (k = 2) and a chosen set of three classes;
+    - or no chosen number but the same chosen set, with the weight form (diameter + 1 − distance) picked from several tried.
+    - Plus, as before, the configurations within a period are not given by any such space (§28.1).
+
+**On the rays.** w122 (the 1, 2, 2 join, degree 76) and w543 (5, 4, 3, degree 176) were run on one sheet, 16 starts, radial and
+shuffled. Every reading was used (§32). In shape both give 7/7 and no wrong end.
+
+| space | slow | fast | held | fill | fill− | appear | appear− | e-rem | e-keep |
+|---|---|---|---|---|---|---|---|---|---|
+| w122 radial | 0/1 | 1/0 | 2/4 | 1/0 | 0/2 | 0/1 | 3/3 | 0/2 | 2/4 |
+| w122 shuffled | 0/5 | 1/2 | 1/3 | 1/0 | 0/2 | 0/1 | 3/3 | 0/2 | 1/3 |
+| w543 radial | 0/5 | 1/0 | 1/3 | 1/1 | 0/2 | 3/2 | 0/2 | 0/2 | 1/4 |
+| w543 shuffled | 0/5 | 2/0 | 1/3 | 1/1 | 0/2 | 2/2 | 0/3 | 0/3 | 1/2 |
+
+(noble gases of 7 / wrong ends.) The weights order the shape, but the rays order it their own way: at most 3 of 7, with wrong ends.
+**Out on the rays.**
+
+## 32. The level order, read from the rays in every way
+Each reading turns runs into an order of the space's families, the lowest state first (py/readings7.py):
+- **slow / fast:** decay rate over t 8–38 on plain rays, slowest or fastest first (rounds 2–6).
+- **held:** a lit nucleus under hand-back (hyd main20, worktree elem-wt20), + per state over t 80–120, most first.
+- **fill / fill−:** nothing lit, hand-back, + per state over t 80–120, most or least first.
+  - Each start is a different world seed (batch15). In batch14 these runs were all one world, since nothing is lit and the coin
+    changes nothing; they were redone.
+- **appear / appear−:** the same runs; the tick (interpolated) at which each family first reaches half its late level,
+  earliest or latest first.
+  - A first version broke equal ticks in the shape's own order and showed 7/0 on the twin. That came from the tie-break; with
+    interpolated ticks, and ties broken against the shape, it is 0/3 and 1/6.
+- **e-rem / e-keep:** electrons lit at t 6 against the same seeds without. The share of each family's + they remove over
+  t 10–40, most or least removed first.
+
+Spaces: the twin 600-cell (scored on Madelung ends, of 20; its shape gets 8/0), the 600-cell on one sheet, cls44, w122 and w543
+(scored on noble gases, of 7). 16 starts, radial and shuffled. Halves in brackets.
+
+| space | shape | slow | fast | held | fill | fill− | appear | appear− | e-rem | e-keep |
+|---|---|---|---|---|---|---|---|---|---|---|
+| twin, radial | 8/0 | 1/0 | 5/3 | 1/3 | 4/0 (2/1, 4/0) | 3/4 | 0/3 | 3/1 | 3/3 | 2/4 |
+| twin, shuffled | 8/0 | 1/5 | 4/0 (4/0, 4/0) | 0/4 | 3/2 | 5/2 (6/1, 3/4) | 1/6 | 3/2 | 2/5 | 1/3 |
+| 600-cell, radial | 2/3 | 0/4 | 2/2 | 0/3 | 1/1 | 0/5 | 0/5 | 1/1 | 4/1 (3/2, 4/1) | 0/3 |
+| 600-cell, shuffled | 2/3 | 0/4 | 1/1 | 1/2 | 1/1 | 1/4 | 0/5 | 1/1 | 2/4 | 1/1 |
+| cls44, radial | 5/0 | 0/0 | 3/0 (4/0, 1/0) | 1/0 | 1/0 | 0/1 | 0/0 | 3/0 | 0/1 | 1/0 |
+| cls44, shuffled | 5/0 | 0/1 | 1/1 | 1/0 | 1/0 | 0/1 | 0/0 | 3/0 | 0/1 | 1/0 |
+
+(w122 and w543 are in §31.)
+- **No reading on any space reaches the shape's own count.**
+  - Twin: at best 5 of 20 ends (fast or fill−, each on one gluing only), against the shape's 8.
+  - One sheet: at best 4 of 7 (the 600-cell's e-rem, radial only; its shape gets 2).
+- **Two things hold on every space, and they say why.**
+  - **Fill puts the uniform family first.** Under hand-back the state with one sign everywhere fills most, on every space and
+    gluing. So in this reading the lowest state does come first (He). This is the reverse of slow, where it goes first.
+  - **On one sheet, fill puts the even blocks before the odd.** Even and odd are under x → −x.
+    - cls44 fills +++ then −−− on both gluings; w122 radial +++++ then −−−−; w543 ++++ then −−−−; the 600-cell mostly.
+    - The rays go straight along great circles, which join opposite points. So what they build is even.
+    - The periods need an odd pair (2, 2′) second, right after the uniform block. So no reading that follows what the rays fill
+      can close Ne on one sheet, whatever the weights.
+  - Film: pics/fill_sheet_parity.webm (120 frames, every tick from t 1) and pics/fill_sheet_parity_strip.jpg (t 10, 40, 120).
+    - One 600-cell sheet filling from empty under hand-back, mean over 16 world seeds, side-on, the uniform family taken off.
+    - Left: the + above the mean at each point. Right: the same at the opposite point, drawn in this point's place.
+    - The main pattern, a dark band at the equator with the poles fuller, is the same on both sides: even. Only small patches
+      differ.
+    - Odd share of the mean fill: 0.016 at t 120 (0.15 per seed).
+- **Survivor: none.** The order still comes from the twin 600-cell's shape plus the pole sign.
+
+## 33. What is put in now, after round seven
+- **Order:** the twin 600-cell's shape plus the pole sign. Weighted joins give all seven noble gases on one sheet in shape, with
+  one chosen number (or a form read off the 600-cell on a chosen set of three classes). But the rays don't follow them, and the
+  configurations within a period would still be wrong.
+- **Factor 2:** an input (the user, round six). The spin search is stopped.
+- **Per element:** Z only. **Comparison:** NIST and Koga's HF tables only.
+- **Free numbers added since round one:** none adopted. The weighted joins would add one (§31), and they are not adopted.
+
+## 34. Questions only the user can answer
+1. **Weighted joins work in shape but not on the rays.** One whole number (or the 600-cell's "diameter + 1 − distance" on three
+   chosen classes) gives all seven noble gases. On the rays every reading gives at most 3 of 7. Keep them as a shape-level
+   result only, or drop them?
+2. **The rays fill even patterns** (what is the same at opposite points) **before odd ones** on every one-sheet space. Because
+   the periods need an odd pair second, one sheet cannot give the periods on the rays. The twin does not have this block, but
+   its rays reach at most 5 of its 8 ends. Is the order from the twin's shape plus the pole sign the place to leave the
+   counting, or is there another reading of the rays to try?
 
 ## References (what each says, and what it was used for)
 - **Fock (1935)**, Z. Phys. 98, 145: hydrogen's bound states are the harmonics on S³ (momentum space), n² per level. Used as
