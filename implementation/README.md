@@ -1144,6 +1144,10 @@ plus a fixture and requirements under its `tests/`. Run it with `npx ray test im
 - Edge: `part` — the edge's two ways stop meeting: from the end of the pass that parts it, each leads nowhere (the `part` edit, done by a rule). Local: only the edge the rule is about.
 - "A link struck by a fold" needs no word of its own: it is the meeting rule's fold on that edge, `x.part if a.joined` written after `a.vertex.fold(b.vertex)` (`Ray.joined`, 2026-12-25).
 
+### Confirmed spellings (2026-12-26, for charge at a meeting; the user: "spelling is fine")
+
+- R1 in XOR+XOR /M.1: `if a.charge + b.charge == 0 { ... }`: opposite polarities annihilate only where their charges cancel, and otherwise turn back as alike ones do. Plain `+` and `==` on the rays' `charge` field; no new word.
+
 ## 7. Still to confirm (ask before use)
 
 - `data "..."` declaration form (phase 4).
