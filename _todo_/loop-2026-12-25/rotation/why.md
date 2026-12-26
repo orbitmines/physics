@@ -229,3 +229,107 @@ What it would fix and cost:
 ## 6. Article
 
 [TODO] paragraph in `article.md`.
+
+## 7. Audit: does the response really die within a few steps? (user, "Nothing dies in a few steps")
+
+Re-measured far out: field, box 52³, ends ['vacuum'×3], ball r 2 at b .03 / .1 / .3 against b 0. Read over ticks 150–190, past
+the R 20 settling time of about 140 ticks. Each shell is averaged over all its points. Script `js/shell.ts` with the heading
+added (`headR`: Σ_d lit_d · d̂·r̂, positive inward), analysis `js/faran.py`, data `data/far_field_b*.json`.
+
+- **The noise floor is not the issue.** The field is deterministic, so a twin subtraction has float-level noise only. Every Δ
+  below is 10–1000× its drift over the last 40 ticks: the plateau holds.
+- **The box ends are an issue.** The calm shell starts at |coord| 22. Every profile bends from about R 15, 6–7 steps inside
+  it. Readings past 15 are the end's, not the source's.
+
+| R | 5 | 6 | 8 | 10 | 12 | 14 | 15 |
+|---|---|---|---|---|---|---|---|
+| **heading** R²·Δ (b .1, outward) | −.85 | −.83 | −.79 | −.73 | −.63 | −.51 | −.44 |
+| dark Δ ×1e-6 (b .1) | −16.3 | −13.5 | −11.7 | −10.8 | −10.2 | −9.8 | −9.5 |
+| lit Δ ×1e-6 (b .1) | +32.4 | +28.3 | +25.4 | +23.9 | +22.7 | +21.7 | +21.1 |
+| made Δ ×1e-6 (b .1) | −273 | −142 | −96 | −80 | −73 | −68 | −64 |
+| dark expansion inR R²·Δ ×1e-4 (b .1) | 18.7 | 4.9 | 2.6 | 1.6 | 1.2 | 1.0 | (end) |
+
+**The user is right that the earlier summary was wrong.** The response does not die within a few steps:
+- **The outward heading** (the flux, the Newton carrier) goes as 1/R² from 3 to about 10: R²Δ holds to 15%. It then falls,
+  following the ends and the finite time.
+- **The scalars do not end at 4 steps.** The dark, lit and made shares carry a raise that falls only slowly from 6 out (dark:
+  −13.5 → −9.5 ×1e-6 from 6 to 15) and stops only at the box's ends.
+- **What was short.** The "screened in ~4 steps" I wrote in §§1–3 was the near-field part only: the steep fall from 3 to 5.
+  The box-28 runs could not show the slow part: in them it ended at R 8–9, against the ends 4–5 steps away. I had called it
+  the vacuum end's "flat raise". In box 52 it is not flat: it falls with R and its level depends on the box, so it is the
+  source's long-range answer held by the ends.
+- **The expansion's asymmetry** (inR) is the one quantity that falls faster than 1/R² (R²Δ drops 10× from 5 to 14).
+
+**The √b test redone on the far response.** Slope in brightness, d ln Δ / d ln b, at R 6–15:
+
+| quantity | b .03 → .1 | b .1 → .3 |
+|---|---|---|
+| heading | 1.11–1.12 | 1.18–1.19 |
+| dark, lit, made | 1.12–1.20 | 1.19–1.47 |
+| inR | 1.3–3.6 | 1.7–2.5 |
+
+- Every far quantity is at least linear in b. The extra 0.1 over 1 is the known brightness → emission rise (what a body sends
+  goes as b^1.1 here).
+- None goes as √b, and none goes as √M/R² per tick.
+- **The linear verdict stands, now measured on the far field and the flux, not only near the body.**
+- What changes is the reason. It is not "screened in a few steps", but "every far response, unscreened or not, is proportional
+  to the source". The analyticity argument in verdict 2 does not need screening anyway: a vacuum with one settled state answers
+  a weak source in proportion at any distance.
+
+For the researcher (research.md §10):
+- Box ≤ 36 with vacuum ends hides the slow part of every profile. The ends sit 4–6 steps behind the last clean shell, so any
+  "falls within 4 steps" read in such boxes is near-field only.
+- Read profiles in box ≥ 52 to R 15. Use the heading (flux) for range, not shares.
+
+## 8. The never-settling room (user's choice, "Never-settling room")
+
+Measured with `js/room.ts`, `js/rooman.py`, data `data/room_*.json`, box 28. On the field: room per point (`space`) and room made
+a tick (`fresh`), ticks 50–300, b 0 / .03 / .1 / .3 / 1. On the rays: room held per point (`density`), ticks 50–400, b 0 / .3 / 1.
+
+**Field.**
+- The empty vacuum makes .754 room a point a tick, the same at every point and every tick. Room per point grows without bound:
+  38 at t 50, 227 at t 300. It has no level and nothing takes it back: it is the one never-settling count G keeps.
+- A source changes the rate. Room is made faster round a dim source: Δrate +4e-4 at R 4–7 for b .03, flat-ish to the ends.
+  Round a bright one it is made slower within 4 steps: −.30 at R 2 for b 1.
+- The change in room is exactly t × Δrate(R). From R 6 out, Δroom/t is the same at t 100, 200 and 300 to 1–3%. Nearer in, the first ticks still show (R 4: −20%), while Δrate itself is constant from t 50. So the room
+  change grows forever, but its shape never changes: the field's room does not move.
+- In brightness, Δroom goes as b^1.04–1.18 at R 4–9. Not √b.
+
+**Rays.**
+- Room is held in fold hubs (`density` piles up along `into` chains) and moves in jumps when hubs are handed back. A shell's
+  mean room jumps by hundreds between ticks (shell 7, t 400: 45 against 630 next door).
+- So shell averages of room on the rays are unusable. A clean reading needs the total room in a ball (it is conserved by fold
+  and hand-back, so only growth changes it). Not run here.
+- On the rays, room does travel, by hub chains. That is the one place it could spread out; whether it does at long range is open.
+
+**Verdicts.**
+1. **No never-settling quantity in G as written goes as √b or √M/R².** The cumulative room is the closest: it has no level
+   and grows forever. But its change round a source is t × (a rate change ∝ b).
+2. **No rule reads room** (G.md a0.empty: "nothing reads `density` as length"). So even its unbounded growth pulls nothing.
+3. **So no a0, no Saturn check and no SPARC test on it.** Nothing exists to test.
+
+**What minimal local wording would make room carry the root.** Proposal only, Ray spelling to confirm, nothing adopted. It needs
+three things, each local:
+- **(a) Room is read.** A body (and a ray) is pushed toward the way with less room, by the difference across its edge. That is
+  /S.v reading `density` across one edge, a reading S is free to take (user, 12-23).
+- **(b) Room spreads.** When a point is handed back, it takes its room along the way it is handed back, not into a fixed hub.
+  Then extra room diffuses instead of standing where it was made.
+- **(c) Extra room is taken back in pairs.** Where two points that each hold more room than the vacuum makes meet in a fold, one
+  share of extra room is taken back.
+  - Then the extra room Q next to a body obeys dQ/dt = s − kQ², with s ∝ the outflow through there ∝ M/R². It settles at
+    Q = √(s/k) ∝ √M/R. That is the "more vacuum near mass" shape (root(M)/R², which fitted SPARC at .150–.154).
+  - Read by (a), the extra pull has the closing's form q² = x(1 − q), with a0 set by k and the vacuum's growth.
+  - It has no level of its own: an empty vacuum has no extra room.
+  - Because it lives in the vacuum's places, not on the body, the third law can hold.
+
+**What it costs.**
+- (c) is a new taking-back. G.md says "nothing takes that room back", so this changes /1 or /2.
+- It is still a count kept per point, though in the vacuum and not on the body.
+- Whether the rays' room diffuses at long range under (b) has to be measured first.
+- (a) alone (room read by S, no (b) or (c)) gives a pull ∝ t·b: linear, and growing with the world's age.
+
+## 9. Corrections to sections 1–5
+
+- "Screened within about 4 steps" (§§1, 2b, 3.1, 4) is the near field. The far response is long-range (§7). The verdicts (no
+  √b, field = rays) stand.
+- Verdict 2's reason is analyticity in b at any distance, not screening.

@@ -20,12 +20,12 @@ for (let n = 0; n < P; n++) { if (of.source[n] >= 0) continue; const d = [0, 1, 
   for (let e = 0; e < W; e++) { const u = [offset[e * 3], offset[e * 3 + 1], offset[e * 3 + 2]]; inw[n * W + e] = -(u[0] * d[0] + u[1] * d[1] + u[2] * d[2]) / (Math.hypot(...u) * r) } }
 const lit = new Float64Array(P * W), was = new Float64Array(P * W), none = new Float64Array(P)
 const read_ = () => { if (f) { lit.fill(0); for (const x of fs) for (let r = 0; r < P * W; r++) lit[r] += x[r] } else for (let r = 0; r < P * W; r++) lit[r] = of.active[r] }
-const K = 5, blk = new Float64Array((RMAX + 1) * K), acc: number[][] = []
+const K = 6, blk = new Float64Array((RMAX + 1) * K), acc: number[][] = []
 while (run.tick < T0 + T) {
   const on = run.tick >= T0
   if (run.pass === CR && on) {
     read_(); was.set(lit)
-    for (let n = 0; n < P; n++) { let z = 1; for (let e = 0; e < W; e++) z *= Math.max(0, 1 - lit[n * W + e]); none[n] = z; const k = shell[n]; if (k < 0) continue; let l = 0; for (let e = 0; e < W; e++) l += lit[n * W + e]; blk[k * K] += z; blk[k * K + 1] += l / W }
+    for (let n = 0; n < P; n++) { let z = 1; for (let e = 0; e < W; e++) z *= Math.max(0, 1 - lit[n * W + e]); none[n] = z; const k = shell[n]; if (k < 0) continue; let l = 0, h = 0; for (let e = 0; e < W; e++) { l += lit[n * W + e]; h += lit[n * W + e] * inw[n * W + e] } blk[k * K] += z; blk[k * K + 1] += l / W; blk[k * K + 5] += h }
     run.step(); read_()
     for (let n = 0; n < P; n++) { const k = shell[n]; if (k < 0) continue; for (let e = 0; e < W; e++) { const r = n * W + e, got = Math.max(0, lit[r] - was[r]); if (!got) continue
       // the point behind this ray along its line lit it: the way into n along e comes from n - offset(e)
@@ -36,7 +36,7 @@ while (run.tick < T0 + T) {
   const t = run.tick; run.step()
   if (run.tick !== t && on && (t - T0 + 1) % BLK === 0) { const row: number[] = []; for (let k = 0; k <= RMAX; k++) for (let j = 0; j < K; j++) row.push(cnt[k] ? blk[k * K + j] / (cnt[k] * BLK) : 0); acc.push(row); blk.fill(0) }
 }
-const names = ['dark', 'lit', 'made', 'inR', 'fromDark'], out: any = { LEVEL, N, BA, RA, T0, T, SEED, shells: {} }
+const names = ['dark', 'lit', 'made', 'inR', 'fromDark', 'headR'], out: any = { LEVEL, N, BA, RA, T0, T, SEED, shells: {} }
 for (let k = 1; k <= RMAX; k++) { const s: any = { points: cnt[k] }; names.forEach((nm, j) => { const v = acc.map(a => a[k * K + j]), m = v.reduce((a, b) => a + b, 0) / v.length; s[nm] = m; s[nm + 'Se'] = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length * Math.max(1, v.length - 1))); s[nm + 'Trend'] = v.length > 3 ? (v.slice(-2).reduce((a, b) => a + b) - v.slice(0, 2).reduce((a, b) => a + b)) / 2 : 0 }); out.shells[k] = s }
 console.log(JSON.stringify(out))
 if (OUT) writeFileSync(OUT, JSON.stringify({ ...out, acc }))
