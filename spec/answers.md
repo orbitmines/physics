@@ -1040,3 +1040,7 @@ one which is dynamic, since this thing is actually dynamic right?"
   - **Patterns:** "Premute all, my guess also might be that something turning/steering releases a ray of some polarity in the oppsoite direction of motion maybe such that things moving in circles let circularly the surroundings know that it has mass thus yielding the emission pattern. That might also need a different kind of space, permute all 5."
   - **The cut's Ray words:** "you can its fine as long as they stat local" (propose spellings and use them, as long as they stay local).
   - **Hand-back** (layer 2) went in after the suite passed (editor 977485cb), per the approved recommendation.
+- **Research round 6 (2026-12-26):**
+  - **Creation at the tick's start,** the survivor "both, was, own": "Adopt, rework theorems". Put it in /2, rewrite the closed form, and investigate the 3 real failures.
+  - **Recoil and momentum** (a debt on the way?): "Dont really want a store, want a dynamical way for it no?" No store; find a dynamical carrier for the unsent send's heading.
+  - **Field speed fix** in (editor 9e34039a, bit-identical).
