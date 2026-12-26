@@ -206,7 +206,7 @@ function rejoin(s: Space, edits: Extract<Edit, { do: 'join' | 'part' }>[]): Spac
     for (let d = 0; d < s.W; d++) { const o = out.across[a * s.W + d]; if (o >= 0 && Math.floor(o / s.W) === b) { out.across[o] = -1; out.across[a * s.W + d] = -1 } }
   }
   if (!joins.length) return out
-  const W = s.W + Math.max(...more), wide = (r: number) => r < 0 ? -1 : Math.floor(r / s.W) * W + r % s.W
+  const W = s.W + more.reduce((m, x) => Math.max(m, x), 0), wide = (r: number) => r < 0 ? -1 : Math.floor(r / s.W) * W + r % s.W
   if (W > 256 || s.P * W > MOST * 4) throw new Error('Too many ways are joined at one point')
   const next: Space = { ...out, W, extra: true, across: new Int32Array(s.P * W).fill(-1), opposite: Int32Array.from({ length: s.P * W }, (_, r) => r), unit: new Int32Array(s.P * W * 3), offset: new Int32Array(s.P * W * 3), spread: 1, tap: undefined, weight: undefined }
   for (let n = 0; n < s.P; n++) for (let d = 0; d < s.W; d++) {
