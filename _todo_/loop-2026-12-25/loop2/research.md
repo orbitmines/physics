@@ -2292,3 +2292,24 @@ The faults, in order of weight:
   - So the discrete spectrum is the bulk sound branch of §10.28 sampled at the ring's allowed k. It is linear (ω ∝ n/L), not the 1/n² or n² of a bound quantum system. This is the first standing pattern with resolved lines in the rules, but it is a box of sound.
 - **As written:** slower and broadly damped (Q ≈ 1, ω/k .3–.7), except near the zone edge (k ≥ 2.4: ω/k 1.0, Q 4.5–7.7). So it fails at L ≥ 12.
 - **Transverse current, both readings: no branch.** ω ≈ 0 and overdamped at every k and L. The vacuum carries no shear wave: it is a fluid, not a solid. This is critic round 8's missing T1 line, and it bears on B1: there is no shear rigidity for a dislocation-like front to work against.
+
+### 10.35 B1: staggering the joins doesn't lower the cost of a jump; it is built into moving joins (`r8/t5/t5.mjs` with WF = w, `anw.py`; §10.32's harness and box, 2–3 seeds a cell, w 0 from §10.32)
+- **Harness change.** Each ball point carries its own step count. Within each period k, the joins of point y re-point at phase ⌊w·(x_max − x_y)/(x_max − x_min)⌋, so the interface moves as a front that takes w ticks to cross.
+  - This is **front first**, the reverse of the brief's formula. Back first puts two joins on one ambient slot mid-front: the join behind takes its new slot before the one ahead has left it. Front first always frees a slot before it is needed.
+  - Uncovering is judged per point, after each tick's batch.
+  - At w 0 it reproduces §10.32's rigid run to the bit (seed 1, k 10, every row equal).
+- **Sends lost a jump** (net sending at rest 460):
+
+  | β | w 0 | w 1 | w 2 | w 4 | w 9 |
+  |---|---|---|---|---|---|
+  | .05 ghost | 951 | 1022 | 1009 | 1107 | 1279 |
+  | .1 ghost | 804 | 815 | 861 | 999 (= k−1) | – |
+  | .2 ghost (step 1) | 1327 | 1319 | 1408 | 1476 (= k−1) | – |
+  | .05 dark | 879 | 914 | 961 | 933 | 1364 |
+  | .1 dark | 745 | 742 | 705 | 476* (= k−1) | – |
+  | .2 dark (step 1) | 1166 | 1151 | 1164 | 1126 | – |
+
+- **Fail, as the critic framed it.** Spreading the jump over w ticks doesn't lower its cost. Under ghost it raises it, by 35% at w = k−1 (the front never at rest). So the lost sending isn't a Peierls–Nabarro barrier that a smooth glide escapes. It is built into joins moving onto fresh points, and a closed-space body's sending falls ∝ β (≈ 2000 sends a tick per unit β, i.e. 4.3β of its rest sending). That is not relativistic.
+- **The velocity force stays small** (|F − F0| ≤ 3) under ghost at every w. Under dark it is −2 to −13 for w ≤ 2.
+- *Under dark at w = k−1 the force turns to a thrust (+6 at .05, +13 at .1, +18 at .2), and at β .1 the cost falls to 476. Not counted: with a front that never rests, front-first re-pointing leaves points uncovered for up to w ticks before the point behind covers them again. Dark clears them each time, so a bubble of cleared points travels through the body's image. That is the harness's, not the vacuum's.
+- **Bearing on §10.34:** the vacuum has no shear wave, so there is no rigidity for a dislocation-like front to work against. That matches the cost not falling with w.
