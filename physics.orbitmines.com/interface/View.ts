@@ -117,7 +117,8 @@ export class View {
   draw(x: Extra | null) { this.free = x; this.dirty = true; if (x) this.fill(this.sides[0], x.points, x.colours, x.sizes, new Float32Array(0)) }
   fit(space: Space | null = this.space, from?: Float32Array) {
     this.strip.fit(); this.reel.fit()
-    const at = from ?? space?.drawn; if (!at?.length) return; this.own = false; this.fitted = from; const a = this.areas()[0], H = this.canvas.clientHeight || 1, k = Math.max(1, .8 * H / a.high, .8 * H / a.wide); const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]
+    const at = from ?? space?.drawn; if (!at?.length) return; this.own = false; this.fitted = from; // the world fits the room left between the panels, not the canvas: the smaller of its sides against the canvas's
+    const a = this.areas()[0], H = this.canvas.clientHeight || 1, Wc = this.canvas.clientWidth || 1, k = Math.max(1, Math.min(H, Wc) / Math.max(1, Math.min(a.high, a.wide))); const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]
     for (let i = 0; i < at.length; i++) { low[i % 3] = Math.min(low[i % 3], at[i]); high[i % 3] = Math.max(high[i % 3], at[i]) }
     const size = Math.max(2, Math.hypot(...low.map((l, i) => high[i] - l))), flat = high[2] - low[2] < .01; this.camera = { yaw: flat ? 0 : .7, pitch: flat ? Math.PI / 2 - .001 : .42, far: size * (flat ? .95 : 1.05) * k, at: low.map((l, i) => (l + high[i]) / 2) as Camera['at'] }; this.dirty = true
   }
