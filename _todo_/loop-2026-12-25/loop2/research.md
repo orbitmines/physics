@@ -2175,3 +2175,102 @@ The faults, in order of weight:
   - **Verdict: not viable,** because the fold kick toward the fold is what makes gravity attract.
   - Literature frame: active Brownian particles, Romanczuk, Bär, Ebeling, Lindner & Schimansky-Geier, "Active Brownian particles: from individual to collective stochastic dynamics", Eur. Phys. J. Special Topics 202, 1–162 (2012). This matches my memory of the paper; verify.
   - In ABP language the as-written body is a self-propelled particle with a speed set by a "depot" (here the hole it carries), which gives exactly the terminal-speed behaviour measured (β\*). An ABP has a stable rest only when the energy take-up is below the friction threshold.
+
+### 10.28 T1: the heading current has a damped sound branch, but no gap (from §10.23's `sk_{qa,d2}.json`; G, rays, EVEN24 box 32 periodic, 256 ticks, 1 seed; longitudinal x-heading current at k = 2πm/32; autocorrelation to lag 40, fitted as e^{−Γt} (diffusive) and as e^{−Γt} cos ωt (propagating))
+- **The propagating form fits better at every k** (residual 0.004–0.17 against 0.02–0.66).
+
+  | k | .20 | .39 | .59 | .79 | .98 | 1.18 | 1.37 | 1.57 |
+  |---|---|---|---|---|---|---|---|---|
+  | as written ω/k | .28 | .30 | .36 | .39 | .45 | .71 | .70 | .67 |
+  | as written Γ/ω | .79 | 1.04 | .63 | .83 | 1.05 | .67 | .73 | 1.12 |
+  | own-ways ω/k | .12 | .47 | .48 | .81 | .90 | .88 | .96 | .89 |
+  | own-ways Γ/ω | 1.6 | .56 | .84 | .65 | .34 | .34 | .31 | .19 |
+
+- **Own-ways has a real sound branch at short waves:** ω/k ≈ .9 (near the ray speed) for k ≥ .8, with Q = ω/Γ up to 5. As written the branch is slower (ω/k .3–.7) and critically damped (Q ≈ 1).
+- **No Landau gap.** At long waves the branch slows and becomes overdamped (as written ω/k .28 at k .2 with Γ ≈ ω; own-ways .12 with Γ > ω). min Re ω/k → ~0 as k → 0, so there is no critical velocity below which a body can't excite the vacuum. That is route 2(c) closed on data: a slow body can always lose or gain heading to the long-wave current.
+- Not done: the transverse current (y-heading at k along x) was not recorded. One seed, one box.
+
+### 10.29 T2: the vacuum is not in detailed balance (same data; cross-correlation X(τ) = ⟨ρ_k(t) j*_k(t+τ)⟩ of the lit count ρ (even under time reversal) and the x-heading current j (odd), normalised; under detailed balance X(τ) = −X(−τ), so the symmetric part |X(τ) + X(−τ)| must vanish)
+- **The symmetric part is well above the noise** (noise = the spread of |X| at lags 60–100, .025–.049):
+  - as written, k .20: .20, .18, .16, .12 at τ 1, 2, 3, 5 (≈ 4–7× noise);
+  - k .39: .09, .03, .02, .07;
+  - k 1.57: .25 at τ 1;
+  - own-ways: .07–.24 at every k, e.g. k .79: .16, .24, .18 (4–5× noise).
+  - The antisymmetric part, which detailed balance allows, is larger (.2–1.5).
+- **Structural reason.** /1's annihilation (two rays facing across an edge go dark, and each leaves room at the point behind it) has no reverse among the rules. Its time reverse would be room consumed at two points and two rays emerging back-to-back on one edge. Creation /2 lights the dark ways of one point (as written, or under own-ways), never a back-to-back pair on an edge. A transition whose reverse has probability 0 makes the entropy production per event unbounded, so the settled vacuum is a non-equilibrium steady state: a driven medium.
+- **Bearing (critic round 7, 2(b)):** negative friction on a passive object is allowed in a driven medium (active-matter baths do it). So the thrust of §10.19–20 is the vacuum's own drive acting on the hole a body is, not a coding error.
+- One seed, box 32; the Kolmogorov loop test on box 4 was not run (the state graph is far too big to enumerate; QM-11's harness only samples it).
+
+### 10.30 T6: the Fatio ratio of the label body under A (from §10.14's recorded numbers only; field, G, box 24 closed, b .1 each, hand mass M = 2000, R 6)
+- **The thrust is not a friction.** Under A it is nearly β-independent once moving (5.1e-4 at β .1, 4.3e-4 at β .3, odd in β), so γ₋ = F/(Mβ) has no fixed value: γ₋·v = F/M is the constant thrust per mass, a_s = 5.1e-4/2000 = **2.6e-7 a tick**. (β .03 did not settle in 20-tick windows, so the small-β slope is unmeasured.)
+- **Gravity per mass:** a b .1 neighbour pulls with 1.75e-5, so g = **8.75e-9 a tick**.
+- **Fatio ratio γ₋·v/g = a_s/g ≈ 29 at R 6, at any orbital speed** (it doesn't depend on v while the thrust is flat in β). It grows as R² (a_s fixed, g ∝ R⁻²): ≈ 29·(R/6)².
+- **Scaling:** a_s ∝ b_body/M and g ∝ b_source·b_body/M, so the ratio is free of the body's own brightness and mass, ∝ 1/b_source.
+- **The number for the article:** the label body's own push is ~30× the pull it falls by at R 6. For an orbit to survive N orbits, the thrust would have to be ≲ 1/(2πN) of g, i.e. weaker than now by ~200·N (≈ 2e11 for 10⁹ orbits).
+
+### 10.31 T3: no slow pattern in G's dark box (`r8/t3/t3.ts`; G.ray with only /1, /c and /t kept, as a control; start dark; EVEN24 closed boxes 12 and 16; 1400 sets of 2–8 rays each, half of them aimed so every ray reaches the centre at tick 1–3, the rest random within r 1.6; 48 ticks; a recurrence is the lit set at t2 equal, as (way, point) pairs, to the set at t1 moved by one d ≠ 0)
+- **Control:** 7 of 7 sets of rays on one way recur at v = 1 or √2, the hop lengths.
+- **No displaced recurrence slower than light.** Box 12: 29 recurrences, all at v = c except one at v 1/3 with d = (6,0,0), which is half the box (an alias). Box 16, the same 1400 sets: 29, all at v = c, none slow.
+- **Σ heading is kept exactly** in all 2800 runs (trades keep the sum, annihilation removes facing pairs).
+- **What happens instead:** rays separate in straight lines. About half of every set is annihilated in the first ticks (left after 48: 1.0 of 2, 2.0 of 4, 3.9 of 8). Trades are rare (0.07 to 1.7 changes of ways in 48 ticks), because a trade needs two rays on one point and a dark box doesn't bring them back together.
+- **Why none can exist (sketch).** Between trades every ray goes straight on at c, and rays on different ways move apart linearly. A bounded pattern has to re-meet at the same points again and again. Each trade is on its own coin, and in an order drawn anew at every point each tick (Kernel.ts), so a fixed sequence of trades recurs with probability below one each period. Its lifetime is finite even in the dark, and it is not a law of the rules.
+- So the checkerboard test (trades per period against √(1−v²)) has no subject in G as written.
+- **T4 then has no pattern to put in the vacuum.** In the settled vacuum the only ray-made objects are single rays, and those are the vacuum. As the critic's §3 expects: **if G has bodies made of rays, they are topological** (T5), not dynamical patterns.
+- ways-48 (box 17): run started, smaller (350 sets, 32 ticks).
+
+### 10.32 T5a: a driven closed space (`r8/t5/t5.mjs`, `an2.py`, `an3.py`; XOR+XOR with own-ways creation (clk/own.ray), rays, ways 48 fine 2, box 61×33×33 open; the intact 600-cell nucleus (hyd §29's build, lit + at t 20, 1440 closed ways lit throughout))
+**Harness (scratch, not a rule).**
+- The nucleus's own points are built in a storage half (x > 4.75), cut off from the arena by a plane, so the storage is just one more open face.
+- Its 2830 boundary ways are joined, through an explicit join list, to the arena's points at the image position (centre −10). The arena points the image covers are cut off.
+- From t 60, every k ticks the list re-points each join's ambient end by one lattice step (0.5) in +x, so β = 0.5/k; one run uses step 1.
+- The ray on a join's ambient slot goes with it (a lit one landing on a lit slot is lost: 1–8 a tick).
+- Nothing else is moved and no state is swapped.
+- **Read:** the heading the closed space takes through its joins per tick, F = Σ u (a + b − 2ab), over t 60–160. Six seeds for "ghost", three for the others.
+
+**What the harness can't decide: the points the closed space uncovers.** At the back, a join's new end is a point that was under the closed space. The rules don't say what that point holds, so it was permuted:
+- ghost: it kept what it had when covered, as its own cut-off region;
+- dark: it comes back with no rays;
+- vac: each way lit on a coin at ρ .2.
+
+**The velocity force (F − F at rest; rest +0.52 ± 0.72):**
+
+| β | ghost | dark | vac |
+|---|---|---|---|
+| .025 | +1.5 ± .8 | – | – |
+| .05 | +0.6 ± 1.2 | −4.4 ± 1.0 | +2.9 ± 1.1 |
+| .1 | −0.4 ± 1.3 | −11.4 ± 2.1 | −0.8 ± 0.9 |
+| .2 | +0.5 ± 1.1 | −6.2 ± 0.9 | −4.2 ± 2.6 |
+
+- **No thrust anywhere.** Under ghost the velocity force is zero within ±1.3. Under dark it is a drag, and under vac zero to a weak drag (β .2, 1.6σ).
+- **The sign and size are set by the uncovered points, not by the vacuum.** The re-point tick alone gives the closed space +24 (ghost), −9 (vac) and −86 (dark) at β .2. Between re-points, the front face gives the same under all three (more rays in, fewer sent forward: +15 at β .2). The back face carries the difference.
+- **Per mass.** The rest sending is 460 net rays a tick, and the per-seed noise is ±2.5 a tick over 100 ticks. That bounds |F|/(M·β) ≲ 0.03 a tick (2σ, ghost, β .2), far from the label body's scale: its thrust per mass is 2.6e-7 (§10.30). **The rays can't resolve a per-mass drag at that level.** The field can't run it: XOR+XOR's Field on ways 48 runs out of memory at 2.2 GB already in a 41×25×25 box.
+
+**The robust result: a moving closed space sends less, by a fixed cost per jump.**
+
+| β (k, step) | 0 | .025 (20, .5) | .05 (10, .5) | .1 (5, .5) | .2 (5, 1) |
+|---|---|---|---|---|---|
+| in / out a tick | 153 / 613 | 176 / 587 | 198 / 563 | 233 / 532 | 286 / 481 |
+| net sent | 460 | 411 | 365 | 299 | 195 |
+| sends lost a jump | – | 980 | 950 | 800 | 1325 |
+
+- It is the same under all three exposures (dark .2: 227, vac .2: 206).
+- It is not time dilation: that would be 1 − β²/2 (2% at β .2), while this is 58%, and linear in β.
+- It is a fixed cost per jump (~900 sends, about 2 ticks of rest sending, for a 0.5 step). Each jump puts fresh points next to the body on both faces: in rises 60% between re-points on both faces, and sending falls. So the near zone the body keeps around itself has to settle again after every jump.
+- **For T5c:** any reading in which the joins move by whole steps pays this. A body moving at β loses sending ∝ β/step. So a closed-space body's mass (as sending) would fall linearly with speed, which is not relativistic.
+
+**Status against §5:** coasting is better than the label body (no thrust, rest stable), but undecided between no drag and drag, by a choice the rules don't make. T5b decides whether T5c is worth running.
+
+### 10.33 T5b: two held closed spaces feel nothing of each other on the rays (`r8/t5/t5b.mjs`, `anb2.py`; the same theory and nucleus, both built in place as in hyd §29, at x = ∓R/2, box 77×33×33 open, 300 ticks, lit at t 20)
+- **Read:** each nucleus's heading through its 2830 boundary ways, toward the other.
+- **Twin:** the same box with B absent (plain lattice there). The pull is (A_both + B_both)/2 − A_alone, which removes the box's own asymmetry.
+- **Pull at the plateau** (+ = toward the other; t 100–300, seeds as given):
+
+  | R | seeds | pull a tick | t 200–300 |
+  |---|---|---|---|
+  | 8 | 5 | +0.7 ± 1.0 | +1.8 ± 1.3 |
+  | 12 | 3 | +0.1 ± 0.4 | +0.7 ± 0.8 |
+
+- **Scale:** a nucleus takes in 170 rays a tick and sends 600. B's outward heading field (hyd §29: +2500 a shell) carries about 7 heading a tick across A's cross-section at R 8. It is **not felt**: neither as a push (B's rays arriving heading away from B) nor as a pull. Its in part alone gives −0.6 ± 1.3 (R 8) and −2.3 ± 1.9 (R 12), on 2 seeds.
+- So, at R 8–12, |pull| < 2.7 a tick at R 8 (2σ), < 0.6% of A's sending. That is far above the label-body scale of gravity (8.75e-9 a tick per mass at R 6), so T5b **can't** show whether closed spaces fall by 1/R² or by the same per mass. What it does show is that a closed space doesn't take the other's 1/r² heading field as a force at the 1% level. Same as hyd §35.3 (E2) for a held test body.
+- The field can't run it (XOR+XOR's Field on ways 48 runs out of memory at 2.2 GB in a 41×25×25 box).
+- Running: R 8 and 12, seeds 4 and 6; R 16 and 20, one seed.
