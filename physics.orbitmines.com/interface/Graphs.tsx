@@ -57,13 +57,13 @@ function Point({ cx, cy, lo, hi, ok, on, i, title, small }: { cx: number, cy: nu
  * Log-log with the law's slope (type A): y against x on log axes, the law's line (dashed, through the points' mean of y·x^-k) and a
  * fitted slope tag; below it the compensated plot y·x^-k, flat where the law holds, the ghost a level line at its mean.
  */
-export function LogLog({ x, y, err, ok, slope, xl, yl, unchecked, other, fitOn }: { x: number[], y: number[], err?: number[], ok?: boolean[], slope: number, xl: string, yl: string, unchecked?: boolean, other?: Other[], /** the points the law is judged on: the fit and the law's line through these only */ fitOn?: number[] }) {
+export function LogLog({ x, y, err, ok, slope, xl, yl, unchecked, other, fitOn, cal }: { x: number[], y: number[], err?: number[], ok?: boolean[], slope: number, xl: string, yl: string, unchecked?: boolean, other?: Other[], /** the points the law is judged on: the fit and the law's line through these only */ fitOn?: number[], /** a calibration's reading of the same: grey triangles, the kit's own error bar for the eye */ cal?: { name: string, y: number[] } }) {
   const on = useLawHover(), good = x.map((_, i) => (ok?.[i] ?? true) && y[i] > 0 && !unchecked)
   const lx = x.map(Math.log), ly = y.map(v => Math.log(Math.max(1e-30, v))), use = (fitOn ?? x.map((_, i) => i)).filter(i => good[i])
   const mx = use.reduce((a, i) => a + lx[i], 0) / Math.max(1, use.length), my = use.reduce((a, i) => a + ly[i], 0) / Math.max(1, use.length)
   const fit = use.length > 1 ? use.reduce((a, i) => a + (lx[i] - mx) * (ly[i] - my), 0) / use.reduce((a, i) => a + (lx[i] - mx) ** 2, 0) : NaN
   const comp = y.map((v, i) => v * x[i] ** -slope), cm = use.length ? use.reduce((a, i) => a + comp[i], 0) / use.length : comp[0]
-  const x0 = Math.min(...x) / 1.25, x1 = Math.max(...x) * 1.25, ys = [...y.flatMap((v, i) => [v - (err?.[i] ?? 0), v + (err?.[i] ?? 0)]), ...(other ?? []).flatMap(o => o.y)].filter(v => v > 0), y0 = Math.min(...ys) / 1.6, y1 = Math.max(...ys) * 1.6
+  const x0 = Math.min(...x) / 1.25, x1 = Math.max(...x) * 1.25, ys = [...y.flatMap((v, i) => [v - (err?.[i] ?? 0), v + (err?.[i] ?? 0)]), ...(other ?? []).flatMap(o => o.y), ...(cal?.y ?? [])].filter(v => v > 0), y0 = Math.min(...ys) / 1.6, y1 = Math.max(...ys) * 1.6
   const X = (v: number) => PAD.l + (Math.log(v) - Math.log(x0)) / (Math.log(x1) - Math.log(x0)) * (W - PAD.l - PAD.r), Y = (v: number) => PAD.t + (Math.log(y1) - Math.log(Math.max(v, y0 / 10))) / (Math.log(y1) - Math.log(y0)) * (H - PAD.t - PAD.b)
   // the law's line through the points' mean: y = c x^k with c = exp(my - k mx)
   const c = Math.exp(my - slope * mx), law = (v: number) => c * v ** slope
@@ -76,6 +76,8 @@ export function LogLog({ x, y, err, ok, slope, xl, yl, unchecked, other, fitOn }
       <defs><filter id="ghost-halo"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
       {Number.isFinite(fit) && <line x1={X(x0)} y1={Y(Math.exp(my + fit * (Math.log(x0) - mx)))} x2={X(x1)} y2={Y(Math.exp(my + fit * (Math.log(x1) - mx)))} stroke={LIVE} strokeWidth={1} opacity={.8} />}
       {others(other, X, Y)}
+      {cal?.y.map((v, i) => v > 0 ? <path key={`c${i}`} d={`M${X(x[i])},${Y(v) - 4.5} L${X(x[i]) + 4},${Y(v) + 3} L${X(x[i]) - 4},${Y(v) + 3} Z`} fill="none" stroke="#9aa0b4" strokeWidth={1}><title>{`${cal.name}: ${v.toPrecision(3)}`}</title></path> : null)}
+      {cal && <text className="tag ghost" x={PAD.l + 6} y={H - PAD.b - 6}>△ {cal.name}</text>}
       {x.map((v, i) => <Point key={i} i={i} cx={X(v)} cy={Y(y[i])} lo={err ? Y(y[i] - err[i]) : undefined} hi={err ? Y(y[i] + err[i]) : undefined} ok={good[i]} on={on === i} title={say(i)} />)}
       <text className="tag" x={W - PAD.r - 4} y={PAD.t + 10} textAnchor="end">{Number.isFinite(fit) ? `slope ${fit.toFixed(2)}` : 'no fit'} <tspan className="ghost">against {slope}</tspan></text>
     </Frame>
@@ -169,13 +171,13 @@ export function LawGraph({ link }: { link: Link }) {
     const g = <Ledger t={rowsT} up={up} down={down} sum={up.map((v, i) => v - down[i])} sign={sign} />
     return <div className="law-graph-box">{kept.state && <p className={`law-verdict ${kept.state.replace(' ', '-')}`}><b>{kept.theory ? `${kept.theory}: ` : ''}{kept.state}</b> {kept.says}</p>}{g}{kept.companion?.why && <p className="law-why">{kept.companion.why}</p>}</div>
   }
-  const g = ov.kind === 'loglog' ? <LogLog x={ov.x} y={ov.y} err={ov.err} ok={ov.ok} slope={ov.slope} xl={ov.xlabel} yl={ov.ylabel} unchecked={unchecked} fitOn={ov.fit} other={os('loglog', o => o.kind === 'loglog' ? { theory: '', x: o.x, y: o.y } : null)} />
-    : ov.kind === 'flux' ? <LogLog x={ov.r} y={ov.flux.map(Math.abs)} ok={ov.flux.map(f => f > 0)} slope={0} xl="R" yl="flux through the shell" unchecked={unchecked} other={os('flux', o => o.kind === 'flux' ? { theory: '', x: o.r, y: o.flux.map(Math.abs) } : null)} />
+  const g = ov.kind === 'loglog' ? <LogLog x={ov.x} y={ov.y} err={ov.err} ok={ov.ok} slope={ov.slope} xl={ov.xlabel} yl={ov.ylabel} unchecked={unchecked} fitOn={ov.fit} cal={ov.cal} other={os('loglog', o => o.kind === 'loglog' ? { theory: '', x: o.x, y: o.y } : null)} />
+    : ov.kind === 'flux' ? <LogLog x={ov.r} y={ov.flux.map(Math.abs)} ok={ov.flux.map(f => f > 0)} slope={0} xl="R" yl="flux through the shell" unchecked={unchecked} cal={ov.raw ? { name: "before the kit's shell weights", y: ov.raw.map(Math.abs) } : undefined} other={os('flux', o => o.kind === 'flux' ? { theory: '', x: o.r, y: o.flux.map(Math.abs) } : null)} />
     : ov.kind === 'sum' ? <TimeTrace t={rowsT.slice(0, ov.series.length)} y={ov.series} expect={ov.expect} xl="tick" yl="Σ a way" unchecked={unchecked} other={os('sum', o => o.kind === 'sum' ? { theory: '', x: rowsT.slice(0, o.series.length), y: o.series } : null)} />
     : ov.kind === 'level' ? <TimeTrace t={rowsT.slice(-ov.series.length)} y={ov.series} expect={ov.expect} band={ov.spread} xl="tick" yl="lit share" unchecked={unchecked} other={os('level', o => o.kind === 'level' ? { theory: '', x: rowsT.slice(-o.series.length), y: o.series } : null)} />
     : ov.kind === 'curve' ? <Curve x={ov.x} y={ov.y} ys={ov.ys} law={ov.law} xl={ov.xlabel} yl={ov.ylabel} />
     : ov.kind === 'bars' ? <Bars names={ov.names} y={ov.y} expect={ov.expect} yl={ov.ylabel} />
-    : ov.kind === 'track' ? <TimeTrace t={ov.t} y={ov.x} ghost={ov.ghost} xl="tick" yl="x" unchecked={unchecked} other={os('track', o => o.kind === 'track' ? { theory: '', x: o.t, y: o.x } : null)} />
+    : ov.kind === 'track' ? <><TimeTrace t={ov.t} y={ov.x} ghost={ov.ghost} xl="tick" yl="x" unchecked={unchecked} other={os('track', o => o.kind === 'track' ? { theory: '', x: o.t, y: o.x } : null)} />{ov.sweep && <Curve x={ov.sweep.x} y={ov.sweep.y} law={ov.sweep.law} xl={ov.sweep.xlabel} yl={ov.sweep.ylabel} />}</>
     : null
   const WORD: Record<string, string> = { holds: 'holds', fails: 'fails', partial: 'in part', unchecked: 'unchecked', unknown: 'not known', 'not measurable': 'nothing to read it off' }
   return g ? <div className="law-graph-box">{(kept.state || kept.says) && <p className={`law-verdict ${(kept.state ?? '').replace(' ', '-')}`}><b>{kept.theory ? `${kept.theory}: ` : ''}{kept.state ? WORD[kept.state] ?? kept.state : ''}</b> {kept.says}</p>}{g}</div> : null
