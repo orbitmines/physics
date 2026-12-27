@@ -2328,3 +2328,45 @@ The faults, in order of weight:
 - No ballistic start either. The early rate (t 0–5) is already 85% of the late one, so there is no t² phase of the telegraph kind (Gaveau–Jacobson–Kac–Schulman) to read.
 - **The packet's centre moves at .23–.32 c**, slower for wider packets. The excess heading is carried by the medium (the sound of §10.34) rather than by the injected rays at c.
 - For the article: a free packet of heading in G spreads as plain diffusion. Nelson's osmotic term, which would give the 1/σ₀² dependence, isn't there.
+
+### 10.37 V4: power per mode along the sound branch (from §10.23's box 32 and §10.34's rings; G on the rays, settled; P(k) = ⟨|j_k|²⟩ per point, j the longitudinal x-heading current on k = 2πm/L, equal-time, so all of S(k, ω) at that k)
+- **As written: flat to falling.** Box 32: P 3.9, 5.2, 5.2, 4.7, 5.2, 3.9, 3.8, 3.8 for k .2 → 1.57 (slope d ln P/d ln k = −0.06). Rings L 12–24: slope −0.5 to −0.7, falling toward the zone edge. **Equipartition, as expected from §10.23's white density.** A per-mode power that doesn't grow with ω means every absorber that moves meets more power ahead than behind (Poynting–Robertson / Le Sage). This is the vacuum's side of the label body's velocity force.
+- **Own-ways: rising, then a lattice peak.**
+  - Box 32: 1.5, 1.1, 1.9, 2.1, 2.2, 3.0, 2.9, 3.8 for k .2 → 1.57 (slope +0.50).
+  - Ring L 24: 1.3 (k .26) → 3.4 at k 1.57, then down to 0.9 at the zone edge (k π). The peak is at λ ≈ 4, the ring §10.23 found.
+  - In the propagating range (k .8–1.6, where §10.34 resolves the lines at ω = .93k), P ∝ k^0.8 ≈ ω^0.8.
+- **So neither reading is cleanly frame-blind** (∝ ω per mode would be). Own-ways is most of the way there over the sound band, and as written is equipartition.
+  - Two things stop own-ways counting as frame-blind: the turnover past λ 4 (a lattice form factor), and the overdamped long waves (k < .8), which carry power without a branch.
+  - This fits the drag record: as written has the strong velocity force, own-ways cuts it to 53–70% (§10.20).
+- ⚑ **For the user (critic round 9).** The only vacuum-side fix is a creation wording under which a mode's share of the churn grows with its frequency. That is "energy as frequency, closer rays are more energetic" applied to the vacuum itself. Own-ways creation already moves the vacuum partway there. The question to bring: should the vacuum's churn per mode grow as its frequency, all the way up?
+
+### 10.38 B4: Sorkin on the rays can't be resolved at a feasible cost; the field form is running (`r8/sorkin/sorkin.ts`, `an.py`, `reach.ts`; G on the rays, EVEN24 64×48×12 open in x, a beam that lights plane x 2's +x way every tick, wall at x 16–17 with three slits of width 2, centres 3 apart; each of the 7 open sets against a no-beam run with the same wall and seed; read: +x rays on the band x 24–28 per y, t 60–260; 4 seeds × own-ways (qo) and as written (qa))
+- **The beam does reach** (`reach.ts`, no wall): an excess +x share of .065 a point at x 30 (qo), so it isn't screened out.
+- **First geometry discarded:** slits 6 apart, band at x 30, z 4. With D⊥ ≈ .15 (§10.36), the slits' beams never overlap at the band, so nothing could interfere. The noise was also ±2–3 on totals of about 2.
+- **Overlapping slits, 4 seeds** (totals over y, rays a tick):
+
+  | | P_A | P_B | P_C | P_AB | P_BC | P_AC | P_ABC | I₃ |
+  |---|---|---|---|---|---|---|---|---|
+  | qo | 2.2 ± .9 | 0.8 ± 1.6 | 0.0 ± 2.1 | 0.2 ± 2.4 | 3.8 ± .6 | 3.6 ± .9 | 4.0 ± .7 | −0.6 ± 6.4 |
+  | qa | 4.8 ± 3.9 | 3.4 ± 5.8 | 4.0 ± 3.3 | 3.5 ± 3.8 | −0.9 ± 1.2 | −4.6 ± 1.9 | 8.1 ± .7 | (22 ± 1, an artefact of 4 seeds) |
+
+- **The three-slit beam is seen** (P_ABC: a bump of +0.4–0.8 a bin over y 21–28). The single slits are at the noise, ±0.2–0.3 a bin.
+- **The noise is the vacuum's.** Beam and no-beam runs decorrelate, so the band's ~580 +x rays a tick fluctuate by ~24, i.e. ±3–4 on a 200-tick total.
+- To bound I₃ at 10% of I₂ (Sinha's level) would need ~450 seeds at this size, ~20 even with T 1000 and only the slit bins. **Not feasible on the rays.** The 4-seed I₂, I₃ are all within 1–2σ of 0. The qa I₃'s small error is an artefact of 4 seeds.
+- I stopped the remaining 8 seeds. The field form (exact, the rays' mean) is queued, and decides whether the mean is additive (I₂ = 0, as QM-1 found for two slits) and what I₃ is.
+
+### 10.39 V5(b): G1's signalling hint is real, and grows with K (`r8/g1/`: hyd's bell.mjs copied with only its output path changed, hyd-M2 engine, hyd §36.2's setup exactly (two mouths at x = ±3, box 21, QN 1, − probes at t 24, /t off, cut off); seeds 101–124 (hyd's) + 125–196 (new) = 96 per setting pair; `chsh2.py` = hyd's chsh.py pooled, plus the raw far-setting shift)
+- **Raw shift.** It is the difference in a mouth's mean closed-way + between the two far settings, in standard errors; the larger of the two comparisons:
+
+  | K | max\|S\| (±.41) | sign marginal B\|a, A\|b (noise .20) | raw shift B\|a, A\|b |
+  |---|---|---|---|
+  | 1, 2 | .04 | 0, 0 | 0, 0 |
+  | 3 | .35 | .15, .08 | 0.3σ, 1.0σ |
+  | 6 | 1.00 | .21, .10 | 1.9σ, 0.8σ |
+  | 9 | 1.29 | .12, .25 | 1.6σ, 1.6σ |
+  | 12 | 1.27 | .08, .33 | 0.6σ, 2.7σ |
+  | 16 | 1.52 | .10, .31 | 0.7σ, 3.1σ |
+
+- **Mouth A reads B's setting.** The shift grows steadily with K, from 1.0σ at K 3 to 3.1σ at K 16. It is one-sided at this size (A|b, not B|a). Allowing for the look-elsewhere effect over 7 times and 2 mouths, 3.1σ is still well past chance, and the trend is monotone.
+- **|S| ≤ 1.52 throughout:** no Bell violation, as §36.2 argued.
+- **For the article.** Signalling through a join is allowed (graph-local, the user 12-26), and here it is measured. So the CHSH reading is valid only for K ≤ 2–3, before news from the far setting reaches the other mouth through the closed space. Any |S| read later would come with signalling, so it couldn't be a Bell test. The two-mouth nucleus is a channel, not an entangled pair.
