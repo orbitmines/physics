@@ -4,7 +4,7 @@
  * is a film look of kind 'law' (FilmStage.ts hands it here), so it is drawn from the world as it runs, tick by tick. Drawn at twice
  * the size it shows at, so its edges stay sharp.
  */
-import type { SourceSetup, Setup } from '../physics/World.ts'
+import type { SourceSetup } from '../physics/World.ts'
 import type { Space } from '../physics/Space.ts'
 import type { Moment } from '../session/Runner.ts'
 
@@ -13,7 +13,7 @@ export type LawLook = {
   /** what is drawn: a source's field and the pull on its test bodies; a moving body's crests ahead and behind */
   show: 'pull' | 'doppler'
   /** the twin run beside it (the world without the source), whose difference is the source's own field */
-  beside?: Setup['beside']
+  beside?: { sources: SourceSetup[] }
   /** each test body's place (as the setup gives it) and its measured pull times R² (the law's test), for the arrows */
   pulls?: { at: [number, number, number], r2f: number }[]
 }
@@ -92,7 +92,7 @@ export function paintLaw(look: LawLook, ink: unknown, W: number, H: number, inpu
  * Each test body's pull is an arrow toward the source, R²F long; the tick across its line is the length Newton gives every one alike.
  */
 function pull(look: LawLook, s: CanvasRenderingContext2D, W: number, H: number, { space, moment, sources }: In) {
-  const pl = plane(space), { nx, ny, cells, u } = pl, twin = moment.beside, d = new Float64Array(nx * ny).fill(NaN), z = W / 800
+  const pl = plane(space), { nx, ny, cells, u } = pl, twin = (moment as Moment & { beside?: Moment }).beside, d = new Float64Array(nx * ny).fill(NaN), z = W / 800
   const src = bodiesAt(space, moment, Math.max(1, sources.length), u)[0], cx = src.x - pl.x0, cy = src.y - pl.y0
   // without a twin run beside it (a runner that keeps none), the vacuum's own level - the plane's median - stands in for it
   const paired = !!twin && twin.P === moment.P, vals: number[] = []
@@ -113,11 +113,13 @@ function pull(look: LawLook, s: CanvasRenderingContext2D, W: number, H: number, 
   if (a > 0) { const f = 6, g = finer(d, nx, ny, f); s.lineWidth = 2.6 * z; s.strokeStyle = LINE
     for (const R of radii) { s.beginPath(); for (const [x0, y0, x1, y1] of contour(g.v, g.mx, g.my, a / (R * R))) { if (r(x0 / f, y0 / f) < NEAR || r(x1 / f, y1 / f) < NEAR) continue; s.moveTo(X(x0 / f), Y(y0 / f)); s.lineTo(X(x1 / f), Y(y1 / f)) } s.stroke() } }
   disc(s, X(cx), Y(cy), 11 * z, SOURCE)
-  const ps = (look.pulls ?? []).filter(p => Math.abs(p.at[2]) < u / 2 && Number.isFinite(p.r2f)), good = ps.filter(p => p.r2f > 0).map(p => p.r2f).sort((x, y) => x - y)
+  const ps = (look.pulls ?? []).filter(p => Math.abs(p.at[2]) < u / 2), good = ps.filter(p => p.r2f > 0).map(p => p.r2f).sort((x, y) => x - y)
   const ref = good.length ? good[Math.floor(good.length / 2)] : 1, L = Math.min(W, H) * .09
   for (const p of ps) {
     const gx = p.at[0] / u - pl.x0, gy = p.at[1] / u - pl.y0, R = r(gx, gy); if (R < 1) continue
     const ux = (cx - gx) / R, uy = -(cy - gy) / R, px = -uy, py = ux, len = Math.max(-2, Math.min(2, p.r2f / ref)) * L
+    // not yet measured: the test body alone
+    if (!Number.isFinite(p.r2f)) { disc(s, X(gx), Y(gy), 6.5 * z, WHITE); continue }
     arrow(s, X(gx), Y(gy), ux * len, uy * len, p.r2f > 0 ? WHITE : PUSH, 3.2 * z)
     // Newton's length, the same for every test body: a crisp tick across the line toward the source
     const tx = X(gx) + ux * L, ty = Y(gy) + uy * L; s.lineWidth = 2 * z; s.strokeStyle = WHITE; s.beginPath(); s.moveTo(tx - px * 12 * z, ty - py * 12 * z); s.lineTo(tx + px * 12 * z, ty + py * 12 * z); s.stroke()
