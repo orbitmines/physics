@@ -228,3 +228,18 @@ superposition, shielding, dynamics.pass, dynamics.equivalent, em.pass, em.keep) 
 (18:2x): RUNS, levels and the shapes are done, the eight shield runs are running on a machine at load 44; electro after that.
 It lands as `data/derive/G_R1F.md` in the scratchpad, perhaps 30–60 min later, and is diffed with `scripts/dmd.py` against G_R1.md and
 main's G.md. Its numbers are not in this note yet.
+
+## §10 The partial derive under R1F (landed 20:30)
+
+Diffed against main's derivations/G.md (scripts/dmd.py). Data: data/G_R1F.md, data/G_R1.md.
+
+- outflow.kept stands again (Φ moves at most 4.1%).
+- Still do not stand:
+  - dynamics.pass: "every rule but /t" matches; under /t the rays now spread headings 75 ± 4% of what the field says, where under μ-R1 they spread 140%. So R1F overshoots, and is not yet faithful.
+  - dynamics.equivalent: because dynamics.pass fails.
+  - em.pass: the /t part.
+  - em.keep: the rays keep .86-.92 of a point's polarity heading under /t; the field's form keeps none unless written in.
+  - gravity.superposition: shapes off by up to 16% (33% under μ-R1).
+  - gravity.shielding: "not as a screen". A third body between changes the pull no more than one beside it. Real physics has no gravitational shielding (Majorana bounds), so this flip is toward physics.
+- Moved but standing: newton (up to 47% in single numbers), selfpush +34%, waves up to 80%, a0.measured up to 18%.
+- Caveat: this partial derive carried pulse, phase and coast over from the R1 derive, and reran RUNS, levels, electro, shapes and shields only.
