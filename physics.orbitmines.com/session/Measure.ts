@@ -2,10 +2,12 @@
 import { World, type Setup } from '../physics/World.ts'
 import { Field } from '../physics/Field.ts'
 import type { Level } from './Session.ts'
+import type { Space } from '../physics/Space.ts'
 
 export type Ask = { ticks: number, every?: number, level?: 'rays' | 'field', /** How many runs with other draws are averaged, and spread over. */ seeds?: number, /** Shells around a point: `true` for the middle, or where. */ around?: string | true, /** From which tick the shells are averaged. */ from?: number }
 export type Row = Record<string, number>
-export type Measured = { ticks: number, points: number, ways: number, level: 'rays' | 'field', rows: Row[], shells?: Row[], bodies: { source: number, points: number, at: number[], momentum: number[] }[], hash?: number, seconds: number, runs: number }
+export type Measured = { ticks: number, points: number, ways: number, level: 'rays' | 'field', rows: Row[], shells?: Row[], bodies: { source: number, points: number, at: number[], momentum: number[] }[], hash?: number, seconds: number, runs: number, /** what was checked of these numbers before they were given (above) */ checks?: Check[] }
+const centre = (s: Space) => { let best = -1, d = Infinity; for (let n = 0; n < s.P; n++) { const r = Math.hypot(...s.key(n).split(',').map(Number)); if (r < d) { d = r; best = n } } return best }
 const round = (x: number) => Number.isFinite(x) ? +x.toPrecision(6) : 0
 
 export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
@@ -38,10 +40,89 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
   }
   const rows = all[0].map((first, i) => Object.fromEntries(Object.keys(first).flatMap(k => { const xs = all.map(r => r[i][k]), mean = xs.reduce((a, x) => a + x, 0) / runs; return k === 'tick' || runs === 1 ? [[k, first[k]]] : [[k, round(mean)], [`${k}±`, round(Math.sqrt(xs.reduce((a, x) => a + (x - mean) ** 2, 0) / (runs - 1) / runs))]] })))
   const { P, W, at } = last.space, bodies = setup.sources.map((_, s) => { const here = [...Array(P).keys()].filter(n => last.of.source[n] === s); return { source: s, points: here.length, at: [0, 1, 2].map(i => round(here.reduce((a, n) => a + at[n * 3 + i], 0) / Math.max(1, here.length))), momentum: [0, 1, 2].map(i => last.of.momentum[s * 3 + i] + round(lastField?.of.push?.[s * 3 + i] ?? 0)) } })
+  const lits = rows.map(r => r.lit), around = typeof ask.around === 'string' ? last.space.index(ask.around) : ask.around ? centre(last.space) : -1
+  const asked = setup.sources.flatMap(s => s.points.at ?? []).concat(typeof ask.around === 'string' ? [ask.around] : [])
+  const checks: Check[] = [plateau(lits),
+    around >= 0 ? edges(last.space, [around], {}) : { name: 'edges', ok: null, says: 'no place read' },
+    asked.length ? matched(last.space, asked) : { name: 'matched', ok: null, says: 'nothing asked by place' },
+    runs > 1 ? floor(lits.at(-1) ?? 0, { seeds: all.map(r => r.at(-1)!.lit) }) : { name: 'floor', ok: null, says: level === 'field' ? 'the field draws nothing: a floor is a mirror read' : 'one run: no seed spread' }]
   return {
-    ticks, points: P, ways: W, level, rows, bodies, runs, seconds: round((performance.now() - started) / 1000), ...(level === 'rays' && runs === 1 ? { hash: last.hash() } : {}),
+    checks, ticks, points: P, ways: W, level, rows, bodies, runs, seconds: round((performance.now() - started) / 1000), ...(level === 'rays' && runs === 1 ? { hash: last.hash() } : {}),
     ...(ask.around ? { shells: [...shells.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => ({ r: round(s.r / s.points), points: Math.round(s.points / Math.max(1, looked)), lit: round(s.lit / s.points), out: round(s.out / s.points), ...(setup.theory.carried.includes('polarity') ? { polarity: round(s.polarity / s.points) } : {}), ...(setup.theory.carried.includes('charge') ? { charge: round(s.charge / s.points) } : {}), folds: round(s.folds / s.points) })) } : {}),
   }
+}
+// ---- The checks every reading goes through ----
+// A number read off a run is said only with these beside it. Each is a flag: passed, failed (and why), or not asked of this reading
+// (null, with why not). `checked` puts a value and its checks together, and what it says lists every check that failed: no verdict
+// can be read off a failed check unlabelled.
+export type CheckName = 'plateau' | 'edges' | 'active' | 'matched' | 'identity' | 'twin' | 'floor'
+export type Check = { name: CheckName, ok: boolean | null, says: string, value?: number }
+export type Checked<T> = { value: T, checks: Check[], ok: boolean, failed: CheckName[], says: string }
+const fmt = (x: number) => Number.isFinite(x) ? String(+x.toPrecision(3)) : String(x)
+export const SAYS_CHECK: Record<CheckName, string> = { plateau: 'settled', edges: 'far from the ends', active: 'the switch acts', matched: 'on the points asked', identity: 'rays followed', twin: 'against its twin', floor: 'above the noise' }
+export function checked<T>(value: T, checks: Check[]): Checked<T> {
+  const failed = checks.filter(c => c.ok === false).map(c => c.name), ok = failed.length === 0
+  const v = typeof value === 'number' ? fmt(value) : JSON.stringify(value)
+  return { value, checks, ok, failed, says: ok ? v : `${v} (unchecked: ${checks.filter(c => c.ok === false).map(c => c.says).join('; ')})` }
+}
+/** At a plateau: the mean of the last `window` reads moved less than `tolerance` (of the series' size) from the window before. */
+export function plateau(series: number[], { window = Math.max(2, Math.floor(series.length / 4)), tolerance = .01 } = {}): Check {
+  if (series.length < 2 * window) return { name: 'plateau', ok: false, says: `only ${series.length} reads: too few to tell a plateau (${2 * window} wanted)` }
+  const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length, last = mean(series.slice(-window)), before = mean(series.slice(-2 * window, -window))
+  const size = Math.max(1e-12, ...series.slice(-2 * window).map(Math.abs)), moved = (last - before) / size
+  return Math.abs(moved) < tolerance ? { name: 'plateau', ok: true, says: `settled: the last ${window} reads moved ${fmt(moved * 100)}%`, value: moved }
+    : { name: 'plateau', ok: false, says: `still ${moved > 0 ? 'rising' : 'falling'}: ${fmt(moved * 100)}% over the last ${window} reads`, value: moved }
+}
+type Box = { low: number[], high: number[], ends: string[], D: number }
+function box(space: Space): Box {
+  const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity]
+  for (let n = 0; n < space.P; n++) space.key(n).split(',').map(Number).forEach((c, i) => { if (c < low[i]) low[i] = c; if (c > high[i]) high[i] = c })
+  return { low, high, ends: space.setup.ends, D: space.D }
+}
+/** How far every read point is from the box's ends, in steps of the lattice, and where the box wraps, how near the source's nearest
+ * image is: a read needs `margin` steps to an open end, and the source's image at least twice as far as the source itself. */
+export function edges(space: Space, read: number[], { from, margin = 4 }: { from?: number, margin?: number } = {}): Check {
+  const b = box(space), c = (n: number) => space.key(n).split(',').map(Number), src = from !== undefined ? c(from) : undefined
+  let nearEnd = Infinity, worst = Infinity; const wraps: number[] = []
+  for (let i = 0; i < b.D; i++) if (b.ends[i] === 'closed' || b.ends[i] === 'twisted') wraps.push(i)
+  for (const n of read) { const p = c(n)
+    for (let i = 0; i < b.D; i++) if (!wraps.includes(i)) nearEnd = Math.min(nearEnd, p[i] - b.low[i], b.high[i] - p[i])
+    if (src && wraps.length) { const direct = Math.hypot(...p.map((x, i) => x - src[i])); if (direct > 0) for (const i of wraps) { const L = b.high[i] - b.low[i] + 1, d = [...p.map((x, k) => x - src[k])]; d[i] = L - Math.abs(d[i]); worst = Math.min(worst, Math.hypot(...d) / direct) } } }
+  const wrap = wraps.length ? `wraps on ${wraps.map(i => 'xyz'[i]).join('')}${src ? `, nearest image ${fmt(worst)}× as far as the source` : ''}` : 'no axis wraps'
+  const ok = nearEnd >= margin && (!src || !wraps.length || worst >= 2)
+  return { name: 'edges', ok, says: `${Number.isFinite(nearEnd) ? `${fmt(nearEnd)} steps from the nearest open end` : 'no open end'} (${margin} wanted); ${wrap}`, value: nearEnd }
+}
+/** The reading or rule under test acts: the result differs when it is switched (a switch that does nothing can't pass). */
+export function active(on: number | string, off: number | string, { tolerance = 0, what = 'the switch' } = {}): Check {
+  const same = typeof on === 'number' && typeof off === 'number' ? Math.abs(on - off) <= tolerance * Math.max(Math.abs(on), Math.abs(off), 1e-300) : on === off
+  return { name: 'active', ok: !same, says: same ? `${what} changes nothing: ${on} either way` : `${what} acts: ${on} against ${off}` }
+}
+/** Sources and probes sit exactly on points: each place asked for (`x,y,z` as the space's keys) is a point of the space. */
+export function matched(space: Space, keys: string[]): Check {
+  const off = keys.filter(k => space.index(k) < 0)
+  return { name: 'matched', ok: off.length === 0, says: off.length ? `${off.length} of ${keys.length} places are no point (they vanish silently): ${off.slice(0, 4).join(' ')}` : `all ${keys.length} places are points` }
+}
+/** Where tags are used, the rays are followed by identity through the trades (World `follow`), not by a nearest-heading guess. */
+export function identity(world: World, tagged: boolean): Check {
+  if (!tagged) return { name: 'identity', ok: null, says: 'no tags' }
+  const on = !!world.setup.follow && !!world.of.follow
+  return { name: 'identity', ok: on, says: on ? 'tags follow their rays through /t' : 'tags are used, but the rays are not followed through /t (World follow)' }
+}
+/** A difference read against a twin: the same seed, space and rules, and only what is asked differs. */
+export function twin(a: Setup, b: Setup, differ: (keyof Setup)[] = ['sources']): Check {
+  const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])] as (keyof Setup)[], differs = keys.filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k]))
+  const extra = differs.filter(k => !differ.includes(k))
+  return { name: 'twin', ok: a.seed === b.seed && extra.length === 0, says: extra.length ? `the twin differs in ${extra.join(', ')} too` : `the same seed and setup, only ${differs.join(', ') || 'nothing'} differs` }
+}
+/** The noise floor: a value is read only where it stands `k` floors above it. The floor is the seeds' spread (standard error), or on the
+ * field, where nothing is drawn, the difference between reads that symmetry says are equal. */
+export function floor(value: number, { seeds, mirror, k = 3 }: { seeds?: number[], mirror?: [number, number][], k?: number }): Check {
+  let f: number | undefined, how = ''
+  if (seeds && seeds.length > 1) { const m = seeds.reduce((a, x) => a + x, 0) / seeds.length; f = Math.sqrt(seeds.reduce((a, x) => a + (x - m) ** 2, 0) / (seeds.length - 1) / seeds.length); how = `${seeds.length} seeds' spread` }
+  else if (mirror?.length) { f = Math.sqrt(mirror.reduce((a, [x, y]) => a + (x - y) ** 2, 0) / mirror.length); how = `${mirror.length} mirror pairs` }
+  if (f === undefined) return { name: 'floor', ok: false, says: 'no floor: one seed and no mirror reads' }
+  const ok = Math.abs(value) >= k * f
+  return { name: 'floor', ok, says: `${ok ? '' : 'within the noise: '}${fmt(value)} against a floor of ${fmt(f)} (${how}, ${k} wanted)`, value: f }
 }
 export const csv = (rows: Row[]) => rows.length ? `${Object.keys(rows[0]).join(',')}\n${rows.map(r => Object.values(r).join(',')).join('\n')}\n` : ''
 export type { Level }
