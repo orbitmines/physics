@@ -12,6 +12,7 @@ import { selected } from '../physics/Space.ts'
 import { respace } from '../session/Session.ts'
 import { scaled, tidy } from '../session/Offers.ts'
 import type { Measured } from '../session/Measure.ts'
+import { lawHover, lawKept, useLawHover } from './Graphs.tsx'
 import type { Overlay } from '../session/Laws.ts'
 
 /** Redrawn every frame the camera or the canvas moves. */
@@ -87,7 +88,7 @@ export function BodySize({ link, view, k }: { link: Link, view: View, k: string 
  * of the measurement failed the rings are dashed: what they show is not to be read as a result.
  */
 export function MeasuredShells({ link, view, open }: { link: Link, view: View, /** the measuring tile is open: else only a law's world shows its rings */ open: boolean }) {
-  useFrame(view)
+  useFrame(view); const lit = useLawHover()
   const kept = link.graph.children(`${link.id}/measured`).map(k => link.graph.at(`${link.id}/measured/${k}`).one?.value as unknown as { m: Measured, when: number, law?: string, overlay?: Overlay } | undefined).filter(x => x?.m?.shells && x.m.centre).sort((a, b) => b!.when - a!.when)[0]
   if (!kept || !open && !kept.law) return null
   const { shells, centre: c, checks } = kept.m as Required<Measured>, o = view.screen(c[0], c[1], c[2]); if (!o) return null
@@ -105,7 +106,7 @@ export function MeasuredShells({ link, view, open }: { link: Link, view: View, /
         <radialGradient id="spread" gradientUnits="userSpaceOnUse" cx={o[0]} cy={o[1]} r={out}>{[0, .25, .4, .55, .7, .85, 1].map(t => <stop key={t} offset={t} stopColor="#ffffff" stopOpacity={t * out < inner ? .55 : .55 * (inner / (t * out)) ** 2} />)}</radialGradient></defs>
       <g className="ghost">{Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI; return <line key={i} x1={o[0] + inner * Math.cos(a)} y1={o[1] + inner * Math.sin(a)} x2={o[0] + out * Math.cos(a)} y2={o[1] + out * Math.sin(a)} stroke="url(#spread)" strokeWidth={1.2} /> })}
         {rs.map((r, i) => <circle key={i} cx={o[0]} cy={o[1]} r={r} fill="none" stroke="#ffffff" strokeWidth={W} opacity={.16} filter="url(#ghost-blur)" />)}</g>
-      <g className="live">{rs.map((r, i) => { const f = ov.flux[i] / k; return <g key={i}><circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke={f >= 0 ? '#5fe39a' : '#8fd3ff'} strokeWidth={Math.max(.5, W * Math.abs(f))} opacity={.7} />
+      <g className="live">{rs.map((r, i) => { const f = ov.flux[i] / k; return <g key={i} className={lit === null ? '' : lit === i ? 'lit' : 'dim'} onMouseEnter={() => lawHover.set(i)} onMouseLeave={() => lawHover.set(null)}><circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke={f >= 0 ? '#5fe39a' : '#8fd3ff'} strokeWidth={Math.max(.5, W * Math.abs(f))} opacity={.7} />
         <circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke={unchecked ? '#6d8cff' : '#ffffff'} strokeWidth={unchecked ? 1.4 : 1} opacity={.9} strokeDasharray={unchecked ? '3 5' : undefined}><title>{`${(+ov.r[i].toPrecision(3))} out: ${(+(f * 100).toFixed(0))}% of what the law has it carry`}</title></circle></g> })}</g>
     </svg>
   }
@@ -140,5 +141,30 @@ export function LawSteady({ link, view }: { link: Link, view: View }) {
     <circle cx={o[0]} cy={o[1]} r={R} fill="none" stroke="#ffffff" strokeWidth={12} opacity={.14} filter="url(#steady-blur)" />
     <path d={d} fill="none" stroke="#5fe39a" strokeWidth={5} opacity={.6} filter="url(#steady-blur)" />
     <path d={d} fill="none" stroke={unchecked ? '#6d8cff' : '#ffffff'} strokeWidth={1.2} opacity={.9} strokeDasharray={unchecked ? '3 5' : undefined}><title>{`${ov.kind === 'sum' ? 'the sum' : 'how much is lit'}: ${xs[0]} to ${xs.at(-1)}, kept within ${(Math.max(...xs.map(x => Math.abs(x - ov.expect))) / k * 100).toPrecision(2)}% (round the ring, the run from its start)`}</title></path>
+  </svg>
+}
+
+/**
+ * Newton's pull at R, on the world: each dim test body's pull drawn as an arrow toward the source. Compensated as its graph is: the
+ * ghost arrows are all one length (R²F the same at every R is the law), the live ones as long as R²F measured there over its mean,
+ * so where the law holds the live arrows lie on the ghosts. Hovered with its point in the graph.
+ */
+export function LawPulls({ link, view }: { link: Link, view: View }) {
+  useFrame(view); const lit = useLawHover()
+  const kept = lawKept(link); if (!kept || kept.overlay?.kind !== 'loglog' || !kept.m.bodies?.length) return null
+  const ov = kept.overlay, src = kept.m.bodies[0].at, o = view.screen(src[0], src[1], src[2]); if (!o) return null
+  const L = 46, comp = ov.y.map((v, i) => v * ov.x[i] ** -ov.slope), mean = comp.reduce((a, b) => a + b, 0) / comp.length || 1
+  return <svg className="handles law-picture" aria-label="the pull on each test body, against the law's">
+    <defs><filter id="pull-blur"><feGaussianBlur stdDeviation="2" /></filter>
+      <marker id="pull-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5fe39a" /></marker></defs>
+    <circle cx={o[0]} cy={o[1]} r={7} fill="#ffb02a" opacity={.8} />
+    {kept.m.bodies.slice(1).map((b, i) => { const e = view.screen(b.at[0], b.at[1], b.at[2]); if (!e || i >= ov.x.length) return null
+      const d = [o[0] - e[0], o[1] - e[1]], n = Math.hypot(d[0], d[1]) || 1, u = [d[0] / n, d[1] / n], f = comp[i] / mean, good = ov.ok?.[i] ?? true
+      const cls = lit === null ? '' : lit === i ? 'lit' : 'dim'
+      return <g key={i} className={cls} onMouseEnter={() => lawHover.set(i)} onMouseLeave={() => lawHover.set(null)}>
+        <line x1={e[0]} y1={e[1]} x2={e[0] + u[0] * L} y2={e[1] + u[1] * L} stroke="#fff" strokeWidth={7} opacity={.16} filter="url(#pull-blur)" strokeLinecap="round" />
+        <line x1={e[0]} y1={e[1]} x2={e[0] + u[0] * L * f} y2={e[1] + u[1] * L * f} stroke={good ? '#5fe39a' : '#6d8cff'} strokeWidth={2.2} strokeDasharray={good ? undefined : '3 3'} markerEnd={good ? 'url(#pull-head)' : undefined} />
+        <circle cx={e[0]} cy={e[1]} r={4} fill="#fff"><title>{`R ${ov.x[i]}: pull ${ov.y[i].toPrecision(3)} a tick, R²F ${(f * 100).toFixed(0)}% of the mean`}</title></circle>
+      </g> })}
   </svg>
 }

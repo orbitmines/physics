@@ -366,3 +366,18 @@ aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%;
 .law-ring.running > :not(.halo) { stroke: #ffffff; } .law-ring.queued { opacity: .45; }
 .laws-ring .seg { fill: none; stroke-width: 2.4; } .laws-ring .seg.holds { stroke: #5fe39a; } .laws-ring .seg.partial { stroke: #ffb02a; } .laws-ring .seg.fails { stroke: #ff6b6b; } .laws-ring .seg.unchecked { stroke: #6d8cff; } .laws-ring .seg.unknown { stroke: #8a8f9e55; }
 .laws .laws-report { display: flex; gap: 10px; justify-content: flex-end; font-size: 11.5px; }
+
+/* a law's cell where two sources (the background's run, the derive, research) say other things: a small mark at its corner */
+.law-cell.split { position: relative }
+.law-cell.split::after { content: ''; position: absolute; right: 9px; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: #ffb02a; box-shadow: 0 0 0 1.5px #0b0c10 }
+
+/* a law's physics view beside its world (interface/Graphs.tsx) */
+.law-graph-panel h2 { font-size: 14px; flex: 1; margin: 0 } .law-graph-panel header { gap: 8px; align-items: center }
+.law-graphs { display: flex; flex-direction: column; gap: 6px } .law-graph { display: block; overflow: visible }
+.law-graph .axes line { stroke: #ffffff55; stroke-width: 1 } .law-graph .axes line.grid { stroke: #ffffff10 }
+.law-graph .axes text { fill: #9ea3b5; font-size: 9px } .law-graph .axes text.label { fill: #c9cbd6; font-size: 10px }
+.law-graph .tag { fill: #5fe39a; font-size: 10px } .law-graph .tag .ghost { fill: #ffffff80 }
+.law-graph .pt { cursor: pointer } .law-graph .pt.on circle:first-of-type { filter: drop-shadow(0 0 4px #fff) }
+.law-picture g.dim { opacity: .3 } .law-picture g.lit line, .law-picture g.lit circle { filter: drop-shadow(0 0 4px #ffffffa0) }
+.law-picture { pointer-events: none } .law-picture g { pointer-events: auto }
+.law-graph-float { position: absolute; left: 360px; bottom: 110px; width: 330px; padding: 10px; z-index: 3 } .law-graph-float:empty { display: none }
