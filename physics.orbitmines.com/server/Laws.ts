@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type { Value } from '../ray/Graph.ts'
 import { read, write } from '../ray/Program.ts'
 import { THEORIES, theoryOf } from '../session/Session.ts'
@@ -32,8 +32,10 @@ function want(id: string, text: string, name: string, first = false) { const key
 function next() {
   if (running || !queue.length) return; const job = running = queue.shift()!, started = Date.now()
   // nice 19: the page and everything else on the machine come first
-  const c = spawn('nice', ['-n', '19', process.execPath, '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['pipe', 'pipe', 'ignore'] })
-  let out = ''; c.stdout.on('data', d => { out += d }); c.stdin.end(JSON.stringify({ id: job.id, text: job.text, name: job.name }))
+  // and it dies with the server: a restart (--watch) must not leave a measurement running beside the next one
+  const watch = 'node "$@" & w=$!; while kill -0 "$S" 2>/dev/null && kill -0 $w 2>/dev/null; do sleep 2; done; kill $w 2>/dev/null; wait $w'
+  const c = spawn('nice', ['-n', '19', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
+  let out = ''; c.stdout.on('data', d => { out += d })
   const done = (v: Verdict) => { const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000) }; mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)); cache.set(job.key, k); running = null; setTimeout(next, 2000) }
   const t = setTimeout(() => c.kill('SIGKILL'), 30 * 60_000)
   c.on('exit', code => { clearTimeout(t); try { done(JSON.parse(out.trim().split('\n').at(-1)!) as Verdict) } catch { done({ state: 'unknown', says: `the measurement stopped (${code ?? 'killed'})`, checks: [] }) } })

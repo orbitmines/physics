@@ -353,3 +353,5 @@ aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%;
 .law-ring.running { animation: law-pulse 1.4s ease-in-out infinite; } .law-ring.queued { opacity: .55; }
 @keyframes law-pulse { 50% { opacity: .35; } }
 .right.closed { position: absolute; right: 12px; top: 54px; padding: 0; width: auto; } .right.closed .button { background: var(--panel); border: 1px solid var(--line); }
+.rules-head h2 { white-space: nowrap; min-width: 0; }
+.laws .law-more-toggle { all: unset; font: 14px/1 ui-sans-serif, system-ui; color: var(--soft); display: grid; place-items: center; height: 24px; cursor: pointer; border-radius: 6px; transition: transform .15s; } .laws .law-more-toggle:hover { background: #ffffff14; color: var(--text); } .laws .law-more-toggle.on { transform: rotate(90deg); }

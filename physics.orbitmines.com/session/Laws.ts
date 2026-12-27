@@ -39,10 +39,11 @@ export type Law = {
   test?: Test
   /**
    * What clicking it shows: the effect itself in the world, one effect, minimal, no text - not a graph. `preset`: a world already
-   * written that shows it (session/Presets.ts); `test`: the law's own world with its measurement drawn on it; neither: not built yet,
+   * written that shows it (session/Presets.ts); `test`: the law's own world with its measurement drawn on it, so the picture and the
+   * verdict are the same run (every law with a test is pictured so); neither: not built yet,
    * and `shows` says what it is to be.
    */
-  picture: { shows: string, preset?: string, test?: true }
+  picture: { shows: string, preset?: string, test?: true, /** more worlds it takes to show it, after the first: clicked again, the next */ then?: string[] }
   /** The right panel opens with it: its test has settings worth changing there (size, distance, seeds, readings). Else it is hidden. */
   configurable?: true
 }
@@ -122,16 +123,16 @@ export const LAWS: Law[] = [
   // electromagnetism
   { id: 'em.coulomb', area: 'electromagnetism', name: 'Coulomb: inverse square between charges', physics: 'F = k q₁q₂/r²; the photon’s mass < 10⁻⁵⁴ kg', ref: 'Williams, Faller, Hill 1971', of: ['XOR', 'XOR+XOR'],
     known: { XOR: k('partial', 'polarity is an unscreened 1/r on the field', 'memory em-on-new-g'), 'XOR+XOR': k('partial', 'Coulomb’s odd part read on the rays', 'hyd/why.md §31, §37') },
-    picture: { shows: 'two charges drifting together', preset: 'charge.two' } },
+    picture: { shows: 'an unlike pair drifting together beside a like pair drifting apart, side by side' } },
   { id: 'em.signs', area: 'electromagnetism', name: 'Like charges repel, unlike attract', physics: 'by sign alone, at every distance', ref: 'Coulomb 1785', of: ['XOR', 'XOR+XOR'],
     known: { XOR: k('fails', 'like and unlike both attract', 'loop2/research.md R4'), 'XOR+XOR': k('fails', 'signs wrong on the rays', 'memory critic-findings') },
-    picture: { shows: 'two alike pushing apart, two opposite pulling together', preset: 'xor.alike' } },
+    picture: { shows: 'two opposite pulling together, then two alike pushing apart', preset: 'xor.opposite', then: ['xor.alike'] } },
   { id: 'em.charge', area: 'electromagnetism', name: 'Charge is conserved', physics: 'no violation seen: τ(e → νγ) > 6.6×10²⁸ yr', ref: 'Borexino 2015', of: ['XOR+XOR'], test: kept('charge'),
     known: { 'XOR+XOR': k('holds', 'charge kept by every rule, on the rays exactly', 'test/field.test.ts') },
-    picture: { shows: 'one ring for the sum of every charge, staying whole while rays meet and part' }, configurable: true },
+    picture: { shows: 'one ring for the sum of every charge, staying whole while rays meet and part (its world for now: the rays meeting and parting)', test: true }, configurable: true },
   { id: 'em.polarity', area: 'electromagnetism', name: 'What is made in pairs adds to nothing', physics: 'pair creation and annihilation keep every charge', ref: 'Dirac 1931; Anderson 1933', of: ['XOR', 'XOR+XOR'], test: kept('polarity'),
     known: { XOR: k('holds', 'polarity conserved exactly on both levels under the coin-flip dark landing', 'REPORT-2026-12-26.md §1') },
-    picture: { shows: 'pairs made and annihilated, + and − always even', preset: 'xor.vacuum' }, configurable: true },
+    picture: { shows: 'pairs made and annihilated, + and − always even', test: true }, configurable: true },
   { id: 'em.light', area: 'electromagnetism', name: 'Light: a transverse wave at c', physics: 'Maxwell’s equations in vacuum', ref: 'Maxwell 1865; Hertz 1887',
     known: { G: k('fails', 'no propagating mode: the vacuum’s response is damped', 'loop2/research.md R1') },
     picture: { shows: 'a pulse of light leaving a source as a front at c' } },
@@ -192,7 +193,7 @@ export const LAWS: Law[] = [
   // matter
   { id: 'matter.vacuum', area: 'matter', name: 'Empty space is steady', physics: 'the vacuum is the same everywhere and always', ref: '—', test: vacuum,
     known: { G: k('holds', 'settles from any start, rays and field agreeing', 'REPORT-2026-12-26.md §1') },
-    picture: { shows: 'empty space churning evenly, never still and never different', preset: 'vacuum' }, configurable: true },
+    picture: { shows: 'empty space churning evenly, never still and never different', test: true }, configurable: true },
   { id: 'matter.stability', area: 'matter', name: 'Matter is stable', physics: 'atoms don’t collapse; bulk matter has a floor', ref: 'Dyson, Lenard 1967; Lieb 1976', of: ['XOR+XOR'],
     known: { 'XOR+XOR': k('partial', 'an intact nucleus of closed space holds its level in every seed', 'hyd/why.md §45; hyd/nucleus-report.md') },
     picture: { shows: 'a nucleus of closed space taking electrons and holding its level' } },
