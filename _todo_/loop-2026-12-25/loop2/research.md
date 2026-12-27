@@ -1886,3 +1886,21 @@ The faults, in order of weight:
 - **The broken nucleus persists and ticks.** 27 links are cut over 200 ticks (719 → 692), 1383 of its 1440 closed ways stay lit, and it makes 25.5 changes and 1.5 lap advances a tick. That is a usable clock.
 - **The mass leaves no measurable shift.** Changes a tick differ from no mass by −0.38 to +0.47 (about ±2%, sign flipping between seeds); advances by ±0.9; hand-back by −0.5 to +9.5, mostly positive but not ordered with distance. The resolution is ~2% at 2 seeds.
 - **Verdict:** no rate shift and no 1/r can be read at this resolution. The shift the 1/r count implies at b .2 is far smaller. A real test needs ~100× the statistics (seeds × ticks), or a source bright enough to see a shift and then a dim-limit extrapolation.
+
+### 10.13 The bright-source clock (`r8/clk/myclock.mjs CUT1=0`, `run5.sh`, `run6.sh`, `anall.py`; own-ways; box 41; one nucleus link parted at t 30, no electron; source charge 0 at x = 4, 6, 8, i.e. 5, 9 and 13 lattice steps from the nucleus edge; seeds 1–3 (+4–6 at x 4 and at b 1 x 8); t 60–260; observable = closed-way changes a tick, ch ≈ 25.5)
+- **b 2 and 4 are not sources beyond b 1.** World's `chance()` clamps brightness at 1, so b ≥ 1 is the same source as b 1. Only b .5 and 1 were run.
+- **Shift of ch against no source** (paired seeds; percent of 25.5):
+
+  | b | x 4 (5 from edge) | x 6 (9) | x 8 (13) |
+  |---|---|---|---|
+  | 1 | +0.71 ± 0.35% (n 6) | +0.36 ± 1.40% (n 3) | +0.59 ± 0.53% (n 6) |
+  | .5 | +0.73 ± 0.63% (n 6) | +0.05 ± 0.59% (n 3) | −0.70 ± 0.89% (n 3) |
+
+  Lap advances and lit closed ways show nothing (lit0 moves ≤ .03%). Hand-back is −0.1 to −0.4% at every b and x.
+- **Fit.**
+  - Not ∝ b: at x 4 the ratio b 1 / b .5 is 0.97 ± 0.9, where ∝ b needs 2.
+  - Not 1/r²: at b 1 the ratio x 4 / x 8 is 1.2 ± 1.1. From the nucleus centre (8 and 16 lattice steps), 1/r needs 2 (0.7σ away) and 1/r² needs 4 (2.5σ away). Flat (ratio 1) fits best.
+  - Pooled over everything: +0.5 ± 0.25%, with no order in b or r. That reads as one box-wide offset from having any source in the box (more rays in the vacuum), not as a potential.
+- **Dim limit.** Scaling the b 1 upper bound (2σ: ~1.4%) by b gives < 0.3% at b .2 and nothing resolvable as b → 0. A potential-like clock shift is not seen on the rays at ~0.35% resolution.
+- **Field version: not possible on this engine within memory.** `fclock.mjs` (the same nucleus on the Field; the cut applied by hand at t 30, because Field skips structural edits after it is built) ran out of a 1.9 GB heap already at box 17. Box 41 would need ~25 GB. Also, the mean field holds only one occupancy per way, so "changes a tick" (a two-time, fluctuation quantity) goes to 0 once the field settles. The field's clock would have to be a mean circulation, not a count of changes.
+- **Verdict:** at ~0.35% resolution the rays show no clock rate that depends on brightness or distance. There is a 2σ uniform speed-up (+0.5%) whenever a source is present. Next would be ~10× the seeds at x 4 and x 8 with b 1 against an equally bright source parked at the box's far corner, so the box-wide offset cancels.
