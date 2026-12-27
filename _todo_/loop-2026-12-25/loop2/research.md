@@ -2140,3 +2140,38 @@ The faults, in order of weight:
 - **4. Orbits: (a) kills them, dim ones first.** The drag rate is γ ≈ 0.14 a crossing point / m ≈ 0.006/b a tick: 0.06 at b .1, 0.6 at b .01. An orbit's velocity is gone within 1/γ ≈ 2–17 ticks, far less than any period these boxes hold. Ordinary (dim) bodies would be stopped dead by the vacuum, and the drag per mass ∝ 1/b breaks the equivalence principle in a new way.
 - **Verdict on (a):** it does what Einstein–Hopf needs (drag ∝ v, a stable rest, equipartition at fixed b). But it is ~10⁴× too strong for a world where dim bodies coast, and it weighs dim bodies most. A workable drag would have to be ∝ the body's own brightness (meet crossers in proportion to what it sends), i.e. reading A's logic applied to crossings, "absorb a crosser in proportion to the body's own share at that way". That is a further proposal, not tested.
   - Even the b-weighted form leaves γ ≈ 0.14/24 ≈ 0.006 a tick for every body: equivalence-safe, but it still stops a body in ~170 ticks. So any crossing drag of this size is incompatible with coasting. Unless the tick is tiny against an orbit (~10⁻⁹ s per tick would make 170 ticks nothing), it must be weaker by the ratio of the thrust it has to cancel, not set by the crossing count.
+
+### 10.25 Coulomb in box 52, R 10 and 20, to t 300 (`r8/coul/one.ts`; XOR+XOR, charge package, field, b .1, NOSTOP, odd = (like − unlike)/2 of B's push)
+- **Not at the plateau, so the slope is not settled.** The odd part grows at every read. R 10 adds +.40, .28, .20, .16, .13, .11 and .094 (e-6) per 30 ticks, decelerating ×0.85 per window (τ ≈ 185 ticks), and extrapolates to ≈ 2.9e-6. R 20 adds a steady ≈ .07e-6 per 30 ticks with no deceleration yet (4.7e-7 at t 300).
+- At t 300 the slope ln(odd₁₀/odd₂₀)/ln 2 is **2.37, and falling**.
+  - If R 20 settles as R 10 does with τ ∝ R² (τ₂₀ ≈ 740), its plateau is ≈ 1.4e-6 and the slope ≈ 1.0.
+  - If it settles at ≈ .73e-6, the slope is 2.0.
+  - The run can't tell these apart. The earlier box-32 "slope 1.93 at R 8–12" was read at t 220, also before R 12's plateau.
+- The even part (−1.39e-4 at R 10, −3.48e-4 at R 20) is 60–750× the odd part and still drifting. It is the common push both bodies get, and it grows with R in a fixed box (the box's edge comes closer to B).
+- **Rerun started:** R 20 to t 900 and R 14 to t 600, box 52 (4 runs, ~1.2 GB each). Read the odd part's plateau by its decelerating increments.
+
+### 10.26 A8: where space grows (`r8/grow/grow2.ts`; G, rays, EVEN24 box 41 open, from one point; per 10 ticks: new points at the edge, and room gained by points already there (density), by depth below the edge)
+- **Two phases.**
+  - **Edge phase:** while the cloud spreads, it adds points at its edge. It fills the whole box of 68,921 points by t 30–40 (as written 6,154 → 52,441 → 68,909; own-ways 8,325 → 57,722 → 68,921).
+  - **Bulk phase:** room grows inside, at every depth, and keeps growing after the box is full.
+- **The bulk's room** after the box is full, per 10 ticks:
+  - as written +0.94M, +0.92M, +0.94M (total 2.13M → 3.99M at t 40–60): constant;
+  - own-ways +0.64M, +0.58M, +0.56M: slowly falling.
+  - By depth, most of the gain is deep inside: more than 6 below the edge holds 0.54M of the 0.94M, because most points are deep.
+- **So growth is not only at the edge:** the bulk grows. But per point it grows at a constant rate (≈ 13.6 room a point per 10 ticks as written), not ∝ the room it holds. Room ∝ t means H_room = 1/t, coasting again, not the constant H that A8's "a point creates in proportion to what it holds" needs. Under own-ways the rate even slows.
+- **Verdict on A8:** the user's sentence ("it expands on all its ways") fits the bulk growth, which is real and everywhere. A constant H would need the rate per point to scale with its room, and as written it doesn't.
+
+### 10.27 The brightness-weighted crossing drag, and the critic's "folded point's own momentum" (scratch only)
+- **Weighted (a)** (`cross.mjs` mode absorbb: a crosser is absorbed with the body's own send chance on that way):
+  - **γ is universal.** Heading taken from a heavy body at β .6: −.0044 at b .03 (7 events; ±.0017), −.0081 at b .1 and −.0256 at b .3. At β .3: 0, −.0006 and −.0144. That is ∝ b, i.e. ≈ 0.14·b·β a point. With m = 24·b a point, γ ≈ 0.006 a tick for every body. The books hold (−0.6 to +0.4 over 100 ticks, the as-written baseline).
+  - **But it no longer beats the thrust at low β.** The field's thrust at b .1 is +2.1e-3 at β .1, against the weighted drag of −1.4e-3. The two balance near **β\* ≈ .2 at b .1**, and higher for dimmer bodies (thrust/drag ∝ 1/b at small b). Bodies settle at a terminal speed again, not at rest.
+  - Free bodies (8 seeds × 500 ticks): ⟨p²⟩/m is 19.4 and 22.5 (b .03, 19 and 33 points) and 21.8 and 37.9 (b .1), against 27.8 as written. **No equipartition and no single temperature.** 2mD_x (lag 20) is 62, 97, 178 and 294: **not universal.**
+  - **Orbits:** with γ ≈ 0.006 a tick on every body, an orbit's speed falls by e^{−6} in 1000 ticks even before the thrust. No dim orbit survives 1000 ticks, so no orbit run is needed to say so.
+  - **Physical scale (plainly):** with the a0 tick of ~1 Gyr (gravity-critique-audit), 1/γ ≈ 170 Gyr. A drag on every orbit gives ȧ/a ≈ −2γ ≈ −1.2e-11 a year, ~100× the ephemeris and lunar-ranging bounds on any secular orbital change (|Ġ/G| ≲ 1e-13 a year; e.g. Hofmann & Müller 2018 for LLR, Pitjeva & Pitjev 2013 for planets; from memory, verify). With any shorter tick it is worse in proportion. **So a ~170-tick stopping time is not compatible with anything that orbits for Gyr.** A crossing drag would have to be ≳10² weaker at the a0 tick, and ≳10⁴⁰ weaker at a Planck-like tick.
+- **The critic's route** (`FOLDP=1` in res-qa Field.ts `_sinks`, scratch: a fold on a body's edge passes the folded point's own rays' heading, Σ_e lit·offset, instead of a whole step towards the fold):
+  - **Newton fails first.** B's pull from a neighbour (b .1 each) becomes a push: −5.27e-4, −2.26e-4 and −1.05e-4 at R 4, 6 and 8, i.e. repulsive, ∝ R^−2.3, and 14× as-written's attraction (+1.63e-5 at R 6). The vacuum's rays near a source head outward (its sends), and passing their heading to the body is radiation pressure.
+  - The self-push at b 0 goes to exactly 0, so the hole no longer pushes. At b .1 it is +6.3e-4 (β .1) and +2.4e-3 (β .45): smaller, but still a thrust.
+  - With gravity repulsive, the equivalence-principle test is moot. On the rays the books would double count (the body takes the folded rays' heading while they go on) unless those rays are absorbed.
+  - **Verdict: not viable,** because the fold kick toward the fold is what makes gravity attract.
+  - Literature frame: active Brownian particles, Romanczuk, Bär, Ebeling, Lindner & Schimansky-Geier, "Active Brownian particles: from individual to collective stochastic dynamics", Eur. Phys. J. Special Topics 202, 1–162 (2012). This matches my memory of the paper; verify.
+  - In ABP language the as-written body is a self-propelled particle with a speed set by a "depot" (here the hole it carries), which gives exactly the terminal-speed behaviour measured (β\*). An ABP has a stable rest only when the energy take-up is below the friction threshold.
