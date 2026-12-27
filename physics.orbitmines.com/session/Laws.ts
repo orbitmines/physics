@@ -63,14 +63,17 @@ const kept = (sign: 'polarity' | 'charge'): Test => ({
 })
 /** Inverse square: what a dim body sends, against its twin without it, crosses every whole shell alike. */
 const flux = (field: boolean): Test => ({
-  version: 1, world: { space: cube(16, 'open'), start: { lit: '.197869' }, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.1' }], ...(field ? { level: 'field' } : {}) },
-  twin: { sources: [] }, ask: { ticks: 50, around: '0,0,0', from: 30, ...(field ? { level: 'field' } : {}) },
+  version: 2, world: { space: cube(16, 'open'), start: { lit: '.197869' }, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.1' }], ...(field ? { level: 'field' } : {}) },
+  // what is read is the body's part, against its twin: the open box itself still grows (space, folds), alike in both, so its plateau is not this one's
+  twin: { sources: [] }, ask: { ticks: 50, around: '0,0,0', from: 30, ...(field ? { level: 'field' } : {}) }, needs: ['edges', 'matched', 'twin'],
   judge(m, t) {
     if (!m.shells || !t?.shells) return { state: 'unknown', says: 'no shells read' }
-    const at = (R: number) => { const a = m.shells!.find(s => Math.round(s.r) === R), b = t.shells!.find(s => Math.round(s.r) === R); return a && b ? (a.out * a.points - b.out * b.points) : NaN }
-    const f = [3, 4, 5].map(at), mean = f.reduce((a, b) => a + b) / f.length, dev = Math.max(...f.map(x => Math.abs(x / mean - 1)))
-    if (!Number.isFinite(dev)) return { state: 'unknown', says: 'shells 3 to 5 not read' }
-    return { state: !(mean > 0) ? 'fails' : dev < .1 ? 'holds' : dev < .3 ? 'partial' : 'fails', says: `flux from the body through R 3, 4, 5: ${f.map(x => x.toPrecision(3)).join(', ')} (${pct(dev)} off one value)`, value: dev }
+    // whole shells only: past the box's half width (the farthest shell is its corner, √3 of that) a shell is cut by the ends; and
+    // not the two nearest the body, which are the body
+    const far = Math.max(...m.shells.map(s => s.r)) / Math.sqrt(3), whole = m.shells.slice(2).filter(s => s.r < .9 * far)
+    const f = whole.map(a => { const b = t.shells!.find(s => s.r === a.r); return b ? a.out * a.points - b.out * b.points : NaN }), mean = f.reduce((a, b) => a + b, 0) / f.length, dev = Math.max(...f.map(x => Math.abs(x / mean - 1)))
+    if (f.length < 2 || !Number.isFinite(dev)) return { state: 'unknown', says: `${f.length} whole shells read: too few` }
+    return { state: !(mean > 0) ? 'fails' : dev < .1 ? 'holds' : dev < .3 ? 'partial' : 'fails', says: `flux from the body through the whole shells at R ${whole.map(s => s.r.toFixed(2)).join(', ')}: ${f.map(x => x.toPrecision(3)).join(', ')} (${pct(dev)} off one value)`, value: dev }
   },
 })
 
