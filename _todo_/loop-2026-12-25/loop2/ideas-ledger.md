@@ -1,0 +1,287 @@
+# The idea ledger: every physical idea of the user's, re-judged after the audit (2026-12-27)
+
+Asked (spec/answers.md, "Validate every idea, then loop"): validate all of the user's previous ideas against the new findings, and try to make it all work.
+
+Sources: spec/answers.md, from §2 to the 12-27 entries; memory where it adds a measurement. The findings are research.md §9–10, rotation/why.md §10–13 and hyd/why.md §28–29.
+
+**Audit faults** (any of these makes a verdict suspect):
+- **D:** density or share read instead of flux or heading;
+- **B:** small box or an open end close by;
+- **E:** read early, before the plateau;
+- **U:** ways-48 units, a source off the grid;
+- **P:** run on the engine before the charge package (pairwise landing, charge lost at /M.1).
+
+**New findings that bear on many ideas:**
+- **F1:** polarity is unscreened, 1/r, with a conserved flux through every shell.
+- **F2:** under own-ways creation the ray count round a dim mass falls as 1/r (as written it is flat); the heading flux is 1/r² to the edge on both.
+- **F3:** a train's heading is kept exactly and spreads as √t. Dense beams drift forward at 0.18–0.26 c, sparse ones at about 0.02.
+- **F4:** an intact nucleus is a mass (1/r² heading, no polar field). A broken one is a long-range − source.
+- **F5:** charge and polarity are conserved exactly on both levels (the package is in main), and Coulomb's slope is 1.93 at R 8–12.
+- **F6:** the self-push is large (10²–10⁵× a neighbour's pull), per point, not nulled by neighbours or by points stepping on their own. Reading A removes it exactly.
+- **F7:** plates obey Gauss's law from g 5 on: a constant attraction, F₀(1 − g/24). At g ≤ 4 there is a lattice-scale term alternating in sign.
+- **F8:** the cosmos coasts: L ∝ t, q = 0, under both creations.
+- **F9:** bending is away, α ∝ 1/b, with a drag of Shapiro's sign.
+- **F10:** no part of G answers as b^½. A dark point lasts about a tick. Darkness cascades only faintly (hand-on 1.0–1.2×). No travelling darkness without the swap, which "news fully local" excludes.
+- **F11:** a persisting partial break is a usable clock. Near a b .2 mass it shows no shift at ±2% resolution.
+
+Each entry gives: the idea (quoted or paraphrased, with its date); the verdict it got and on what; whether that is suspect; what bears on it now; could it work now; and the re-test.
+
+---
+
+## A. Gravity and the vacuum
+
+**A1. The three facts: the vacuum out of phase with sources; rays on folded points prevent hand-back; the discrepancy spreads at c (page, 12-21).**
+- Verdict: Newton in the dim limit (trade model, then G).
+  - 1/R² from R 4 to 20 once settled (the N3 error was an early read, E).
+  - The beat (fact 1) is not in the settled vacuum.
+  - Round 7: G's pull is exactly the recoil that blocked sends don't give.
+- Bearing now:
+  - F2: the 1/r² flux reaches the edge.
+  - Own-ways creation makes the front exactly c, which is fact 3's "spreads at c" literally.
+- Could it work: **it does**, for Newton. Fact 1's beat survives only as the vacuum's period-2 lattice term (F7 short range) and as own-ways' short-λ ring.
+- Re-test: none needed. Note that fact 2's mechanism, "rays on folds block hand-back", and round 7's "blocked sends' missing recoil" are the same statement seen from the body. Worth one paragraph in the article.
+
+**A2. Refraction at folds is light bending (11-26); light always moves at c.**
+- Verdict: bends away; F9, on heading, so not suspect.
+- Could it work: only if a packet is pulled as a dim body is. By A1 a body is pulled by its blocked sends. A packet doesn't send, so it isn't pulled: it only refracts, and away. Combined with B2 (light is an aggregate): if a packet counts as an aggregate that sends (its rays meeting the vacuum make folds, and their "blocked continuations" are what the outflow blocks), it could be pulled.
+- Re-test: on the rays and field, a packet that also emits (a dim moving source at β → 1) against a pure ray packet, past a body. Does the emitting one bend toward? Compare 2Ḡm̄/b and 4Ḡm̄/b. **Promise: medium.** It is the only route to the right sign seen so far.
+
+**A3. More vacuum near mass gives flat curves (11-25, 12-20); creation at the field's edges; the root from the boundary.**
+- Verdict: "the settled vacuum holds extra only within ~5 steps" (memory). **Suspect: D, B.**
+- Bearing now:
+  - F2: under own-ways the extra count is long-range, 1/r;
+  - F10: but every boundary response is linear in b.
+- Could it work: the reach part is now right (long-range extra vacuum near mass). The root is still missing. With F2, the extra count ∝ b/r. The user's SPARC fit needed √M/R² of extra vacuum, so b^½.
+- Re-test: the count excess against b at R 6–15 in box 52 under own-ways (b .003 to .3, log-spaced), plateau, flux read. Expect slope 1. If it comes out ½ at small b (dimness matters, P3), the idea works. **Promise: low–medium,** but cheap.
+
+**A4. A boundary interaction or a source spanning several kinds of connection gives the root (12-20); "just deduce what that should be".**
+- Verdict: the span results rested on two additions not in source. As source has it, nothing new. **Suspect: D, B** (old shares).
+- Bearing now: F10 (no b^½ anywhere). Joins are allowed (local = graph-local).
+- Could it work: a source whose points are joined to far vacuum points (a span by joins) would put its sends where the vacuum's share differs. On paper it is still linear.
+- Re-test: only after A3. **Promise: low.**
+
+**A5. The recursive term: acceleration compounding at the boundary (12-19).**
+- Verdict: written in as the hold (MOND μ₁), not derived.
+- Bearing now: F6, the self-push, is a real compounding of the vacuum's push on a moving body, but it is tangential and per point.
+- Could it work: not as rotation curves. The user moved the root to the dark vacuum (12-25).
+- **Promise: low.** Keep it as the source of the hold's form only.
+
+**A6. Rotation curves come from the rayless vacuum expanding into the boundary (12-25 restated); never-settling room (12-26); a local dynamical reason without a count (12-26); darkness cascades (12-26); travelling darkness (12-26).**
+- Verdict: F10. Dark places last a tick, the three dark-keeping wordings change nothing, and VT makes lasting voids that stand still. The swap reading is excluded by "news fully local" (12-27).
+- Suspect? Rotation §10–13 used the field at box 52 and shell reads, and the rays at box 20–28 (B for the rays). Read at creation-pass starts, so not E. Partly B.
+- Could it work: the analysis says the vacuum's own rays reach a dark point 3.8 times a tick, from every side.
+  - **One route is not yet tried: own-ways creation changes the dark lifetime.** Under own-ways a point lights only its own ways, so a point fully dark at the tick's start stays dark-adjacent differently.
+  - Also the bimodal occupancy (round 7 §8.3): points are lit all at once or dark together. That is "darkness as a thing" by construction.
+- Re-test:
+  - the dark lifetime and hand-on under own-ways creation, rays, box 28 and 41;
+  - then the far response's slope in b by flux.
+
+  **Promise: medium.** It is the one change already adopted that couples a point's ways, which is exactly what §12e says a cascade needs.
+
+**A7. a₀ per meeting; √Ω_Λ is the vacuum's potential growth; "empty vacuum grows at the boundaries, and thus e?" (Nov, 11-25).**
+- Verdict: a₀/cH₀ not derived. L ∝ t^{1/3} is now withdrawn: F8, coasting.
+- Bearing now: with L ∝ t, H = 1/t. The growth rate per point at the edge is a constant (1.17 steps a tick).
+- Could it work: the old obstruction ("a₀/cH₀ rises with the world's age") came from t^{1/3}.
+  - With coasting, H t = 1 exactly, which is near the measured H₀t₀ ≈ 0.95.
+  - A a₀ that is a fixed acceleration in steps a tick² against c·H = c/t still drifts as 1/t. So a₀ ≈ cH₀ is coincidental at one epoch unless a₀ itself goes as 1/t.
+- Re-test: a0.empty (the vacuum's potential growth at a boundary) under coasting. Does it fall as 1/t, matching cH? **Promise: medium.** It turns an obstruction into a possible derivation.
+
+**A8. Constant H: a point creates in proportion to what it holds; "it expands on all its ways" (12-25).**
+- Verdict: untested since. Coasting is not a constant H.
+- Could it work: coasting has H = 1/t. A constant H needs creation ∝ points held: exponential growth, q = −1.
+  - The user's sentence fits own-ways creation better: a point lights its own ways, all of them.
+  - But the measured growth is linear in r (a surface effect: only edge points grow).
+- Re-test: does growth happen in the bulk or only at the edge? Measure under own-ways: the creation excess per point against depth from the edge. Edge only gives coasting; bulk gives constant H. **Promise: medium–high,** because F8 says nothing about where the growth happens.
+
+**A9. Momentum non-conservation is the vacuum's energy being transferred (12-25); "keep the recoil as written" (12-26).**
+- Verdict: confirmed in form. /S.1's non-conservation is gravity (round 7).
+- Could it work: it does. Article only.
+
+**A10. Third law and passive mass "depend on how bodies move through the vacuum" (12-25); reading A only "if it fixes everything" (12-25).**
+- Verdict on A: the third law passes in the dim limit; momentum still made; extended bodies fall 16–21% slow; the polarity force's sign flips. **Suspect: P** (the sign flip was on the pre-package engine). The fall deficit was on 64-bit, so maybe real.
+- Bearing now: F6. A removes the self-push exactly, and the self-push as written is excluded by ephemerides by orders of magnitude.
+- Could it work: **A is now the only known cure for F6.** Its prices must be re-measured on the charge package, read by heading, in big boxes.
+- Re-test:
+  - (i) polarity's odd part under A, with the package, at R 8–12, box 32+;
+  - (ii) the fall of a 19- and 81-point body under A, against one point, by heading, at the plateau;
+  - (iii) Newton's Ḡ and slope under A at R 8–20.
+
+  **Promise: high.** It decides whether the first law can be kept.
+
+**A11. Move-or-emit gives GR (11-25); the clock as internal update (12-26).**
+- Verdict: no clock shift found (F11, ±2%). The first runs were withdrawn (U).
+- Bearing now: F2 (own-ways count ∝ 1/r) is the 1/r scalar a clock needs.
+- Could it work, combined with F2:
+  - A persisting broken nucleus's change rate depends on the local lit share. If the share near a mass goes as ρ₀ + κ b/r, the rate shifts by ∝ b/r, which is Φ's form.
+  - At b .2 and r ~ 9 the count excess is ~1e-5 of ρ, so the shift is ~1e-5, below the ±2% resolution. That is why nothing was seen.
+- Re-test, two ways:
+  - (i) **on the field:** the broken nucleus's mean change rate is deterministic there. Read it at r 5–13 from a b .2 mass, to 1e-6;
+  - (ii) **dimensionless calibration:** the rate against a uniform lit share ρ (no mass at all) gives d(rate)/dρ. Then z(r) = d(rate)/dρ × Δρ(r).
+  - Compare z with Ḡm̄/r from the same run's pull.
+
+  **Promise: high.** It is cheap, and GR's redshift needs exactly this pair of numbers.
+
+**A12. In acceleration more outside rays are met; moving places or removes things in front and behind (12-03).**
+- Verdict: the moving-body readings drag. The trade-places reading lets dim bodies coast at 48+ ways (memory), on the old vacuum.
+- Bearing now: F6, the self-push, is the "meets more ahead" effect, measured.
+- Could it work: the trade-places reading (S7/M3) was never re-run under the current rules.
+- Re-test: M3 on the current G. Does a body that trades places with the point ahead have the self-push? **Promise: medium,** as an alternative to A for F6.
+
+## B. Light, energy, waves
+
+**B1. Energy as frequency: closer rays are more penetrating; a maximum energy given the space (12-26).**
+- Verdict: denser is more penetrating, confirmed by heading (F3). The maximum is one ray a way a tick, growing with the ways (21.6 → 117 planes at 24 against 48 ways; old share-based reach, D). Not Planck: energy = ray count.
+- Suspect: the reach numbers are D. The drift speeds are F3, by heading.
+- Could it work: yes as stated. "Planck" would need a packet's energy to rise with its own internal frequency.
+- Re-test:
+  - the forward drift speed against fill (0.1 to 1) and against the ways (24, 48), by heading. Is v ∝ fill (energy ∝ penetration)?
+  - transmission past a slab against fill and slab thickness (see QM tunnelling, critic-round6).
+
+  **Promise: high** for a clean law.
+
+**B2. Light is an aggregate: packets with vacuum between, spaced by energy; only black-hole-like emitters are perfect (12-26).**
+- Verdict: a train's heading is kept and spreads as √t; its spacing smears out; no lines, because a dim emitter's gaps are geometric. The old "absorbed in 5 steps" was D, B.
+- Could it work: half.
+  - The aggregate keeps its momentum.
+  - What isn't there is a train that keeps its packets apart. Diffusion smears any spacing over √(2Dt).
+  - Packets would need to move ballistically. Dense beams do drift at up to 0.26 c, so a dense packet is partly ballistic.
+- Re-test: a train of dense, short packets (full plane, 2 ticks on, S off, S = 8–32). Track each packet's heading centroid; do they stay apart over 50–100 steps? **Promise: medium.** Combine with B1: dense = penetrating = ballistic.
+
+**B3. Lines and spectra need regular emitters, which come from clocks (combines B2 and A11).**
+- Not a user statement, but it follows from two of theirs: an emitter's internal clock sets its packet spacing.
+- The nucleus's flicker is period 2 at every rung (hyd §28.3, a density read, D).
+- Re-test: the persisting broken nucleus's emission by outward flux. Is there a peak at a rung-dependent period? **Promise: low–medium.**
+
+**B4. Two light speeds on EVEN24 are unphysical, fix by another lattice (12-25).**
+- Verdict: the ways-48 engine is the isotropic one (with the units trap U).
+- Re-test: the front speed by direction on ways 48 (never measured, round 4 l.466). **Promise: high, and cheap.**
+
+## C. Charge, electromagnetism
+
+**C1. Total + is the charge; an aggregate can hold − too (12-26).**
+- Verdict: built (R1 + full landing, F5).
+- **Tension:** an intact nucleus holds 1440 + yet sends no polarity (F4). So the total + of a sealed aggregate is invisible, and what is seen outside is the rate it sends.
+- Could it work: yes, if "the charge" means the total + *exposed*: the closed ways plus the open ones, counted by the outward polarity flux (Gauss).
+- Re-test: Gauss on the nucleus. Outward polarity flux against (open + minus open −) for nuclei broken to different rungs. Is flux ∝ exposed charge? **Promise: high.** It settles what charge is.
+
+**C2. Similar charges steered, not just turned (12-26 decision 4); charge attraction by steering (12-27, "prototype it").**
+- Verdict: R2 (steered on) flipped the polarity force's sign. **Suspect: P, B** (round 5, pairwise landing, small boxes).
+- Could it work: re-judge R2 and the 12-27 steering prototype on the package, by flux, at R 8–16.
+- Re-test: the odd part's sign and slope, and odd/even, under R1 against R2 against the steering prototype. **Promise: medium–high** (the user asked for it, and it may fix the hierarchy).
+
+**C3. Keep both when alike land; one ray per way (12-25).**
+- Verdict: built (darkc + the general landing). Works.
+
+**C4. Coulomb, the hierarchy.**
+- Verdict: slope 1.93 (F5). The even part still dominates, "mostly box drift" (B).
+- Re-test: odd/even with the common drift removed (both bodies held, a twin with B uncharged), box 52, R 8–16. **Promise: high,** because the even part may be an artefact.
+
+## D. Motion and momentum
+
+**D1. Everything is motion; momentum as internal update against moving (12-26, decision 6).**
+- Verdict: T-M4 fails (the kick is real). The cloud body keeps the self-push (F6). M1 (a moving closed space) not built: it needs joins that move.
+- Could it work:
+  - M1 is the literal form: a body is rays going round. It needs moving joins.
+  - The user's "local means graph-local" makes a moving join legitimate: a join is a connection, and connections may be rewritten locally (the cut did it).
+- Re-test: a closed 24-cell whose joins are re-pointed each tick to follow its centroid. Measure β = k/N, the clock = √(1−β²), and WEP (momentum.md T-M1). **Promise: medium.** It is an engine change, and the user's call.
+
+**D2. Self-push "should be incredibly slow"; maybe nulled by neighbours; maybe only in an empty vacuum over long times (12-26).**
+- Verdict: F6. Not slow, not nulled, constant. Read by momentum, held bodies, periodic box, so not D or B. But the bodies were **held**: β was read, not stepped. On the rays it is below the noise.
+- Could it work: the user's intuition holds only under A (zero).
+- Re-test: a **free** body on the rays, b .3 for signal, 64 seeds, β .1. Does its speed actually grow, at the field's rate? If the free rays don't show it, the field's held-body reading is the artefact. **Promise: high.** F6 has never been seen on a free body.
+
+**D3. Sending while stepping: only not along the step, on ticks it steps (12-25).** Built. No issue.
+
+## E. Hydrogen and the nucleus
+
+**E1. The sending pattern is the input; what produces it is the question (12-25).**
+- Verdict: no reading makes the cloud follow the loops (§28, §29 reading 1).
+- Suspect: §28's readings 2–4 were D, B (box 17, angular power of density). Only reading 1 was redone by flux.
+- Re-test: reading 4/T8 ("shed opposite the motion only where a loop is broken") by flux in box 52. **Promise: low–medium.**
+
+**E2. The nucleus is a small region of non-trivial space; no source rules (12-25).**
+- Verdict: the ladder exists (rungs hold), and an intact nucleus acts as a mass (F4).
+- Could it work: **this is a strong positive.** A closed space with no source rules behaves as a source of gravity. That is the user's "there wouldn't be a source anymore" made good: mass comes from the closed space itself.
+- Re-test:
+  - its Ḡ per closed way against an ordinary source's, by heading flux;
+  - does a second body feel 1/R² from it (pull, not just flux)?
+
+  **Promise: high.** It unifies "body" and "nucleus".
+
+**E3. The electron is the cloud, a polarised region; it changes the atom by pressure (12-25, memory).**
+- Verdict: no capture; the broken nucleus makes a long-range − source (F4).
+- Could it work: with F1 (unscreened 1/r) there is now a Coulomb potential. A bound cloud would need the − density's local growth to be higher near + (Feynman–Kac). See critic-round6 §QM-4.
+- Re-test: births − deaths of − rays a tick per − ray, against r round a steady + sender (charge as a rate), field and rays, box 52. **Promise: medium.** It is the single number that decides whether hydrogen's 1s can come out.
+
+**E4. A turn on a loop releases a ray opposite its motion, so things going round let their surroundings know (12-26).**
+- Verdict: floods, wipes out the ladder. Suspect: D, B.
+- Re-test: as E1. Also its link to F4: the intact nucleus's outward heading flux (+2500 a shell) might already be this. A nucleus whose loops all circulate does tell its surroundings it has mass, as heading. **Promise: medium** as an interpretation of F4: the user's mechanism for mass, already happening.
+
+**E5. Incredibly positively charged but stable: a hint (12-25).**
+- Verdict: the intact nucleus has no polar field. Its charge is sealed.
+- Could it work: that is the conductor or Faraday-cage analogy (charge on a closed surface, field only outside). Here the field is not outside either, which conflicts with C1.
+- Re-test: C1's Gauss test. **Promise: tied to C1.**
+
+**E6. Cut and rejoin (12-25); leave the cut out (12-27).** Settled.
+
+**E7. Up comes from holding, or from outside (12-25).**
+- Verdict: weak climbs, needing a charged + beam (hyd §27). D? Counted in whole loops, which is a state count, fine. Small box, B.
+- Re-test: a charged + beam in box 52, with the climb read in loops. **Promise: low.**
+
+## F. Elements
+
+**F1e. One twin 3-sphere for all elements; poles costlier from dynamics; spin as input; levels from shape against dynamics (12-25 to 12-26).**
+- Verdict: the shape gives 88/108. The rays' order within periods is reversed. Flicker reading: 6/8 or 8/8.
+- Suspect: the rays' level-order readings were steady-state flicker and fill in small boxes. Are they D, B? The nucleus is closed, so a box matters less, but the hand-back feeds came from the vacuum.
+- Bearing now:
+  - F4: an intact closed space is a mass. Its levels might be read by its outward heading pattern per mode (flux, not inside density);
+  - the 600-cell graph's own spectrum has multiplicities 1, 4, 9, 16, 25, 36 at the top (MathWorld; Buekenhout & Parker 1998). These are S³'s n² up to n = 6. So the space itself carries Fock's degeneracies.
+- Re-test: the level order read as each mode's *decay rate under the dynamics*, a big box, flux out. **Promise: medium.**
+
+**F2e. Weighted links: a shape result only (12-26).** Kept.
+
+## G. Quantum, space
+
+**G1. Local means graph-local; Bell and FTL aren't inconsistencies (12-26).**
+- Verdict: no violation, signalling through the throat (a crude probe).
+- Could it work: correlations must come from a shared state across the join, not from probe rays crossing it. The two-mouth nucleus shares one level across mouths. Read each mouth's rung locally; the "settings" are which local link a probe breaks.
+- Re-test: Bell on the two-mouth nucleus. Settings = which local loop family is probed; outcome = whether the local closed-way count drops below a threshold within K ticks. **Promise: low–medium.** Honest no-signalling check required.
+
+**G2. News at 1, fully local, nothing overlapping (12-27).** Settled. It excludes the swap.
+
+## H. Combinations that could make several work at once
+
+1. **A11 + A3 + F2 → redshift.** The own-ways 1/r count is both the user's "more vacuum near mass" (A3, the reach half) and the 1/r scalar a clock needs (A11). One field-level run gives z(r) and Δρ(r).
+2. **B1 + B2 + F3 → light that keeps its packets.** Dense packets drift ballistically. If a packet is dense enough to drift (≥ 0.2 c) and short, the train may keep its spacing. Energy = fill sets both penetration and coherence.
+3. **E2 + E4 + F4 → mass from circulation.** An intact closed space radiates heading (F4). That is "going round lets the surroundings know it has mass" (E4) with no added rule. It unifies body and nucleus.
+4. **A10 + D2 + F6 → the first law.** Either A (zero self-push) or a free-body test showing the held-body push is an artefact. Both are needed before any orbit.
+5. **C1 + E5 + F1 → Gauss's law for the nucleus.** What is seen outside is the exposed charge's flux. That reconciles "total +" with a sealed space showing nothing.
+6. **A7 + A8 + F8 → cosmology and a₀.** Where growth happens (edge or bulk) decides H(t). If a₀ is set by the same growth rate it inherits 1/t, and a₀ ≈ cH holds at every epoch.
+
+---
+
+## For the researcher and the hydrogen agent (ordered by promise)
+
+**Researcher:**
+1. **A10, reading A re-priced** on the package, by heading, big box (polarity sign, extended-body fall, Newton). It decides the first law.
+2. **D2, a free body on the rays** (b .3, 64 seeds, β .1): is the self-push there when β is stepped, not read?
+3. **A11, the field-level clock:** d(rate)/dρ from uniform-ρ runs, Δρ(r) round a b .2 mass under own-ways, and z(r) against Ḡm̄/r.
+4. **C4 + C2:** odd/even with the drift removed, box 52, R 8–16; then R1 against R2 against the steering prototype.
+5. **B4:** front speed by direction on ways 48.
+6. **A8:** where the cosmos grows (edge or bulk) under own-ways, so H(t).
+7. **A7:** a0.empty under coasting, against 1/t.
+8. **B1:** drift speed against fill and ways; slab transmission against fill and thickness.
+9. **A6:** dark lifetime and hand-on under own-ways (rays, box 28/41), then the far slope in b.
+10. **A3:** the count excess against b, own-ways, box 52.
+11. **A12:** M3 (trade places) for the self-push.
+12. **A2:** an emitting packet against a pure one, past a body.
+
+**Hydrogen agent:**
+1. **E2:** the intact nucleus as a mass: Ḡ per closed way by heading, and the pull a test body feels.
+2. **C1/E5:** Gauss on the nucleus: outward polarity flux against exposed charge, by rung.
+3. **E3:** births − deaths of − per − ray against r round a steady + sender (the Feynman–Kac number).
+4. **B3:** emission spectrum of a persisting broken nucleus, by outward flux, by rung.
+5. **F1e:** level order as mode decay rates under the dynamics, big box, flux.
+6. **E1/E4:** T8 by flux in box 52.
+7. **G1:** Bell on the two-mouth nucleus with local settings and outcomes.
+8. **E7:** a charged + beam climb in box 52.
