@@ -33,7 +33,8 @@ export type Overlay = { kind: 'loglog', /** x and y of each point, its spread, a
   | { kind: 'curve', /** measured points against the law's curve, on linear axes */ x: number[], y: number[], ys?: { name: string, y: number[] }[], law: { x: number[], y: number[], name: string }[], xlabel: string, ylabel: string }
   | { kind: 'bars', /** one value each, against what the law says of it */ names: string[], y: number[], expect?: number[], ylabel: string }
   | { kind: 'g2', /** g²(τ) of two detectors' clicks, run-averaged, with its spread; a calibration's beside it */ tau: number[], g2: number[], err: number[], cal?: { name: string, g2: number[] } }
-export type Verdict = { state: State, says: string, value?: number, checks: Check[], m?: Measured, overlay?: Overlay }
+export type Verdict = { /** the kept run it is (server/Runs.ts): DATA/laws/runs/<this> */ run?: string, state: State, says: string, value?: number, checks: Check[], m?: Measured, overlay?: Overlay, /** everything the verdict was read from, to keep (server/Runs.ts): each world's setup (its theory left out: the text is kept apart) and ask, what each measured, and the calibrations */ raw?: Raw }
+export type Raw = { worlds: { name: string, setup: Omit<Setup, 'theory'>, ask: Ask, m: Measured }[], cal: Record<string, Calibrated> }
 export type Test = {
   /** The world, as a preset is written (its theory is set to the one tested), and what is asked of it. */
   world: Omit<Preset, 'id' | 'group' | 'name' | 'about' | 'theory'>, ask: Ask
@@ -43,6 +44,8 @@ export type Test = {
   also?: Record<string, Partial<Preset> & { ask?: Partial<Ask> }>
   /** A measurement of its own in place of Measure.ts's (a harness's reading, such as tags followed through the rules): given each world's setup and the ask. */
   measure?: (setup: Setup, ask: Ask) => Measured
+  /** 'state': keep each run's last state with the result (server/Runs.ts), to go on from it; runs over 10 minutes keep it anyway. */
+  keep?: 'state'
   /** How long a measurement may take on the background runner (30 minutes where left out). */
   minutes?: number
   /**
@@ -655,9 +658,13 @@ const bendingTest: Test = {
   //  - a (onto its own heading): 0 / 1; d (onto its way at the point behind, G.ray's /1 "leaving"): 0 / 2;
   //  - b (nearest heading among the newly lit): 37 / 52 arrive, bend 0 ± .047 / .014 ± .045, but 62 ticks for 16 steps (.26 a tick);
   //  - c (split over all newly lit, by weight): 1% of the weight arrives (neff 454 / 263), bend .022 ± .019 / .015 ± .026, 39 ticks (.41 a tick).
+  //  - e (no tags, the aggregate: lit at the plane, the trains' run less its train-less twin, exact as G is deterministic): the
+  //    excess is 0 until tick 8 (news 2 steps a tick, faster than a ray), then swings ±100-200 rays a tick across the half-plane
+  //    with either sign (thresh. 3σ ≈ 113), its total negative (−258, −932 without the body): the vacuum's chaotic answer to the
+  //    trains, no packet; its 'edge' is that noise crossing, not light (trains at y ±6, box 40×32×24, scratch agg.ts).
   // b and c arrive straight with no bend (within 3 SE), but none arrives at about a step a tick: no reading passes the calibration,
   // and with the body neither reads a bend apart from its twin (b +.014 ± .064, c −.006 ± .032). Brought to the coordinator.
-  held: 'no reading of how a tag passes on gives light at c: of the five, b and c arrive straight with no bend but at .26 and .41 steps a tick, the others never arrive (2026-12-27); which reading, if any, is light is open',
+  held: 'on G as written light is diffusive: of six readings, tags passed on by nearest heading or by weight arrive straight but at .26 and .41 steps a tick, the others never arrive, and the aggregate (lit less its twin) is the vacuum\'s chaotic answer, no packet (2026-12-27). Bending cannot be read until light propagates (research: metric-from-rules, light diffuses)',
   version: 3, minutes: 60, world: { space: { geometry: 'EVEN24', size: [40, 32, 24], ends: ['open', 'open', 'open'] }, start: { lit: '.197869' }, sources: [BEND_BODY] },
   twin: { sources: [] }, ask: { ticks: TRAIN_SETTLE + TRAIN_T, every: 20 }, needs: [], measure: trains,
   // the known answer: the same trains with no body arrive straight (mean bend 0 within 3 standard errors), at about a step a tick, enough of them to read
@@ -1248,14 +1255,16 @@ export function testLaw(id: string, theoryText: string, theoryName: string, read
     cache?.set(k, cal[c.name]) }
   const all = setups(l, theoryText, readings), [a] = all, b = l.test.twin ? all[1] : undefined, run = l.test.measure ?? measure, m = run(a, l.test.ask), twin = b && run(b, { ...l.test.ask })
   const names = Object.keys(l.test.also ?? {}), more = Object.fromEntries(names.map((n, i) => [n, run(all[(b ? 2 : 1) + i], { ...l.test!.ask, ...l.test!.also![n].ask })]))
+  const bare = (x: Setup) => { const { theory: _, ...rest } = x; return rest }
+  const raw: Raw = { cal, worlds: [{ name: 'world', setup: bare(a), ask: l.test.ask, m }, ...(b && twin ? [{ name: 'twin', setup: bare(b), ask: { ...l.test.ask }, m: twin }] : []), ...names.map((n, i) => ({ name: n, setup: bare(all[(b ? 2 : 1) + i]), ask: { ...l.test!.ask, ...l.test!.also![n].ask }, m: more[n] }))] }
   const v = l.test.judge(m, twin, theoryName, more, cal), own = v.checks ?? []
   const calChecks: Check[] = Object.entries(cal).map(([n, c]) => ({ name: 'calibrated', ok: c.ok, says: `${n}: ${c.says}`, value: c.value }))
   const checks = (m.checks ?? []).filter(x => !own.some(y => y.name === x.name)).concat(own, twin ? [{ name: 'twin', ok: true, says: 'read against the same world without the body (same seed and start)' }] : [], calChecks)
   const c = checked(v.value, checks.filter(x => x.name !== 'calibrated' && (!l.test!.needs || l.test!.needs.includes(x.name))))
   const state = v.state === 'not measurable' || v.state === 'unknown' || c.ok ? v.state : 'unchecked', says = c.ok ? v.says : `${v.says}; unchecked: ${c.failed.map(n => checks.find(x => x.name === n)!.says).join('; ')}`
-  if (state !== 'holds' && state !== 'fails' && state !== 'partial') return { ...v, state, says, checks, m }
+  if (state !== 'holds' && state !== 'fails' && state !== 'partial') return { ...v, state, says, checks, m, raw }
   const declared = l.test.calibrate ?? [], failed = calChecks.filter(x => x.ok !== true)
-  if (!declared.length) return { ...v, state: 'unchecked', says: `${says}; uncalibrated: no known-answer case (would be ${state})`, checks, m }
-  if (failed.length) return { ...v, state: 'unchecked', says: `${says}; calibration failed: ${failed.map(x => x.says).join('; ')} (would be ${state})`, checks, m }
-  return { ...v, state, says: `${says} (calibrated: ${declared.map(x => x.name).join(', ')})`, checks, m }
+  if (!declared.length) return { ...v, state: 'unchecked', says: `${says}; uncalibrated: no known-answer case (would be ${state})`, checks, m, raw }
+  if (failed.length) return { ...v, state: 'unchecked', says: `${says}; calibration failed: ${failed.map(x => x.says).join('; ')} (would be ${state})`, checks, m, raw }
+  return { ...v, state, says: `${says} (calibrated: ${declared.map(x => x.name).join(', ')})`, checks, m, raw }
 }

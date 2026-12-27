@@ -57,6 +57,10 @@ const asks: Asks = {
   report: (_, { full }) => reportOf.report(!!full),
   /** The derive's numbers the law diagrams draw with (derivations/G.md). */
   derive_numbers: () => lawsOf.deriveNumbers(),
+  /** Kept measurement runs (server/Runs.ts): with no law, every law and theory that has runs; with law and theory, their runs newest last; with id, one run's summary and replay setup (raw: its full measurement too). */
+  runs: (_, { law, theory, id, raw }) => lawsOf.keptRuns(law ? String(law) : undefined, theory ? String(theory) : undefined, id ? String(id) : undefined, !!raw),
+  /** Run a kept run again from what it kept, on the processor, and say whether its numbers come back the same (same engine fingerprint: to the bit). */
+  replay_run: (_, { id }) => lawsOf.replayRun(String(id)),
   law_world: ({ stored }, { id, theory }) => lawsOf.lawWorld(String(id), String(theory), lawsOf.rulesHere(stored)),
   /** One theorem's derivation, step by step: anyone may read what follows from the theory. */
   derivation: (_, { id }) => thms.derivation(String(id)),
@@ -132,6 +136,13 @@ const server = http.createServer(async (q, r) => {
       if (q.method === 'PUT') { const id = `@${th[1].replace(/\.webp$/, '')}`; if (!t || t.id !== id || !t.edit || !ours(q)) return end(r, 403); projects.keepThumb(id, await raw(q, 7e5)); return end(r, 204) }
       const at = projects.thumbAt(th[1], !!t?.here || me); if (!at) return end(r, 404)
       return void (r.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'private, max-age=60' }), createReadStream(at).pipe(r))
+    }
+    const kr = /^\/runs(?:\/([\w.+-]+)\/([\w.+-]+)(?:\/([\w.+-]+))?)?\/?$/.exec(path)
+    if (kr) {
+      // Kept runs, read-only (server/Runs.ts): every law and theory; one's runs; one run (?raw=1 with its full measurement).
+      if (q.method !== 'GET' && q.method !== 'HEAD') return end(r, 405); if (!me && !ours(q)) return end(r, 403)
+      const [, law, theory, stem] = kr, out = lawsOf.keptRuns(law, theory, stem ? `${law}/${theory}/${stem}` : undefined, url.searchParams.get('raw') === '1')
+      return void r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }).end(JSON.stringify(out))
     }
     const rn = /^\/research\/(.+)$/.exec(path)
     if (rn) {

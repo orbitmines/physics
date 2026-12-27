@@ -12,7 +12,7 @@ import { config } from './config.ts'
 import { laws } from './Laws.ts'
 import { sheetWritten } from './Sheet.ts'
 
-type Row = { state: string, says: string, value?: number, checks?: { name: string, ok: boolean | null, says: string }[], from: string, status?: string, research?: string, at?: number }
+type Row = { run?: string, state: string, says: string, value?: number, checks?: { name: string, ok: boolean | null, says: string }[], from: string, status?: string, research?: string, at?: number }
 type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, by: Record<string, Row>, theorem?: { id: string, stands: boolean, says: string }, derivation?: string, priority?: number, picture?: { shows: string, expect?: { kind: string } } }
 export const at = (full = true) => join(config.data, full ? 'REPORT.md' : 'REPORT-start.md')
 const WORD: Record<string, string> = { holds: 'HOLDS', fails: 'FAILS', partial: 'PARTIAL', unchecked: 'UNCHECKED', unknown: 'unknown', 'not measurable': 'not measurable' }
@@ -61,7 +61,7 @@ export function report(full = true): string {
         const alt = (r as { alt?: { from: string, state: string, says: string } }).alt
         // its calibrations (research/test-audit.md): what the number's resolution is, read off known answers by the same kit
         const cals = (r.checks ?? []).filter(c => c.name === 'calibrated'), calLine = r.from === 'run' ? cals.length ? `\n    - calibrations: ${cals.map(c => `${c.ok ? 'passed' : c.ok === false ? 'FAILED' : 'pending'}: ${cut(c.says, 110)}`).join('; ')}` : '\n    - calibrations: none (uncalibrated: its verdict counts as unchecked)' : ''
-        return `${t}: ${WORD[r.state] ?? r.state}: ${cut(r.says, 120)} [${src}]${alt ? ` **sources disagree:** ${alt.from} says ${WORD[alt.state] ?? alt.state} (${cut(alt.says, 80)})` : ''}${calLine}` })
+        return `${t}: ${WORD[r.state] ?? r.state}: ${cut(r.says, 120)} [${src}]${r.run ? ` (run: DATA/laws/runs/${r.run})` : ''}${alt ? ` **sources disagree:** ${alt.from} says ${WORD[alt.state] ?? alt.state} (${cut(alt.says, 80)})` : ''}${calLine}` })
       out.push(`- **${x.name}** \`${x.id}\`${x.priority ? ` P${x.priority}` : ''}${x.tested ? ' (measured)' : ''}: ${cut(x.physics, 110)} (${cut(x.ref, 50)})${by.length ? `\n  - ${by.join('\n  - ')}` : ''}${x.theorem ? `\n  - derive \`${x.theorem.id}\`: ${x.theorem.stands ? 'stands' : 'does not stand'}: ${cut(x.theorem.says || 'no law follows', 140)}` : ''}`)
     }
     out.push('')

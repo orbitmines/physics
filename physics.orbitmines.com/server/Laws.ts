@@ -16,6 +16,7 @@ import { DERIVED, RUN_PICTURE, THEOREM_PICTURE, LAWS, AREAS, THEORY_NAMES, asked
 import { config, log } from './config.ts'
 import * as thms from './Theorems.ts'
 import { fingerprintKept, fingerprintLater, sources } from '../physics/Fingerprint.ts'
+import * as runsOf from './Runs.ts'
 
 const folder = join(config.data, 'laws'), here = config.here
 /** What the engine does (physics/Fingerprint.ts): a fixed set of small worlds run on it, hashed, with session/Measure.ts's source. A
@@ -77,7 +78,7 @@ function next() {
   // nice 10: the page comes first, but these before research runs (nice 19)
   // and it dies with the server: a restart (--watch) must not leave a measurement running beside the next one
   const watch = 'node "$@" & w=$!; trap "kill $w 2>/dev/null; exit 143" TERM; while kill -0 "$S" 2>/dev/null && kill -0 $w 2>/dev/null; do sleep 2; done; kill $w 2>/dev/null; wait $w'
-  const c = spawn('nice', ['-n', '10', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? { PHYSICS_CARD_LEAST: String(16 ** 3 * 24) } : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
+  const c = spawn('nice', ['-n', '10', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? { PHYSICS_CARD_LEAST: String(16 ** 3 * 24) } : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, key: job.key, card, version: lawOf(job.id)!.test!.version }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
   // the engine says where each run of it went (physics/Card.ts made, PHYSICS_LOG): into the server's log
   let out = ''; c.stdout.on('data', d => { out += d; for (const l of String(d).split('\n')) if (l.startsWith('engine: ')) log(`laws ${job.id} on ${job.name}: ${l.slice(8)}`) })
   const done = (v: Verdict) => { if (dropped) { running.splice(running.indexOf(job), 1); queue.unshift({ key: job.key, id: job.id, text: job.text, name: job.name }); setTimeout(next, 30_000); return }
@@ -92,14 +93,14 @@ function next() {
 // most important first (research/catalogue.md's priority), each on every theory that has what it needs
 if (runs) setTimeout(() => void ready.then(() => { for (const l of [...LAWS].sort((a, b) => (a.priority ?? 3) - (b.priority ?? 3))) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) want(l.id, named[n], n) }), 60_000).unref?.()
 
-type Row = { state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, /** false: the theory has not what the law needs */ applies?: false
+type Row = { /** the kept run (server/Runs.ts) the verdict is */ run?: string, state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, /** false: the theory has not what the law needs */ applies?: false
   /** what the derive's theorem of this law answers for this theory; `alt`: the other source, where the two say other things */
   derive?: { theorem: string, state: string, says: string }, alt?: { from: string, state: string, says: string } }
 function rowOf(id: string, text: string, name: string, measure: boolean): Row {
   const l = lawOf(id)!, known = l.known?.[name]
   if (l.test) {
     const key = measure && !l.test.held ? want(id, text, name) : keyOf(id, text), v = kept(key)
-    if (v) return { state: v.state, says: v.says, value: v.value, checks: v.checks, from: 'run', status: 'cached', at: v.at, ...(known ? { research: known.research, ...(known.state !== v.state ? { alt: { from: 'research', state: known.state, says: known.says } } : {}) } : {}) }
+    if (v) return { state: v.state, says: v.says, value: v.value, checks: v.checks, from: 'run', status: 'cached', at: v.at, ...(v.run ? { run: v.run } : {}), ...(known ? { research: known.research, ...(known.state !== v.state ? { alt: { from: 'research', state: known.state, says: known.says } } : {}) } : {}) }
     const status = running.some(j => j.key === key) ? 'running' : queue.some(j => j.key === key) ? 'queued' : undefined
     if (l.test.held) return known ? { ...known, says: `${known.says} · its test is held: ${l.test.held}`, from: 'research' } : { state: 'unknown', says: `its test is held: ${l.test.held}`, from: 'none' }
     if (known) return { ...known, from: 'research', status }
@@ -169,3 +170,11 @@ export function deriveNumbers() {
   return { G: num(/\\bar\{G\} = ([0-9.e-]+)/), a0: num(/a_\{0\} = ([0-9.e-]+)/), rs: num(/r_\{s\} = 2\\bar\{G\}\\bar\{m\} = ([0-9.e-]+)/), m: num(/\\aside\{steps, for\} \\bar\{m\} = ([0-9.e-]+)/),
     deflection: /## gravity.deflection\n[\s\S]*?\\alpha = \\frac\{2r_\{s\}\}\{b\}/.test(md) ? 2 : null, curveStands: !/## rotation.curve \(does not stand\)/.test(md) } as unknown as Value
 }
+/** Kept runs (server/Runs.ts): every law and theory with its runs; one law and theory's runs; one run, with its raw measurement where asked. */
+export function keptRuns(law?: string, theory?: string, id?: string, raw = false) {
+  if (id) { const r = runsOf.runOf(folder, id); if (!r) throw new Error(`No run ${id}`); return (raw ? { ...r, raw: runsOf.rawOf(folder, id) } : r) as unknown as Value }
+  if (law && theory) return runsOf.indexOf(folder, law, theory) as unknown as Value
+  return runsOf.allRuns(folder) as unknown as Value
+}
+export const replayRun = (id: string) => runsOf.replay(folder, id, engine) as unknown as Promise<Value>
+export const runsFolder = () => folder
