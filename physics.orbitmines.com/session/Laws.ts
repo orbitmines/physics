@@ -9,6 +9,7 @@ import type { Readings } from '../physics/Kernel.ts'
 import { measure, checked, plateau, type Ask, type Check, type CheckName, type Measured } from './Measure.ts'
 import type { Preset } from './Session.ts'
 import THEORIES from './theories.ts'
+import { doppler as dopplerRun, sends as sendsRun, pair as pairRun } from '../physics/Derivation.ts'
 
 export type Area = 'gravity' | 'electromagnetism' | 'quantum' | 'atoms' | 'chemistry' | 'matter' | 'nuclear' | 'particles' | 'relativity' | 'thermodynamics' | 'conservation' | 'consistency'
 export const AREAS: Area[] = ['gravity', 'electromagnetism', 'quantum', 'atoms', 'chemistry', 'matter', 'nuclear', 'particles', 'relativity', 'thermodynamics', 'conservation', 'consistency']
@@ -499,6 +500,111 @@ const clicksTest = (one: boolean): Test => ({
   },
 })
 
+/**
+ * The derive's runs as a law's measurement (Test.measure): physics/Derivation.ts runs them on the field, and its rows are what
+ * the judge reads - one row a run. The world is only what the stage shows; what is run is the derive's own setup, on the theory tested.
+ */
+const ran = (rows: Row[], t0: number, level: 'rays' | 'field' = 'field'): Measured => ({ ticks: 0, points: 0, ways: 0, level, rows, bodies: [], seconds: (Date.now() - t0) / 1000, runs: rows.length })
+type Row = Record<string, number>
+/** A body going at p/m = q (mass 2000, brightness .5, only /c, /S.1 and /S.v on, as gravity.clock): the derive's runs. */
+const GOING_STAGE = { space: { geometry: 'EVEN24' as const, size: [64, 8, 8] as [number, number, number], ends: ['open', 'closed', 'closed'] as ['open', 'closed', 'closed'] }, start: { lit: '0' }, level: 'field' as const, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.5', moves: true, mass: 2000, momentum: [2000, 0, 0] as [number, number, number] }] }
+// Derivation.doppler reads what the body sends from its 4th to its 20th tick at planes 14 off: past v ≈ .5 the body is within 4 of
+// the plane ahead before it stops sending (v·20 > 10), so the plane ahead reads its near field, not its light, and falls short
+// (v .71: 2.12 for 2.41; v .89: 2.11 for 4.24, measured 2026-12-27). Only the speeds the window can read are run.
+const QS = [.25, .4, .55]
+/**
+ * Doppler: what of a moving body's rays crosses a plane 14 ahead and one 14 behind a tick, over what a held body's cross
+ * (Derivation.doppler), at three speeds, v .24 to .48. Physics: √((1 + v)/(1 − v)) ahead, its inverse behind; without the moving clock's own
+ * slowing (Doppler's 1842, no relativity) 1/(1 − v) and 1/(1 + v): which the rays follow tells whether the clock slows too.
+ */
+const dopplerTest: Test = {
+  version: 2, minutes: 20, world: GOING_STAGE, ask: { ticks: 60, every: 10 }, needs: [],
+  measure: setup => { const t0 = Date.now(); return ran(QS.map(q => { const d = dopplerRun(setup.theory, q); return { q, v: d.v, fore: d.fore, aft: d.aft } }), t0) },
+  calibrate: [{ name: 'a held body reads 1', analytic: setup => { const t0 = Date.now(), d = dopplerRun(setup.theory, 0); return ran([{ q: 0, v: 0, fore: d.fore, aft: d.aft }], t0) },
+    expect: m => { const r = m.rows[0], off = Math.max(Math.abs(r.fore - 1), Math.abs(r.aft - 1)); return { ok: off < .05, says: `held, its rays cross the planes at ${r.fore.toFixed(3)} ahead and ${r.aft.toFixed(3)} behind its steady rate (1 wanted: the windows read arrival, not the start)`, value: off } } }],
+  judge(m) {
+    const rel = (r: Row) => Math.max(Math.abs(r.fore / Math.sqrt((1 + r.v) / (1 - r.v)) - 1), Math.abs(r.aft / Math.sqrt((1 - r.v) / (1 + r.v)) - 1))
+    const cls = (r: Row) => Math.max(Math.abs(r.fore * (1 - r.v) - 1), Math.abs(r.aft * (1 + r.v) - 1))
+    const worst = Math.max(...m.rows.map(rel)), worstC = Math.max(...m.rows.map(cls))
+    const state = worst <= .05 ? 'holds' : worst <= .15 || worstC <= .05 ? 'partial' : 'fails'
+    const each = m.rows.map(r => `v ${r.v.toFixed(2)}: ${r.fore.toFixed(3)} ahead (${Math.sqrt((1 + r.v) / (1 - r.v)).toFixed(3)}), ${r.aft.toFixed(3)} behind (${Math.sqrt((1 - r.v) / (1 + r.v)).toFixed(3)})`).join('; ')
+    return { state, says: `${each}. Off relativity's by at most ${pct(worst)}, off Doppler's without a slowed clock by ${pct(worstC)}. Ahead falls short more as v grows: at v .48 the body ends 4.4 from the plane ahead, so part may be the window (Derivation.doppler's planes 14 off)`, value: worst,
+      overlay: { kind: 'curve', x: m.rows.map(r => r.v), y: m.rows.map(r => r.fore), ys: [{ name: 'behind', y: m.rows.map(r => r.aft) }], law: [{ name: 'ahead √((1+v)/(1−v))', x: vs(40).slice(0, 34), y: vs(40).slice(0, 34).map(v => Math.sqrt((1 + v) / (1 - v))) }, { name: 'behind √((1−v)/(1+v))', x: vs(40), y: vs(40).map(v => Math.sqrt((1 - v) / (1 + v))) }, { name: 'no slowed clock: 1/(1∓v)', x: vs(40).slice(0, 30), y: vs(40).slice(0, 30).map(v => 1 / (1 - v)) }], xlabel: 'v (of c)', ylabel: 'rays crossing a tick, of held' } }
+  },
+}
+/**
+ * E = mc² as a trade (the user's reading, memory clock-is-internal-update): a body's update inside and its motion through space
+ * add to c, so what it sends a tick (its inside) over what it sends held, squared, plus v², is 1 - E = γmc² read off a clock.
+ * Derivation.sends at five speeds; v = p/√(m² + p²).
+ */
+const QS_E = [.25, .5, 1, 2, 3]
+const massEnergyTest: Test = {
+  version: 1, minutes: 10, world: GOING_STAGE, ask: { ticks: 10, every: 5 }, needs: [],
+  measure: setup => { const t0 = Date.now(); return ran(QS_E.map(q => { const r = sendsRun(setup.theory, q); return { q, v: r.v, sent: r.sent, stood: r.stood ?? NaN } }), t0) },
+  calibrate: [{ name: 'what it stands of its step', analytic: setup => { const t0 = Date.now(); return ran([1, 3].map(q => { const r = sendsRun(setup.theory, q); return { q, v: r.v, sent: r.sent, stood: r.stood ?? NaN } }), t0) },
+    expect: m => { const off = Math.max(...m.rows.map(r => Math.abs(r.stood - Math.sqrt(1 - r.v * r.v)))); return Number.isNaN(off) ? { ok: false, says: 'the stand is not read', value: NaN } : { ok: off < .01, says: `the kit reads a body's stand m/√(m² + p²) as √(1 − v²) to ${off.toExponential(1)} (exact by the definition of v: the reading is right)`, value: off } } }],
+  judge(m) {
+    const sum = m.rows.map(r => r.sent * r.sent + r.v * r.v), worst = Math.max(...sum.map(x => Math.abs(x - 1)))
+    return { state: worst <= .03 ? 'holds' : worst <= .1 ? 'partial' : 'fails', says: `inside² + v² = ${sum.map((x, i) => `${x.toFixed(3)} at v ${m.rows[i].v.toFixed(2)}`).join(', ')} (1 wanted); off by at most ${pct(worst)}. The inside is what it sends a tick over held: the run gravity.clock reads`, value: worst,
+      overlay: { kind: 'curve', x: m.rows.map(r => r.v), y: m.rows.map(r => r.sent), ys: [{ name: 'inside² + v²', y: sum }], law: [{ name: 'inside: √(1 − v²)', x: vs(40), y: vs(40).map(v => Math.sqrt(1 - v * v)) }, { name: 'the sum: 1', x: vs(40), y: vs(40).map(() => 1) }], xlabel: 'v (of c)', ylabel: 'inside, of held' } }
+  },
+}
+/**
+ * Active = passive (Kreuzer 1968): two bodies of unlike brightness held 8 apart in a wrapped 20-box; the pull each is sent
+ * (Derivation.pair, ticks 30-90). F on A ∝ passive_A·active_B and F on B ∝ passive_B·active_A, so they are equal for every pair
+ * only if active ∝ passive. Inertial mass is not read: momentum comes in whole kicks (the user's 'aggregate, keep whole kicks').
+ */
+// 8 apart, not 6: at 6 the pair sits where the pull is still a short push (gravity.no-short-push; two .01s are pushed apart there),
+// and the ratio reads .65 for .01 with .04 (1.53 swapped, the same late) against 1.018 at 8 (measured 2026-12-27)
+const MASS_DX = 8, MASS_PAIRS: [string, string][] = [['.01', '.04'], ['.02', '.04'], ['.04', '.1']]
+const massesTest: Test = {
+  version: 3, minutes: 30, world: { space: cube(20, 'closed'), start: { lit: '.197869' }, level: 'field', sources: [{ name: 'A', points: { at: ['-4,0,0'] }, bright: '.02' }, { name: 'B', points: { at: ['4,0,0'] }, bright: '.04' }] }, ask: { ticks: 90, every: 30 }, needs: [],
+  measure: setup => { const t0 = Date.now(); return ran(MASS_PAIRS.map(([A, B]) => { const p = pairRun(setup.theory, 20, MASS_DX, A, B); return { a: Number(A), b: Number(B), onA: p.onA, onB: p.onB } }), t0) },
+  calibrate: [{ name: 'two alike', analytic: setup => { const t0 = Date.now(), p = pairRun(setup.theory, 20, MASS_DX, '.04', '.04'); return ran([{ a: .04, b: .04, onA: p.onA, onB: p.onB }], t0) },
+    expect: m => { const r = m.rows[0], off = Math.abs(r.onA / r.onB - 1); return { ok: off < .02 && r.onA !== 0, says: `two alike bodies are sent ${r.onA.toExponential(3)} and ${r.onB.toExponential(3)}: ${pct(off)} apart (by symmetry 0 wanted)`, value: off } } }],
+  judge(m) {
+    // judged on dim pairs (both b ≤ .04: memory ordinary-bodies-are-dim); a bright one's is a prediction, said beside
+    const ratio = m.rows.map(r => r.onA / r.onB), dim = m.rows.map(r => Math.max(r.a, r.b) <= .04), worst = Math.max(...ratio.filter((_, i) => dim[i]).map(x => Math.abs(x - 1)))
+    const sign = m.rows.every(r => r.onA > 0 && r.onB > 0) ? '' : ' (some pulls are pushes)'
+    return { state: worst <= .05 ? 'holds' : worst <= .15 ? 'partial' : 'fails', says: `the pull on the dimmer one over the pull on the brighter: ${m.rows.map((r, i) => `${ratio[i].toFixed(3)} for b ${r.a} and ${r.b}`).join(', ')} (1 wanted: active ∝ passive)${sign}; the dim pairs off by at most ${pct(worst)}, the bright pairs (a prediction for bright bodies, not judged) by ${pct(Math.max(0, ...ratio.filter((_, i) => !dim[i]).map(x => Math.abs(x - 1))))}. Inertial mass not read: momentum comes in whole kicks`, value: worst,
+      overlay: { kind: 'bars', names: m.rows.map(r => `${r.a} with ${r.b}`), y: ratio, expect: ratio.map(() => 1), ylabel: 'pull on A over pull on B (1 if active = passive)' } }
+  },
+}
+
+/**
+ * Bending, as a beam (Eddington's measurement, not the derive's): an emitter at x −18, b = 4 above a held body, on the field; a
+ * plane of detectors at x 18 (Ask.clicks, every way at a point) reads where its rays arrive, ticks 50-80. Four runs, so only the
+ * emitter's rays are read: (emitter + body) − (body alone) against (emitter alone) − (vacuum alone). The centroid's shift over
+ * the 18 from body to plane is the bend; toward the body is GR's sign. The derive's 2 r_s/b is beside it, with r_s at m̄ ∝ b.
+ */
+const BEND_B = 4, BEND_X = 18, BEND_YS = Array.from({ length: 23 }, (_, i) => BEND_B - 11 + i)
+const BEND_DET = BEND_YS.map(y => `${BEND_X},${y},${((BEND_X + y) % 2 + 2) % 2}`)
+const BEND_E = { name: 'E', points: { at: [`-18,${BEND_B},0`] }, bright: '.5' }, BEND_BODY = { name: 'A', points: { at: ['0,0,0'] }, bright: '.1' }
+const arrivals = (m: Measured, from: number) => { const c = m.clicks?.[0]; return c ? c.map(d => d.slice(from).reduce((u, v) => u + v, 0)) : [] }
+const centroid = (a: number[]) => { const t = a.reduce((u, v) => u + v, 0); return a.reduce((u, v, i) => u + v * BEND_YS[i], 0) / t }
+const bendingTest: Test = {
+  version: 1, minutes: 30, world: { space: { geometry: 'EVEN24', size: [48, 32, 24], ends: ['open', 'closed', 'closed'] }, start: { lit: '.197869' }, level: 'field', sources: [BEND_E, BEND_BODY] },
+  twin: { sources: [BEND_E] }, also: { 'body alone': { sources: [BEND_BODY] }, 'vacuum alone': { sources: [] } },
+  ask: { ticks: 80, every: 10, clicks: BEND_DET }, needs: [],
+  calibrate: [{ name: 'straight past nothing', world: { sources: [BEND_E], start: { lit: '0' } as Preset['start'], rules: ['/c', '/S.1'] },
+    expect: m => { const A = arrivals(m, 50), y = centroid(A); return { hand: { beam: A }, ok: Math.abs(y - BEND_B) < .2, says: `rays alone, movement alone: they arrive centred at y ${y.toFixed(3)} (the emitter's ${BEND_B} wanted, to .2: the window's edges cut the beam's wings unevenly by about .13)`, value: y - BEND_B } } }],
+  judge(m, t, _theory, more, cal) {
+    if (!t || !more['body alone'] || !more['vacuum alone']) return { state: 'unknown', says: 'the twins are not measured' }
+    const W = arrivals(m, 50), B = arrivals(more['body alone'], 50), E = arrivals(t, 50), V = arrivals(more['vacuum alone'], 50)
+    const S = W.map((v, i) => v - B[i]), T = E.map((v, i) => v - V[i]), dy = centroid(S) - centroid(T), alpha = -dy / BEND_X
+    // resolved only if the emitter's own arrivals (emitter less vacuum) look like the clean beam the calibration read: the full
+    // rules' vacuum answers any change with its own churn, and where that is larger than the beam, a centroid reads the churn
+    const beam = cal['straight past nothing']?.hand?.beam as number[] | undefined, level = beam ? beam.reduce((u, v) => u + v, 0) / beam.length : NaN
+    const churn = beam ? Math.sqrt(T.reduce((u, v, i) => u + (v - beam[i]) ** 2, 0) / T.length) : NaN
+    if (!(churn < .3 * level)) return { state: 'unknown', says: `not resolved: the emitter's rays reach the plane at ${level.toExponential(2)} a point over ticks 50-80 (the calibration's clean beam), but with the vacuum the emitter-less-vacuum arrivals scatter by ${churn.toExponential(2)} a point about it: the vacuum's own response to the emitter is ${(churn / level).toFixed(0)}× the beam, so no bend can be read off it (would be: ${Math.abs(dy).toFixed(2)} ${dy < 0 ? 'toward' : 'away from'} the body)`, value: NaN,
+      overlay: { kind: 'curve', x: BEND_YS, y: T, ys: [{ name: 'the clean beam (rays alone)', y: beam ?? [] }], law: [], xlabel: 'y on the plane (steps; the body at 0, the emitter at 4)', ylabel: 'the emitter\'s arrivals, ticks 50-80' } }
+    const rs = 2 * .000446 * 6.65 * .1, want = 2 * rs / BEND_B
+    const state = alpha <= 0 ? 'fails' : Math.abs(alpha / want - 1) <= .25 ? 'holds' : 'partial'
+    return { state, says: `the beam's rays arrive ${Math.abs(dy).toExponential(2)} ${dy < 0 ? 'toward' : 'away from'} the body (centroid ${centroid(S).toFixed(4)} against ${centroid(T).toFixed(4)} without it): a bend of ${alpha.toExponential(2)} rad ${alpha > 0 ? 'toward' : 'away'}, against the derive's 2 r_s/b = ${want.toExponential(2)} (r_s = 2Ḡm̄ at m̄ = 6.65·b, b = .1, an assumed scaling)`, value: alpha,
+      overlay: { kind: 'curve', x: BEND_YS, y: S, ys: [{ name: 'without the body', y: T }], law: [], xlabel: 'y on the plane (steps; the body at 0, the emitter at 4)', ylabel: 'the emitter\'s rays arriving, ticks 50-80' } }
+  },
+}
+
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -517,7 +623,8 @@ export const LAWS: Law[] = [
     picture: { shows: 'a heavy and a light body let go side by side, falling together', expect: { kind: 'falling-pair', line: 'a heavy and a light body fall together' } } },
   { id: 'gravity.bending', area: 'gravity', priority: 1, name: 'Light bends twice Newton’s (γ = 1)', physics: '1.75″ at the Sun’s limb; γ − 1 = (2.1 ± 2.3)×10⁻⁵', ref: 'Bertotti, Iess, Tortora 2003',
     known: { G: k('fails', 'the rules give B = A (γ = −1): light bends away', 'memory metric-from-rules; hyd/why.md §40'), 'XOR+XOR': k('partial', 'past an intact closed space a beam bends toward it', 'hyd/why.md §40') },
-    picture: { companion: { kind: 'diagram', type: 'lens', why: 'the lens geometry shows what bends and by how much against Newton, and the deflection against the impact parameter b is the law (α ∝ 1/b)' }, shows: 'a beam\'s path past a body, beside its straight twin', expect: { kind: 'bent-path', line: 'the straight path, Newton\'s half bend, and GR\'s full bend' } } },
+    test: bendingTest,
+    picture: { measure: 'curve', companion: { kind: 'diagram', type: 'lens', why: 'the lens geometry shows what bends and by how much against Newton, and the deflection against the impact parameter b is the law (α ∝ 1/b)' }, shows: 'a beam\'s path past a body, beside its straight twin', expect: { kind: 'bent-path', line: 'the straight path, Newton\'s half bend, and GR\'s full bend' } } },
   { id: 'gravity.shapiro', area: 'gravity', priority: 1, name: 'Shapiro delay', physics: 'an echo past the Sun is delayed, up to ~200 μs', ref: 'Shapiro 1964; Cassini 2003',
     known: { G: k('fails', 'an advance on the field, not a delay; its range and b law not read', 'loop2/research.md R2; hyd/why.md §42') },
     picture: { shows: 'two pulses sent together, one past the body, arriving apart', expect: { kind: 'delayed-pulse', line: 'the pulse past the body arrives late by GR\'s delay' } } },
@@ -668,10 +775,12 @@ export const LAWS: Law[] = [
   { id: 'relativity.aberration', area: 'relativity', priority: 2, name: 'Aberration', physics: 'a moving observer sees light come in tilted forward by v/c', ref: 'Bradley 1729',
     picture: { shows: 'rays falling on a body at rest and on one moving: tilted toward the motion', expect: { kind: 'tilted-rain', line: 'the moving one sees them tilted by v/c' } } },
   { id: 'relativity.doppler', area: 'relativity', priority: 1, name: 'Doppler shift', physics: 'f′ = f √((1 + β)/(1 − β)) for a source coming near', ref: 'Doppler 1842; Ives, Stilwell 1938',
-    picture: { shows: 'a moving source’s light bunched ahead, spread behind', expect: { kind: 'shifted-pulses', line: 'closer ahead, wider behind' } } },
+    test: dopplerTest,
+    picture: { measure: 'curve', companion: { kind: 'graph', type: 'curve', why: 'the rays crossing a plane ahead and behind against the speed, beside relativity\'s √((1±v)/(1∓v)) and Doppler\'s without a slowed clock: which line they follow is the law' }, shows: 'a moving source’s light bunched ahead, spread behind', expect: { kind: 'shifted-pulses', line: 'closer ahead, wider behind' } } },
   { id: 'relativity.mass-energy', area: 'relativity', priority: 1, name: 'E = mc²: mass trades with motion', physics: 'what moves gains in mass; a body’s energy is mc²', ref: 'Einstein 1905',
     known: { G: k('unknown', 'a body’s clock is its internal motion, traded against its motion through space (the user’s idea); to be read by identity', 'memory clock-is-internal-update; research/harness/clock.mjs') },
-    picture: { shows: 'a body’s turning inside slowing as it moves faster, the two adding to c', expect: { kind: 'mass-trade', line: 'inside and through space add to c' } } },
+    test: massEnergyTest,
+    picture: { measure: 'curve', companion: { kind: 'graph', type: 'curve', why: 'the inside rate against the speed, and inside² + v² beside 1: the trade is the flat line' }, shows: 'a body’s turning inside slowing as it moves faster, the two adding to c', expect: { kind: 'mass-trade', line: 'inside and through space add to c' } } },
   { id: 'relativity.gravitational-dilation', area: 'relativity', priority: 1, name: 'Clocks run slow near mass', physics: 'dτ/dt = √(1 − 2GM/rc²); GPS corrects 45 μs a day', ref: 'Hafele, Keating 1972; Chou et al. 2010', theorem: 'gravity.clock',
     known: { G: k('partial', 'round a held dim source the update rate falls as b/r, the Newtonian shape, at ~5% of GR’s size', 'loop2/research.md §10.43; research/harness/nucprof.mjs') },
     picture: { shows: 'clocks at rings round a body, the nearer beating slower', expect: { kind: 'slowed-clocks', line: 'the nearer the body, the slower it beats' } } },
@@ -694,7 +803,8 @@ export const LAWS: Law[] = [
     picture: { shows: 'a joined space beside a plain one, alike away from the joins', expect: { kind: 'side-by-side', line: 'alike away from the joins' } } },
   // ---- from research/catalogue.md (2026-12-27): what physics has to meet, each with its status from research ----
   { id: 'gravity.masses', area: 'gravity', name: 'Inertial, passive and active gravitational mass are one quantity', physics: 'inertial, passive and active gravitational mass are one quantity. Active = passive to 4×10⁻¹² (Kreuzer 1968; lunar ranging, Bartlett & van Buren 1986).', ref: 'Kreuzer 1968; lunar ranging, Bartlett & van Buren 1986', known: { G: k('unknown', 'not measured. The mass definitions in use disagree: hand-set 2000, natural 24·b, and m̄ = 0.277·24·b (`loop2/critic-round11.md` B4). "5% of GR" becomes 1.5% with m̄ (§10.43).', 'research/catalogue.md (gravity.masses); loop2/critic-round11.md, §10.43') }, priority: 1,
-    picture: { shows: 'ghost: one body with three equal bars (kicked, falling, pulling). Live: the three measured bars.', expect: { kind: 'catalogue', line: 'one body with three equal bars (kicked, falling, pulling)' } } },
+    test: massesTest,
+    picture: { measure: 'bars', companion: { kind: 'graph', type: 'bars', why: 'one bar a pair of unlike bodies: the pull on each over the other\'s, at 1 when active and passive mass are one' }, shows: 'ghost: one body with three equal bars (kicked, falling, pulling). Live: the three measured bars.', expect: { kind: 'catalogue', line: 'one body with three equal bars (kicked, falling, pulling)' } } },
   { id: 'gravity.strong-equivalence', area: 'gravity', name: 'Self-gravitating bodies fall alike too', physics: 'self-gravitating bodies fall alike too (Nordtvedt effect). Lunar ranging gives η_N ≈ 10⁻⁴, and the triple pulsar gives Δ < 2.6×10⁻⁶ (Archibald et al. 2018; Voisin et al. 2020).', ref: 'Archibald et al. 2018; Voisin et al. 2020', known: { G: k('partial', 'prediction (violated). - The fall ratio depends on composition and size, at 1.7–2.4 for radius 1–2.5 (`critic/round6.md` l.43). - WEP breaks above b ≈ .02 (`loop2/state.md` predictions). - Confronting it needs brightness mapped to compactness.', 'research/catalogue.md (gravity.strong-equivalence); critic/round6.md, loop2/state.md') }, priority: 2,
     picture: { shows: 'ghost: a bright and a dim body falling together. Live: the bright one\'s measured track peeling off.', expect: { kind: 'catalogue', line: 'a bright and a dim body falling together' } } },
   { id: 'gravity.kepler', area: 'gravity', name: 'Bound orbits are ellipses, sweep equal areas and have T² ∝ a³', physics: 'bound orbits are ellipses, sweep equal areas and have T² ∝ a³ (Kepler 1609, 1619).', ref: 'Kepler 1609, 1619', known: { G: k('not measurable', 'not posed. No orbit exists: a dim body is kicked off at its first step, including under reading A with fractional momentum (`loop2/research.md` R3; REPORT §7; round 2 §2.3).', 'research/catalogue.md (gravity.kepler); loop2/research.md, §7, §2.3') }, priority: 3,
