@@ -312,3 +312,28 @@ Each entry gives: the idea (quoted or paraphrased, with its date); the verdict i
 - (2) charge entering B (above);
 - (3) the clock with 10× seeds;
 - (4) the rest as before.
+
+## Update 2026-12-27b (research §10.18–10.24, hyd §33–34)
+
+| idea | result | now |
+|---|---|---|
+| Drag (top item) | none as written: the vacuum pushes bodies to a terminal speed (≈ .8 as written, .57 under A), with no Doppler asymmetry. The push is 100% the fold pass on the body's own edges, present at b 0 (the hole) | **fails**; no existing reading removes it |
+| A12 "meets more ahead" (prototype "meets what it crosses") | drag ∝ β, a stable rest, equipartition; kills dim orbits in 2–17 ticks; breaks WEP | open: a weighted variant is under test |
+| A10 reading A | Newton kept, self-push 4× smaller, **Coulomb lost** on the package | no |
+| B4 two light speeds | ways 48: news ~1.9 a tick as written, **1.0 under own-ways** | own-ways fixes it on both spaces |
+| QM-11 't Hooft | nearly injective with room counted | a start; worth a proper reversibility audit |
+| QM-6 Fermi–Dirac | flat occupancy, no energy ordering | not useful |
+| QM-9 zero-point | damped conserved heading current, no ω³ branch | not useful |
+| C2 `pulled` steering | field form passes em.pass but for a Σp drift that main's /c has too (the field's landing floor; fix underway) | awaits the user |
+| C1 charge as a source | no reading gives Gauss or Coulomb between charges | open: the charge-into-B wording is still to propose |
+| E3 / QM-4 growth well | none | fails |
+| Hand-back with charge | makes charge; − eats the nucleus | not useful |
+| F1e elements on the shape | fill order Madelung throughout; the biggest gaps fall after the alkaline earths, not the noble gases; the exception boundaries are reversed; antipodal gluing changes no spectrum | the counting stands; **gap sizes fail** (EL-3/EL-4); QM-5's gluing is not useful |
+
+**Critic reading.** The self-push is the hole a body is: the folds on its own edges, with nothing sent needed. So the first-law problem is G/1's fold acting on a body's boundary, not anything about sources. The literature analogue is a bubble or void in a driven medium, which self-propels when the medium's fluxes are asymmetric (active Brownian particles; Romanczuk et al., Eur. Phys. J. Special Topics 202, 1, 2012).
+
+Two routes that don't touch Movement:
+- a fold on a body's edge transfers the folded point's momentum (zero on average) rather than a whole unit towards the fold, which makes the push symmetric;
+- the "meets what it crosses" drag, weighted by what the body actually sends (dim bodies barely brake), so that dim orbits survive.
+
+The second is under test. The first is a /1 wording to propose.

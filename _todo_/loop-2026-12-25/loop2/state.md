@@ -143,3 +143,17 @@ Critic lesson, for every later round: judge a field by what the rules conserve (
 - **The charge gap:** B is sent polarity only, so charge sources no field and a sealed charge is invisible.
 - **Elements:** the 600-cell's modes are 1, 4, 9, 16, 25, 36, 9, 16, 4. Even n are spinorial. 4, 9 and 16 come as Galois pairs (8, 18, 32), but n = 1 doesn't. A hint, not a derivation.
 - **Critic note:** the first law now fails on both levels (field thrust, ray random walk). Every orbit, Nelson and moving-clock test waits on a momentum-relaxing drag. That is the top item.
+
+## Update 2026-12-27b (research §10.18–10.24, hyd §33–34)
+
+- **Drag:** none as written. The vacuum pushes to a terminal speed (≈ .8; .57 under A); no Doppler asymmetry. The push is 100% the fold pass on the body's own edges, even at b 0. "Meets what it crosses" gives drag ∝ β and equipartition, but kills dim orbits (2–17 ticks) and breaks WEP; a weighted variant is under test.
+- **A:** Newton kept, self-push ÷4, Coulomb lost.
+- **News on ways 48:** ~1.9 a tick as written (faster than light), 1.0 under own-ways.
+- **QM-11:** nearly injective with room counted. **QM-6:** flat occupancy (no Fermi–Dirac). **QM-9:** no ω³ zero-point branch.
+- **Hydrogen:**
+  - `pulled`'s field form is fine but for a Σp drift (the landing floor; fix underway);
+  - no charge-as-source reading gives Gauss or Coulomb;
+  - no growth well;
+  - hand-back with charge fails.
+- **Elements:** Madelung fill order throughout; but the largest gaps fall after the alkaline earths, the exception boundaries are reversed, and antipodal gluing changes nothing.
+- **Critic:** the first-law failure lives in G/1 at a body's own edge (the hole self-propels). The smallest wording to try is that a fold on a body's edge passes the folded point's own (zero-mean) momentum rather than a whole unit towards the fold.
