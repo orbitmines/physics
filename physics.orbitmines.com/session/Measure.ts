@@ -4,14 +4,15 @@ import { Field } from '../physics/Field.ts'
 import type { Level } from './Session.ts'
 import type { Space } from '../physics/Space.ts'
 
-export type Ask = { ticks: number, every?: number, level?: 'rays' | 'field', /** How many runs with other draws are averaged, and spread over. */ seeds?: number, /** Shells around a point: `true` for the middle, or where. */ around?: string | true, /** From which tick the shells are averaged. */ from?: number }
+export type Ask = { ticks: number, every?: number, level?: 'rays' | 'field', /** How many runs with other draws are averaged, and spread over. */ seeds?: number, /** Shells around a point: `true` for the middle, or where. */ around?: string | true, /** From which tick the shells are averaged. */ from?: number, /** The shells' averaging split in this many windows one after the other, each given (`windows`): whether what crosses them has settled. */ windows?: number }
 export type Row = Record<string, number>
-export type Measured = { ticks: number, points: number, ways: number, level: 'rays' | 'field', rows: Row[], shells?: Row[], bodies: { source: number, points: number, at: number[], momentum: number[] }[], hash?: number, seconds: number, runs: number, /** what was checked of these numbers before they were given (above) */ checks?: Check[], /** where the shells are round, as the space places it */ centre?: number[] }
+export type Measured = { ticks: number, points: number, ways: number, level: 'rays' | 'field', rows: Row[], shells?: Row[], bodies: { source: number, points: number, at: number[], momentum: number[] }[], hash?: number, seconds: number, runs: number, /** what was checked of these numbers before they were given (above) */ checks?: Check[], /** what crossed each shell outward, window by window (Ask.windows): r and out·points */ windows?: { r: number, flux: number }[][], /** where the shells are round, as the space places it */ centre?: number[] }
 const centre = (s: Space) => { let best = -1, d = Infinity; for (let n = 0; n < s.P; n++) { const r = Math.hypot(...s.key(n).split(',').map(Number)); if (r < d) { d = r; best = n } } return best }
 const round = (x: number) => Number.isFinite(x) ? +x.toPrecision(6) : 0
 
 export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
   const started = performance.now(), seeds = Math.max(1, Math.min(200, Math.round(ask.seeds ?? 1))), level = ask.level ?? 'rays', runs = level === 'field' ? 1 : seeds, ticks = Math.max(0, Math.min(1e6, Math.round(ask.ticks))), every = Math.max(1, Math.round(ask.every ?? Math.max(1, ticks / 40))), from = ask.from ?? Math.floor(ticks / 2)
+  const nw = Math.max(1, Math.round(ask.windows ?? 1)), wins: Map<number, { r: number, points: number, out: number, looks: Set<number> }>[] = []
   const all: Row[][] = [], shells = new Map<number, Row>(); let looked = 0, last!: World, lastField: Field | undefined
   for (let k = 0; k < runs; k++) {
     const world = new World({ ...setup, seed: (setup.seed + k * 7919) | 0 }), what = level === 'field' ? new Field(world) : world, { P, W, at, unit, extra, step } = world.space, rows: Row[] = []; last = world; lastField = what instanceof Field ? what : undefined
@@ -33,6 +34,7 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
           const d = [0, 1, 2].map(i => at[n * 3 + i] - o[i]), R = Math.hypot(...d), shell = Math.round(R / step), s = shells.get(shell) ?? { r: 0, points: 0, lit: 0, out: 0, polarity: 0, charge: 0, folds: 0 }; let a = 0, out = 0, p = 0, q = 0, f = 0
           for (let w = 0; w < W; w++) { const r = n * W + w, v = lit(r); a += v; f += folds[r]; if (v && R) { const u = (extra ? r : w) * 3; out += v * (unit[u] * d[0] + unit[u + 1] * d[1] + unit[u + 2] * d[2]) / 256 / R } if (v) { if (field('polarity')) p += lit(r, 'polarity'); if (field('charge')) q += lit(r, 'charge') } }
           s.r += R; s.points++; s.lit += a / W; s.out += out / W; s.polarity += p / W; s.charge += q / W; s.folds += f; shells.set(shell, s)
+          if (nw > 1) { const k = Math.min(nw - 1, Math.floor((what.tick - from - 1) * nw / Math.max(1, ticks - from))), m = (wins[k] ??= new Map()), x = m.get(shell) ?? { r: 0, points: 0, out: 0, looks: new Set<number>() }; x.r += R; x.points++; x.out += out / W; x.looks.add(what.tick); m.set(shell, x) }
         }
       }
     }
@@ -54,6 +56,7 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
     runs > 1 ? floor(lits.at(-1) ?? 0, { seeds: all.map(r => r.at(-1)!.lit) }) : { name: 'floor', ok: null, says: level === 'field' ? 'the field draws nothing: a floor is a mirror read' : 'one run: no seed spread' }]
   return {
     ...(around >= 0 ? { centre: [0, 1, 2].map(i => last.space.drawn[around * 3 + i]) } : {}), checks, ticks, points: P, ways: W, level, rows, bodies, runs, seconds: round((performance.now() - started) / 1000), ...(level === 'rays' && runs === 1 ? { hash: last.hash() } : {}),
+    ...(nw > 1 ? { windows: wins.map(m => [...m.entries()].sort((a, b) => a[0] - b[0]).map(([, x]) => ({ r: round(x.r / x.points), flux: round(x.out / x.looks.size) }))) } : {}),
     ...(ask.around ? { shells: [...shells.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => ({ r: round(s.r / s.points), points: Math.round(s.points / Math.max(1, looked)), lit: round(s.lit / s.points), out: round(s.out / s.points), ...(setup.theory.carried.includes('polarity') ? { polarity: round(s.polarity / s.points) } : {}), ...(setup.theory.carried.includes('charge') ? { charge: round(s.charge / s.points) } : {}), folds: round(s.folds / s.points) })) } : {}),
   }
 }

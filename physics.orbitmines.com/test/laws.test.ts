@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { LAWS, AREAS, THEORY_NAMES, asked, setups } from '../session/Laws.ts'
+import { LAWS, AREAS, THEORY_NAMES, BUILT, asked, setups } from '../session/Laws.ts'
 import { measure } from '../session/Measure.ts'
 import { PRESETS } from '../session/Presets.ts'
 
@@ -29,5 +29,73 @@ test('every law has its picture: what it shows, and a world written to show it, 
     if (l.picture.preset) assert.ok(PRESETS.some(p => p.id === l.picture.preset), `${l.id}: no preset ${l.picture.preset}`)
     if (l.picture.test) assert.ok(l.test, `${l.id}: a test's world as its picture, but no test`)
     if (l.configurable) assert.ok(l.test, `${l.id}: settings in the right panel, but no test to set`)
+  }
+})
+// The laws whose picture's ghost is not drawn yet. It may only shrink: a law added must come with its picture built.
+const UNBUILT = new Set([
+  'gravity.wep',
+  'gravity.bending',
+  'gravity.shapiro',
+  'gravity.perihelion',
+  'gravity.redshift',
+  'gravity.flat-curves',
+  'gravity.waves',
+  'gravity.cosmology',
+  'em.coulomb',
+  'em.signs',
+  'em.charge',
+  'em.polarity',
+  'em.light',
+  'quantum.rydberg',
+  'quantum.orbitals',
+  'quantum.interference',
+  'quantum.uncertainty',
+  'quantum.dispersion',
+  'quantum.bell',
+  'quantum.no-signalling',
+  'quantum.bunching',
+  'quantum.exclusion',
+  'relativity.c',
+  'relativity.lorentz',
+  'relativity.dilation',
+  'relativity.isotropy',
+  'conservation.momentum',
+  'conservation.heading',
+  'conservation.energy',
+  'conservation.angular',
+  'conservation.second-law',
+  'matter.vacuum',
+  'matter.stability',
+  'gravity.first-law',
+  'gravity.superposition',
+  'gravity.no-shielding',
+  'gravity.shell-theorem',
+  'gravity.horizon',
+  'em.magnetism',
+  'em.quantized',
+  'em.radiation-pressure',
+  'em.refraction',
+  'em.energy-frequency',
+  'quantum.born',
+  'quantum.lines',
+  'quantum.spin',
+  'quantum.tunnelling',
+  'quantum.blackbody',
+  'quantum.antibunching',
+  'relativity.aberration',
+  'relativity.doppler',
+  'relativity.mass-energy',
+  'relativity.gravitational-dilation',
+  'conservation.detailed-balance',
+  'consistency.rays-field',
+  'consistency.discrete-continuum',
+  'consistency.readings-act',
+  'consistency.joins-local',
+])
+test('every law\'s picture says what the law expects (a ghost) and, where measured, what overlays it; the unbuilt only shrink', () => {
+  for (const l of LAWS) {
+    assert.ok(l.picture.expect?.kind && l.picture.expect.line, `${l.id}: no ghost of what the law says`)
+    if (l.test) assert.ok(l.picture.measure, `${l.id}: measured, but nothing of the measurement drawn over the ghost`)
+    if (!BUILT.includes(l.picture.expect.kind)) assert.ok(UNBUILT.has(l.id), `${l.id}: its ghost (${l.picture.expect.kind}) is not built, and it is not a known one`)
   }
 })

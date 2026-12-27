@@ -12,6 +12,7 @@ import { THEORIES, theoryOf } from '../session/Session.ts'
 import type { Stored } from './Store.ts'
 import { LAWS, AREAS, THEORY_NAMES, asked, lawOf, setups, type Verdict } from '../session/Laws.ts'
 import { config, log } from './config.ts'
+import * as thms from './Theorems.ts'
 
 const folder = join(config.data, 'laws'), here = config.here
 /** The engine as source: everything a measurement runs through. A change to any of it measures everything again. */
@@ -28,7 +29,11 @@ const kept = (k: string): Kept | undefined => { if (cache.has(k)) return cache.g
 
 type Job = { key: string, id: string, text: string, name: string }
 const queue: Job[] = []; let running: Job | null = null
-function want(id: string, text: string, name: string, first = false) { const key = keyOf(id, text); if (kept(key) || running?.key === key || queue.some(j => j.key === key)) return key; (first ? queue.unshift : queue.push).call(queue, { key, id, text, name }); setTimeout(next, 0); return key }
+/** Told when a result lands (the report is written again). */
+export const landed: (() => void)[] = []
+/** LAWS_RUN=0: read the cache, measure nothing (a second server on the same DATA, such as a copy to check the page on). */
+const runs = process.env.LAWS_RUN !== '0'
+function want(id: string, text: string, name: string, first = false) { const key = keyOf(id, text); if (!runs || kept(key) || running?.key === key || queue.some(j => j.key === key)) return key; (first ? queue.unshift : queue.push).call(queue, { key, id, text, name }); setTimeout(next, 0); return key }
 function next() {
   if (running || !queue.length) return; const job = running = queue.shift()!, started = Date.now()
   // nice 19: the page and everything else on the machine come first
@@ -36,7 +41,8 @@ function next() {
   const watch = 'node "$@" & w=$!; while kill -0 "$S" 2>/dev/null && kill -0 $w 2>/dev/null; do sleep 2; done; kill $w 2>/dev/null; wait $w'
   const c = spawn('nice', ['-n', '19', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
   let out = ''; c.stdout.on('data', d => { out += d })
-  const done = (v: Verdict) => { const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000) }; mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)); cache.set(job.key, k); running = null; setTimeout(next, 2000) }
+  const done = (v: Verdict) => { const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000) }; // what did not measure (stopped, failed, or a worker that read other sources than this server keyed) is kept for this run only, and tried again by the next
+    if (!/^(no measurement yet|the measurement (stopped|failed))/.test(v.says)) { mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)) } cache.set(job.key, k); running = null; for (const f of landed) f(); setTimeout(next, 2000) }
   const t = setTimeout(() => c.kill('SIGKILL'), 30 * 60_000)
   c.on('exit', code => { clearTimeout(t); try { done(JSON.parse(out.trim().split('\n').at(-1)!) as Verdict) } catch { done({ state: 'unknown', says: `the measurement stopped (${code ?? 'killed'})`, checks: [] }) } })
   c.on('error', e => { log(`laws: ${e.message}`) })
@@ -44,7 +50,7 @@ function next() {
 // Every named theory's laws, from a minute after the server starts.
 setTimeout(() => { for (const l of LAWS) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) want(l.id, named[n], n) }, 60_000).unref?.()
 
-type Row = { state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none', status?: 'cached' | 'running' | 'queued', research?: string, at?: number }
+type Row = { state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number }
 function rowOf(id: string, text: string, name: string, measure: boolean): Row {
   const l = lawOf(id)!, known = l.known?.[name]
   if (l.test) {
@@ -57,13 +63,23 @@ function rowOf(id: string, text: string, name: string, measure: boolean): Row {
   return known ? { ...known, from: 'research' } : { state: 'unknown', says: 'no measurement yet', from: 'none' }
 }
 /** The catalogue with what each named theory gives, and the rules asked about (`text`) where they are none of them. */
+type Thm = { id: string, asks: string, answers: { theory: string, says: string, stands: boolean }[] }
+/** What the derive says (derivations/G.json, through Theorems.ts): G's theorems, each standing or not. */
+function derived(): Thm[] { try { return thms.theorems() as unknown as Thm[] } catch { return [] } }
 export function laws(text?: string) {
-  const t = text ? write.theory(read.theory(text)) : undefined, mine = t ? Object.entries(named).find(([, x]) => x === t)?.[0] : undefined
+  const t = text ? write.theory(read.theory(text)) : undefined, mine = t ? Object.entries(named).find(([, x]) => x === t)?.[0] : undefined, th = derived()
+  const said = (id?: string) => { const x = id ? th.find(y => y.id === id) : undefined, a = x?.answers.find(y => y.theory === 'G') ?? x?.answers[0]; return x && a ? { id: x.id, stands: a.stands, says: a.says } : undefined }
+  const linked = new Set(LAWS.flatMap(l => l.theorem ? [l.theorem] : []))
   return {
     areas: AREAS, theories: THEORY_NAMES, here: t ? mine ?? 'these rules' : undefined, engine, running: running?.id, queued: queue.length,
-    laws: LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: l.of ?? THEORY_NAMES, tested: !!l.test, picture: l.picture, configurable: !!l.configurable,
-      by: Object.fromEntries(THEORY_NAMES.filter(n => asked(l, n)).map(n => [n, rowOf(l.id, named[n], n, false)])),
+    laws: [...LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: l.of ?? THEORY_NAMES, tested: !!l.test, picture: l.picture, configurable: !!l.configurable,
+      by: Object.fromEntries(THEORY_NAMES.filter(n => asked(l, n)).map(n => [n, rowOf(l.id, named[n], n, false)])), ...(said(l.theorem) ? { theorem: said(l.theorem) } : {}),
       ...(t && !mine ? { mine: rowOf(l.id, t, 'these rules', true) } : {}) })),
+    // every theorem of the derive no law links: the theory's own checks, a row each, opened as its derivation
+    ...th.filter(x => !linked.has(x.id)).map(x => { const a = x.answers.find(y => y.theory === 'G') ?? x.answers[0]
+      return { id: `theorem.${x.id}`, area: 'consistency', name: x.asks || x.id, physics: 'derived from the rules by the prover', ref: `derivations/G.md ${x.id}`, of: ['G'], tested: false, derivation: x.id, configurable: false,
+        picture: { shows: 'its derivation, step by step', expect: { kind: 'derivation', line: 'the chain of steps it stands on' } },
+        by: { G: { state: a?.stands ? 'holds' : 'fails', says: a?.says || 'no law follows', from: 'derive', status: 'cached' } } } })],
   } as unknown as Value
 }
 /** A law's world under a theory, to put on the stage, and what was measured on it. */
@@ -71,6 +87,6 @@ export function lawWorld(id: string, theory: string, text?: string) {
   const l = lawOf(id); if (!l?.test) throw new Error('This law has no measurement yet')
   const t = theory === 'these rules' && text ? write.theory(read.theory(text)) : named[theory]; if (!t) throw new Error(`No theory ${theory}`)
   const v = kept(keyOf(id, t))
-  return { world: l.test.world, ask: l.test.ask, theory, m: v?.m ?? null } as unknown as Value
+  return { world: l.test.world, ask: l.test.ask, theory, m: v?.m ?? null, overlay: v?.overlay ?? null, checks: v?.checks ?? null } as unknown as Value
 }
 export const rulesHere = ({ graph, id }: Stored) => write.theory(theoryOf(graph, id))

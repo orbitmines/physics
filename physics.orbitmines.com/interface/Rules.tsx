@@ -32,7 +32,7 @@ export function Rules({ link, now, opened, open, theorem, openTheorem }: { link:
   useEffect(() => { if (!laws) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as Element)?.closest?.('input,textarea')) setLaws(false) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [laws])
   if (!t) return <p className="bad">These rules can't be read. Start from others, or undo.</p>
   const ring = <LawsRing link={link} on={laws} toggle={() => setLaws(!laws)} />
-  if (laws) return <div className="rules"><Theories link={link} t={t} ring={ring} /><LawsList link={link} /></div>
+  if (laws) return <div className="rules"><Theories link={link} t={t} ring={ring} /><LawsList link={link} openTheorem={openTheorem ? (x: string) => openTheorem(x) : undefined} /></div>
   return <div className="rules">
     <Theories link={link} t={t} ring={ring} />
     <Warnings link={link} t={t} openTheorem={openTheorem} />
