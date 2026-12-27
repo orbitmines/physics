@@ -194,3 +194,16 @@ Critic lesson, for every later round: judge a field by what the rules conserve (
 - **B4 field:** a nonlinear classical medium (I₃ ≈ I₂²/P).
 - **Critic round 10:** critic-round10.md (emitters-only attraction, decision ranking, the tagged light-train test).
 - **Correction (user):** gravity is also a property of space in the folds. The article now says the pull acts in the folds (the space's own structure), and that what's open is light passing them not being turned.
+
+## Update 2026-12-27g (critic round 11)
+
+- **New results:**
+  - the vacuum's event rate is ∝ b/r, slower near mass, at ~5% of GR;
+  - room flows in as r^−2.3, so no river;
+  - Shapiro is an advance;
+  - D2 dose: push per pull goes to ~0 at slope 1 (extrapolated);
+  - steering's heading break is a zero-mean rotation;
+  - nucleus collapse is ordered by parity (11.6σ);
+  - phase needs /t to turn rarely; "one trade a point a tick" is the lead.
+- **Article:** new status "under review" for the flawed measurements (B1–B3, B5, B6, B9, B10). Label-body entries are scoped.
+- **critic-round11.md:** top 6 missing (A1, A2, A6, A8, A4, A7) with specs; fix plans for B1–B10. Priority: B1's "what else moves" audit under one trade a point a tick, then HBT, then aberration.

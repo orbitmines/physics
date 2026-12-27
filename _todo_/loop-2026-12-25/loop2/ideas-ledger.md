@@ -397,3 +397,33 @@ The second is under test. The first is a /1 wording to propose.
 **Critic reading (critic-round10.md).** Every heading-conserving test object (light, the closed space under G, the vortex) is pushed away from an ordinary source. Attraction in G exists only for emitters, through the recoil their own blocked sends don't give. So light can't fall in G: the equivalence principle fails between emitters and non-emitters by construction. The four user decisions are ranked there, with a pre-decision test for each. Plus the tagged light-train test.
 
 **Correction (user, 2026-12-27): "Gravity is also a property of space in the folds."** Where this ledger and critic-round10 §1 say G's attraction is only an emitter's shadow, or exists "only for emitters", read instead: the pull acts in the folds, which are the space's own structure. What is open is that light passing the same folds isn't turned toward the source. The emitter argument stands as an account of why the measured heading exchange pushes light outward. It does not say that gravity is not geometric.
+
+## Update 2026-12-27g (critic round 11; research §10.43–44, hyd §41–43, phase P1–P5)
+
+| item | result | now |
+|---|---|---|
+| D1-pre (event profile) | vacuum events per tick fall as b/r round a dim source: Newtonian shape, linear in b, slower near mass, ~5% of GR (1.5% with m̄) | measured; it is the vacuum's rate, **not a body's clock** (B3) |
+| L3 room flow | room flows in as r^−2.3 (G source) and r^−1.35 (closed space) | river (r^−1/2) **excluded** |
+| L2 Shapiro (field) | an advance at every b ≤ 12 (a fast region); range unreadable on the field | sign fails; **under review** (B2) |
+| D2-pre dose test | push per pull ordered by spectral slope (r −.91/−.81), extrapolates to ~0 at slope 1 under A; Newton kept | passes on extrapolation |
+| §10.44 steering | the Σheading break is a random rotation with |h| kept; zero mean in every frame | no self-push in the aggregate; D3 recoil not needed for that |
+| hyd §41 parity | collapse ordered by antipodal parity, +88 (11.6σ); closure alone +33 | measured; **under review** (/t off, B10) |
+| phase P1–P5 | the label diffuses or decays because /t re-trades 5.6×/tick; "one trade a point a tick" gives the first k² term (×2.1 width dependence against QM's ×16), keeps the vacuum and the 1/R² flux to 10–15% | open; the /t rewording is the lead (user: allowed if it recovers QM, audit what else moves) |
+
+**Flawed-test statuses (round 11 B-list).** The following are marked "under review" in the article:
+- a vortex ring, packet spreading, ray patterns, bound charged rays, the vacuum's sound, a moving closed space (B1: /t as written; B5: small searches; B9: ring cavity);
+- light bending (B2);
+- closed spaces pull (B9: R 5, small box);
+- 600-cell levels (B10);
+- Bell (B6);
+- clock (B3).
+
+The label-body entries are scoped (B8, B4), and B5 in hyd §36.4 reads "not posed" (B7).
+
+**Missing physics, ranked (critic-round11.md):**
+1. A1 Lorentz invariance, Bell's way (moving clock, Doppler, isotropy, E–p);
+2. A2 aberration and the speed of gravity (Laplace/Carlip);
+3. A6 HBT bunching (one ray per way makes light fermion-like);
+4. A8 conservation audit (energy, L);
+5. A4 shell theorem and a pulsating shell;
+6. A7 currents (Purcell).
