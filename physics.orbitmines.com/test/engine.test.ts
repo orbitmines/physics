@@ -4,7 +4,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { read } from '../ray/Program.ts'
 import { AS_WRITTEN, World, type Setup } from '../physics/World.ts'
 import { Field } from '../physics/Field.ts'
@@ -36,4 +38,14 @@ test('on the graphics card, the rays to the bit and the field within its roundin
     assert.ok(wa.state.every((v, i) => v === wb.state[i]), `${name} ${level} ${trades}: the world's whole numbers the same`)
     if (a instanceof Field && b instanceof Field) { let far = 0; for (let i = 0; i < a.reals.length; i++) far = Math.max(far, Math.abs(a.reals[i] - b.reals[i])); assert.ok(far <= near, `${name} field ${trades}: ${far} apart`) }
   }
+})
+
+// the page's bundler reads `new URL('…', import.meta.url)` as a file to put in the bundle: one that names no file (a folder, '.')
+// breaks the editor ("Module not found: Can't resolve '.'"), so the engine reaches what is beside it through node:path instead
+test('the page can bundle the engine: every new URL off import.meta.url names a file there', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..'), bad: string[] = []
+  const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) { if (f !== 'node_modules' && !f.startsWith('.')) walk(p); continue } if (!/\.tsx?$/.test(f)) continue
+    for (const m of readFileSync(p, 'utf8').matchAll(/new URL\(\s*(['"`])([^'"`]*)\1\s*,\s*import\.meta\.url\s*\)/g)) { const to = join(dirname(p), m[2]); if (!existsSync(to) || statSync(to).isDirectory()) bad.push(`${p.slice(root.length + 1)}: new URL('${m[2]}', import.meta.url)`) } } }
+  for (const d of ['physics', 'ray', 'session', 'languages', 'interface']) walk(join(root, d))
+  assert.deepEqual(bad, [])
 })
