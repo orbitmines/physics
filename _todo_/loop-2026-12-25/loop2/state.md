@@ -193,3 +193,4 @@ Critic lesson, for every later round: judge a field by what the rules conserve (
 - **V5b:** signalling at 3.1σ.
 - **B4 field:** a nonlinear classical medium (I₃ ≈ I₂²/P).
 - **Critic round 10:** critic-round10.md (emitters-only attraction, decision ranking, the tagged light-train test).
+- **Correction (user):** gravity is also a property of space in the folds. The article now says the pull acts in the folds (the space's own structure), and that what's open is light passing them not being turned.
