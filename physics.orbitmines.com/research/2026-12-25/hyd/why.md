@@ -3262,3 +3262,80 @@ Files are in hyd/b10/: run.sh, an.py, an.out and rsnap_B10_*.json.
   - Smoke test (R1, L 16): (i) is 0–8 of 22–54 moved tags a tick.
   - These runs, and P1/P2, wait for the editor's main and its measurement kit (the coordinator's decision).
 - The near-source half (open L 56, no-source twins) is still running.
+
+## 46. Halt summary of the hydrogen and nucleus agent (2026-12-27, evening; runs still going are listed at the end)
+
+Everything here is scratch: no rule was changed and nothing was adopted. Engines:
+- hyd-M2 (main of the time, with the hand-back Field and the S3 join);
+- refraction/ed (with the TREAD readings);
+- hyd-TR (hyd-M2 plus TREAD, plus per-point trades and TLOG; diff in hyd/trades/trades.diff, now being brought onto the editor's main by the integration agent).
+
+**Results, by section**
+- **§39 V1, vortex ring: fail.**
+  - ν is .15 for every shear.
+  - The ring's circulation e-folds in 6.6–7.8 ticks.
+  - Its drift is 30× below Kelvin's, with the wrong sign.
+- **§40 V2, bend round a nucleus.**
+  - On G, light bends away from a source: dy −.0038 (b 6) against a floor of ≤ .0004.
+  - Under XOR+XOR the intact closed space draws heading toward itself (H_y +0.19 → +1.67), against ≤ 2.4e-6 with no nucleus.
+  - The b law was withdrawn.
+- **§41 parity, with /t effectively off** (no trades in joined spaces, see §44). The collapse is ordered by antipodal parity:
+  - modes, even against odd: +88 ± 8 (11.6σ);
+  - random antipodally closed sets against open ones: +33 ± 11.
+- **§42 L2, Shapiro on G's field.** The sign is an advance: q.25 at x+8 is −.0136 (b 4) and −.0106 (b 8). The audit withdrew the range and b law, because the pulse (rms 8.4–8.8) is wider than b.
+- **§43 D2-pre, dose test.** The self-push per unit pull is ordered by the vacuum's spectral slope (r −0.91). Extrapolated to slope 1 it is 15% (c0) and 1.5% (A) of as written. The raw push is not ordered.
+- **§44 B10.** It was not a /t-on test. tradesOf returned no trades on any joined space, so /t did nothing there (the root cause of an "inert TREAD"). §41 stands as a /t-off result.
+- **§45 real trades in joined spaces** (hyd-TR).
+  - **Checks:**
+    - plain-space hashes are unchanged under R0 and R1;
+    - the plain field is unchanged to every digit;
+    - a joined space far from the joins matches plain (ρ and trades a point a tick within .3%);
+    - closed + is held at 1440 on the field, after the join-mixing error was fixed.
+  - **(a) Survival.** The intact nucleus (L0) holds jw 1440 in every seed under R0 and R1. Every mode falls onto one broken attractor within 10–20 ticks, now 60–95 lower than without trades.
+  - **(b) Parity is stronger with trades** (8 seeds, 120 ticks, late jw t ≥ 40):
+
+    | reading | modes, even − odd | random closed − open |
+    |---|---|---|
+    | R0 | +92.1 ± 6.2 (14.8σ) | +56.5 ± 3.4 (16.7σ) |
+    | R1 | +90.7 ± 8.2 (11.1σ) | pending |
+    | without trades | +85.5 ± 10.8 | +34.3 ± 6.2 |
+
+    **The parity ordering is a property of the nucleus that survives real refraction.**
+  - **(c) E2 on the field** (EVEN24 closed L 32, R0). The intact nucleus's pull on a held body:
+
+    | | with trades, settled | without trades |
+    |---|---|---|
+    | R 10 | −1.11e-4 | −1.278e-3 |
+    | R 7 | −1.40e-4 | running (−5.3e-4 at t20) |
+
+    - **The attraction keeps its sign but is about 11.5× weaker at R 10.** Most of §37.1's pull came from the lattice round the nucleus having no refraction.
+    - With trades, R 7 → 10 falls only 1.26× (slope ≈ −0.65), probably because the box limits it.
+    - B9's open L ≥ 48 is not reachable: L 48 took 3.7 GB and ran at 97 s a tick, and ends 'vacuum' crashes with joins (Field.ts:616, the twin has no join layout).
+- **A1, a clock against its own heading** (G, rays, packet of 123 tags).
+  - **Wrapped L 32, 16 seeds.** Turns a ray a tick are flat in κ: 1.01 ± .02 (R0) and .958 ± .018 (R1) at κ 8, where √(1−β²) = .35. Deaths are flat too.
+  - **Open L 56 near a b .05 source,** against same-seed no-source twins at r 4–16 (R0): the turns ratio is .96–1.04 and no departure exceeds 1.9σ.
+  - **Both rest on the nearest-heading tag rule.** That rule picks the least-turning outcome and mostly counts the vacuum's isotropic trades (external), so it is not the user's internal update.
+  - **Built, not run:**
+    - exact identity tracking (env TLOG on took[], first lit to first dark, followed through the pass);
+    - a partner split into (i) internal (both tags) and (ii) external (pk/pk3.mjs). Smoke test (R1): (i) is 0–8 of 22–54 moved tags a tick.
+
+    These runs, and P1/P2 (parity kept over time, and selection under a − probe stream; hyd/p12), wait for the editor's measurement kit.
+- **L1, tagged light trains on G's rays** (smoke tests).
+  - Under R0 about 73% of train rays die at /t on their first tick, and untraded survival is about 25% a step.
+  - Under R5 straight trains exist (524 arrivals in a small box).
+  - The full grid is running (below).
+- **Process note.** A glance at a dying result was twice a measurement fault: the §42 pulse width, and the §44 trades. Both were found by audit before any verdict was kept.
+
+**Still running when this was written** (scratch /tmp/claude-1000/s/682900924797/scratchpad/hyd/):
+- **Trades reruns, R1 random sets** (7 of 28 sets left, about 25 min a set at 3 at a time): about 21:00. The output is hyd/trades/an.py over rsnap_TRD_*.json.
+- **E2 field** (hyd/trades/e2.sh, one at a time, about 1.5–2 h each):
+  1. M2 intact R 7 (the no-trades reference): about 20:00;
+  2. TR broken R 7;
+  3. M2 broken R 7: about 01:00.
+- **A1 near-source R1** (pk/run2.sh, s/n R1 seeds 1–8): this evening.
+- **L1** (l1/run2.sh, started 18:00):
+  - R5/R1 at b 4 and 8, 5 seeds: the first block at about 21:30;
+  - then R5/R1 at b 3 and 6, and R0 at b 3–8: overnight.
+
+  The output is l1/an.py.
+- **Memory.** At writing, my processes total about 4.1 GB, over the 3 GB asked, because L1's three jobs started at 18:00 on schedule. It falls back as the trades reruns end.
