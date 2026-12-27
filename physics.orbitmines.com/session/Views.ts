@@ -23,9 +23,9 @@ export const VIEWS: Record<string, View> = {
   'quantum.bell': v('bell', 'space.wormhole'), 'quantum.tunnelling': v('tunnel', 'vacuum'), 'quantum.blackbody': v('planck', 'vacuum'), 'quantum.zero-point': v('planck', 'vacuum'), 'gravity.cmb': v('planck', 'vacuum'),
   'quantum.casimir': v('casimir', 'vacuum'), 'quantum.photoelectric': v('photoelectric', 'hydrogen.electron'), 'quantum.compton': v('compton', 'vacuum'), 'quantum.hom': v('hom', 'vacuum'),
   'quantum.fermi-dirac': v('occupancy', 'vacuum'), 'quantum.bose-condensation': v('occupancy', 'vacuum'), 'quantum.zeno': v('zeno', 'vacuum'),
-  'quantum.exclusion': v('madelung', 'hydrogen3d.n3l2m0'), 'quantum.lamb-shift': v('fine', 'hydrogen.n2l0m0'),
+  'quantum.exclusion': v('madelung', 'hydrogen.n3l2m0'), 'quantum.lamb-shift': v('fine', 'hydrogen.n2l0m0'),
   // atoms, chemistry
-  'atoms.degeneracy': v('degeneracy', 'hydrogen3d.n3l1m0'), 'atoms.madelung': v('madelung', 'hydrogen3d.n3l2m0'), 'atoms.exceptions': v('madelung', 'hydrogen3d.n3l2m0'),
+  'atoms.degeneracy': v('degeneracy', 'hydrogen.n3l1m0'), 'atoms.madelung': v('madelung', 'hydrogen.n3l2m0'), 'atoms.exceptions': v('madelung', 'hydrogen.n3l2m0'),
   'atoms.ionization': v('ionization', 'hydrogen.electron'), 'atoms.bohr-radius': v('bohr', 'hydrogen.n1l0m0'), 'atoms.zeeman': v('splitting', 'hydrogen.n2l1m1'), 'atoms.stark': v('splitting', 'hydrogen.n2l1m0'),
   'atoms.fine-structure': v('fine', 'hydrogen.n2l1m0'), 'atoms.hyperfine': v('fine', 'hydrogen.n1l0m0'), 'atoms.lifetimes': v('decay', 'hydrogen.n2l1m0'), 'atoms.selection-rules': v('grotrian', 'hydrogen.electron'), 'atoms.moseley': v('moseley', 'hydrogen.electron'),
   'chemistry.h2': v('bond', 'charge.two'), 'chemistry.van-der-waals': v('bond', 'xor.alike'), 'chemistry.arrhenius': v('arrhenius', 'vacuum'),
