@@ -24,7 +24,7 @@ export type Known = { state: State, says: string, research: string }
 export type Ghost = string
 export const BUILT: Ghost[] = ['equal-flux', 'sum-ring', 'even-churn', 'loglog-slope']
 /** What a law's picture draws over its world: what the law expects, and what was measured, in one visual language. */
-export type Overlay = { kind: 'loglog', /** x and y of each point, its spread, and whether its checks held */ x: number[], y: number[], err?: number[], ok?: boolean[], /** the law's slope, and where its line passes (through the points' mean of y x^-slope) */ slope: number, at: number, xlabel: string, ylabel: string } | { kind: 'track', /** the body's place along x, look by look, and where the ghost (its first speed kept) would be */ t: number[], x: number[], ghost: number[] } | { kind: 'aim', /** per look: the tick, where the source is, where it was when what arrives now left it, and where the test body's pull points (all on the source's line) */ looks: { t: number, present: number, retarded: number, aimed: number }[] } | { kind: 'sum', /** the sum, tick by tick */ series: number[], expect: number } | { kind: 'level', /** how much is lit, tick by tick, and its spread over seeds */ series: number[], spread: number, expect: number } | { kind: 'flux', /** whole shells: radius, and what the body sends through each against its twin */ r: number[], flux: number[], /** what the law has every shell carry */ expect: number }
+export type Overlay = { kind: 'loglog', /** x and y of each point, its spread, and whether its checks held */ x: number[], y: number[], err?: number[], ok?: boolean[], /** the law's slope, and where its line passes (through the points' mean of y x^-slope) */ slope: number, at: number, xlabel: string, ylabel: string, /** the points the law is judged and fitted on */ fit?: number[] } | { kind: 'track', /** the body's place along x, look by look, and where the ghost (its first speed kept) would be */ t: number[], x: number[], ghost: number[] } | { kind: 'aim', /** per look: the tick, where the source is, where it was when what arrives now left it, and where the test body's pull points (all on the source's line) */ looks: { t: number, present: number, retarded: number, aimed: number }[] } | { kind: 'sum', /** the sum, tick by tick */ series: number[], expect: number } | { kind: 'level', /** how much is lit, tick by tick, and its spread over seeds */ series: number[], spread: number, expect: number } | { kind: 'flux', /** whole shells: radius, and what the body sends through each against its twin */ r: number[], flux: number[], /** what the law has every shell carry */ expect: number }
 export type Verdict = { state: State, says: string, value?: number, checks: Check[], m?: Measured, overlay?: Overlay }
 export type Test = {
   /** The world, as a preset is written (its theory is set to the one tested), and what is asked of it. */
@@ -199,24 +199,40 @@ const coasting: Test = {
  * read as a rate over ticks 120-180 and 180-240, net of its twin (the test bodies alone: their own pull on the box and on each
  * other), along the line to the source. Newton: R² F the same at every R. The plateau is the two windows agreeing.
  */
-const RS = [4, 6, 8, 10, 12], AT = ['4,0,0', '0,6,0', '0,0,8', '-10,0,0', '0,-12,0']
+const RS = [4, 6, 8, 10, 12, 16, 20], AT = ['4,0,0', '0,6,0', '0,0,8', '-10,0,0', '0,-12,0', '0,0,-16', '12,16,0']
+/**
+ * Newton's law is the long range: a dim test body at R is pulled toward a held source as 1/R². Read on the field in an open 52-box,
+ * test bodies at R 4 to 20 each on its own line from the source, every pull net of the twin without the source, in two windows late
+ * (ticks 180-240 and 240-300; pulls take ~40/60/140 ticks to settle at R 8/12/20).
+ *  - Never fitted through a change of sign: the points pulled away (the short-range push, its own row) are said apart.
+ *  - The crossover is the first R past the last pushed point; the law is judged on the points beyond it (the far points), where R²F
+ *    must be one value. G is the same over seeds, so the bar is the window-to-window spread: the spread of R²F is set beside it.
+ */
 const pullAt: Test = {
-  version: 1, minutes: 90, world: { space: cube(36, 'open'), start: { lit: '.197869' }, level: 'field', sources: [{ name: 'S', points: { at: ['0,0,0'] }, bright: '.05' }, ...AT.map((a, i) => ({ name: `R${RS[i]}`, points: { at: [a] }, bright: '.01' }))] },
+  version: 2, minutes: 200, world: { space: cube(52, 'open'), start: { lit: '.197869' }, level: 'field', sources: [{ name: 'S', points: { at: ['0,0,0'] }, bright: '.05' }, ...AT.map((a, i) => ({ name: `R${RS[i]}`, points: { at: [a] }, bright: '.01' }))] },
   twin: { sources: AT.map((a, i) => ({ name: `R${RS[i]}`, points: { at: [a] }, bright: '.01' })) },
-  ask: { ticks: 240, every: 60, level: 'field', sent: true, track: true }, needs: ['matched', 'twin'],
+  ask: { ticks: 300, every: 60, level: 'field', sent: true, track: true }, needs: ['matched', 'twin'],
   judge(m, t) {
-    const tr = m.track, tw = t?.track; if (!tr || !tw || tr.length < 5) return { state: 'unknown', says: 'no pulls followed' }
+    const tr = m.track, tw = t?.track; if (!tr || !tw || tr.length < 6) return { state: 'unknown', says: 'no pulls followed' }
     const at = (k: number) => tr.findIndex(l => l.tick === k)
     // the pull toward the source of test body b (body b+1 here, b in the twin) over ticks a..z, a tick
     const F = (b: number, a: number, z: number) => { const i = at(a), j = at(z); if (i < 0 || j < 0) return NaN; const p = tr[j].pull[b + 1].map((v, q) => v - tr[i].pull[b + 1][q] - (tw[j].pull[b][q] - tw[i].pull[b][q])), x = tr[j].at[b + 1], r = Math.hypot(...x); return -(p[0] * x[0] + p[1] * x[1] + p[2] * x[2]) / r / (z - a) }
-    const early = RS.map((_, b) => F(b, 120, 180)), late = RS.map((_, b) => F(b, 180, 240)), y = RS.map((_, b) => (early[b] + late[b]) / 2), R2F = y.map((v, b) => v * RS[b] ** 2)
+    const early = RS.map((_, b) => F(b, 180, 240)), late = RS.map((_, b) => F(b, 240, 300)), y = RS.map((_, b) => (early[b] + late[b]) / 2), R2F = y.map((v, b) => v * RS[b] ** 2)
     if (!y.every(Number.isFinite)) return { state: 'unknown', says: 'a pull not read' }
-    const mean = R2F.reduce((a, b) => a + b, 0) / R2F.length, dev = Math.max(...R2F.map(v => Math.abs(v / mean - 1))), moved = Math.max(...RS.map((_, b) => Math.abs(late[b] - early[b]) / Math.max(1e-12, Math.abs(y[b]))))
-    // the slope of log F against log R, fitted
-    const lx = RS.map(Math.log), ly = y.map(v => Math.log(Math.abs(v))), mx = lx.reduce((a, b) => a + b, 0) / lx.length, my = ly.reduce((a, b) => a + b, 0) / ly.length, slope = lx.reduce((a, x, i) => a + (x - mx) * (ly[i] - my), 0) / lx.reduce((a, x) => a + (x - mx) ** 2, 0)
-    const settled: Check = { name: 'plateau', ok: moved < .1, says: moved < .1 ? `settled: each pull within ${pct(moved)} between ticks 120-180 and 180-240` : `still moving: a pull changed ${pct(moved)} between ticks 120-180 and 180-240`, value: moved }
-    return { state: !(mean > 0) ? 'fails' : dev < .1 ? 'holds' : dev < .3 ? 'partial' : 'fails', says: `pull toward the source ${!(mean > 0) ? '(away from it) ' : ''}at R ${RS.join(', ')}: R²F = ${R2F.map(v => v.toPrecision(3)).join(', ')} (${pct(dev)} off one value), slope ${slope.toFixed(2)} against -2`, value: dev,
-      checks: [settled], overlay: { kind: 'loglog', x: RS, y: y.map(Math.abs), err: RS.map((_, b) => Math.abs(late[b] - early[b]) / 2), ok: y.map(v => v > 0), slope: -2, at: mean, xlabel: 'R', ylabel: 'pull a tick' } }
+    const moved = Math.max(...RS.map((_, b) => Math.abs(late[b] - early[b]) / Math.max(1e-12, Math.abs(y[b]))))
+    const settled: Check = { name: 'plateau', ok: moved < .1, says: moved < .1 ? `settled: each pull within ${pct(moved)} between ticks 180-240 and 240-300` : `still moving: a pull changed ${pct(moved)} between ticks 180-240 and 240-300`, value: moved }
+    const pushed = RS.filter((_, b) => !(y[b] > 0)), last = Math.max(-1, ...RS.map((_, b) => y[b] > 0 ? -1 : b)), far = RS.map((_, b) => b).filter(b => b > last + 1 && y[b] > 0)
+    const push = pushed.length ? `; pushed apart at R ${pushed.join(', ')} (the short-range push, its own row)` : ''
+    const overlay = { kind: 'loglog' as const, x: RS, y: y.map(Math.abs), err: RS.map((_, b) => Math.abs(late[b] - early[b]) / 2), ok: y.map(v => v > 0), slope: -2, at: far.length ? far.reduce((a, b) => a + R2F[b], 0) / far.length : 0, xlabel: 'R', ylabel: 'pull a tick', fit: far }
+    if (far.length < 3) return { state: pushed.length === RS.length ? 'fails' : 'unknown', says: `pulled toward the source at too few far points: R²F = ${R2F.map(v => v.toPrecision(3)).join(', ')} at R ${RS.join(', ')}${push}`, checks: [settled], overlay }
+    // fitted on the far points only, all of the law's sign
+    const lx = far.map(b => Math.log(RS[b])), ly = far.map(b => Math.log(y[b])), mx = lx.reduce((a, b) => a + b, 0) / lx.length, my = ly.reduce((a, b) => a + b, 0) / ly.length
+    const slope = lx.reduce((a, x, i) => a + (x - mx) * (ly[i] - my), 0) / lx.reduce((a, x) => a + (x - mx) ** 2, 0)
+    const mean = overlay.at, dev = Math.max(...far.map(b => Math.abs(R2F[b] / mean - 1))), noise = Math.max(...far.map(b => Math.abs(late[b] - early[b]) / 2 / Math.abs(y[b])))
+    const from = RS[far[0]], span = RS[far[far.length - 1]] / from
+    const state = dev < .1 ? (pushed.length ? 'partial' : 'holds') : dev < .3 ? 'partial' : 'fails'
+    return { state, says: `Newton from R ${from}${pushed.length ? '' : ' on'}: R²F = ${far.map(b => R2F[b].toPrecision(3)).join(', ')} at R ${far.map(b => RS[b]).join(', ')}, one value within ${pct(dev)} (window-to-window spread ${pct(noise)}), slope ${slope.toFixed(2)} against -2 over a factor ${span.toFixed(1)} in R${pushed.length ? `; inside R ${RS[last + 1]} not: R²F = ${RS.slice(0, last + 2).map((_, b) => R2F[b].toPrecision(3)).join(', ')}` : ''}${push}`,
+      checks: [settled, { name: 'floor', ok: dev > noise, says: `the far points' spread ${pct(dev)} against the windows' ${pct(noise)}`, value: noise }], overlay }
   },
 }
 
@@ -267,6 +283,9 @@ export const LAWS: Law[] = [
   { id: 'gravity.inverse-square', area: 'gravity', priority: 1, name: 'Inverse-square attraction (Newton)', physics: 'F = G m₁m₂/r², tested from 50 μm to the planets', ref: 'Kapner et al. 2007; Adelberger et al. 2003',
     known: { G: k('partial', 'Newton in the dim limit to 5% out to R 14 on the trade model; R8/R12 as 1/R²; bright bodies drag', 'memory flat-curves-need-no-draws; loop2/research.md R5') }, test: pullAt,
     picture: { shows: 'a held body and dim test bodies at R 4 to 12, each pulled toward it; beside it the pull against R on log-log axes, a line of slope -2', test: true, expect: { kind: 'loglog-slope', line: 'the pull falls as 1/R²: on log-log axes a line of slope -2, R² F flat' }, measure: 'loglog' } },
+  { id: 'gravity.no-short-push', area: 'gravity', priority: 2, name: 'Masses do not push apart up close', physics: 'gravity attracts at every range measured: no repulsion, and no Yukawa-like change of 1/r², down to 52 μm', ref: 'Kapner et al. 2007; Lee et al. 2020',
+    theorem: 'force.short',
+    picture: { shows: 'a held body and dim bodies near it: inside a few steps they are pushed away rather than pulled', expect: { kind: 'loglog-slope', line: 'the pull at short R: with the law, toward the body at every R' } } },
   { id: 'gravity.gauss', area: 'gravity', priority: 1, name: 'What a body sends obeys Gauss', physics: 'the flux of a point source through any closed shell is the same', ref: 'Gauss 1813', test: flux(true),
     known: { G: k('holds', 'Gauss’s law and superposition hold for what a body sends', 'REPORT-2026-12-26.md §1') },
     picture: { shows: 'the shells round a dim body glowing alike, each ring as bright as the next (field, open and joined box; rays, joined box, 3 seeds)', test: true, expect: { kind: 'equal-flux', line: 'what a body sends crosses every shell alike: each ring as thick as the first' }, measure: 'flux' }, configurable: true },
@@ -713,6 +732,8 @@ export const lawOf = (id: string) => LAWS.find(l => l.id === id)
 const yes = (x: string) => /^yes\b/i.test(x), no = (x: string) => /^no\b/i.test(x)
 export const DERIVED: { theorem: string, law: string, reads: (stands: boolean, says: string) => State }[] = [
   { theorem: 'gravity.newton', law: 'gravity.inverse-square', reads: st => st ? 'holds' : 'unknown' },
+  // the rules push apart up close; physics doesn't
+  { theorem: 'force.short', law: 'gravity.no-short-push', reads: st => st ? 'fails' : 'unknown' },
   { theorem: 'outflow.kept', law: 'gravity.gauss', reads: st => st ? 'holds' : 'unknown' },
   { theorem: 'gravity.fall', law: 'gravity.wep', reads: st => st ? 'holds' : 'unknown' },
   { theorem: 'gravity.equivalence', law: 'gravity.masses', reads: st => st ? 'holds' : 'fails' },

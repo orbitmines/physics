@@ -57,9 +57,9 @@ function Point({ cx, cy, lo, hi, ok, on, i, title, small }: { cx: number, cy: nu
  * Log-log with the law's slope (type A): y against x on log axes, the law's line (dashed, through the points' mean of y·x^-k) and a
  * fitted slope tag; below it the compensated plot y·x^-k, flat where the law holds, the ghost a level line at its mean.
  */
-export function LogLog({ x, y, err, ok, slope, xl, yl, unchecked, other }: { x: number[], y: number[], err?: number[], ok?: boolean[], slope: number, xl: string, yl: string, unchecked?: boolean, other?: Other[] }) {
+export function LogLog({ x, y, err, ok, slope, xl, yl, unchecked, other, fitOn }: { x: number[], y: number[], err?: number[], ok?: boolean[], slope: number, xl: string, yl: string, unchecked?: boolean, other?: Other[], /** the points the law is judged on: the fit and the law's line through these only */ fitOn?: number[] }) {
   const on = useLawHover(), good = x.map((_, i) => (ok?.[i] ?? true) && y[i] > 0 && !unchecked)
-  const lx = x.map(Math.log), ly = y.map(v => Math.log(Math.max(1e-30, v))), use = x.map((_, i) => i).filter(i => good[i])
+  const lx = x.map(Math.log), ly = y.map(v => Math.log(Math.max(1e-30, v))), use = (fitOn ?? x.map((_, i) => i)).filter(i => good[i])
   const mx = use.reduce((a, i) => a + lx[i], 0) / Math.max(1, use.length), my = use.reduce((a, i) => a + ly[i], 0) / Math.max(1, use.length)
   const fit = use.length > 1 ? use.reduce((a, i) => a + (lx[i] - mx) * (ly[i] - my), 0) / use.reduce((a, i) => a + (lx[i] - mx) ** 2, 0) : NaN
   const comp = y.map((v, i) => v * x[i] ** -slope), cm = use.length ? use.reduce((a, i) => a + comp[i], 0) / use.length : comp[0]
@@ -111,7 +111,7 @@ export function LawGraph({ link }: { link: Link }) {
   const ov = kept.overlay, unchecked = (kept.m.checks ?? []).some(c => c.ok === false && ['plateau', 'twin', 'edges', 'matched'].includes(c.name))
   const os = (kind: string, f: (o: Overlay) => Other | null) => (kept.others ?? []).filter(o => o.overlay.kind === kind).map(o => { const r = f(o.overlay); return r ? { ...r, theory: o.theory } : null }).filter((x): x is Other => !!x)
   const rowsT = kept.m.rows.map(r => r.tick)
-  const g = ov.kind === 'loglog' ? <LogLog x={ov.x} y={ov.y} err={ov.err} ok={ov.ok} slope={ov.slope} xl={ov.xlabel} yl={ov.ylabel} unchecked={unchecked} other={os('loglog', o => o.kind === 'loglog' ? { theory: '', x: o.x, y: o.y } : null)} />
+  const g = ov.kind === 'loglog' ? <LogLog x={ov.x} y={ov.y} err={ov.err} ok={ov.ok} slope={ov.slope} xl={ov.xlabel} yl={ov.ylabel} unchecked={unchecked} fitOn={ov.fit} other={os('loglog', o => o.kind === 'loglog' ? { theory: '', x: o.x, y: o.y } : null)} />
     : ov.kind === 'flux' ? <LogLog x={ov.r} y={ov.flux.map(Math.abs)} ok={ov.flux.map(f => f > 0)} slope={0} xl="R" yl="flux through the shell" unchecked={unchecked} other={os('flux', o => o.kind === 'flux' ? { theory: '', x: o.r, y: o.flux.map(Math.abs) } : null)} />
     : ov.kind === 'sum' ? <TimeTrace t={rowsT.slice(0, ov.series.length)} y={ov.series} expect={ov.expect} xl="tick" yl="Σ a way" unchecked={unchecked} other={os('sum', o => o.kind === 'sum' ? { theory: '', x: rowsT.slice(0, o.series.length), y: o.series } : null)} />
     : ov.kind === 'level' ? <TimeTrace t={rowsT.slice(-ov.series.length)} y={ov.series} expect={ov.expect} band={ov.spread} xl="tick" yl="lit share" unchecked={unchecked} other={os('level', o => o.kind === 'level' ? { theory: '', x: rowsT.slice(-o.series.length), y: o.series } : null)} />
