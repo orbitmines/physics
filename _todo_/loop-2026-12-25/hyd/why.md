@@ -2867,3 +2867,10 @@ All runs here are on the field. The reading is newton.ts's: the held body's w.of
   - The heading proxy mostly reads which way the source's rays leave through the joins, and that depends on how each polytope sits on the lattice.
   - For a closed space to fall it would need its joins to be carried by its heading: a new rule, like /S.v for bodies.
 - **The critic's fail case holds in a stronger form.** Under G, closed spaces neither fall consistently nor attract: they push. The attraction in 37.1 lives in XOR+XOR.
+
+**37.4 Is 37.1's pull the polarity force? No.**
+- The same runs with the test body's polarity −1 (BPOL, L 24, R 7) track the + body to 1e-7 a tick. Intact nucleus: −0.0017103 against −0.0017102 at t40, −0.0016387 against −0.0016386 at t50, −0.0015848 against −0.0015847 at t60.
+- The ordinary b .05 source gives +0.000159 against +0.00018 at t120.
+- So the closed space's pull on a body does not depend on the body's polarity. It comes from what XOR+XOR's rules do round an intact nucleus (hand-back keeping its closed ways lit), not from the body's polarity.
+- Under G, with no hand-back, the same space pushes (37.2). **So the attraction belongs to hand-back.**
+- The runs were stopped at t60 (by PID) once the match was clear; s24/E2P_*.log.
