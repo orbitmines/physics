@@ -348,3 +348,16 @@ The second is under test. The first is a /1 wording to propose.
 | A8 "it expands on all its ways" | bulk room grows everywhere, at a constant rate a point (≈ 13.6 a point per 10 ticks), not ∝ its room; own-ways slows | real bulk growth, but still **coasting** |
 
 **Critic reading.** Both routes that leave Movement alone are now closed. The thrust and the attraction come from the same term: the whole-unit kick towards a fold on a body's edge. Anything that removes the thrust by changing that kick removes gravity with it; anything that brakes the thrust by a crossing drag brakes orbits. So the self-propelled hole cannot be cancelled inside "body = a held label stepped by edge folds". Critic round 7 (critic-round7.md) questions that definition of a body.
+
+## Update 2026-12-27d (research §10.28–10.33, the round-7 tests)
+
+| test | result | now |
+|---|---|---|
+| T1 Landau gap | damped sound branch (own-ways ω/k ≈ .9, Q ≤ 5 at short waves; as written .3–.7, Q ≈ 1); overdamped and slowing as k → 0 | **no gap**; route 2(c) closed |
+| T2 detailed balance | the even–odd cross-correlation's symmetric part is 4–7× noise; /1 has no reverse | vacuum is a **driven steady state**: negative friction allowed |
+| T3/T4 ray patterns | 2800 sets of 2–8 rays: no displaced recurrence slower than c; Σ heading exact; trades too rare to rebind | **not useful**: bodies, if any, are topological |
+| T5a moving closed space | no thrust; drag set by the uncovered points (ghost 0, dark drag, vac 0 to a weak drag); sending falls linearly in β (~900 sends a jump) | **open**: the label's thrust is gone, but the per-jump cost is not relativistic; the uncovered-point reading is unchosen |
+| T5b closed-space pair | no pull at R 8–12 within ±1 (<0.6% of sending); B's 1/r² heading not felt | **open**: 10⁵ above the gravity scale, so it can't decide; needs the field |
+| T6 Fatio ratio | label under A: thrust per mass 2.6e-7 flat in β, g 8.75e-9, ratio ≈ 29·(R/6)² | the label body is excluded by ~2e11 for 10⁹ orbits |
+
+**Critic reading (round 8, critic-round8.md).** The thrust belongs to the label's coupling (the edge kick), not to the vacuum alone. A closed space that exchanges heading only through its joins, which conserve it, has none. The per-jump cost is lattice friction of a rigid translation (Frenkel's rigid slip against a dislocation's glide). The next test is staggered re-pointing.

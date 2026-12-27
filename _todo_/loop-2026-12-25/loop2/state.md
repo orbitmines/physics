@@ -164,3 +164,13 @@ Critic lesson, for every later round: judge a field by what the rules conserve (
 - **Coulomb:** slope open again. Box 52 at t 300 is unsettled: 2.37 and falling, could end at 1–2. Box 32's 1.93 was early. Runs to t 600/900 are going.
 - **Cosmology:** space grows in the bulk at a constant rate a point, so it coasts (own-ways slows).
 - **Critic round 7:** the body definition itself (critic-round7.md).
+
+## Update 2026-12-27d (research §10.28–10.33)
+
+- **T1:** no Landau gap; damped sound (own-ways ≈ .9 c at short waves).
+- **T2:** not in detailed balance; driven (/1 has no reverse).
+- **T3:** no ray pattern slower than c, so bodies must be topological.
+- **T5a:** a closed space moved by its joins has no thrust; the drag depends on the uncovered points' reading; sending falls ∝ β at a fixed cost per jump.
+- **T5b:** no pull between closed spaces at 1%, which can't decide gravity.
+- **T6:** Fatio ratio ≈ 29 (R/6)².
+- **Critic round 8:** critic-round8.md (staggered joins, closed-space gravity on the field, the cavity spectrum, packet spreading, Sorkin I3, Moseley/Hund).
