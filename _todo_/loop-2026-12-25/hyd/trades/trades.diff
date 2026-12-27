@@ -1,5 +1,5 @@
 --- a/physics/Kernel.ts	2026-12-27 14:41:16.346668426 +0100
-+++ b/physics/Kernel.ts	2026-12-27 14:41:16.345668444 +0100
++++ b/physics/Kernel.ts	2026-12-27 14:54:58.575344047 +0100
 @@ -519,20 +519,20 @@
  
  export type Lowered = { passes: Pass[], begin: Kernel[] }
@@ -24,17 +24,21 @@
    const out: Kernel[] = [], name = `rule${i}`
    const at = { Edge: 'r', Ray: 'r', Boundary: 'r', Vertex: 'n', Source: 's', World: 's' }[rule.over]
    if (!at || rule.over === 'World') throw new Unknown(`A rule is about each Edge, Ray, Boundary, Vertex or Source, not ${rule.over}`)
-@@ -557,7 +557,7 @@
+@@ -555,9 +555,11 @@
+     // scratch (refraction audit): env TREAD picks the reading of /t. R0 as written; R1 one trade a point a tick; R2 a ray traded at
+     // most once a tick; R3 head-on pairs only; R4 R1 + R3; R5 a point tries one trade a tick (the first its order draws, on its coin)
      const TR = (globalThis as any).process?.env?.TREAD ?? 'R0', ONE = TR === 'R1' || TR === 'R4' ? 1 : 0, ONCE = TR === 'R2', HEAD = TR === 'R3' || TR === 'R4' ? 1 : 0, FIRST = TR === 'R5' ? 1 : 0
++    // scratch (hyd/pk, A1 identity): env TLOG=1 writes on took[] where each ray a trade moves came from (slot + 1, first lit to first dark, followed through the pass); the harness reads it after /t and clears it
++    const TLOG = (globalThis as any).process?.env?.TLOG === '1'
      const okF = ONCE ? ' & gave[a] == 0 & gave[b] == 0' : '', okB = ONCE ? ' & gave[e] == 0 & gave[f] == 0' : '', mkF = ONCE ? 'gave[e] = 1\ngave[f] = 1\n' : '', mkB = ONCE ? 'gave[a] = 1\ngave[b] = 1\n' : ''
      const clear = ONCE ? `Array.range(W).for(d => {\ngave[n * W + d] = 0\n})\n` : ''
 -    out.push(K(name, 'points', `if there[n] == 1 {\noff := rnd(${(i + 1) * 16 + 12}, n) % ${NT}\npick := rnd(${(i + 1) * 16 + 13}, n) % ${strides.length * 2}\nst := ${strides[0]}\n${strides.map((v, j) => `if pick % ${strides.length} == ${j} {\nst = ${v}\n}`).join('\n')}\ndone := 0\nArray.range(${trades.length}).for(j => {\nk := (j * st + off) % ${NT}\nif pick >= ${strides.length} {\nk = ${NT} - 1 - k\n}\nif rnd(${(i + 1) * 16 + 11}, n * ${NT} + k) % 2 == 0 & ${ONE} * done == 0 & ${FIRST} * j == 0 {\na := n * W + trade_of[k * 4]\nb := n * W + trade_of[k * 4 + 1]\ne := n * W + trade_of[k * 4 + 2]\nf := n * W + trade_of[k * 4 + 3]\nhd := ${HEAD} == 0 | opposite[a] == b ? 1 : 0\nif hd == 1 & active[a] > 0 & active[b] > 0 & active[e] == 0 & active[f] == 0${okF} {\nactive[a] = 0\nactive[b] = 0\nactive[e] = 1\nactive[f] = 1\ndone = 1\n${mkF}${carry('a', 'b', 'e', 'f')}} else {\nif hd == 1 & active[a] == 0 & active[b] == 0 & active[e] > 0 & active[f] > 0${okB} {\nactive[a] = 1\nactive[b] = 1\nactive[e] = 0\nactive[f] = 0\ndone = 1\n${mkB}${carry('e', 'f', 'a', 'b')}}\n}\n}\n})\n${clear}}`))
-+    out.push(K(name, 'points', `if there[n] == 1 {\noff := rnd(${(i + 1) * 16 + 12}, n) % ${NT}\npick := rnd(${(i + 1) * 16 + 13}, n) % ${strides.length * 2}\nst := ${strides[0]}\n${strides.map((v, j) => `if pick % ${strides.length} == ${j} {\nst = ${v}\n}`).join('\n')}\ndone := 0\n${lattice ? `own := 0\nArray.range(W - ${lattice}).for(q => {\nif across[n * W + ${lattice} + q] >= 0 {\nown = 1\n}\n})\n` : ''}Array.range(${trades.length}).for(j => {\nk := (j * st + off) % ${NT}\nif pick >= ${strides.length} {\nk = ${NT} - 1 - k\n}\nif rnd(${(i + 1) * 16 + 11}, n * ${NT} + k) % 2 == 0 & ${ONE} * done == 0 & ${FIRST} * j == 0 {\na := n * W + trade_of[k * 4]\nb := n * W + trade_of[k * 4 + 1]\ne := n * W + trade_of[k * 4 + 2]\nf := n * W + trade_of[k * 4 + 3]\nhd := ${HEAD} == 0 | opposite[a] == b ? 1 : 0\n${lattice ? 'if own == 1 & (across[a] < 0 | across[b] < 0 | across[e] < 0 | across[f] < 0) {\nhd = 0\n}\n' : ''}if hd == 1 & active[a] > 0 & active[b] > 0 & active[e] == 0 & active[f] == 0${okF} {\nactive[a] = 0\nactive[b] = 0\nactive[e] = 1\nactive[f] = 1\ndone = 1\n${mkF}${carry('a', 'b', 'e', 'f')}} else {\nif hd == 1 & active[a] == 0 & active[b] == 0 & active[e] > 0 & active[f] > 0${okB} {\nactive[a] = 1\nactive[b] = 1\nactive[e] = 0\nactive[f] = 0\ndone = 1\n${mkB}${carry('e', 'f', 'a', 'b')}}\n}\n}\n})\n${clear}}`))
++    out.push(K(name, 'points', `if there[n] == 1 {\noff := rnd(${(i + 1) * 16 + 12}, n) % ${NT}\npick := rnd(${(i + 1) * 16 + 13}, n) % ${strides.length * 2}\nst := ${strides[0]}\n${strides.map((v, j) => `if pick % ${strides.length} == ${j} {\nst = ${v}\n}`).join('\n')}\ndone := 0\n${lattice ? `own := 0\nArray.range(W - ${lattice}).for(q => {\nif across[n * W + ${lattice} + q] >= 0 {\nown = 1\n}\n})\n` : ''}Array.range(${trades.length}).for(j => {\nk := (j * st + off) % ${NT}\nif pick >= ${strides.length} {\nk = ${NT} - 1 - k\n}\nif rnd(${(i + 1) * 16 + 11}, n * ${NT} + k) % 2 == 0 & ${ONE} * done == 0 & ${FIRST} * j == 0 {\na := n * W + trade_of[k * 4]\nb := n * W + trade_of[k * 4 + 1]\ne := n * W + trade_of[k * 4 + 2]\nf := n * W + trade_of[k * 4 + 3]\nhd := ${HEAD} == 0 | opposite[a] == b ? 1 : 0\n${lattice ? 'if own == 1 & (across[a] < 0 | across[b] < 0 | across[e] < 0 | across[f] < 0) {\nhd = 0\n}\n' : ''}if hd == 1 & active[a] > 0 & active[b] > 0 & active[e] == 0 & active[f] == 0${okF} {\nactive[a] = 0\nactive[b] = 0\nactive[e] = 1\nactive[f] = 1\ndone = 1\n${mkF}${TLOG ? 'took[e] = took[a] > 0 ? took[a] : a + 1\ntook[f] = took[b] > 0 ? took[b] : b + 1\n' : ''}${carry('a', 'b', 'e', 'f')}} else {\nif hd == 1 & active[a] == 0 & active[b] == 0 & active[e] > 0 & active[f] > 0${okB} {\nactive[a] = 1\nactive[b] = 1\nactive[e] = 0\nactive[f] = 0\ndone = 1\n${mkB}${TLOG ? 'took[a] = took[e] > 0 ? took[e] : e + 1\ntook[b] = took[f] > 0 ? took[f] : f + 1\n' : ''}${carry('e', 'f', 'a', 'b')}}\n}\n}\n})\n${clear}}`))
    }
    else if (l.around) {
      // Where the rays carry a polarity, the two rays a line lights carry opposite ones - which is which on an even coin, a coin to
 --- a/physics/Field.ts	2026-12-27 14:36:08.351590564 +0100
-+++ b/physics/Field.ts	2026-12-27 14:36:08.389589774 +0100
++++ b/physics/Field.ts	2026-12-27 15:07:28.625206585 +0100
 @@ -269,7 +269,7 @@
      // keeps, Σ o_after·o_before / Σ o_before²; and of what it does not keep, 1/N is its own share of the point's heading, which no
      // trade takes from the point. keep_N = λ_N + (1 − λ_N)/N, written once for the lattice.
@@ -44,7 +48,48 @@
      if (mixes) this.extra.trade_keep = keeps(s)
      // Φ and φ, as a kernel counts them (Zelen and Severo, to 1e-7): written into a variable, `out`
      const pdf = (z: string) => `(0.3989422804 * exp(0 - (${z}) * (${z}) / 2))`
-@@ -711,12 +711,13 @@
+@@ -419,6 +419,11 @@
+         // with it (Kernel.ts trade): a way keeps `keep` of its own mix, the rest is the point's (trade_keep, over a ray's point: N − 1
+         // others lit as the ways are, at N/W each); what that moves of a kind's count is handed back over the ways as they are lit, so
+         // every kind is kept exactly, as every trade keeps it.
++        // scratch (hyd/trades): on a space with joins a point trades among its lattice ways only (MK), and at a point with join ways only
++        // among those not parted; a join way is in no trade and is left as it is. A point missing any lattice way (mm_ < WAYS) is not
++        // solved: its Newton system can be singular (a few ways left), so on the field such a point does not trade (the rays' quads do)
++        const XT = s.extra && s.WAYS > 0, MK = XT ? `(d < ${s.WAYS} & (own_ == 0 | across[n * W + d] >= 0) ? real(1) : real(0))` : 'real(1)', WN = XT ? String(s.WAYS) : 'W'
++        const OWN = XT ? `own_ := 0\nArray.range(W - ${s.WAYS}).for(q => {\nif across[n * W + ${s.WAYS} + q] >= 0 {\nown_ = 1\n}\n})\nmm_ := 0\nArray.range(W).for(d => {\nmm_ = mm_ + ${MK}\n})\n` : ''
+         const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`, o = (d: string, i: number) => `real(offset[${d} * 3 + ${i}])`
+         // Each point starts from where it ended last tick, so a few of Newton's steps are enough once it has settled.
+         // Only the directions the lattice's ways span are solved for: on a plane or a line the rest have no say (and no curvature).
+@@ -430,7 +435,7 @@
+           for (const r of [...IX].reverse()) out += `x${r} := (g${r}${IX.filter(k => k > r).map(k => ` - J${r}${k} * x${k}`).join('')}) / J${r}${r}\n`
+           return out + IX.map(i => `${v[i]} = ${v[i]} + max(real(-2), min(real(2), x${i}))`).join('\n') }
+         const step = `${IX.flatMap(i => [`g${i} := real(0)`, ...IX.filter(k => k >= i).map(k => `J${i}${k} := real(0)`)]).join('\n')}
+-Array.range(W).for(d => {\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nrho := 1 / (1 + exp(u))\nw := rho * (1 - rho)
++Array.range(W).for(d => {\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nrho := ${MK} / (1 + exp(u))\nw := rho * (1 - rho)
+ ${IX.map(i => `g${i} = g${i} + ${basis(i, 'd')} * rho`).join('\n')}\n${IX.flatMap(i => IX.filter(k => k >= i).map(k => `J${i}${k} = J${i}${k} + w * ${basis(i, 'd')} * ${basis(k, 'd')}`)).join('\n')}\n})
+ ${['g0 = N - g0', 'g1 = px - g1', 'g2 = py - g2', 'g3 = pz - g3'].filter((_, i) => IX.includes(i)).join('\n')}\n${IX.flatMap(i => IX.filter(k => k > i).map(k => `J${k}${i} := J${i}${k}`)).join('\n')}
+ ${IX.flatMap(i => IX.map(k => `J${i}${k} = 0 - J${i}${k}`)).join('\n')}\n${solve()}`
+@@ -443,15 +448,15 @@
+         const TR = (globalThis as any).process?.env?.TREAD ?? 'R0', MUS: Record<string, number> = { R0: 1, R1: +((globalThis as any).process?.env?.MU1 ?? .452), R2: +((globalThis as any).process?.env?.MU2 ?? .866), R3: 1, R4: +((globalThis as any).process?.env?.MU4 ?? .748), R5: +((globalThis as any).process?.env?.MU5 ?? .0122) }
+         const MUv = +((globalThis as any).process?.env?.TRADEMU ?? MUS[TR] ?? 1), MU = MUv.toFixed(6), MU1 = (1 - MUv).toFixed(6), HEADF = TR === 'R3' || TR === 'R4'
+         kernels.push({ name: `${name}_pack`, over: 'rays', rule: t.rule, text: K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n') })
+-        kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
+-if N > 0.001 & N < real(W) - 0.001 {\n${K1.length > 1 ? `rho := N / real(W)\npk := real(1)\nArray.range(W - 1).for(k => {\npk = pk * (1 - rho)\n})\nkeep := real(0)\nArray.range(W).for(k => {\nkeep = keep + pk * trade_keep[k + 1]\npk = pk * real(W - 1 - k) / real(k + 1) * rho / (1 - rho)\n})\n` : ''}${K1.map(i => `c${i} := real(0)\nk${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\n${K1.map(i => `c${i} = c${i} + ${pk('r', i)} / N`).join('\n')}\n})\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
++        kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\n${OWN}N := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')} * ${MK}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
++if N > 0.001 & N < real(${WN}) - 0.001${XT ? ` & mm_ == ${s.WAYS}` : ''} {\n${K1.length > 1 ? `rho := N / real(${WN})\npk := real(1)\nArray.range(${WN} - 1).for(k => {\npk = pk * (1 - rho)\n})\nkeep := real(0)\nArray.range(${WN}).for(k => {\nkeep = keep + pk * trade_keep[k + 1]\npk = pk * real(${WN} - 1 - k) / real(k + 1) * rho / (1 - rho)\n})\n` : ''}${K1.map(i => `c${i} := real(0)\nk${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\n${K1.map(i => `c${i} = c${i} + ${MK} * ${pk('r', i)} / N`).join('\n')}\n})\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
+ ${Array.from({ length: STEPS }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
+ if cold == 1 {
+ ${Array.from({ length: COLD }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
+ }
+ vs_ := real(0)
+-Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
+-${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}\nvs_ = vs_ + v` : `f0[r] = ${MU1} * f0[r] + ${MU} * v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = ${MU1} * f${i}[r] + ${MU} * max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / ${TRADEX ? 'max(real(0.000001), vs_)' : 'N'})`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
++Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := ${MK} / (1 + exp(u))
++${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}\nvs_ = vs_ + v` : `f0[r] = ${MK} > 0 ? ${MU1} * f0[r] + ${MU} * v : f0[r]`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${XT ? `if ${MK} > 0 {\n` : ''}${K1.map(i => `f${i}[r] = ${MU1} * f${i}[r] + ${MU} * max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / ${TRADEX ? 'max(real(0.000001), vs_)' : 'N'})`).join('\n')}${XT ? '\n}' : ''}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
+         if (HEADF) kernels[kernels.length - 1].text = `if there[n] == 1 {\npp := real(0)\nee := real(0)\n${K1.map(i => `m${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\no := opposite[r]\nl := ${Lp('r')}\nlo := ${Lp('o')}\npp = pp + l * lo\nee = ee + (1 - l) * (1 - lo)\n${K1.map(i => `m${i} = m${i} + ${pk('r', i)} * lo`).join('\n')}\n})\nif pp > 0.000000001 {\nkap := pp / (pp + ee)\nArray.range(W).for(d => {\nr := n * W + d\no := opposite[r]\nl := ${Lp('r')}\nlo := ${Lp('o')}\npn := kap * (l * lo + (1 - l) * (1 - lo))\n${K1.map(i => `f${i}[r] = ${MU1} * f${i}[r] + ${MU} * max(real(0), ${pk('r', i)} * (1 - lo) + pn * m${i} / pp)`).join('\n')}\n})\n}\n}`
+       }
+       if (t.does === 'around') {
+@@ -711,12 +716,13 @@
  
  /** λ_N + (1 − λ_N)/N for N = 0..W: what a ray keeps of its heading through one pass of the trades at a point of N rays (see Field). */
  const KEEPS = new Map<string, Float32Array>()
