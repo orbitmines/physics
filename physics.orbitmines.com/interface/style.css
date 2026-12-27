@@ -328,7 +328,7 @@ aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%;
 .handles.shells circle { pointer-events: stroke }
 /* what physics needs against what the theory gives (Laws.tsx) */
 .rules-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.laws-ring { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--soft); font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 999px; cursor: pointer; margin-right: 26px; }
+.laws-ring { white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--soft); font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 999px; cursor: pointer; margin-right: 26px; }
 .laws-ring b { color: var(--on); font-weight: 700; } .laws-ring:hover, .laws-ring.on { background: #ffffff10; color: var(--text); }
 .laws-ring circle { fill: none; stroke-width: 2.2; } .laws-ring .track { stroke: #ffffff26; } .laws-ring .held { stroke: #5fe39a; filter: drop-shadow(0 0 2px #5fe39a); } .laws-ring .failed { stroke: #fff; }
 .laws { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; min-width: 0; overflow-x: hidden; }
@@ -352,3 +352,4 @@ aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%;
 .law-ring .halo { stroke: #ffffff66; stroke-width: .9; stroke-dasharray: .6 1.6; stroke-linecap: round; }
 .law-ring.running { animation: law-pulse 1.4s ease-in-out infinite; } .law-ring.queued { opacity: .55; }
 @keyframes law-pulse { 50% { opacity: .35; } }
+.right.closed { position: absolute; right: 12px; top: 54px; padding: 0; width: auto; } .right.closed .button { background: var(--panel); border: 1px solid var(--line); }

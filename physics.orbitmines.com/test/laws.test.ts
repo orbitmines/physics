@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { LAWS, AREAS, THEORY_NAMES, asked, setups } from '../session/Laws.ts'
 import { measure } from '../session/Measure.ts'
+import { PRESETS } from '../session/Presets.ts'
 
 const text = (name: string) => readFileSync(new URL(`../physics/theories/${name}.ray`, import.meta.url), 'utf8')
 
@@ -20,5 +21,13 @@ test('every measured law\'s world can be built and asked of each theory it is as
   for (const l of LAWS) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) {
     const [a] = setups(l, text(n)); const m = measure({ ...a, space: { ...a.space, size: [6, 6, 6] } }, { ...l.test.ask, ticks: 2, seeds: 1, level: 'rays', ...(l.test.ask.around ? { around: '0,0,0', from: 0 } : {}) })
     assert.ok(m.rows.length > 0, `${l.id} under ${n}`)
+  }
+})
+test('every law has its picture: what it shows, and a world written to show it, its test\'s world, or none yet (said so)', () => {
+  for (const l of LAWS) {
+    assert.ok(l.picture?.shows, `${l.id} has no picture`)
+    if (l.picture.preset) assert.ok(PRESETS.some(p => p.id === l.picture.preset), `${l.id}: no preset ${l.picture.preset}`)
+    if (l.picture.test) assert.ok(l.test, `${l.id}: a test's world as its picture, but no test`)
+    if (l.configurable) assert.ok(l.test, `${l.id}: settings in the right panel, but no test to set`)
   }
 })

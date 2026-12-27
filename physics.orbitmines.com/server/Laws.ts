@@ -59,7 +59,7 @@ export function laws(text?: string) {
   const t = text ? write.theory(read.theory(text)) : undefined, mine = t ? Object.entries(named).find(([, x]) => x === t)?.[0] : undefined
   return {
     areas: AREAS, theories: THEORY_NAMES, here: t ? mine ?? 'these rules' : undefined, engine, running: running?.id, queued: queue.length,
-    laws: LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: l.of ?? THEORY_NAMES, tested: !!l.test,
+    laws: LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: l.of ?? THEORY_NAMES, tested: !!l.test, picture: l.picture, configurable: !!l.configurable,
       by: Object.fromEntries(THEORY_NAMES.filter(n => asked(l, n)).map(n => [n, rowOf(l.id, named[n], n, false)])),
       ...(t && !mine ? { mine: rowOf(l.id, t, 'these rules', true) } : {}) })),
   } as unknown as Value

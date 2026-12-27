@@ -8,11 +8,12 @@
 import { useEffect, useState } from 'react'
 import type { Value } from '../ray/Graph.ts'
 import { key, theoryOf, usePreset, useTheory, type Preset } from '../session/Session.ts'
+import { PRESETS } from '../session/Presets.ts'
 import { SAYS_CHECK, type Check, type Measured } from '../session/Measure.ts'
 import type { Link } from './Link.ts'
 
 type Row = { state: string, says: string, value?: number, checks?: Check[], from: 'run' | 'research' | 'none', status?: 'cached' | 'running' | 'queued', research?: string, at?: number }
-type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, by: Record<string, Row>, mine?: Row }
+type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, picture: { shows: string, preset?: string, test?: true }, configurable: boolean, by: Record<string, Row>, mine?: Row }
 type Laws = { areas: string[], theories: string[], here?: string, running?: string, queued: number, laws: LawRow[] }
 
 let last: Laws | null = null
@@ -42,7 +43,7 @@ export function LawsRing({ link, on, toggle }: { link: Link, on: boolean, toggle
   const C = 2 * Math.PI * 6, a = held / Math.max(1, rows.length) * C, b = failed / Math.max(1, rows.length) * C
   return <button type="button" className={`laws-ring${on ? ' on' : ''}`} title={`What physics needs against what each theory gives (a dotted halo: known from research only, not yet measured here). Under ${here}: ${held} of ${rows.length} hold, ${failed} fail${l.running ? ' · measuring now' : ''}${l.queued ? ` · ${l.queued} waiting` : ''}. ${on ? 'Back to the rules' : 'The whole list'}`} onClick={toggle}>
     <svg viewBox="-8 -8 16 16" width={18} height={18}><circle r={6} className="track" /><circle r={6} className="held" strokeDasharray={`${a} ${C}`} transform="rotate(-90)" /><circle r={6} className="failed" strokeDasharray={`${b} ${C}`} strokeDashoffset={-a} transform="rotate(-90)" /></svg>
-    <span>{held} of {rows.length} hold under <b>{here}</b></span>{l.running && <i className="dots" />}
+    <span>{held}/{rows.length} <b>{here}</b></span>{l.running && <i className="dots" />}
   </button>
 }
 
@@ -51,25 +52,32 @@ export function LawsList({ link }: { link: Link }) {
   const l = useLaws(link, true), [open, setOpen] = useState<string | null>(null), [bad, setBad] = useState('')
   if (!l) return <p className="note">Reading what physics needs<i className="dots" /></p>
   const cols = [...l.theories, ...(l.here === 'these rules' ? ['these rules'] : [])], here = l.here ?? 'G'
+  // A law clicked: its picture in the world - a world written to show it, or its test's world with what was measured drawn on it.
+  // The right panel stays hidden unless the test has settings worth changing there.
   const show = async (law: LawRow, theory: string) => {
     setBad('')
+    const mark = (name: string) => link.graph.set(`${link.id}/law`, { id: law.id, name, right: law.configurable } as unknown as Value), mine = theoryOf(link.graph, link.id, true)
+    const rules = (p: Preset) => [...usePreset(link.graph, link.id, p), ...(theory === 'these rules' ? useTheory(link.graph, link.id, mine) : [])]
     try {
+      const pre = law.picture.preset ? PRESETS.find(p => p.id === law.picture.preset) : undefined
+      if (pre) { const p = { ...pre, ...(theory === 'these rules' ? {} : { theory }) }; return link.done(`put ${law.name} on the stage, under ${theory}`, ...rules(p), mark(p.name)) }
+      if (!law.picture.test || !law.tested) return link.tell(`Its picture is not built yet: ${law.picture.shows}`)
       const w = await link.ask<{ world: Omit<Preset, 'id' | 'group' | 'name' | 'about'>, m: Measured | null }>('law_world', { id: law.id, theory })
-      const mine = theoryOf(link.graph, link.id, true), p: Preset = { id: law.id, group: 'Laws', name: law.name, about: `${law.physics} (${law.ref})`, ...w.world, ...(theory === 'these rules' ? {} : { theory }) }
-      link.done(`put ${law.name} on the stage, under ${theory}`, ...usePreset(link.graph, link.id, p), ...(theory === 'these rules' ? useTheory(link.graph, link.id, mine) : []),
+      const p: Preset = { id: law.id, group: 'Laws', name: law.name, about: law.picture.shows, ...w.world, ...(theory === 'these rules' ? {} : { theory }) }
+      link.done(`put ${law.name} on the stage, under ${theory}`, ...rules(p), mark(p.name),
         ...(w.m ? [link.graph.set(`${link.id}/measured/${key()}`, { m: w.m, of: '', name: `${law.name}, under ${theory}`, when: Date.now(), law: law.id } as unknown as Value)] : []))
-      if (!w.m) link.tell('Not measured yet: it is on the stage, and its numbers come when the background has measured it')
+      if (!w.m) link.tell('Not measured yet: its rings come when the background has measured it')
     } catch (e) { setBad((e as Error).message) }
   }
   const sorted = (xs: LawRow[]) => [...xs].sort((a, b) => ORDER.indexOf(rowFor(a, here)?.state ?? 'unknown') - ORDER.indexOf(rowFor(b, here)?.state ?? 'unknown'))
-  const tip = (x: LawRow, c: string, r?: Row) => !r ? `not asked of ${c}` : `${c}: ${WORD[r.state] ?? r.state}${r.from === 'research' ? ', from research, not yet rerun here' : ''}${r.status && r.status !== 'cached' ? ` · ${r.status}` : r.from === 'run' ? ' · measured here, kept' : ''}\n${r.says}${r.research ? `\nresearch: ${r.research}` : ''}${x.tested ? '\nClick: its world on the stage' : ''}`
+  const tip = (x: LawRow, c: string, r?: Row) => !r ? `not asked of ${c}` : `${c}: ${WORD[r.state] ?? r.state}${r.from === 'research' ? ', from research, not yet rerun here' : ''}${r.status && r.status !== 'cached' ? ` · ${r.status}` : r.from === 'run' ? ' · measured here, kept' : ''}\n${r.says}${r.research ? `\nresearch: ${r.research}` : ''}${x.picture.preset || x.picture.test ? '\nClick: its picture in the world' : `\nIts picture, not built yet: ${x.picture.shows}`}`
   return <div className="laws">
     {bad && <p className="bad">{bad}</p>}
     <div className="law-row laws-head" style={{ gridTemplateColumns: `1fr repeat(${cols.length}, 48px)` }}><span />{cols.map(c => <b key={c} className={c === here ? 'here' : ''}>{c}</b>)}</div>
     {l.areas.map(area => { const xs = sorted(l.laws.filter(x => x.area === area)); return !xs.length ? null : <section key={area}><h3>{area}</h3>
       {xs.map(x => <div key={x.id} className={`law-row${open === x.id ? ' open' : ''}`} style={{ gridTemplateColumns: `1fr repeat(${cols.length}, 48px)` }}>
-        <button type="button" className="law-name" onClick={() => setOpen(open === x.id ? null : x.id)} title={`${x.physics}\n${x.ref}`}><span>{x.name}</span>{x.tested && <i className="tested" title="measured on the rules, in the background" />}</button>
-        {cols.map(c => { const r = c === 'these rules' ? x.mine : x.by[c]; return <button type="button" key={c} className={`law-cell${c === here ? ' here' : ''}`} disabled={!r || !x.tested} title={tip(x, c, r)} onClick={() => void show(x, c)}>{r ? <Ring state={r.state} from={r.from} status={r.status} /> : <span className="na" />}</button> })}
+        <button type="button" className="law-name" onClick={() => setOpen(open === x.id ? null : x.id)} title={`${x.physics}\n${x.ref}\nIts picture: ${x.picture.shows}${x.picture.preset || x.picture.test ? '' : ' (not built yet)'}`}><span>{x.name}</span>{x.tested && <i className="tested" title="measured on the rules, in the background" />}</button>
+        {cols.map(c => { const r = c === 'these rules' ? x.mine : x.by[c]; return <button type="button" key={c} className={`law-cell${c === here ? ' here' : ''}`} disabled={!r} title={tip(x, c, r)} onClick={() => void show(x, c)}>{r ? <Ring state={r.state} from={r.from} status={r.status} /> : <span className="na" />}</button> })}
         {open === x.id && <div className="law-more"><p>{x.physics} <small>{x.ref}</small></p>
           {cols.map(c => { const r = c === 'these rules' ? x.mine : x.by[c]; return r && <div key={c} className="law-under"><b>{c}</b><Ring state={r.state} from={r.from} status={r.status} /><span>{WORD[r.state] ?? r.state}: {r.says}
             {r.checks?.length ? <span className="law-checks">{r.checks.map((k, i) => <span key={i} title={`${SAYS_CHECK[k.name]}: ${k.says}`}><Ring state={k.ok === true ? 'holds' : k.ok === false ? 'fails' : 'unknown'} size={11} /></span>)}</span> : null}
