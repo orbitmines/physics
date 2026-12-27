@@ -13,7 +13,7 @@ import { AS_WRITTEN, READINGS, type Readings } from './Kernel.ts'
 import { World, type Setup } from './World.ts'
 import { Field } from './Field.ts'
 
-const here = fileURLToPath(new URL('..', import.meta.url))
+const self = import.meta.url, here = fileURLToPath(new URL('..', self))
 const THEORIES = ['G', 'XOR', 'XOR+XOR']
 
 /** Every world of the fingerprint, by name, and what it holds after its ticks: a hash each. */
@@ -75,7 +75,7 @@ export function fingerprintKept({ dir = join(tmpdir(), 'physics-fingerprint'), f
 export function fingerprintLater(o: { dir?: string, files?: string[] } = {}): Promise<string> {
   const had = fingerprintKept(o); if (had) return Promise.resolve(had)
   return new Promise((ok, no) => {
-    const code = `const { fingerprint } = await import(${JSON.stringify(new URL('Fingerprint.ts', import.meta.url).href)}); console.log(fingerprint(${JSON.stringify(o)}))`
+    const code = `const { fingerprint } = await import(${JSON.stringify(new URL('Fingerprint.ts', self).href)}); console.log(fingerprint(${JSON.stringify(o)}))`
     const c = spawn('nice', ['-n', '19', process.execPath, '--input-type=module', '-e', code], { stdio: ['ignore', 'pipe', 'inherit'], env: { ...process.env, PHYSICS_THREADS: '1', PHYSICS_CARD: '0' } })
     let out = ''; c.stdout.on('data', d => { out += d }); c.on('error', no)
     c.on('exit', code => { const fp = out.trim().split('\n').at(-1) ?? ''; if (code === 0 && /^[0-9a-f]{16}$/.test(fp)) ok(fp); else no(new Error(`the engine's fingerprint could not be worked out (${code})`)) })

@@ -57,9 +57,9 @@ class Chrome {
   end() { void this.worker.terminate() }
   constructor(chrome: string) {
     const { MessageChannel, Worker } = wt(), { port1, port2 } = new MessageChannel(), url = proc.getBuiltinModule('node:url')
-    const here = new URL('.', import.meta.url), esbuild = proc.getBuiltinModule('node:module').createRequire(import.meta.url).resolve('esbuild')
+    const dir = proc.getBuiltinModule('node:path').dirname(url.fileURLToPath(import.meta.url)), esbuild = proc.getBuiltinModule('node:module').createRequire(import.meta.url).resolve('esbuild')
     const flags = proc.platform === 'linux' ? ['--enable-features=Vulkan', '--use-angle=gl', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] : []
-    const w = new Worker(HELPER, { eval: true, workerData: { port: port2, flag: this.signal.buffer, chrome, entry: url.fileURLToPath(new URL('card.page.ts', here)), parent: proc.pid, flags, esbuild: url.pathToFileURL(esbuild).href }, transferList: [port2] })
+    const w = new Worker(HELPER, { eval: true, workerData: { port: port2, flag: this.signal.buffer, chrome, entry: proc.getBuiltinModule('node:path').join(dir, 'card.page.ts'), parent: proc.pid, flags, esbuild: url.pathToFileURL(esbuild).href }, transferList: [port2] })
     w.unref(); port1.unref?.(); this.port = port1; this.worker = w
     w.on('error', (e: Error) => { this.failed = e.message })
     const a = this.wait(0, 90_000); this.ready = !!a?.gpu; this.why = a ? a.why ?? '' : 'Chrome did not start within 90 s'
