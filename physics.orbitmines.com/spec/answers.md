@@ -1088,3 +1088,4 @@ one which is dynamic, since this thing is actually dynamic right?"
 - **XOR lands like XOR+XOR (2026-12-27):** asked whether XOR's 'merge' landing (two alike rays on one way become one, losing polarity) is a misreading of XOR.ray, whose header keeps every ray's polarity: "Land XOR with darkc": merge is a lowering misreading; XOR keeps polarity exactly; no rule text changes; re-measure XOR.
 - **A clicked law expands on the left (2026-12-27):** "the tab on the left when clicking on a specific test doesnt expand to be able to click on the references etc.."
 - **Use the machine fully, keep it usable (2026-12-27):** "Yes it should always try to use most cores to do the test work if possible. Or the GPU. Just use as many resources as possible while having the pc be usable"
+- **The law's simulation must be useful too (2026-12-27):** "the simulatino shown must be useful as well, right now it's not. Perhaps alterenate visualization of the simulation makes sense"
