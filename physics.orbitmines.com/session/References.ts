@@ -42,5 +42,13 @@ export function researchFiles(pointer: string): { text: string, path?: string }[
     return { text, path: ROOTS.some(r => p.startsWith(r)) ? p : `research/2026-12-25/${p}` }
   })
 }
-/** Where a repository file is read in a browser: the repository's own page for it (what is pushed). */
-export const fileUrl = (path: string) => `https://github.com/orbitmines/physics/blob/main/physics.orbitmines.com/${path}`
+/**
+ * Where a repository file is read in a browser: research/ and spec/ through the editor's own note page (`/research/…`, opened at
+ * the pointer's § where it names one), anything else on the repository's page for it (what is pushed).
+ */
+export function fileUrl(path: string, pointer = '') {
+  const at = /§\s*(\d+(?:\.\d+)*)/.exec(pointer)?.[1], hash = at ? `#s${at}` : ''
+  if (path.startsWith('research/')) return `/research/${path.slice('research/'.length)}${hash}`
+  if (path.startsWith('spec/')) return `/research/${path}${hash}`
+  return `https://github.com/orbitmines/physics/blob/main/physics.orbitmines.com/${path}`
+}

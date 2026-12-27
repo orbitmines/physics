@@ -122,7 +122,7 @@ export function LawsList({ link, openTheorem }: { link: Link, openTheorem?: (id:
 /** A research pointer, each file it names a link to the file (memory notes are the assistant's own: said, not linked). */
 function Pointer({ to }: { to?: string }) {
   if (!to) return null
-  return <>{researchFiles(to).map((f, i) => <span key={i}>{i ? '; ' : ''}{f.path ? <a href={fileUrl(f.path)} target="_blank" rel="noreferrer" title={`${f.path}, as pushed`}>{f.text}</a> : f.text}</span>)}</>
+  return <>{researchFiles(to).map((f, i) => <span key={i}>{i ? '; ' : ''}{f.path ? <a href={fileUrl(f.path, f.text)} target="_blank" rel="noreferrer" title={f.path}>{f.text}</a> : f.text}</span>)}</>
 }
 /** A measured verdict's calibrations: each known answer, read right, wrong, or not yet. */
 function Calibrations({ checks }: { checks?: Check[] }) {

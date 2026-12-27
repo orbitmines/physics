@@ -8,6 +8,7 @@ import { addresses, config, local, log, named, owner } from './config.ts'
 import { Socket } from './Socket.ts'
 import './Repo.ts'
 import { HERE } from '../ray/Access.ts'
+import { noteAt, renderNote } from './Research.ts'
 import type { Value } from '../ray/Graph.ts'
 const thms = await import('./Theorems.ts'), lawsOf = await import('./Laws.ts'), reportOf = await import('./Report.ts')
 lawsOf.landed.push(() => reportOf.written()); reportOf.keep()
@@ -131,6 +132,13 @@ const server = http.createServer(async (q, r) => {
       if (q.method === 'PUT') { const id = `@${th[1].replace(/\.webp$/, '')}`; if (!t || t.id !== id || !t.edit || !ours(q)) return end(r, 403); projects.keepThumb(id, await raw(q, 7e5)); return end(r, 204) }
       const at = projects.thumbAt(th[1], !!t?.here || me); if (!at) return end(r, 404)
       return void (r.writeHead(200, { 'content-type': 'image/webp', 'cache-control': 'private, max-age=60' }), createReadStream(at).pipe(r))
+    }
+    const rn = /^\/research\/(.+)$/.exec(path)
+    if (rn) {
+      // A research note, read-only, for whoever runs this (server/Research.ts): research/ and spec/ only.
+      if (q.method !== 'GET' && q.method !== 'HEAD') return end(r, 405); if (!me) return end(r, 403, 'The notes are only for who runs this')
+      const f = noteAt(rn[1]); if (!f) return end(r, 404, 'There is no such note'); r.setHeader('content-security-policy', "default-src 'none'; style-src 'unsafe-inline'")
+      return void r.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' }).end(renderNote(f, decodeURIComponent(rn[1])))
     }
     if ((q.method !== 'GET' && q.method !== 'HEAD') && !path.startsWith('/__nextjs')) return end(r, 405)
     const got = app.file(path); if (got) return void r.writeHead(200, { 'content-type': TYPES[path.split('.').at(-1)!] ?? 'text/plain', 'cache-control': 'no-cache' }).end(got)
