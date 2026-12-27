@@ -3036,3 +3036,76 @@ Critic round 9's V2 asks which way a beam bends when it passes a source: toward 
 - H_y stays at |2.4e-6| or less through t60, against +1.3 to +1.67 with the nucleus. So the nucleus's pull toward itself is about 10⁶ above the floor.
 - H_x falls the same way with no nucleus: 39.6, 21.8 and 8.9 at t16, 32 and 56, against 42.2, 22.1 and 8.6 with it. So the beam's absorption belongs to XOR+XOR's vacuum, not to the closed space.
 - The pull toward an intact closed space is therefore the nucleus's alone. It still can't be split, on the field, into the beam's own bend and heading the medium hands round the nucleus.
+
+## 41. The nucleus's collapse is ordered by antipodal parity (8 seeds), and partly by antipodal closure alone (scratch, 2026-12-27)
+
+Critic round 10, queue item 5: §36.3 hinted that even levels settle higher. This retests it with 8 seeds, on the same harness:
+- rsnap MODE, main hyd-M2, /t off, CUT off, box 24, S3 nucleus, NUCW closed, 80 ticks;
+- seeds 201–208;
+- read: jw (whole closed ways), averaged over t 40–80.
+
+Scripts and data are in hyd/par/: run.sh, run2.sh, an.py, rand.json, rsnap2.mjs (rsnap with a MODEFILE env), and rsnap_PAR*.json.
+
+**The levels.**
+
+| level n² | antipodal parity (−1)^(n−1) | antipodes inside the + set | late jw, mean ± se | range over seeds |
+|---|---|---|---|---|
+| 4 | odd | 0 of 59 | 538.6 ± 7.0 | 508–574 |
+| 9 | even | 60 of 60 | 642.7 ± 5.9 | 615–671 |
+| 16 | odd | 0 of 45 | 531.1 ± 5.8 | 502–553 |
+| 25 | even | 58 of 58 | 605.8 ± 8.4 | 574–648 |
+| 36 | odd | 0 of 59 | 538.1 ± 4.4 | 514–552 |
+
+- **Even against odd: 624.3 (16 runs) against 535.9 (24 runs), a difference of 88 ± 8 (11.6σ).** Every even run is at or above every odd run (one tie, at 574).
+- **No order beyond parity:** the three odd levels agree within noise, and of the even levels 9 sits above 25.
+- **Not a count effect:** the + sets are about the same size.
+- Parity is read as antipodal parity, which doesn't depend on the basis. It shows in the lit sets directly: an even mode's + set is closed under antipodes, and an odd mode's + set has no antipodal pair.
+
+**Control: random sets.** Random 60-point sets, 4 closed under antipodes (30 random antipodal pairs) and 4 with no antipodal pair (one point from each of 60 random pairs), 4 seeds each (301–304).
+
+| sets | late jw by set | mean |
+|---|---|---|
+| closed under antipodes | 566, 585, 607, 557 | 578.5 |
+| no antipodal pair | 534, 553, 573, 522 | 545.3 |
+
+- **Antipodal closure alone: +33 ± 11 (3.1σ), about 40% of the modes' +88.**
+- **The rest comes from the modes' smooth patterns:** even modes reach 606–643, against 557–607 for random closed sets.
+- **The spread between sets is large (±25):** a set's shape matters beyond its parity.
+
+**Reading.**
+- **What the collapse tracks.** It still ends on the one broken attractor (§36.3), but where in it a state lands is ordered by antipodal parity. A lit set made of antipodal pairs keeps more closed ways whole, and an eigenmode's smooth pattern keeps more still.
+- **The parity bit is the only quantum number tracked.** This is the first structure in the nucleus's dynamics that tracks a quantum number, but it is only that one bit. There is no ladder in n and no Madelung order.
+- **Mechanism: not established.** One possibility, untested: antipodal points are the farthest apart on the 600-cell (diameter 5). A set made of pairs is spread evenly, so its hand-back fronts meet symmetrically.
+
+## 42. L2, Shapiro timing on G's field: a short-range advance, not a delay (scratch, 2026-12-27)
+
+Critic round 10's L2 asks whether a pulse passing a source arrives late or early. A delay means the source attracts (GR: Δt = (2GM/c³)·ln(4x₁x₂/b²) > 0, growing as b shrinks). An advance means it repels. No new rule; scratch only. Files are in hyd/l2/: l2.mjs (v2o.mjs with K 1), an.py, an.out and p_*.json.
+
+**Setup.**
+- G.ray, EVEN24, Field(w, true), **open** box L 48, seed 1, lit .197869, 60 ticks of settling.
+- A held dim source (b .05) at (0, b, 0), for b = 4, 6, 8, 12 and 16.
+- The pulse is the 9-point disc (radius 1.5) at x = −8. Its 2 forward ways are lit to 1 for one tick.
+- Every reading is the difference from a twin without the pulse. Each run is compared with a no-source run with the same seed.
+- **Read:** the excess heading flux through the plane x = +8 (ways with u_x > 0), every tick to t220.
+
+**Arrival with no source.** The peak is at t 102.4, the half-rise at t 30.6, and the mean arrival at t 124 (cut off by the window). The arrival is diffusive: 16 steps take about 100 ticks (§40).
+
+**Shifts against the no-source run, in ticks.** A quantile is the time at which each run's own cumulative flux reaches that fraction. Normalising each run by its own total separates timing from thinning.
+
+| b | q .05 | q .10 | q .25 | q .50 | half-rise | arrivals (Δtotal/total) | y centroid at the plane, against no source |
+|---|---|---|---|---|---|---|---|
+| 4 | −.0133 | −.0177 | −.0263 | −.0297 | −.0169 | −1.7e-3 | −.0146 |
+| 6 | −.0098 | −.0134 | −.0208 | −.0253 | −.0114 | −9.6e-4 | −.0132 |
+| 8 | −.0063 | −.0087 | −.0143 | −.0185 | −.0069 | −4.9e-4 | −.0092 |
+| 12 | −.0014 | −.0016 | −.0029 | −.0051 | −.0001 | −6.1e-5 | −.0032 |
+| 16 | +.0000 | +.0005 | +.0005 | −.0005 | +.0012 | +2.0e-5 | −.0006 |
+
+- **An advance at every quantile, for b ≤ 12.** The source is a fast region, which by the critic's criterion means repulsive. This confirms §1 of round 10, the outward anti-river.
+- **Short range, not GR's logarithm.** The advance falls by 5× from b 8 to b 12 and is gone by b 16. The z floor at the plane is ≤ 2e-4. GR's ln(1/b²) would fall by only about 15% over that range.
+- **Peak times are not a usable read.** The flux's top is flat, and the parabola fit gives ±0.4 ticks with no consistent sign. The quantiles agree with one another.
+- **Bending.** It bends away (the y centroid moves off the source), with the same short range, matching §40.
+- **Thinning.** Fewer arrive, also short range: about 1/b² from 4 to 8, then dropping off faster.
+
+**Size against the transit.** At b 4 the advance is about 1e-4 of the transit time at the 25% quantile (0.026 of about 45 ticks). It is a tiny effect, and it has the wrong sign.
+
+**Verdict: Fail on GR's terms.** Under G a dim source speeds up and pushes away the heading that passes it, within about 10 steps, and does nothing beyond. That is the held zone, not a 1/r potential. It matches §40's bending away and round 10's structural argument that light can't fall toward an ordinary source in G.

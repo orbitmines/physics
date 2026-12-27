@@ -1,0 +1,12 @@
+none: peak t 102.4000  half-rise t 30.5617  mean t 123.9679  peak 0.095691  total 16.9777  (window 221)
+b   4: d peak -0.4000  d half -0.0169  d mean -0.0215   d total/total -1.664e-03   ycent -0.03057 (none -0.01602) zcent -0.01620
+b   6: d peak -0.3000  d half -0.0114  d mean -0.0180   d total/total -9.620e-04   ycent -0.02918 (none -0.01602) zcent -0.01595
+b   8: d peak +0.3727  d half -0.0069  d mean -0.0130   d total/total -4.891e-04   ycent -0.02526 (none -0.01602) zcent -0.01618
+b  12: d peak +0.3222  d half -0.0001  d mean -0.0035   d total/total -6.083e-05   ycent -0.01924 (none -0.01602) zcent -0.01602
+b  16: d peak -0.0667  d half +0.0012  d mean -0.0003   d total/total +1.953e-05   ycent -0.01665 (none -0.01602) zcent -0.01618
+quantile shifts (own-normalised cumulative flux), ticks:
+b   4: q0.05 -0.0133  q0.10 -0.0177  q0.25 -0.0263  q0.50 -0.0297
+b   6: q0.05 -0.0098  q0.10 -0.0134  q0.25 -0.0208  q0.50 -0.0253
+b   8: q0.05 -0.0063  q0.10 -0.0087  q0.25 -0.0143  q0.50 -0.0185
+b  12: q0.05 -0.0014  q0.10 -0.0016  q0.25 -0.0029  q0.50 -0.0051
+b  16: q0.05 +0.0000  q0.10 +0.0005  q0.25 +0.0005  q0.50 -0.0005
