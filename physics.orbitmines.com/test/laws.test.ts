@@ -33,7 +33,7 @@ test('a law is asked of every theory that has what it needs, and of no other: it
 
 test('every measured law\'s world can be built and asked of each theory it is asked of (on the rays: the field is the derive\'s to build)', () => {
   for (const l of LAWS) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) {
-    const [a] = setups(l, text(n)); const m = measure({ ...a, space: { ...a.space, size: [6, 6, 6] } }, { ...l.test.ask, ticks: 2, seeds: 1, level: 'rays', ...(l.test.ask.around ? { around: '0,0,0', from: 0 } : {}) })
+    const [a] = setups(l, text(n)); const m = measure({ ...a, space: { ...a.space, size: [6, 6, 6] } }, { ...l.test.ask, ticks: 2, seeds: 1, level: 'rays', ...(l.test.ask.around ? { around: '0,0,0', from: 0 } : {}), ...(l.test.ask.clicks ? { clicks: ['0,0,0'] } : {}) })
     assert.ok(m.rows.length > 0, `${l.id} under ${n}`)
   }
 })

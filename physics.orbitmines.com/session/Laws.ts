@@ -29,6 +29,7 @@ export const BUILT: Ghost[] = ['equal-flux', 'sum-ring', 'even-churn', 'loglog-s
 export type Overlay = { kind: 'loglog', /** x and y of each point, its spread, and whether its checks held */ x: number[], y: number[], err?: number[], ok?: boolean[], /** the law's slope, and where its line passes (through the points' mean of y x^-slope) */ slope: number, at: number, xlabel: string, ylabel: string, /** the points the law is judged and fitted on */ fit?: number[], /** a calibration's reading of the same, drawn as a ghost beside the theory's */ cal?: { name: string, y: number[] } } | { kind: 'track', /** the body's place along x, look by look, and where the ghost (its first speed kept) would be */ t: number[], x: number[], ghost: number[] , /** beside it, a sweep read the same way: one point each */ sweep?: { x: number[], y: number[], law: { x: number[], y: number[], name: string }[], xlabel: string, ylabel: string } } | { kind: 'aim', /** per look: the tick, where the source is, where it was when what arrives now left it, and where the test body's pull points (all on the source's line) */ looks: { t: number, present: number, retarded: number, aimed: number }[] } | { kind: 'sum', /** the sum, tick by tick */ series: number[], expect: number, /** what is summed: its + and − are in the rows */ sign?: string } | { kind: 'level', /** how much is lit, tick by tick, and its spread over seeds */ series: number[], spread: number, expect: number } | { kind: 'flux', /** whole shells: radius, and what the body sends through each against its twin */ r: number[], flux: number[], /** what the law has every shell carry */ expect: number , /** the same before the kit's shell weights were taken off: the calibration's ghost */ raw?: number[] }
   | { kind: 'curve', /** measured points against the law's curve, on linear axes */ x: number[], y: number[], ys?: { name: string, y: number[] }[], law: { x: number[], y: number[], name: string }[], xlabel: string, ylabel: string }
   | { kind: 'bars', /** one value each, against what the law says of it */ names: string[], y: number[], expect?: number[], ylabel: string }
+  | { kind: 'g2', /** g²(τ) of two detectors' clicks, run-averaged, with its spread; a calibration's beside it */ tau: number[], g2: number[], err: number[], cal?: { name: string, g2: number[] } }
 export type Verdict = { state: State, says: string, value?: number, checks: Check[], m?: Measured, overlay?: Overlay }
 export type Test = {
   /** The world, as a preset is written (its theory is set to the one tested), and what is asked of it. */
@@ -450,6 +451,54 @@ function readFlux(a: Measured, b: Measured | undefined, sp: NonNullable<Preset['
   return f.length >= 2 && Number.isFinite(dev) ? { rs: keep.map(x => x.r), f, mean, dev, moved, raw: f.map((v, k) => v * weightAt(sp, keep[k].r)) } : undefined
 }
 
+/**
+ * g²(τ) of two detectors' clicks (Hanbury Brown and Twiss): ⟨n_a(t) n_b(t+τ)⟩ / (⟨n_a⟩⟨n_b⟩), each run on its own from tick
+ * `from`, then the runs' mean and its standard error. 1 is clicks independent of each other (a laser), 2 thermal light's bunching,
+ * under 1 one emitter's antibunching. Two detectors on one mode (`same`) read n(n − 1) at τ = 0, so a click is never counted with
+ * itself: a mode that holds at most one ray reads 0 there (exclusion).
+ */
+export function g2Of(runs: number[][][], from: number, most = 20, /** both detectors read one mode: at τ = 0 the normal order n(n − 1), a click not counted with itself */ same = false) {
+  const per = runs.map(([a, b]) => { const A = a.slice(from), B = b.slice(from), ma = A.reduce((u, v) => u + v, 0) / A.length, mb = B.reduce((u, v) => u + v, 0) / B.length
+    return Array.from({ length: most + 1 }, (_, tau) => { let c = 0, n = 0; for (let t = 0; t + tau < A.length; t++) { c += A[t] * (B[t + tau] - (same && tau === 0 ? 1 : 0)); n++ } return ma > 0 && mb > 0 ? c / n / (ma * mb) : NaN }) })
+  const tau = Array.from({ length: most + 1 }, (_, k) => k), g2 = tau.map(k => per.reduce((u, r) => u + r[k], 0) / per.length)
+  const err = tau.map(k => per.length > 1 ? Math.sqrt(per.reduce((u, r) => u + (r[k] - g2[k]) ** 2, 0) / (per.length - 1) / per.length) : NaN)
+  return { tau, g2, err }
+}
+/** A seeded draw, for the estimator's known answers. */
+const draw = (seed: number) => { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296 } }
+/** Known answers for g²: clicks drawn independently (g² = 1) and clicks under a thermal intensity, one shared exponential intensity each tick, held a few ticks (g²(0) = 2). */
+const G2_CAL = (ticks: number, rate: number): Calibration[] => [
+  { name: 'one mode, one ray at most', analytic: () => { const runs = [0, 1, 2, 3].map(k => { const r = draw(53 + k), a = Array.from({ length: ticks }, () => (r() < rate ? 1 : 0)); return [a, a] }); return { clicks: runs } as unknown as Measured },
+    expect: m => { const g = g2Of(m.clicks!, 0, 20, true); return { ok: g.g2[0] === 0 && Math.abs(g.g2[1] - 1) < .15, says: `a mode lit at random, at most one ray, read by both detectors: g²(0) ${g.g2[0].toFixed(3)} (0 wanted), g²(1) ${g.g2[1].toFixed(3)} (1 wanted)`, value: g.g2[0] } } },
+  { name: 'independent clicks', analytic: () => { const runs = [0, 1, 2, 3].map(k => { const r = draw(17 + k); return [0, 1].map(() => Array.from({ length: ticks }, () => (r() < rate ? 1 : 0))) }); return { clicks: runs } as unknown as Measured },
+    expect: m => { const g = g2Of(m.clicks!, 0); const off = Math.abs(g.g2[0] - 1); return { ok: off <= Math.max(.05, 3 * g.err[0]), says: `independent clicks read g²(0) ${g.g2[0].toFixed(3)} ± ${g.err[0].toFixed(3)} (1 wanted)`, value: g.g2[0], hand: { g2: g.g2 } } } },
+  { name: 'thermal clicks', analytic: () => { const runs = [0, 1, 2, 3].map(k => { const r = draw(91 + k), I: number[] = []; let i = 0; for (let t = 0; t < ticks; t++) { if (t % 3 === 0) i = -Math.log(1 - r()); I.push(i) } return [0, 1].map(() => I.map(v => (r() < Math.min(1, rate * v) ? 1 : 0))) }); return { clicks: runs } as unknown as Measured },
+    expect: m => { const g = g2Of(m.clicks!, 0); return { ok: g.g2[0] > 1.6 && g.g2[0] < 2.2, says: `thermal clicks read g²(0) ${g.g2[0].toFixed(3)} ± ${g.err[0].toFixed(3)} (about 2 wanted; the intensity capped at one click a tick)`, value: g.g2[0], hand: { g2: g.g2 } } } },
+]
+/**
+ * Clicks (research/visualizations.md, the `clicks` recording), every tick on the rays, of ONE mode: one way at one point, read by
+ * both detectors (a beam split in two, as HBT had it). Summed over a point's ways, M modes give at most 1 + 1/M: that is not the law.
+ *  - thermal: the vacuum's own churn (light with no single emitter) - physics has it bunch, g²(0) = 2;
+ *  - one emitter: a held dim body, the detectors either side of it 3.2 out - physics has it antibunch, g²(0) < 1.
+ * (EVEN24 has a point only where x + y + z is even: the detectors sit on such points.)
+ * Four seeds, read from tick 80 (settled) to 480.
+ */
+const clicksTest = (one: boolean): Test => ({
+  version: 2, minutes: 40, world: { space: cube(16), start: { lit: '.197869' }, ...(one ? { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.1' }] } : {}) },
+  ask: { ticks: 480, every: 40, seeds: 4, clicks: one ? ['3,1,0@0', '3,1,0@0'] : ['0,0,0@0', '0,0,0@0'] }, needs: ['matched'],
+  calibrate: G2_CAL(4000, .2),
+  judge(m, _t, _theory, _more, cal) {
+    if (!m.clicks?.length) return { state: 'unknown', says: 'no clicks read' }
+    const g = g2Of(m.clicks, 80, 20, true), z = g.g2[0], e = g.err[0], tail = g.g2.slice(10).reduce((u, v) => u + v, 0) / g.g2.slice(10).length
+    const mean = m.clicks.flat().flat().reduce((u, v) => u + v, 0) / m.clicks.flat().flat().length
+    // one way holds one ray at most, so EVERY mode reads g²(0) = 0, the vacuum's as much as the emitter's: under 1 is exclusion, not yet one emitter's light (research §10.46)
+    const state = one ? (z < 1 - 3 * e ? 'partial' : 'fails') : (Math.abs(z - 2) <= Math.max(.2, 3 * e) ? 'holds' : z > 1 + 3 * e ? 'partial' : 'fails')
+    const calG = cal[one ? 'independent clicks' : 'thermal clicks']?.hand?.g2 as number[] | undefined
+    return { state, says: `${z === 0 ? 'no way ever holds two rays, so a mode never clicks twice at once (exclusion; the vacuum\'s modes as much as the emitter\'s, so not yet one emitter\'s light). ' : ''}${one ? 'one emitter, one way 3.2 out' : 'the vacuum\'s own light, one way at one point'}: g²(0) = ${z.toFixed(3)} ± ${e.toFixed(3)} (${one ? 'under 1 wanted' : '2 wanted'}), g² far out ${tail.toFixed(3)}; ${mean.toFixed(2)} of that way lit a tick, ${m.clicks.length} seeds, ticks 80-480`, value: z,
+      overlay: { kind: 'g2', tau: g.tau, g2: g.g2, err: g.err, ...(calG ? { cal: { name: one ? 'independent clicks (the kit)' : 'thermal clicks (the kit)', g2: calG } } : {}) } }
+  },
+})
+
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -468,7 +517,7 @@ export const LAWS: Law[] = [
     picture: { shows: 'a heavy and a light body let go side by side, falling together', expect: { kind: 'falling-pair', line: 'a heavy and a light body fall together' } } },
   { id: 'gravity.bending', area: 'gravity', priority: 1, name: 'Light bends twice Newton’s (γ = 1)', physics: '1.75″ at the Sun’s limb; γ − 1 = (2.1 ± 2.3)×10⁻⁵', ref: 'Bertotti, Iess, Tortora 2003',
     known: { G: k('fails', 'the rules give B = A (γ = −1): light bends away', 'memory metric-from-rules; hyd/why.md §40'), 'XOR+XOR': k('partial', 'past an intact closed space a beam bends toward it', 'hyd/why.md §40') },
-    picture: { shows: 'a beam\'s path past a body, beside its straight twin', expect: { kind: 'bent-path', line: 'the straight path, Newton\'s half bend, and GR\'s full bend' } } },
+    picture: { companion: { kind: 'diagram', type: 'lens', why: 'the lens geometry shows what bends and by how much against Newton, and the deflection against the impact parameter b is the law (α ∝ 1/b)' }, shows: 'a beam\'s path past a body, beside its straight twin', expect: { kind: 'bent-path', line: 'the straight path, Newton\'s half bend, and GR\'s full bend' } } },
   { id: 'gravity.shapiro', area: 'gravity', priority: 1, name: 'Shapiro delay', physics: 'an echo past the Sun is delayed, up to ~200 μs', ref: 'Shapiro 1964; Cassini 2003',
     known: { G: k('fails', 'an advance on the field, not a delay; its range and b law not read', 'loop2/research.md R2; hyd/why.md §42') },
     picture: { shows: 'two pulses sent together, one past the body, arriving apart', expect: { kind: 'delayed-pulse', line: 'the pulse past the body arrives late by GR\'s delay' } } },
@@ -480,7 +529,7 @@ export const LAWS: Law[] = [
     picture: { shows: 'a clock low by a body and one high, beating apart', expect: { kind: 'beating-clocks', line: 'the clock low by the body beats slower by gh/c²' } } },
   { id: 'gravity.flat-curves', area: 'gravity', priority: 1, name: 'Flat rotation curves (a₀)', physics: 'v⁴ = G M a₀ below a₀ ≈ 1.2×10⁻¹⁰ m/s²', ref: 'McGaugh, Lelli, Schombert 2016 (SPARC)',
     known: { G: k('fails', 'drawing and settling rules give no root; flat only from a typed factor', 'memory flat-curves-need-no-draws, small-scale-g-as-is') },
-    picture: { shows: 'bodies circling a galaxy at one speed however far out', preset: 'galaxy.curves', expect: { kind: 'flat-curve', line: 'Kepler\'s falling speeds against the flat speeds observed' } } },
+    picture: { companion: { kind: 'diagram', type: 'rotation', why: 'a rotation curve - speed against radius, Kepler falling, the observed flat - is how the effect is seen and was found' }, shows: 'bodies circling a galaxy at one speed however far out', preset: 'galaxy.curves', expect: { kind: 'flat-curve', line: 'Kepler\'s falling speeds against the flat speeds observed' } } },
   { id: 'gravity.waves', area: 'gravity', priority: 2, name: 'Gravitational waves at c', physics: 'the speed of gravity is c to 10⁻¹⁵', ref: 'LIGO/Virgo GW170817',
     known: { G: k('fails', 'a ripple spreads, it does not travel', 'loop2/research.md R1') },
     picture: { shows: 'a ripple sent by a moving body, travelling out at c', expect: { kind: 'ripple-front', line: 'a ripple travelling out at c' } } },
@@ -493,7 +542,7 @@ export const LAWS: Law[] = [
     picture: { shows: 'an unlike pair drifting together beside a like pair drifting apart, side by side', expect: { kind: 'drift-arrows', line: 'unlike drift together, like apart, as 1/R²' } } },
   { id: 'em.signs', area: 'electromagnetism', needs: ['polarity'], priority: 1, name: 'Like charges repel, unlike attract', physics: 'by sign alone, at every distance', ref: 'Coulomb 1785',
     known: { XOR: k('fails', 'like and unlike both attract', 'loop2/research.md R4'), 'XOR+XOR': k('fails', 'signs wrong on the rays', 'memory critic-findings') },
-    picture: { shows: 'two opposite pulling together, then two alike pushing apart', preset: 'xor.opposite', then: ['xor.alike'], expect: { kind: 'drift-arrows', line: 'unlike drift together, like apart' } } },
+    picture: { companion: { kind: 'none', why: 'the two pairs drifting, together and apart, are the effect: the world shows it' }, shows: 'two opposite pulling together, then two alike pushing apart', preset: 'xor.opposite', then: ['xor.alike'], expect: { kind: 'drift-arrows', line: 'unlike drift together, like apart' } } },
   { id: 'em.charge', area: 'electromagnetism', needs: ['charge'], priority: 1, name: 'Charge is conserved', physics: 'no violation seen: τ(e → νγ) > 6.6×10²⁸ yr', ref: 'Borexino 2015', test: kept('charge'),
     known: { 'XOR+XOR': k('holds', 'charge kept by every rule, on the rays exactly', 'test/field.test.ts') },
     picture: { companion: { kind: 'diagram', type: 'ledger', why: 'as polarity: + and − made together, their difference held' }, shows: 'one ring for the sum of every charge, staying whole while rays meet and part (its world for now: the rays meeting and parting)', test: true, expect: { kind: 'sum-ring', line: 'the sum of every charge: a ring that stays whole' }, measure: 'sum' }, configurable: true },
@@ -506,7 +555,7 @@ export const LAWS: Law[] = [
   // quantum
   { id: 'quantum.rydberg', area: 'quantum', needs: ['charge'], priority: 1, name: 'Hydrogen’s spectrum (Rydberg, 1/n²)', physics: 'Eₙ = −13.6 eV/n²', ref: 'Balmer 1885; Bohr 1913',
     known: { 'XOR+XOR': k('fails', 'the nucleus makes a sink, not a well; its rungs are evenly spaced', 'hyd/why.md §30; REPORT-2026-12-26.md §4') },
-    picture: { shows: 'the levels of a nucleus, closer and closer as they rise', expect: { kind: 'level-ladder', line: 'levels at −1/n²: closer and closer as they rise' } } },
+    picture: { companion: { kind: 'diagram', type: 'ladder', why: 'a level ladder shows the 1/n² crowding that the spectrum\'s series come from' }, preset: 'hydrogen.electron', shows: 'the levels of a nucleus, closer and closer as they rise', expect: { kind: 'level-ladder', line: 'levels at −1/n²: closer and closer as they rise' } } },
   { id: 'quantum.orbitals', area: 'quantum', needs: ['charge'], priority: 1, name: 'Orbital shapes (l, m)', physics: '(l + 1)² states to a shell, shaped as Y_lm', ref: 'Schrödinger 1926',
     known: { 'XOR+XOR': k('partial', 'isotropy gives l and m; radial nodes only near the nucleus', 'hyd/why.md; memory hydrogen-from-emission') },
     picture: { shows: 'the cloud round a nucleus taking its l, m shape', preset: 'hydrogen.electron', expect: { kind: 'orbital-shape', line: 'the Y_lm lobes of the state' } } },
@@ -525,14 +574,15 @@ export const LAWS: Law[] = [
     picture: { shows: 'one detector\'s clicks unchanged whatever is set at the other', expect: { kind: 'steady-clicks', line: 'one side\'s click rate the same whatever the other is set to' } } },
   { id: 'quantum.bunching', area: 'quantum', priority: 1, name: 'Thermal light bunches (g² = 2)', physics: 'g²(0) = 2 for thermal light, 1 for a laser', ref: 'Hanbury Brown, Twiss 1956',
     known: { G: k('fails', 'exclusion antibunches a mode; the source’s own light not resolved at R 12', 'loop2/research.md §10.46') },
-    picture: { shows: 'two detectors\' clicks, coming in pairs from thermal light', expect: { kind: 'bunched-clicks', line: 'thermal light: clicks in pairs, twice as often together' } } },
+    test: clicksTest(false),
+    picture: { test: true, companion: { kind: 'graph', type: 'g2', why: 'the correlation of two detectors\' clicks against the delay: thermal light at 2, a laser at 1, one emitter below 1 at τ = 0 - the graph HBT drew' }, shows: 'two detectors\' clicks, coming in pairs from thermal light', measure: 'g2', expect: { kind: 'bunched-clicks', line: 'thermal light: clicks in pairs, twice as often together' } } },
   { id: 'quantum.exclusion', area: 'quantum', needs: ['charge'], priority: 1, name: 'Exclusion and the periodic table', physics: 'two to an orbital; noble gases at Z = 2, 10, 18, 36, 54, 86', ref: 'Pauli 1925; Madelung 1936',
     known: { 'XOR+XOR': k('partial', 'a twin 3-sphere and one sign: 88 of 108 configurations, every noble gas (Rumer–Fet); spin’s 2 is put in', 'elements/elements-report.md') },
     picture: { shows: 'shells filling two at a time, the noble gases closing them', expect: { kind: 'shell-filling', line: 'two to a place, shells closing at the noble gases' } } },
   // relativity
   { id: 'relativity.c', area: 'relativity', priority: 1, name: 'Nothing outruns light', physics: 'one speed c for every observer, the limit of news', ref: 'Michelson, Morley 1887',
     known: { G: k('fails', 'news crosses about 3 steps a tick against a ray’s 1', 'loop2/research.md R6') },
-    picture: { shows: 'the front of what a body can know, never ahead of a ray', expect: { kind: 'news-cone', line: 'nothing ahead of the light cone' } } },
+    picture: { companion: { kind: 'diagram', type: 'cone', why: 'an x-t diagram with the light cone is how causality is drawn: nothing outside it' }, preset: 'rule.movement', shows: 'the front of what a body can know, never ahead of a ray', expect: { kind: 'news-cone', line: 'nothing ahead of the light cone' } } },
   { id: 'relativity.lorentz', area: 'relativity', priority: 1, name: 'No rest frame (Lorentz invariance)', physics: 'no preferred frame, to 10⁻¹⁸', ref: 'Kostelecký, Russell, Data Tables',
     known: { G: k('fails', 'the vacuum has a rest frame', 'loop2/research.md R6') },
     picture: { shows: 'the same pulse in a resting and a drifting vacuum, alike', expect: { kind: 'drifting-pulse', line: 'the same pulse in a drifting vacuum, alike' } } },
@@ -612,7 +662,8 @@ export const LAWS: Law[] = [
     picture: { shows: 'the vacuum’s power per mode, against Planck’s curve', expect: { kind: 'planck-curve', line: 'power rises, peaks, and falls away' } } },
   { id: 'quantum.antibunching', area: 'quantum', priority: 1, name: 'One emitter antibunches (g² < 1)', physics: 'a single atom never gives two clicks at once', ref: 'Kimble, Dagenais, Mandel 1977',
     known: { G: k('partial', 'exclusion antibunches a mode on the rays; the source’s own light not resolved', 'loop2/research.md §10.46') },
-    picture: { shows: 'two detectors on one emitter, never clicking together', expect: { kind: 'antibunched-clicks', line: 'never two clicks at once' } } },
+    test: clicksTest(true),
+    picture: { test: true, companion: { kind: 'graph', type: 'g2', why: 'the correlation of two detectors\' clicks against the delay: thermal light at 2, a laser at 1, one emitter below 1 at τ = 0 - the graph HBT drew' }, shows: 'two detectors on one emitter, never clicking together', measure: 'g2', expect: { kind: 'antibunched-clicks', line: 'never two clicks at once' } } },
   // relativity, more
   { id: 'relativity.aberration', area: 'relativity', priority: 2, name: 'Aberration', physics: 'a moving observer sees light come in tilted forward by v/c', ref: 'Bradley 1729',
     picture: { shows: 'rays falling on a body at rest and on one moving: tilted toward the motion', expect: { kind: 'tilted-rain', line: 'the moving one sees them tilted by v/c' } } },

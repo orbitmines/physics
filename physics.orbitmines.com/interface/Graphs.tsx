@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react'
 import type { Link } from './Link.ts'
 import type { Measured } from '../session/Measure.ts'
-import type { Overlay } from '../session/Laws.ts'
+import { lawOf, type Overlay } from '../session/Laws.ts'
 
 /** Which point of a law's picture is under the pointer, in the graph or on the world: one for both. */
 const listeners = new Set<(i: number | null) => void>(); let hovered: number | null = null
@@ -108,13 +108,14 @@ export function TimeTrace({ t, y, expect, band, ghost, xl, yl, unchecked, other 
 }
 
 /** A curve with its law (type B): measured points against x, the law's curves as ghosts, a second measured series as hollow marks. */
-export function Curve({ x, y, ys, law, xl, yl }: { x: number[], y: number[], ys?: { name: string, y: number[] }[], law: { x: number[], y: number[], name: string }[], xl: string, yl: string }) {
+const DASH = ['5 4', '2 3', '8 3 2 3'], DASH_SAID = ['- -', '···', '-·-']
+export function Curve({ x, y, ys, law, xl, yl }: { x: number[], y: number[], ys?: { name: string, y: number[] }[], /** curves: physics' as ghosts, `theory` the theory's own (derived, drawn solid) */ law: { x: number[], y: number[], name: string, theory?: boolean }[], xl: string, yl: string }) {
   const on = useLawHover(), xs = [...x, ...law.flatMap(l => l.x)], all = [...y, ...(ys ?? []).flatMap(s => s.y), ...law.flatMap(l => l.y)].filter(Number.isFinite)
   const x0 = Math.min(0, ...xs), x1 = Math.max(...xs), y0 = Math.min(0, ...all), y1 = Math.max(...all) * 1.08
   const X = (v: number) => PAD.l + (v - x0) / Math.max(1e-9, x1 - x0) * (W - PAD.l - PAD.r), Y = (v: number) => PAD.t + (y1 - v) / Math.max(1e-12, y1 - y0) * (H - PAD.t - PAD.b)
   return <div className="law-graphs"><Frame x={{ at: X, ticks: ticksLin(x0, x1) }} y={{ at: Y, ticks: ticksLin(y0, y1) }} xl={xl} yl={yl}>
-    {law.map((l, k) => <path key={l.name} d={l.x.map((v, i) => `${i ? 'L' : 'M'}${X(v).toFixed(1)},${Y(l.y[i]).toFixed(1)}`).join(' ')} fill="none" stroke={GHOST} strokeWidth={2} strokeDasharray={k ? '2 3' : '5 4'}><title>{l.name}</title></path>)}
-    {law.map((l, k) => <text key={`t${l.name}`} className="tag ghost" x={W - PAD.r - 4} y={PAD.t + 10 + k * 11} textAnchor="end">{k ? '···' : '- -'} {l.name}</text>)}
+    {law.map((l, k) => <path key={l.name} d={l.x.map((v, i) => `${i ? 'L' : 'M'}${X(v).toFixed(1)},${Y(l.y[i]).toFixed(1)}`).join(' ')} fill="none" stroke={l.theory ? LIVE : GHOST} strokeWidth={2} strokeDasharray={l.theory ? undefined : DASH[k % DASH.length]}><title>{l.name}</title></path>)}
+    {law.map((l, k) => <text key={`t${l.name}`} className="tag ghost" x={W - PAD.r - 4} y={PAD.t + 10 + k * 11} textAnchor="end" style={l.theory ? { fill: LIVE } : { fill: '#b9bccb' }}>{l.theory ? '—' : DASH_SAID[k % DASH.length]} {l.name}</text>)}
     {ys?.map(s => <g key={s.name}>{s.y.map((v, i) => Number.isFinite(v) ? <rect key={i} x={X(x[i]) - 3} y={Y(v) - 3} width={6} height={6} fill="none" stroke="#fff" strokeOpacity={.8}><title>{`${s.name}: ${xl} ${x[i].toPrecision(3)}, ${v.toPrecision(4)}`}</title></rect> : null)}</g>)}
     {y.map((v, i) => <Point key={i} i={i} cx={X(x[i])} cy={Y(v)} ok on={on === i} title={`${xl} ${x[i].toPrecision(3)}: ${yl} ${v.toPrecision(4)}`} />)}
   </Frame></div>
@@ -176,9 +177,78 @@ export function LawGraph({ link }: { link: Link }) {
     : ov.kind === 'sum' ? <TimeTrace t={rowsT.slice(0, ov.series.length)} y={ov.series} expect={ov.expect} xl="tick" yl="Σ a way" unchecked={unchecked} other={os('sum', o => o.kind === 'sum' ? { theory: '', x: rowsT.slice(0, o.series.length), y: o.series } : null)} />
     : ov.kind === 'level' ? <TimeTrace t={rowsT.slice(-ov.series.length)} y={ov.series} expect={ov.expect} band={ov.spread} xl="tick" yl="lit share" unchecked={unchecked} other={os('level', o => o.kind === 'level' ? { theory: '', x: rowsT.slice(-o.series.length), y: o.series } : null)} />
     : ov.kind === 'curve' ? <Curve x={ov.x} y={ov.y} ys={ov.ys} law={ov.law} xl={ov.xlabel} yl={ov.ylabel} />
+    : ov.kind === 'g2' ? <Curve x={ov.tau} y={ov.g2} law={[{ name: 'thermal light: 1 + e^(−τ/τc)', x: ov.tau, y: ov.tau.map(t => 1 + Math.exp(-t / 2)) }, { name: 'a laser: 1', x: ov.tau, y: ov.tau.map(() => 1) }, { name: 'one emitter: 1 − e^(−τ/τc)', x: ov.tau, y: ov.tau.map(t => 1 - Math.exp(-t / 2)) }, ...(ov.cal ? [{ name: ov.cal.name, x: ov.tau, y: ov.cal.g2 }] : [])]} xl="τ, the delay between the clicks (ticks)" yl="g²(τ)" />
     : ov.kind === 'bars' ? <Bars names={ov.names} y={ov.y} expect={ov.expect} yl={ov.ylabel} />
     : ov.kind === 'track' ? <><TimeTrace t={ov.t} y={ov.x} ghost={ov.ghost} xl="tick" yl="x" unchecked={unchecked} other={os('track', o => o.kind === 'track' ? { theory: '', x: o.t, y: o.x } : null)} />{ov.sweep && <Curve x={ov.sweep.x} y={ov.sweep.y} law={ov.sweep.law} xl={ov.sweep.xlabel} yl={ov.sweep.ylabel} />}</>
     : null
   const WORD: Record<string, string> = { holds: 'holds', fails: 'fails', partial: 'in part', unchecked: 'unchecked', unknown: 'not known', 'not measurable': 'nothing to read it off' }
   return g ? <div className="law-graph-box">{(kept.state || kept.says) && <p className={`law-verdict ${(kept.state ?? '').replace(' ', '-')}`}><b>{kept.theory ? `${kept.theory}: ` : ''}{kept.state ? WORD[kept.state] ?? kept.state : ''}</b> {kept.says}</p>}{g}</div> : null
+}
+
+// ---- Diagrams: the companion of a law no measurement draws yet, explaining it in the picture physics uses ----
+type Numbers = { G?: number, a0?: number, rs?: number, m?: number, deflection?: number, curveStands?: boolean }
+let numbersHad: Numbers | undefined
+function useNumbers(link: Link) { const [n, setN] = useState<Numbers | undefined>(numbersHad); useEffect(() => { if (numbersHad) return; void link.ask<Numbers>('derive_numbers', {}).then(x => { numbersHad = x; setN(x) }).catch(() => setN({})) }, []); return n }
+const Note = ({ children }: { children: React.ReactNode }) => <p className="law-why">{children}</p>
+
+/** Rotation curve (type B): speed against radius - Kepler's falling, the derive's g² = g_N g + g_N a₀, flat at v⁴ = Ḡ m̄ a₀. */
+function RotationCurve({ n }: { n: Numbers }) {
+  const G = n.G ?? .000446, a0 = n.a0 ?? .01558, m = n.m ?? 6.65, Rc = Math.sqrt(G * m / a0), vf = (G * m * a0) ** .25
+  const xs = Array.from({ length: 80 }, (_, i) => .1 + i * 12 / 79), kep = xs.map(r => Math.sqrt(G * m / (r * Rc)) / vf), ours = xs.map(r => { const gN = G * m / (r * Rc) ** 2, g = gN / 2 + Math.sqrt(gN * gN / 4 + gN * a0); return Math.sqrt(g * r * Rc) / vf })
+  return <><Curve x={[]} y={[]} law={[{ name: 'Kepler: v ∝ 1/√R', x: xs, y: kep.map(v => Math.min(v, 3)) }, { name: `the derive: g² = g_N g + g_N a₀${n.curveStands === false ? ' (does not stand)' : ''}`, x: xs, y: ours.map(v => Math.min(v, 3)), theory: true }, { name: 'flat: v⁴ = G M a₀ (SPARC)', x: xs, y: xs.map(() => 1) }]} xl="R, of where the pull is a₀" yl="speed, of the flat (G M a₀)^¼" />
+    <Note>Far out, stars circle a galaxy at one speed however far they are (SPARC). Kepler's speeds fall as 1/√R. The derive (Ḡ {G}, a₀ {a0} steps a tick², m̄ {m}) gives Newton where the pull is strong and flat where it is weak{n.curveStands === false ? ', but its theorem does not stand: the rules have not been run in an orbit' : ''}.</Note></>
+}
+
+/** Lens (a diagram, and the deflection against b): a beam past a body, straight, Newton's half bend, GR's full bend. */
+function Lens({ n, known }: { n: Numbers, known?: string }) {
+  known ??= undefined
+  const rs = n.rs ?? .00594, k = 2600, b0 = 60, W2 = W, H2 = 170, cx = 150, cy = 120, path = (a: number) => `M10,${cy - b0} L${cx},${cy - b0} L${W2 - 10},${cy - b0 + (W2 - 10 - cx) * Math.tan(a)}`
+  const alpha = (f: number) => f * rs / b0 * k
+  const bs = Array.from({ length: 30 }, (_, i) => 2 + i * 2)
+  return <><svg className="law-graph" viewBox={`0 0 ${W2} ${H2}`} width="100%">
+    <circle cx={cx} cy={cy} r={16} fill="#ffb02a" opacity={.85} /><text className="tag ghost" x={cx} y={cy + 32} textAnchor="middle">the body</text>
+    <line x1={10} x2={W2 - 10} y1={cy - b0} y2={cy - b0} stroke={GHOST} strokeDasharray="2 3" /><text className="tag ghost" x={14} y={cy - b0 - 5}>straight (no bending)</text>
+    <path d={path(alpha(1))} fill="none" stroke={GHOST} strokeWidth={2} strokeDasharray="5 4" /><text className="tag ghost" x={W2 - 12} y={cy - b0 + (W2 - 10 - cx) * Math.tan(alpha(1)) - 4} textAnchor="end">Newton: r_s/b</text>
+    <path d={path(alpha(n.deflection ?? 2))} fill="none" stroke={LIVE} strokeWidth={2} /><text className="tag" x={W2 - 12} y={cy - b0 + (W2 - 10 - cx) * Math.tan(alpha(n.deflection ?? 2)) + 12} textAnchor="end" style={{ fill: LIVE }}>the derive: {n.deflection ?? 2} r_s/b (GR's)</text>
+    <line x1={cx} x2={cx} y1={cy} y2={cy - b0} stroke={GHOST} /><text className="tag ghost" x={cx + 4} y={cy - b0 / 2}>b</text>
+    <text className="tag ghost" x={10} y={H2 - 6}>angles drawn {k}× larger</text>
+  </svg>
+    <Curve x={[]} y={[]} law={[{ name: `the derive: ${n.deflection ?? 2} r_s/b`, x: bs, y: bs.map(b => (n.deflection ?? 2) * rs / b), theory: true }, { name: 'Newton: r_s/b', x: bs, y: bs.map(b => rs / b) }]} xl="b, the impact parameter (steps)" yl="α (radians)" />
+    <Note>Light passing a body turns toward it, twice what a stone at c would (Eddington 1919; γ = 1 to 10⁻⁵). The derive reads {n.deflection ?? 2} r_s/b, with r_s {rs} steps for m̄ {n.m ?? 6.65}; the line against b is its sweep (no beam has been run yet). {known ? `Research: ${known}.` : ''}</Note></>
+}
+
+/** The light cone (type D, x against t): a ray's front at one step a tick along an axis, and how far a change reaches on the field. */
+function LightCone() {
+  const T = 8, X = (x: number) => PAD.l + (x + 14) / 28 * (W - PAD.l - PAD.r), Y = (t: number) => H - PAD.b - t / T * (H - PAD.t - PAD.b)
+  return <><Frame x={{ at: X, ticks: [-12, -6, 0, 6, 12] }} y={{ at: Y, ticks: [0, 2, 4, 6, 8] }} xl="x (steps)" yl="tick">
+    <path d={`M${X(0)},${Y(0)} L${X(T)},${Y(T)} L${X(-T)},${Y(T)} Z`} fill="rgba(95,227,154,.12)" stroke={LIVE} strokeWidth={1.6} />
+    <path d={`M${X(0)},${Y(0)} L${X(3 * Math.SQRT2 * T / 3.2)},${Y(T / 3.2)} M${X(0)},${Y(0)} L${X(-3 * Math.SQRT2 * T / 3.2)},${Y(T / 3.2)}`} stroke="#ff6b6b" strokeWidth={1.6} strokeDasharray="4 3" />
+    <text className="tag" x={X(1)} y={Y(T) + 12} style={{ fill: LIVE }}>a ray: one step a tick</text>
+    <text className="tag" x={X(-13.5)} y={Y(2.6)} style={{ fill: '#ff6b6b' }}>the field's change: 3√2 a tick</text>
+  </Frame>
+    <Note>Nothing a body does can be known before light could bring it: everything stays inside the cone. On the field a held source differs from its twin out to 4.24, 8.49 and 12.73 after 1, 2 and 3 ticks, three times a ray's longest step, though weakly (5.6e-3 at tick 1, 2.6e-6 by tick 8) (research/test-audit.md, cone.ts): a property of the field's lowering, not yet of the rays.</Note></>
+}
+
+/** The ladder (type E): hydrogen's levels at −1/n², closer and closer as they rise, against what research found. */
+function Ladder({ known }: { known?: string }) {
+  const Y = (e: number) => PAD.t + (-e) * (H - PAD.t - PAD.b - 10), ns = [1, 2, 3, 4, 5, 6, 7]
+  return <><svg className="law-graph" viewBox={`0 0 ${W} ${H}`} width="100%">
+    <text className="small" x={20} y={PAD.t - 4}>physics: −1/n²</text>
+    {ns.map(n => <g key={n}><line x1={20} x2={100} y1={Y(-1 / n ** 2)} y2={Y(-1 / n ** 2)} stroke={LIVE} strokeWidth={1.6} />{n <= 3 && <text className="small" x={104} y={Y(-1 / n ** 2) + 3}>n {n}</text>}</g>)}
+    <line x1={20} x2={100} y1={Y(0)} y2={Y(0)} stroke={GHOST} strokeDasharray="3 3" /><text className="small" x={104} y={Y(0) + 3}>free</text>
+    {[1, 2, 3].map(k => <path key={k} d={`M70,${Y(-1)} L70,${Y(-1 / (k + 1) ** 2)}`} stroke={LIVE} strokeOpacity={.5} markerEnd="" />)}
+    <text className="small" x={190} y={PAD.t - 4}>XOR+XOR (research): even</text>
+    {ns.map(n => <line key={n} x1={190} x2={270} y1={Y(-1 + (n - 1) / 7)} y2={Y(-1 + (n - 1) / 7)} stroke={GHOST} strokeWidth={1.6} strokeDasharray="5 3" />)}
+    <text className="small" x={W - 4} y={H - 4} textAnchor="end">schematic: the spacing, not measured energies</text>
+  </svg>
+    <Note>Hydrogen's levels sit at −13.6 eV/n²: closer and closer as they rise, the lines between them Balmer's and Lyman's series. {known ?? 'No theory has measured levels yet.'}</Note></>
+}
+
+/** The companion of the law on the stage: its diagram where it has one, else the graph of what was measured on it. */
+export function LawCompanion({ link, type, law }: { link: Link, type?: string, law?: string }) {
+  const n = useNumbers(link), kept = lawKept(link), known = (kept && kept.law === law ? kept.says : undefined)
+  const research = law ? Object.entries(lawOf(law)?.known ?? {}).map(([t, k]) => `${t}: ${k.state}, ${k.says} (${k.research})`).join('; ') : ''
+  const d = type === 'rotation' ? (n && <RotationCurve n={n} />) : type === 'lens' ? (n && <Lens n={n} known={research} />) : type === 'cone' ? <LightCone /> : type === 'ladder' ? <Ladder known={research ? `Research: ${research}.` : undefined} /> : null
+  if (!d) return <LawGraph link={link} />
+  return <div className="law-graph-box">{kept?.law === law && kept?.state && <p className={`law-verdict ${kept.state.replace(' ', '-')}`}><b>{kept.theory ? `${kept.theory}: ` : ''}{kept.state}</b> {known}</p>}{d}{research && type !== 'lens' && type !== 'ladder' && <p className="law-why">Research: {research}.</p>}</div>
 }

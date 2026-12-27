@@ -54,6 +54,8 @@ const asks: Asks = {
   laws: ({ stored }) => lawsOf.laws(lawsOf.rulesHere(stored)),
   /** The whole theory as markdown, for a session to start from (server/Report.ts): what is on disk in DATA/REPORT.md, as current. */
   report: (_, { full }) => reportOf.report(!!full),
+  /** The derive's numbers the law diagrams draw with (derivations/G.md). */
+  derive_numbers: () => lawsOf.deriveNumbers(),
   law_world: ({ stored }, { id, theory }) => lawsOf.lawWorld(String(id), String(theory), lawsOf.rulesHere(stored)),
   /** One theorem's derivation, step by step: anyone may read what follows from the theory. */
   derivation: (_, { id }) => thms.derivation(String(id)),

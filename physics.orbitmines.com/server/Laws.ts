@@ -123,3 +123,14 @@ export function lawWorld(id: string, theory: string, text?: string) {
   return { world: l.test.world, ask: l.test.ask, theory, m: v?.m ?? null, overlay: v?.overlay ?? null, checks: v?.checks ?? null, state: v?.state ?? null, says: v?.says ?? null } as unknown as Value
 }
 export const rulesHere = ({ graph, id }: Stored) => write.theory(theoryOf(graph, id))
+
+/**
+ * The derive's numbers the diagrams draw with (derivations/G.md, G's): Ḡ, a₀, r_s with the m̄ it is for, and the deflection's
+ * ratio - read off the derivation as it was last written, so a diagram is never ahead of or behind the theorems.
+ */
+export function deriveNumbers() {
+  const f = join(here, 'derivations', 'G.md'); let md = ''; try { md = readFileSync(f, 'utf8') } catch { return {} as Value }
+  const num = (re: RegExp) => { const m = md.match(re); return m ? Number(m[1]) : null }
+  return { G: num(/\\bar\{G\} = ([0-9.e-]+)/), a0: num(/a_\{0\} = ([0-9.e-]+)/), rs: num(/r_\{s\} = 2\\bar\{G\}\\bar\{m\} = ([0-9.e-]+)/), m: num(/\\aside\{steps, for\} \\bar\{m\} = ([0-9.e-]+)/),
+    deflection: /## gravity.deflection\n[\s\S]*?\\alpha = \\frac\{2r_\{s\}\}\{b\}/.test(md) ? 2 : null, curveStands: !/## rotation.curve \(does not stand\)/.test(md) } as unknown as Value
+}
