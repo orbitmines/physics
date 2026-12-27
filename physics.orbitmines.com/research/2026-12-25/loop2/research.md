@@ -2583,3 +2583,18 @@ Scratch paths are under /tmp/claude-1000/s/682900924797/scratchpad/r8/.
   - R 10 (t 300) and R 14 (t 600) are extrapolated: still rising, plateau check failed.
   - The even part (−3.4e-4 at R 20) is ~300× the odd part and grows with R: a box term.
 - **Verdict:** the like/unlike force falls between 1/R and 1/R², not as Coulomb's 1/R². Provisional only in the extrapolation of R 10 and R 14.
+
+### 10.51 Closed-space event profile with trades on both sides: short range, not 1/r (`research/harness/nucprof.mjs` on main; XOR+XOR, field, R0, open EVEN24 box L 40, ticks 50–90; the intact 600-cell against a twin with the same seed and setup and no joins; `r8/l3/tr40_*.json`; replaces the no-trade §10.43 entries)
+- **Checks:**
+  - twin: passed (only the events differ);
+  - edges: passed (reads ≥ 5 steps from the open ends);
+  - plateau: **failed** (still rising 1.3% in the intact run, 1.9% in the twin, over the last reads).
+- **It is a bright source.** Net rays out are 336 a tick at r 4, falling to 219 at r 14 (∝ r^−0.41). The outflow is absorbed on the way, unlike the no-trade run, where it grew outward.
+  - The vacuum's lit excess goes 7.3e-2 → 8.7e-3 from r 6 to r 14 (~r^−2.5).
+- **Events, r 6–14:**
+  - /1 removes more rays (∝ r^−2.1) and /2 makes fewer (∝ r^−2.7). Net made ∝ r^−2.5 (−9.2e-3 a point at r 10).
+  - The total event rate is a deficit: −9.4e-3 of baseline (1.18) at r 6, −1.8e-4 at r 10, then ~−1e-4 to the edge.
+  - **Short range, not 1/r.**
+- **Room** flows in, ∝ r^−2.4: no river.
+- **Verdict.** Round an intact closed space, the update deficit is confined to ~4 steps beyond the ball, unlike the held dim source's b/r (§10.43). This is D1-pre's fail case for the closed space, at least at this brightness. Its ∝ b can't be tested, because the closed space has no dim setting.
+- Not settled: plateau failed (ticks 50–90). Rerun longer on the card when the laws runner allows.
