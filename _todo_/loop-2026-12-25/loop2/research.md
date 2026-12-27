@@ -2486,7 +2486,12 @@ The faults, in order of weight:
   - /1 keeps L in the open box.
   - /S.1 doesn't keep Σheading (+0.16 a tick on the mean): the recoil goes into the body's momentum, which this audit doesn't count.
 - **Kept on the mean only.** N rays: /1 −3.14e4 a tick, /2 +3.15e4, the tick's net +20 (vacuum), +11 (source) and 0 (packet), against a per-pass sd of ~650.
-- **Not kept.** Space (Σ density of standing points) grows +2.6e4 a tick, ~0.8 a point a tick. /1's growth behind leaving rays is +2.6e4; /2 adds +270. So **points − rays isn't kept** under this reading of "points": it grows with space. The exact law noted earlier (points − rays) must use another count; to be checked against its source before it is quoted.
+- **Not kept.** Space (Σ density of standing points) grows +2.6e4 a tick, ~0.8 a point a tick. /1's growth behind leaving rays is +2.6e4; /2 adds +270. So **points − rays isn't kept** under this reading of "points": it grows with space. The earlier exact law (memory one-kind-of-ray-pipeline) is checked against its source, `_todo_/gravity-readings/line-folding/fold3.mjs` (used by `conserve.mjs`, `conserve-bodies.mjs`, `pull.mjs`, `response.mjs`):
+    - It is a law of that 1D line model, not of G as now written.
+    - There, a run of meeting points folds into **one** point (a meeting removes points), and an empty point splits into two points carrying a right and a left ray (creation adds a point with its pair). So points − right rays and points − left rays are kept exactly, counting sends.
+    - G as written does the opposite at a meeting: /1 *grows* a point of space behind each leaving ray (`a.behind.leaving.grow`), and its fold merges density into the holder rather than removing it. /2 hands a point back or makes room.
+    - Checked per pass on G (12³ wrapped): standing points, points there, and Σ density over standing, there and all points. None of them minus N is kept: at /1, N −1580 against Σdensity +3498 and standing points −132. 
+    - So the law isn't broken: it belongs to an earlier rule set and doesn't carry over to G.
 - **L in the wrapped box** changes under /1, /c and /2 by ±300–1000 a pass, mean ~0. Those are seam terms: a pair straddling the wrap changes r × u by L·u. In the bulk, /c (r → r + u) and the pair passes (collinear facing pairs) keep L by construction. In the open box /1 is exact, and /c and /2 break only at the absorbing edge (exits, one-sided creations). An interior-only L ledger is still to do. Nothing here points to a cubic-group kick in the bulk.
 - **Energy candidates:**
   - E₁ = N: kept on the mean (above).
