@@ -2370,3 +2370,46 @@ The faults, in order of weight:
 - **Mouth A reads B's setting.** The shift grows steadily with K, from 1.0σ at K 3 to 3.1σ at K 16. It is one-sided at this size (A|b, not B|a). Allowing for the look-elsewhere effect over 7 times and 2 mouths, 3.1σ is still well past chance, and the trend is monotone.
 - **|S| ≤ 1.52 throughout:** no Bell violation, as §36.2 argued.
 - **For the article.** Signalling through a join is allowed (graph-local, the user 12-26), and here it is measured. So the CHSH reading is valid only for K ≤ 2–3, before news from the far setting reaches the other mouth through the closed space. Any |S| read later would come with signalling, so it couldn't be a Bell test. The two-mouth nucleus is a channel, not an entangled pair.
+
+### 10.40 V3: no bound rays under XOR+XOR's turning, and charged turning doesn't keep heading (`r8/v3/v3.ts`; T3's harness on XOR+XOR with creation and sources removed, a control: main's rules (R1 + landing, hyd-M2) and the `pulled` prototype (hyd-A31, pull31.ray, scratch only); 2–8 rays, half aimed at the centre; three mixes on coins: mixed (polarity ±, charge −1/0/+1), core (+ uncharged core with − charged rays), neutral (polarity ±, no charge))
+- **Bounded:** in a dark open box 24³, a set counts if any of its rays is still within r 4 of the centre at t 100 (free rays leave in ~12 ticks). **None, in 840 sets under main and 840 under `pulled`** (all three mixes, 500 ticks). Nothing survives to t 100.
+- **Σ heading, read in a periodic box 16³ (100 ticks, 280 sets each):**
+
+  | | neutral | core | mixed |
+  |---|---|---|---|
+  | main (R1 + landing) | kept, 280/280 | broken in 60 | broken in 69 |
+  | `pulled` | kept, 280/280 | broken in 63 | broken in 72 |
+
+  - Heading is the sum of hop vectors. My first count used unit directions and wrongly flagged /t: a trade keeps the hop sum, with hops of length 1 and √2. A pass-by-pass trace found every such "break" to be exactly √2 − 1.
+  - The breaks need charge. Turning a charged ray by the polarities beside it (/c `steered`, and `pulled` alike) gives no recoil to the rays that steer it, so **charge steering doesn't keep heading**: a jump of 1 to 3.3 hops in a set's Σ heading.
+  - As the brief says, I add no recoil rule. If a pattern were bound by this steering, it would self-propel (a frenetic push again).
+- **No survivor, so no lifetime or E–p relation to measure.** The dark-box result of §10.31 (G) holds for XOR+XOR too, under both steerings: no ray pattern is a body. That leaves V1's vortex ring (the hydrogen agent) and the closed spaces as the only body candidates.
+- ⚑ For the user: `pulled` and `steered` both need a recoil wording before any bound charged pattern could keep momentum.
+
+### 10.41 V5(a): refilling uncovered points with vacuum moving with the body (§10.32's harness, EXPOSE = lb: each uncovered way lit on a coin at ρ(1 + 3β ĥ·x̂), so the refilled rays' mean velocity is the body's β; 3 seeds)
+- **F − F_rest:** +1.2 ± 1.0 at β .1, and +5.1 ± 2.3 at β .2 (a weak thrust, 2.2σ). Net sending is 307 and 206, the same as every other choice.
+- **T5a's drag column, now complete** (β .1 / .2):
+
+  | refill | F − F_rest |
+  |---|---|
+  | dark | −11.4 / −6.2 |
+  | vac (at rest) | −0.8 / −4.2 |
+  | ghost | −0.4 / +0.5 |
+  | lb (moving with the body) | +1.2 / +5.1 |
+
+  The velocity force runs monotonically with how much heading the refill gives the uncovered points, from a drag to a weak thrust, through zero.
+- So **a closed space has no velocity force of its own**. What it feels is what is put behind it, and the rules don't say what that is. The one robust result stays the sending lost per jump (§10.32, §10.35), the same under all four.
+
+### 10.42 B4 on the field: the mean is not additive, but it is a weak nonlinearity, not interference (`r8/sorkin/fsorkin.ts`, `fan.py`; G's field, the same wall and slits as §10.38 (EVEN24 64×48×4), the beam's +x share filled toward 1 every tick, minus a beamless twin with the same wall; forward heading per (x, y), z-summed, last 40 of 160 ticks; exact, one run per open set)
+- **Profiles:** every P_ABC is one smooth hump (x 28, own-ways: .040 … .107 … .033 across y 14–34). No fringes, no secondary maxima anywhere past x 24.
+- **Totals at x 28** (each single slit transmits the same, P_A = P_B = P_C):
+
+  | | P_single | P_AB = P_BC | P_AC | P_ABC | I₂(adjacent) / (2P) | I₂(A,C) / (2P) | I₃ / P_ABC |
+  |---|---|---|---|---|---|---|---|
+  | own-ways | .528 | 1.196 | 1.078 | 1.901 | **+13.3%** | +2.2% | +0.7% |
+  | as written | .571 | 1.183 | 1.146 | 1.792 | +3.5% | +0.3% | −0.3% |
+
+- **I₂ ≠ 0, positive, and set by distance:** adjacent open slits pass 13% (own-ways) more than their two singles, and the far pair barely more. Beams that overlap help each other through, a mean-field nonlinearity: the rays that meet change the vacuum's churn between them. It isn't phase. Profiles have no minima, and I₂ has one sign across y.
+- **I₃ is second order in the same nonlinearity.** The peak values are max|I₂|/peak 6–9% and max|I₃|/peak 0.4–1.0%, so I₃/I₂ ≈ 0.06–0.33 ≈ I₂/P. That is a series in a small coupling ε (I₂ ~ ε, I₃ ~ ε²), as any classical nonlinear medium gives, and not Born's rule (I₃ = 0 exactly, with I₂ from phases).
+  - Sinha et al. 2010 bound photons' I₃ below 10⁻² of I₂. Here it is ~10⁻¹, and it would show at once in that experiment's terms.
+- **Verdict for the article.** On the field, G's three slits are neither classical-additive nor quantum. They are a weakly nonlinear classical medium, with I₂ > 0 from beam–beam help and I₃ ≈ I₂²/P. On the rays the effect is below the vacuum's noise at any feasible cost (§10.38). "No interference" stands, now with the right name: nonlinear transmission, not fringes.
