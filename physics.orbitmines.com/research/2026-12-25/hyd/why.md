@@ -3339,3 +3339,4 @@ Everything here is scratch: no rule was changed and nothing was adopted. Engines
 
   The output is l1/an.py.
 - **Memory.** At writing, my processes total about 4.1 GB, over the 3 GB asked, because L1's three jobs started at 18:00 on schedule. It falls back as the trades reruns end.
+- **Update, trades reruns finished:** R1 random closed − open sets: +41.3 ± 2.9 (14.2σ), against +34.3 ± 6.2 without trades. With this, every cell of the §45(b) table holds above 11σ.
