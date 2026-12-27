@@ -380,3 +380,18 @@ The second is under test. The first is a /1 wording to propose.
 | J1 join carry (3 readings × G, XOR+XOR) | local readings tear the mouth; whole-piece runs away at c (rest bias ~100); no coasting, no fall; hand-back pull gone when mobile | **not useful** |
 
 **Critic reading (critic-round9.md).** Neither body's momentum is the heading of its own rays in the ambient space: the label's is a separate ledger, and the closed space's rays circulate with no ambient direction. In the literature (QW/QCA, the Wolfram model, Kelvin's vortex atom, a box of light), a body's momentum is the medium's own motion, and gravity is how rays or connections bend. Next: V1 a vortex ring of heading; V2 light deflection redone; V3 bound rays under R1/`pulled` ⚑; V4 per-mode vacuum power (frame-blindness) ⚑; V5 LB-style uncovering and the signalling check.
+
+## Update 2026-12-27f (research §10.37–10.42; hyd §39–40)
+
+| test | result | now |
+|---|---|---|
+| V1 vortex ring | ν = .15 (Γ = νk², no transverse branch); the ring dies in ~7 ticks at every R0 and strength; Re ≈ 7, capped by shares ≤ 1; it moves 30× less than Kelvin, the wrong way | **not useful** |
+| V2 light, G | beam centroid moves away at b 6/8/12 (4–20× floor), b law unresolved, ~1/b² fewer arrivals; on the field the beam's heading creeps (~.4 → slower), not c | **fails** (sign); mechanism (bend vs differential thinning) unresolved |
+| V2b light, XOR+XOR closed space | H_y toward the space, ~300× floor, 2.7% of the injected heading | open: no-nucleus twin pending; may be heading handed to the medium |
+| V3 bound rays (R1 + landing, `pulled`) | 0/1680 survive 100 ticks; charge steering breaks Σheading (no recoil) | **not useful**; ⚑ recoil wording needed for any steering |
+| V4 per-mode power | as written flat (equipartition); own-ways ∝ ω^0.8 over the sound band, lattice turnover past λ 4 | measured; own-ways is partway to frame-blind |
+| V5a LB refill | the velocity force runs monotonically dark < vac < ghost < lb, through 0 | the closed space has no velocity force of its own; ~1000 sends lost a jump under all |
+| V5b signalling | the far setting read at 3.1σ by K 16 (one-sided) | the two-mouth nucleus is a channel; CHSH valid only K ≤ 2–3 |
+| B4 Sorkin, field | smooth humps; I₂(adjacent) +13% (own-ways), I₃/I₂ ≈ I₂/P; rays infeasible (~450 seeds) | **fails**: a classical nonlinear medium, not Born |
+
+**Critic reading (critic-round10.md).** Every heading-conserving test object (light, the closed space under G, the vortex) is pushed away from an ordinary source. Attraction in G exists only for emitters, through the recoil their own blocked sends don't give. So light can't fall in G: the equivalence principle fails between emitters and non-emitters by construction. The four user decisions are ranked there, with a pre-decision test for each. Plus the tagged light-train test.

@@ -182,3 +182,14 @@ Critic lesson, for every later round: judge a field by what the rules conserve (
 - **E2 (field):** the intact closed space's pull is hand-back's, ~R⁻³ and polarity-blind; under G it pushes.
 - **QM and elements:** CHSH ≤ 2 (signalling hint 1.6σ); Moseley and Hund don't pose; non-uniform modes collapse; Sorkin is rerunning.
 - **Critic round 9:** critic-round9.md, tests V1–V5 (vortex ring, light deflection, bound rays under R1/`pulled`, per-mode power, LB uncovering).
+
+## Update 2026-12-27f (research §10.37–10.42; hyd §39–40)
+
+- **V1:** the vortex ring is dead in ~7 ticks (ν .15, Re ≈ 7).
+- **V2:** light moves away from a dim G source (mechanism unresolved). V2b: toward an intact XOR+XOR closed space (twin pending).
+- **V3:** no bound charged rays, and steering breaks Σheading.
+- **V4:** flat per mode as written; ω^0.8 under own-ways.
+- **V5a:** the closed space's velocity force is set by the refill.
+- **V5b:** signalling at 3.1σ.
+- **B4 field:** a nonlinear classical medium (I₃ ≈ I₂²/P).
+- **Critic round 10:** critic-round10.md (emitters-only attraction, decision ranking, the tagged light-train test).
