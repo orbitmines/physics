@@ -380,4 +380,6 @@ aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%;
 .law-graph .pt { cursor: pointer } .law-graph .pt.on circle:first-of-type { filter: drop-shadow(0 0 4px #fff) }
 .law-picture g.dim { opacity: .3 } .law-picture g.lit line, .law-picture g.lit circle { filter: drop-shadow(0 0 4px #ffffffa0) }
 .law-picture { pointer-events: none } .law-picture g { pointer-events: auto }
-.law-graph-float { position: absolute; left: 360px; bottom: 110px; width: 330px; padding: 10px; z-index: 3 } .law-graph-float:empty { display: none }
+/* the law view: the graph is the main thing, a wide fixed right column; the world beside it supports it */
+.right.law-graph-panel { width: clamp(400px, 42vw, 820px); max-height: calc(100% - 140px) }
+.law-verdict { margin: 0 0 6px; font-size: 12px; line-height: 1.45; color: #b9bccb } .law-verdict b { font-weight: 600 } .law-verdict.holds b { color: #5fe39a } .law-verdict.partial b { color: #ffb02a } .law-verdict.fails b { color: #ff6b6b } .law-verdict.unchecked b { color: #6d8cff }

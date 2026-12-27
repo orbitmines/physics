@@ -90,33 +90,19 @@ export function BodySize({ link, view, k }: { link: Link, view: View, k: string 
 export function MeasuredShells({ link, view, open }: { link: Link, view: View, /** the measuring tile is open: else only a law's world shows its rings */ open: boolean }) {
   useFrame(view); const lit = useLawHover()
   const kept = link.graph.children(`${link.id}/measured`).map(k => link.graph.at(`${link.id}/measured/${k}`).one?.value as unknown as { m: Measured, when: number, law?: string, overlay?: Overlay } | undefined).filter(x => x?.m?.shells && x.m.centre).sort((a, b) => b!.when - a!.when)[0]
-  if (!kept || !open && !kept.law) return null
+  // nothing over the world by default (the graph carries it): only the shell whose point is hovered in the graph, one faint ring
+  if (!kept || !open && !kept.law || lit === null) return null
   const { shells, centre: c, checks } = kept.m as Required<Measured>, o = view.screen(c[0], c[1], c[2]); if (!o) return null
   // only the shells whole inside the box: past half its smallest width a shell is cut by the ends (or meets itself round them)
   const sp = link.space; let half = Infinity; if (sp) for (let i = 0; i < sp.D; i++) { let lo = Infinity, hi = -Infinity; for (let n = 0; n < sp.P; n++) { const x = sp.drawn[n * 3 + i]; if (x < lo) lo = x; if (x > hi) hi = x } half = Math.min(half, (hi - lo) / 2) }
   const { yaw } = view.camera, R = [Math.cos(yaw), Math.sin(yaw), 0], flux = shells.map(s => s.out * s.points), most = Math.max(1e-12, ...flux.map(Math.abs)), unchecked = (checks ?? []).some(x => x.ok === false)
   const ring = (r: number) => { const e = view.screen(c[0] + R[0] * r, c[1] + R[1] * r, c[2] + R[2] * r); return e ? Math.hypot(e[0] - o[0], e[1] - o[1]) : 0 }
-  // A law's picture: (a) what the law says, a ghost - every whole shell carrying what the first does (rings of one width), and the
-  // rays spreading as 1/R² - and (b) what the theory does over it in the same language: each shell's ring as wide as what crossed it
   const ov = kept.overlay
   if (ov?.kind === 'flux') {
-    const W = 12, rs = ov.r.map(ring), out = rs.at(-1)! * 1.08, inner = rs[0] * .55, k = ov.expect || 1e-12
-    return <svg className="handles shells law-picture" aria-label="what the law says, and what the theory does">
-      <defs><filter id="ghost-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" /></filter>
-        <radialGradient id="spread" gradientUnits="userSpaceOnUse" cx={o[0]} cy={o[1]} r={out}>{[0, .25, .4, .55, .7, .85, 1].map(t => <stop key={t} offset={t} stopColor="#ffffff" stopOpacity={t * out < inner ? .55 : .55 * (inner / (t * out)) ** 2} />)}</radialGradient></defs>
-      <g className="ghost">{Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI; return <line key={i} x1={o[0] + inner * Math.cos(a)} y1={o[1] + inner * Math.sin(a)} x2={o[0] + out * Math.cos(a)} y2={o[1] + out * Math.sin(a)} stroke="url(#spread)" strokeWidth={1.2} /> })}
-        {rs.map((r, i) => <circle key={i} cx={o[0]} cy={o[1]} r={r} fill="none" stroke="#ffffff" strokeWidth={W} opacity={.16} filter="url(#ghost-blur)" />)}</g>
-      <g className="live">{rs.map((r, i) => { const f = ov.flux[i] / k; return <g key={i} className={lit === null ? '' : lit === i ? 'lit' : 'dim'} onMouseEnter={() => lawHover.set(i)} onMouseLeave={() => lawHover.set(null)}><circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke={f >= 0 ? '#5fe39a' : '#8fd3ff'} strokeWidth={Math.max(.5, W * Math.abs(f))} opacity={.7} />
-        <circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke={unchecked ? '#6d8cff' : '#ffffff'} strokeWidth={unchecked ? 1.4 : 1} opacity={.9} strokeDasharray={unchecked ? '3 5' : undefined}><title>{`${(+ov.r[i].toPrecision(3))} out: ${(+(f * 100).toFixed(0))}% of what the law has it carry`}</title></circle></g> })}</g>
-    </svg>
+    const r = ov.r[lit] !== undefined ? ring(ov.r[lit]) : 0; if (!r) return null
+    return <svg className="handles shells law-picture" aria-label="the shell hovered in the graph"><circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke={unchecked ? '#6d8cff' : '#ffffff'} strokeWidth={1} opacity={.55} strokeDasharray={unchecked ? '3 5' : '6 4'} /></svg>
   }
-  return <svg className="handles shells" aria-label="the shells measured">
-    <defs><filter id="shell-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter></defs>
-    {shells.map((s, i) => { if (!(s.r > 0) || s.r > half) return null; const e = view.screen(c[0] + R[0] * s.r, c[1] + R[1] * s.r, c[2] + R[2] * s.r); if (!e) return null
-      const r = Math.hypot(e[0] - o[0], e[1] - o[1]), f = flux[i] / most, colour = f >= 0 ? '#5fe39a' : '#8fd3ff'
-      return <g key={i}><circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke={colour} strokeWidth={5} opacity={.15 + .75 * Math.abs(f)} filter="url(#shell-glow)" />
-        <circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke={unchecked ? '#6d8cff' : '#ffffff'} strokeWidth={unchecked ? 1.4 : 1} opacity={.85} strokeDasharray={unchecked ? '3 5' : undefined}><title>{`${(+s.r.toPrecision(3))} from the middle: ${f >= 0 ? 'out' : 'in'} ${(+Math.abs(flux[i]).toPrecision(3))} through it, lit ${s.lit}`}</title></circle></g> })}
-  </svg>
+  { const s = shells[lit]; if (!s || !(s.r > 0) || s.r > half) return null; const r = ring(s.r); return <svg className="handles shells" aria-label="the shell hovered"><circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke="#ffffff" strokeWidth={1} opacity={.55} strokeDasharray="6 4" /></svg> }
 }
 
 /**
@@ -133,8 +119,9 @@ export function LawSteady({ link, view }: { link: Link, view: View }) {
   let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let n = 0; n < sp.P; n++) for (let i = 0; i < 3; i++) { const x = sp.drawn[n * 3 + i]; if (x < lo[i]) lo[i] = x; if (x > hi[i]) hi[i] = x }
   const c = [0, 1, 2].map(i => (lo[i] + hi[i]) / 2), half = Math.min(...[0, 1].map(i => (hi[i] - lo[i]) / 2)), o = view.screen(c[0], c[1], c[2]), e = view.screen(c[0] + half * .6 * Math.cos(view.camera.yaw), c[1] + half * .6 * Math.sin(view.camera.yaw), c[2]); if (!o || !e) return null
   const R = Math.hypot(e[0] - o[0], e[1] - o[1]), k = Math.abs(ov.expect) || 1e-12, unchecked = (kept.m.checks ?? []).some(x => x.ok === false)
-  // a part in a hundred of the value is a tenth of the radius: a drift you can see, a churn's noise that stays near the ghost
-  const gain = ov.kind === 'sum' ? 10 : 10, pts = xs.map((x, i) => { const a = -Math.PI / 2 + i / xs.length * 2 * Math.PI, r = R * (1 + gain * (x - ov.expect) / k); return [o[0] + r * Math.cos(a), o[1] + r * Math.sin(a)] })
+  // a part in a hundred of the value is a tenth of the radius: a drift you can see, a churn's noise that stays near the ghost; a
+  // drift past 6% is drawn at 60% of the radius (the graph beside it has the numbers)
+  const gain = ov.kind === 'sum' ? 10 : 10, pts = xs.map((x, i) => { const a = -Math.PI / 2 + i / xs.length * 2 * Math.PI, r = R * (1 + Math.max(-.6, Math.min(.6, gain * (x - ov.expect) / k))); return [o[0] + r * Math.cos(a), o[1] + r * Math.sin(a)] })
   const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ') + (xs.length > 2 ? ' Z' : '')
   return <svg className="handles shells law-picture" aria-label="what the law keeps, and what the theory kept">
     <defs><filter id="steady-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" /></filter></defs>
@@ -157,14 +144,12 @@ export function LawPulls({ link, view }: { link: Link, view: View }) {
   return <svg className="handles law-picture" aria-label="the pull on each test body, against the law's">
     <defs><filter id="pull-blur"><feGaussianBlur stdDeviation="2" /></filter>
       <marker id="pull-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5fe39a" /></marker></defs>
-    <circle cx={o[0]} cy={o[1]} r={7} fill="#ffb02a" opacity={.8} />
     {kept.m.bodies.slice(1).map((b, i) => { const e = view.screen(b.at[0], b.at[1], b.at[2]); if (!e || i >= ov.x.length) return null
       const d = [o[0] - e[0], o[1] - e[1]], n = Math.hypot(d[0], d[1]) || 1, u = [d[0] / n, d[1] / n], f = comp[i] / mean, good = ov.ok?.[i] ?? true
       const cls = lit === null ? '' : lit === i ? 'lit' : 'dim'
       return <g key={i} className={cls} onMouseEnter={() => lawHover.set(i)} onMouseLeave={() => lawHover.set(null)}>
-        <line x1={e[0]} y1={e[1]} x2={e[0] + u[0] * L} y2={e[1] + u[1] * L} stroke="#fff" strokeWidth={7} opacity={.16} filter="url(#pull-blur)" strokeLinecap="round" />
-        <line x1={e[0]} y1={e[1]} x2={e[0] + u[0] * L * f} y2={e[1] + u[1] * L * f} stroke={good ? '#5fe39a' : '#6d8cff'} strokeWidth={2.2} strokeDasharray={good ? undefined : '3 3'} markerEnd={good ? 'url(#pull-head)' : undefined} />
-        <circle cx={e[0]} cy={e[1]} r={4} fill="#fff"><title>{`R ${ov.x[i]}: pull ${ov.y[i].toPrecision(3)} a tick, R²F ${(f * 100).toFixed(0)}% of the mean`}</title></circle>
+        <line x1={e[0] + u[0] * 8} y1={e[1] + u[1] * 8} x2={e[0] + u[0] * (8 + L)} y2={e[1] + u[1] * (8 + L)} stroke="#fff" strokeWidth={1} opacity={.35} strokeDasharray="4 3" />
+        <line x1={e[0] + u[0] * 8} y1={e[1] + u[1] * 8} x2={e[0] + u[0] * (8 + L * f)} y2={e[1] + u[1] * (8 + L * f)} stroke={good ? '#5fe39a' : '#6d8cff'} strokeWidth={1.6} strokeDasharray={good ? undefined : '3 3'} markerEnd={good ? 'url(#pull-head)' : undefined}><title>{`R ${ov.x[i]}: pull ${ov.y[i].toPrecision(3)} a tick, R²F ${(f * 100).toFixed(0)}% of the mean`}</title></line>
       </g> })}
   </svg>
 }
