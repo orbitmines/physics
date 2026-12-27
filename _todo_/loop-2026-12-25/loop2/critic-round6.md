@@ -57,7 +57,8 @@ Each test below says which route it tries.
   - read the position variance against t at 20–400 ticks;
   - so measure D_x (diffusive) or a t² regime (QM's free spreading at late times).
 - **Compare:** D_x·m constant across bodies is Nelson's ħ/2 identification. Its value in rule units, ħ_rule = 2mD_x, is the first candidate for ħ.
-  - The self-push (F6) will add a drift. Remove it under reading A, or report D_x from the spread about the mean.
+  - The self-push (F6) will add a drift. Report D_x from the spread about the mean (reading A does not remove the push; §10.14).
+  - **Result (§10.15): fails.** Free bodies on the rays heat without bound (0.8–1 c in 300 ticks), so there is no stationary D_x and no Nelson ħ until a vacuum drag exists.
 - **Likelihood:** that D·m is constant: **possible** (kicks per point ∝ N and m ∝ N give D_v ∝ 1/N). QM's ballistic spreading: unlikely.
 - **Note:** Nelson's theory needs time-symmetric diffusion and a quantisation condition (Wallstrom ✓, PRA 49, 1613, 1994). Real diffusion gives imaginary-time Schrödinger, as the rules already do.
 

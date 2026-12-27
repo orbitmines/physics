@@ -17,7 +17,7 @@ Sources: spec/answers.md, from §2 to the 12-27 entries; memory where it adds a 
 - **F3:** a train's heading is kept exactly and spreads as √t. Dense beams drift forward at 0.18–0.26 c, sparse ones at about 0.02.
 - **F4:** an intact nucleus is a mass (1/r² heading, no polar field). A broken one is a long-range − source.
 - **F5:** charge and polarity are conserved exactly on both levels (the package is in main), and Coulomb's slope is 1.93 at R 8–12.
-- **F6:** the self-push is large (10²–10⁵× a neighbour's pull), per point, not nulled by neighbours or by points stepping on their own. Reading A removes it exactly.
+- **F6:** the self-push is large (10²–10⁵× a neighbour's pull), per point, not nulled by neighbours or by points stepping on their own. ~~Reading A removes it exactly.~~ **Corrected (research §10.14):** that "0" came from an engine with no push kernel. Under the real A it is 29× a neighbour's pull at R 6 (130× as written), ∝ b, a thrust along the heading.
 - **F7:** plates obey Gauss's law from g 5 on: a constant attraction, F₀(1 − g/24). At g ≤ 4 there is a lattice-scale term alternating in sign.
 - **F8:** the cosmos coasts: L ∝ t, q = 0, under both creations.
 - **F9:** bending is away, α ∝ 1/b, with a drag of Shapiro's sign.
@@ -99,8 +99,8 @@ Each entry gives: the idea (quoted or paraphrased, with its date); the verdict i
 
 **A10. Third law and passive mass "depend on how bodies move through the vacuum" (12-25); reading A only "if it fixes everything" (12-25).**
 - Verdict on A: the third law passes in the dim limit; momentum still made; extended bodies fall 16–21% slow; the polarity force's sign flips. **Suspect: P** (the sign flip was on the pre-package engine). The fall deficit was on 64-bit, so maybe real.
-- Bearing now: F6. A removes the self-push exactly, and the self-push as written is excluded by ephemerides by orders of magnitude.
-- Could it work: **A is now the only known cure for F6.** Its prices must be re-measured on the charge package, read by heading, in big boxes.
+- Bearing now: F6. ~~A removes the self-push exactly~~. **Corrected:** A shrinks it 4× (to 29× a neighbour's pull) but does not remove it (§10.14).
+- Could it work: A is no cure for F6, only a reduction. Its other prices still need re-measuring on the package. **Promise lowered to medium.**
 - Re-test:
   - (i) polarity's odd part under A, with the package, at R 8–12, box 32+;
   - (ii) the fall of a 19- and 81-point body under A, against one point, by heading, at the plateau;
@@ -187,7 +187,7 @@ Each entry gives: the idea (quoted or paraphrased, with its date); the verdict i
 
 **D2. Self-push "should be incredibly slow"; maybe nulled by neighbours; maybe only in an empty vacuum over long times (12-26).**
 - Verdict: F6. Not slow, not nulled, constant. Read by momentum, held bodies, periodic box, so not D or B. But the bodies were **held**: β was read, not stepped. On the rays it is below the noise.
-- Could it work: the user's intuition holds only under A (zero).
+- Could it work: ~~holds only under A (zero)~~. **Result (§10.15):** a free body on the rays, released at rest, runs to 0.8–1 c within 300 ticks: each fold kicks a whole unit and nothing relaxes it. So the first law fails on the rays too, by a different mechanism (a momentum random walk). What would fix it is a drag from the vacuum (A12/M3 "meets more ahead").
 - Re-test: a **free** body on the rays, b .3 for signal, 64 seeds, β .1. Does its speed actually grow, at the field's rate? If the free rays don't show it, the field's held-body reading is the artefact. **Promise: high.** F6 has never been seen on a free body.
 
 **D3. Sending while stepping: only not along the step, on ticks it steps (12-25).** Built. No issue.
@@ -254,7 +254,7 @@ Each entry gives: the idea (quoted or paraphrased, with its date); the verdict i
 1. **A11 + A3 + F2 → redshift.** The own-ways 1/r count is both the user's "more vacuum near mass" (A3, the reach half) and the 1/r scalar a clock needs (A11). One field-level run gives z(r) and Δρ(r).
 2. **B1 + B2 + F3 → light that keeps its packets.** Dense packets drift ballistically. If a packet is dense enough to drift (≥ 0.2 c) and short, the train may keep its spacing. Energy = fill sets both penetration and coherence.
 3. **E2 + E4 + F4 → mass from circulation.** An intact closed space radiates heading (F4). That is "going round lets the surroundings know it has mass" (E4) with no added rule. It unifies body and nucleus.
-4. **A10 + D2 + F6 → the first law.** Either A (zero self-push) or a free-body test showing the held-body push is an artefact. Both are needed before any orbit.
+4. **A10 + D2 + F6 → the first law.** Corrected: A does not zero the self-push, and the free-body test shows a separate failure (an unbounded momentum walk). The first law now needs a drag that relaxes momentum, and that is the top item.
 5. **C1 + E5 + F1 → Gauss's law for the nucleus.** What is seen outside is the exposed charge's flux. That reconciles "total +" with a sealed space showing nothing.
 6. **A7 + A8 + F8 → cosmology and a₀.** Where growth happens (edge or bulk) decides H(t). If a₀ is set by the same growth rate it inherits 1/t, and a₀ ≈ cH holds at every epoch.
 
@@ -285,3 +285,30 @@ Each entry gives: the idea (quoted or paraphrased, with its date); the verdict i
 6. **E1/E4:** T8 by flux in box 52.
 7. **G1:** Bell on the two-mouth nucleus with local settings and outcomes.
 8. **E7:** a charged + beam climb in box 52.
+
+
+---
+
+## Update 2026-12-27 (research §10.13–10.17, hyd §31–32)
+
+| idea | result | now |
+|---|---|---|
+| A10 reading A | **does not remove the self-push** (29× against 130× a neighbour's pull at R 6; ∝ b; a thrust along the heading). The old 0 was an engine without the kernel | promise medium; no cure |
+| D2 self-push "slow / nullable" | free body on the rays: from rest to 0.8–1 c in 300 ticks; whole-unit kicks per fold, no relaxation | **fails on the rays too** (a separate mechanism). The top need is a drag (A12) |
+| A11 clock | persisting broken nucleus: no shift ordered in b or r at 0.35%; +0.5% box-wide when any source is present; brightness caps at 1 on the rays; field version out of memory | open; needs ~10× seeds or a field build that fits |
+| QM-2 Nelson ħ | not defined: no stationary D_x (no relaxation) | fails until a drag exists |
+| QM-3 tunnelling | ln T ∝ w, α ∝ b^1.4–1.5, no energy dependence, no Hartman | an absorber, not an evanescent wave |
+| QM-1 double slit | field: two slits = the sum of the singles (it holds intensities only) | open on the rays (~10³ seeds) |
+| E3 / QM-4 Feynman–Kac | A ≈ 0 (no well) on main | **fails as written** |
+| C2 charge steering (12-27 prototype `pulled`) | Boltzmann atmosphere ρ ∝ e^{ℓ/r}, the right sign for both charges, a − cloud held; classical, no levels | open: awaits the user's approval. Levels still need the 1/r in growth, not in drift |
+| C1 / E5 charge as total + | B is Σ polarity × heading, so charge never sources a field; Gauss holds for sent polarity only | **the gap:** a sealed (or non-sending) charge is invisible. "Charge = total +" needs charge to enter B |
+| E2 nucleus as mass | intact: 1/r² heading (unchanged). Broken: no − source (§30's −55 was a twin artefact) | the pull on a test body is queued |
+| F1e / QM-5 600-cell levels | modes 1, 4, 9, 16, 25, 36, 9, 16, 4; even-n antipodally odd (spinorial); 4, 9 and 16 come as Galois pairs (8, 18, 32), but n = 1 doesn't (2 fails) | a structural hint, not a derivation; whether the dynamics treats the pairs alike is untested |
+
+**New combination:** C1's gap and C2 together. If charge entered B (B = Σ (polarity + charge) × heading, or charge-weighted), a sealed + nucleus would source a field and the prototype's attraction would hold electrons round it. That is the smallest wording that joins "total + is the charge" to Coulomb. To propose to the user, after the prototype decision.
+
+**Updated top of the brief:**
+- (1) a vacuum drag on free bodies (A12/M3 trade places, or "meets more ahead"), since the first law fails on both levels without one;
+- (2) charge entering B (above);
+- (3) the clock with 10× seeds;
+- (4) the rest as before.

@@ -129,3 +129,17 @@ Critic lesson, for every later round: judge a field by what the rules conserve (
   - the cut's parted links drain like open ends.
 - **The charge package is in main (f8ef4153);** em.pass is proved by full derive.
 - **Critic lesson, added to the audit's:** check that a source actually sits on a point of the space (the units of position differ between engines) before reading "no effect".
+
+## Update 2026-12-27 (research §10.13–10.17, hyd §31–32)
+
+- **Corrections:**
+  - Reading A does **not** remove the self-push. Ported to the package it is 29× a neighbour's pull at R 6 (130× as written), ∝ b, a thrust along the heading. The old "exactly 0" was an engine with no push kernel.
+  - A **free body on the rays** released at rest reaches 0.8–1 c within 300 ticks: whole-unit kicks per fold, no relaxation. This is a first-law failure on the rays, separate from the field's thrust.
+- **Clock:** no shift ordered in b or r at 0.35%; a +0.5% box-wide offset with any source present. Open.
+- **QM-2 (Nelson):** fails (no stationary diffusion).
+- **QM-3 (tunnelling):** exponential in width, α ∝ b^1.4–1.5, energy-blind, no Hartman: an absorber.
+- **QM-1 (double slit):** on the field, the sum of the singles (it holds intensities only). Open on the rays.
+- **Hydrogen:** on main, charge stays and nothing binds. QM-4 gives A ≈ 0 (no well). The `pulled` steering prototype (awaiting the user) gives a Boltzmann atmosphere in 1/r with the right sign for both charges, classical, no levels.
+- **The charge gap:** B is sent polarity only, so charge sources no field and a sealed charge is invisible.
+- **Elements:** the 600-cell's modes are 1, 4, 9, 16, 25, 36, 9, 16, 4. Even n are spinorial. 4, 9 and 16 come as Galois pairs (8, 18, 32), but n = 1 doesn't. A hint, not a derivation.
+- **Critic note:** the first law now fails on both levels (field thrust, ray random walk). Every orbit, Nelson and moving-clock test waits on a momentum-relaxing drag. That is the top item.
