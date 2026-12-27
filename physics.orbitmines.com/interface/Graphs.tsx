@@ -8,6 +8,7 @@ import type { Measured } from '../session/Measure.ts'
 // types only: session/Laws.ts reads the theories off disk, which the page cannot bundle
 import type { Overlay } from '../session/Laws.ts'
 import { VIEWS } from '../session/Views.ts'
+import { REF, refOf } from './Colours.ts'
 import { LawView } from './Views.tsx'
 
 /** Which point of a law's picture is under the pointer, in the graph or on the world: one for both. */
@@ -26,7 +27,7 @@ export function lawKept(link: Link): Kept | undefined {
 }
 
 export const W = 320, H = 210, PAD = { l: 46, r: 12, t: 12, b: 30 }
-export const GHOST = 'rgba(255,255,255,.4)', LIVE = '#5fe39a', BAD = '#6d8cff'
+export const GHOST: string = REF.physics, LIVE = '#5fe39a', BAD = '#6d8cff'
 export const fmt = (x: number) => { const a = Math.abs(x); return a === 0 ? '0' : a >= 1000 || a < .01 ? x.toExponential(0) : +x.toPrecision(2) + '' }
 /** A tick's label: on a linear axis as many decimals as its step needs (0.195, 0.2, 0.205 rather than 0.2 three times). */
 const label = (v: number, ticks: number[], log: boolean) => { if (log || ticks.length < 2) return fmt(v); const step = Math.abs(ticks[1] - ticks[0]), d = Math.max(0, Math.min(6, Math.ceil(-Math.log10(step) - 1e-9))); return Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-4 && v !== 0) ? v.toExponential(1) : v.toFixed(d) }
@@ -75,8 +76,7 @@ export function LogLog({ x, y, err, ok, slope, xl, yl, unchecked, other, fitOn, 
   const say = (i: number) => `${xl} ${fmt(x[i])}: ${yl} ${y[i].toPrecision(3)}${err?.[i] ? ` ± ${err[i].toPrecision(2)}` : ''}${good[i] ? '' : ' (its checks failed: not read)'}`
   return <div className="law-graphs">
     <Frame x={{ at: X, ticks: ticksLog(x0, x1), log: true }} y={{ at: Y, ticks: ticksLog(y0, y1), log: true }} xl={`${xl} (log)`} yl={`${yl} (log)`}>
-      <line x1={X(x0)} y1={Y(law(x0))} x2={X(x1)} y2={Y(law(x1))} stroke={GHOST} strokeWidth={2} strokeDasharray="5 4" filter="url(#ghost-halo)" />
-      <defs><filter id="ghost-halo"><feGaussianBlur stdDeviation="1.2" /></filter></defs>
+      <line x1={X(x0)} y1={Y(law(x0))} x2={X(x1)} y2={Y(law(x1))} stroke={GHOST} strokeWidth={2} />
       {Number.isFinite(fit) && <line x1={X(x0)} y1={Y(Math.exp(my + fit * (Math.log(x0) - mx)))} x2={X(x1)} y2={Y(Math.exp(my + fit * (Math.log(x1) - mx)))} stroke={LIVE} strokeWidth={1} opacity={.8} />}
       {others(other, X, Y)}
       {cal?.y.map((v, i) => v > 0 ? <path key={`c${i}`} d={`M${X(x[i])},${Y(v) - 4.5} L${X(x[i]) + 4},${Y(v) + 3} L${X(x[i]) - 4},${Y(v) + 3} Z`} fill="none" stroke="#9aa0b4" strokeWidth={1}><title>{`${cal.name}: ${v.toPrecision(3)}`}</title></path> : null)}
@@ -85,7 +85,7 @@ export function LogLog({ x, y, err, ok, slope, xl, yl, unchecked, other, fitOn, 
       <text className="tag" x={W - PAD.r - 4} y={PAD.t + 10} textAnchor="end">{Number.isFinite(fit) ? `slope ${fit.toFixed(2)}` : 'no fit'} <tspan className="ghost">against {slope}</tspan></text>
     </Frame>
     <Frame height={h2} x={{ at: X, ticks: ticksLog(x0, x1), log: true }} y={{ at: Yc, ticks: ticksLin(c0, c1) }} xl={xl} yl={`${yl}·${xl}${slope < 0 ? `^${-slope}` : `^-${slope}`}`}>
-      <line x1={PAD.l} x2={W - PAD.r} y1={Yc(cm)} y2={Yc(cm)} stroke={GHOST} strokeWidth={2} strokeDasharray="5 4" />
+      <line x1={PAD.l} x2={W - PAD.r} y1={Yc(cm)} y2={Yc(cm)} stroke={GHOST} strokeWidth={2} />
       {others(other?.map(o => ({ ...o, y: o.y.map((v, i) => v * o.x[i] ** -slope) })), X, Yc)}
       {x.map((v, i) => <Point key={i} i={i} cx={X(v)} cy={Math.max(PAD.t, Math.min(h2 - PAD.b, Yc(comp[i])))} lo={err ? Yc(comp[i] - err[i] * x[i] ** -slope) : undefined} hi={err ? Yc(comp[i] + err[i] * x[i] ** -slope) : undefined} ok={good[i]} on={on === i} title={say(i)} />)}
     </Frame>
@@ -102,8 +102,8 @@ export function TimeTrace({ t, y, expect, band, ghost, xl, yl, unchecked, other 
   const path = (vs: number[]) => vs.map((v, i) => `${i ? 'L' : 'M'}${X(t[i]).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')
   return <div className="law-graphs"><Frame x={{ at: X, ticks: ticksLin(t[0], t.at(-1)!) }} y={{ at: Y, ticks: ticksLin(y0, y1) }} xl={xl} yl={yl}>
     {expect !== undefined && <rect x={PAD.l} width={W - PAD.l - PAD.r} y={Y(expect + (band ?? 0))} height={Math.max(1.5, Y(expect - (band ?? 0)) - Y(expect + (band ?? 0)))} fill="rgba(255,255,255,.08)" />}
-    {expect !== undefined && <line x1={PAD.l} x2={W - PAD.r} y1={Y(expect)} y2={Y(expect)} stroke={GHOST} strokeWidth={2} strokeDasharray="5 4" />}
-    {ghost && <path d={path(ghost)} fill="none" stroke={GHOST} strokeWidth={2} strokeDasharray="5 4" />}
+    {expect !== undefined && <line x1={PAD.l} x2={W - PAD.r} y1={Y(expect)} y2={Y(expect)} stroke={GHOST} strokeWidth={2} />}
+    {ghost && <path d={path(ghost)} fill="none" stroke={GHOST} strokeWidth={2} />}
     {other?.map(o => <path key={o.theory} d={o.y.map((v, i) => `${i ? 'L' : 'M'}${X(o.x[i]).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')} fill="none" stroke="#ffffff" strokeOpacity={.4} strokeWidth={1} strokeDasharray={o.theory === 'XOR' ? '1 2' : '6 2'}><title>{o.theory}</title></path>)}
     <path d={path(y)} fill="none" stroke={unchecked ? BAD : LIVE} strokeWidth={1.6} strokeDasharray={unchecked ? '3 3' : undefined} />
     {y.map((v, i) => <Point key={i} i={i} cx={X(t[i])} cy={Y(v)} ok={!unchecked} on={on === i} small title={`${xl} ${t[i]}: ${yl} ${v.toPrecision(6)}`} />)}
@@ -111,14 +111,13 @@ export function TimeTrace({ t, y, expect, band, ghost, xl, yl, unchecked, other 
 }
 
 /** A curve with its law (type B): measured points against x, the law's curves as ghosts, a second measured series as hollow marks. */
-const DASH = ['5 4', '2 3', '8 3 2 3'], DASH_SAID = ['- -', '···', '-·-']
 export function Curve({ x, y, ys, law, xl, yl }: { x: number[], y: number[], ys?: { name: string, y: number[] }[], /** curves: physics' as ghosts, `theory` the theory's own (derived, drawn solid) */ law: { x: number[], y: number[], name: string, theory?: boolean }[], xl: string, yl: string }) {
   const on = useLawHover(), xs = [...x, ...law.flatMap(l => l.x)], all = [...y, ...(ys ?? []).flatMap(s => s.y), ...law.flatMap(l => l.y)].filter(Number.isFinite)
   const x0 = Math.min(0, ...xs), x1 = Math.max(...xs), y0 = Math.min(0, ...all), y1 = Math.max(...all) * 1.08
   const X = (v: number) => PAD.l + (v - x0) / Math.max(1e-9, x1 - x0) * (W - PAD.l - PAD.r), Y = (v: number) => PAD.t + (y1 - v) / Math.max(1e-12, y1 - y0) * (H - PAD.t - PAD.b)
   return <div className="law-graphs"><Frame x={{ at: X, ticks: ticksLin(x0, x1) }} y={{ at: Y, ticks: ticksLin(y0, y1) }} xl={xl} yl={yl}>
-    {law.map((l, k) => <path key={l.name} d={l.x.map((v, i) => `${i ? 'L' : 'M'}${X(v).toFixed(1)},${Y(l.y[i]).toFixed(1)}`).join(' ')} fill="none" stroke={l.theory ? LIVE : GHOST} strokeWidth={2} strokeDasharray={l.theory ? undefined : DASH[k % DASH.length]}><title>{l.name}</title></path>)}
-    {law.map((l, k) => <text key={`t${l.name}`} className="tag ghost" x={W - PAD.r - 4} y={PAD.t + 10 + k * 11} textAnchor="end" style={l.theory ? { fill: LIVE } : { fill: '#b9bccb' }}>{l.theory ? '—' : DASH_SAID[k % DASH.length]} {l.name}</text>)}
+    {law.map((l, k) => <path key={l.name} d={l.x.map((v, i) => `${i ? 'L' : 'M'}${X(v).toFixed(1)},${Y(l.y[i]).toFixed(1)}`).join(' ')} fill="none" stroke={l.theory ? LIVE : REF[refOf(l.name)]} strokeWidth={2}><title>{l.name}</title></path>)}
+    {law.map((l, k) => <text key={`t${l.name}`} className="tag ghost" x={W - PAD.r - 4} y={PAD.t + 10 + k * 11} textAnchor="end" style={{ fill: l.theory ? LIVE : REF[refOf(l.name)] }}>— {l.name}</text>)}
     {ys?.map(s => <g key={s.name}>{s.y.map((v, i) => Number.isFinite(v) ? <rect key={i} x={X(x[i]) - 3} y={Y(v) - 3} width={6} height={6} fill="none" stroke="#fff" strokeOpacity={.8}><title>{`${s.name}: ${xl} ${x[i].toPrecision(3)}, ${v.toPrecision(4)}`}</title></rect> : null)}</g>)}
     {y.map((v, i) => <Point key={i} i={i} cx={X(x[i])} cy={Y(v)} ok on={on === i} title={`${xl} ${x[i].toPrecision(3)}: ${yl} ${v.toPrecision(4)}`} />)}
   </Frame></div>
@@ -132,7 +131,7 @@ export function Bars({ names, y, expect, yl }: { names: string[], y: number[], e
     <line x1={PAD.l} x2={W - PAD.r} y1={Y(0)} y2={Y(0)} stroke={GHOST} />
     {y.map((v, i) => <g key={i} className={`pt${on === i ? ' on' : ''}`} onMouseEnter={() => lawHover.set(i)} onMouseLeave={() => lawHover.set(null)}>
       <rect x={PAD.l + i * bw + bw * .2} width={bw * .6} y={Math.min(Y(v), Y(0))} height={Math.max(1, Math.abs(Y(v) - Y(0)))} fill={v >= 0 ? LIVE : BAD} opacity={on === i ? 1 : .8}><title>{`${names[i]}: ${v.toPrecision(3)}`}</title></rect>
-      {expect?.[i] !== undefined && <line x1={PAD.l + i * bw + bw * .1} x2={PAD.l + (i + .9) * bw} y1={Y(expect[i])} y2={Y(expect[i])} stroke={GHOST} strokeWidth={2} strokeDasharray="4 3" />}
+      {expect?.[i] !== undefined && <line x1={PAD.l + i * bw + bw * .1} x2={PAD.l + (i + .9) * bw} y1={Y(expect[i])} y2={Y(expect[i])} stroke={GHOST} strokeWidth={2} />}
       <text x={PAD.l + (i + .5) * bw} y={H - PAD.b + 12} textAnchor="middle" className="small">{names[i]}</text>
     </g>)}
   </Frame></div>
@@ -151,7 +150,7 @@ export function Ledger({ t, up, down, sum, sign }: { t: number[], up: number[], 
     <path d={area(down, -1)} fill="rgba(109,140,255,.35)" stroke="#6d8cff" strokeWidth={1} />
     <text className="tag" x={PAD.l + 6} y={PAD.t + 10} style={{ fill: '#ffb02a' }}>+ made</text><text className="tag" x={PAD.l + 6} y={H - PAD.b - 4} style={{ fill: '#6d8cff' }}>− made</text>
     <path d={sum.map((v, i) => `${i ? 'L' : 'M'}${X(t[i]).toFixed(1)},${Y(v).toFixed(1)}`).join(' ')} fill="none" stroke={off < .02 ? LIVE : '#ff6b6b'} strokeWidth={2.4} />
-    <line x1={PAD.l} x2={W - PAD.r} y1={Y(sum[0])} y2={Y(sum[0])} stroke={GHOST} strokeDasharray="5 4" /><text className="tag" x={W - PAD.r - 4} y={Y(sum[0]) - 5} textAnchor="end" style={{ fill: off < .02 ? LIVE : '#ff6b6b' }}>+ less −{off < .02 ? ': kept' : ': changes'}</text>
+    <line x1={PAD.l} x2={W - PAD.r} y1={Y(sum[0])} y2={Y(sum[0])} stroke={GHOST} /><text className="tag" x={W - PAD.r - 4} y={Y(sum[0]) - 5} textAnchor="end" style={{ fill: off < .02 ? LIVE : '#ff6b6b' }}>+ less −{off < .02 ? ': kept' : ': changes'}</text>
     {sum.map((v, i) => <Point key={i} i={i} cx={X(t[i])} cy={Y(v)} ok on={on === i} small title={`tick ${t[i]}: + ${up[i].toPrecision(3)}, − ${down[i].toPrecision(3)}, sum ${v.toPrecision(3)}`} />)}
   </Frame></div>
 }
@@ -211,7 +210,7 @@ function Lens({ n, known }: { n: Numbers, known?: string }) {
   return <><svg className="law-graph" viewBox={`0 0 ${W2} ${H2}`} width="100%">
     <circle cx={cx} cy={cy} r={16} fill="#ffb02a" opacity={.85} /><text className="tag ghost" x={cx} y={cy + 32} textAnchor="middle">the body</text>
     <line x1={10} x2={W2 - 10} y1={cy - b0} y2={cy - b0} stroke={GHOST} strokeDasharray="2 3" /><text className="tag ghost" x={14} y={cy - b0 - 5}>straight (no bending)</text>
-    <path d={path(alpha(1))} fill="none" stroke={GHOST} strokeWidth={2} strokeDasharray="5 4" /><text className="tag ghost" x={W2 - 12} y={cy - b0 + (W2 - 10 - cx) * Math.tan(alpha(1)) - 4} textAnchor="end">Newton: r_s/b</text>
+    <path d={path(alpha(1))} fill="none" stroke={REF.newton} strokeWidth={2} /><text className="tag" x={W2 - 12} y={cy - b0 + (W2 - 10 - cx) * Math.tan(alpha(1)) - 4} textAnchor="end" style={{ fill: REF.newton }}>Newton: r_s/b</text>
     <path d={path(alpha(n.deflection ?? 2))} fill="none" stroke={LIVE} strokeWidth={2} /><text className="tag" x={W2 - 12} y={cy - b0 + (W2 - 10 - cx) * Math.tan(alpha(n.deflection ?? 2)) + 12} textAnchor="end" style={{ fill: LIVE }}>the derive: {n.deflection ?? 2} r_s/b (GR's)</text>
     <line x1={cx} x2={cx} y1={cy} y2={cy - b0} stroke={GHOST} /><text className="tag ghost" x={cx + 4} y={cy - b0 / 2}>b</text>
     <text className="tag ghost" x={10} y={H2 - 6}>angles drawn {k}× larger</text>
@@ -241,7 +240,7 @@ function Ladder({ known }: { known?: string }) {
     <line x1={20} x2={100} y1={Y(0)} y2={Y(0)} stroke={GHOST} strokeDasharray="3 3" /><text className="small" x={104} y={Y(0) + 3}>free</text>
     {[1, 2, 3].map(k => <path key={k} d={`M70,${Y(-1)} L70,${Y(-1 / (k + 1) ** 2)}`} stroke={LIVE} strokeOpacity={.5} markerEnd="" />)}
     <text className="small" x={190} y={PAD.t - 4}>XOR+XOR (research): even</text>
-    {ns.map(n => <line key={n} x1={190} x2={270} y1={Y(-1 + (n - 1) / 7)} y2={Y(-1 + (n - 1) / 7)} stroke={GHOST} strokeWidth={1.6} strokeDasharray="5 3" />)}
+    {ns.map(n => <line key={n} x1={190} x2={270} y1={Y(-1 + (n - 1) / 7)} y2={Y(-1 + (n - 1) / 7)} stroke={GHOST} strokeWidth={1.6} strokeDasharray="1.5 3" />)}
     <text className="small" x={W - 4} y={H - 4} textAnchor="end">schematic: the spacing, not measured energies</text>
   </svg>
     <Note>Hydrogen's levels sit at −13.6 eV/n²: closer and closer as they rise, the lines between them Balmer's and Lyman's series. {known ?? 'No theory has measured levels yet.'}</Note></>

@@ -3,7 +3,10 @@
 // here (white dots), derived (a green line), or from research (in its verdict's colour: holds green, in part amber, fails red,
 // a check failed blue dashed, not known grey) - so what the law is and where the theory stands are one picture.
 import { useId } from 'react'
-import { Frame, Point, GHOST, LIVE, W, H, PAD, ticksLin, ticksLog, fmt, useLawHover } from './Graphs.tsx'
+import { Frame, Point, LIVE, W, H, PAD, ticksLin, ticksLog, fmt, useLawHover } from './Graphs.tsx'
+import { REF, refOf, SCHEMATIC, type Ref } from './Colours.ts'
+/** physics' own levels and shapes in a diagram */
+const GHOST = REF.physics
 
 export const SC: Record<string, string> = { holds: '#5fe39a', partial: '#ffb02a', fails: '#ff6b6b', unchecked: '#6d8cff', unknown: '#9aa0b4', 'not measurable': '#9aa0b4' }
 const WORD: Record<string, string> = { holds: 'holds', fails: 'fails', partial: 'in part', unchecked: 'unchecked', unknown: 'not known', 'not measurable': 'not posed' }
@@ -14,34 +17,36 @@ const stateOf = (c: Ctx, t: string) => c.states[t] ?? 'unknown'
 // ---- the generic plot ----
 type Ax = { lo: number, hi: number, log?: boolean, label: string, ticks?: number[] }
 /** a curve: physics' (ghost, the default), the theory's derived (`theory`), or a theory's from research (`of`: its verdict's colour) */
-type Line = { name: string, f?: (x: number) => number, pts?: [number, number][], theory?: boolean, of?: string, k?: number, n?: number }
+type Line = { name: string, f?: (x: number) => number, pts?: [number, number][], theory?: boolean, of?: string, k?: number, n?: number, /** which reference theory (else read off its name: Colours.ts) */ ref?: Ref, /** a short name at its end, where it shares its colour */ tag?: string }
 /** a value: observed (a hollow cross), measured here (a white dot), or from research (`of`, a diamond in its verdict's colour) */
 type Dot = { x: number, y: number, name: string, of?: string, measured?: boolean, lo?: number, hi?: number, xlo?: number, xhi?: number }
 type Mark = { x?: number, y?: number, name: string }
 type Band = { x0?: number, x1?: number, y0?: number, y1?: number, name: string, hatch?: boolean }
-const DASHES = ['5 4', '2 3', '8 3 2 3', '1 3']
 export function Plot({ x, y, lines = [], dots = [], marks = [], bands = [], height = H, c, legend = true }: { x: Ax, y: Ax, lines?: Line[], dots?: Dot[], marks?: Mark[], bands?: Band[], height?: number, c: Ctx, legend?: boolean }) {
   const id = useId().replace(/:/g, ''), on = useLawHover()
   const X = (v: number) => PAD.l + (x.log ? Math.log(v / x.lo) / Math.log(x.hi / x.lo) : (v - x.lo) / (x.hi - x.lo)) * (W - PAD.l - PAD.r)
   const Y = (v: number) => PAD.t + (y.log ? Math.log(y.hi / v) / Math.log(y.hi / y.lo) : (y.hi - v) / (y.hi - y.lo)) * (height - PAD.t - PAD.b)
   const ok = (v: number) => Number.isFinite(v) && (!y.log || v > 0)
   const path = (l: Line) => { const pts = l.pts ?? Array.from({ length: l.n ?? 160 }, (_, i) => { const u = i / ((l.n ?? 160) - 1), v = x.log ? x.lo * (x.hi / x.lo) ** u : x.lo + u * (x.hi - x.lo); return [v, l.f!(v)] as [number, number] }); let d = '', pen = false; for (const [a, b] of pts) { if (!ok(b) || !Number.isFinite(a)) { pen = false; continue } d += `${pen ? 'L' : 'M'}${X(a).toFixed(1)},${Y(Math.max(y.log ? y.lo / 100 : -1e300, Math.min(b, y.hi * (y.log ? 100 : 1) + (y.log ? 0 : (y.hi - y.lo) * 2))) ).toFixed(1)}`; pen = true } return d }
-  const colourOf = (l: { theory?: boolean, of?: string }) => l.theory ? LIVE : l.of ? SC[stateOf(c, l.of)] : GHOST
-  const tagged = [...lines.map((l, k) => ({ text: `${l.theory ? '—' : l.of ? '···' : ['- -', '···', '-·-', '. .'][(l.k ?? k) % 4]} ${l.name}`, colour: l.theory ? LIVE : l.of ? SC[stateOf(c, l.of)] : '#b9bccb' })),
-    ...[...new Set(dots.map(d => d.name))].map(name => { const d = dots.find(z => z.name === name)!; return { text: `${d.measured ? '●' : d.of ? '◆' : '×'} ${name}`, colour: d.of ? SC[stateOf(c, d.of)] : '#d6d8e0' } })]
+  const colourOf = (l: Line) => l.theory ? LIVE : l.of ? SC[stateOf(c, l.of)] : REF[l.ref ?? refOf(l.name)]
+  const shared = (l: Line) => lines.filter(o => colourOf(o) === colourOf(l)).length > 1
+  const end = (l: Line): [number, number] | undefined => { const pts = l.pts ?? Array.from({ length: 60 }, (_, i) => { const u = i / 59, v = x.log ? x.lo * (x.hi / x.lo) ** u : x.lo + u * (x.hi - x.lo); return [v, l.f!(v)] as [number, number] }); for (let i = pts.length - 1; i >= 0; i--) { const [a, b] = pts[i]; if (ok(b) && Number.isFinite(a) && b <= y.hi && b >= y.lo) return [X(a), Y(b)] } }
+  const tagged = [...lines.map(l => ({ swatch: true, text: l.name, colour: colourOf(l), dash: !l.theory && !!l.of })),
+    ...[...new Set(dots.map(d => d.name))].map(name => { const d = dots.find(z => z.name === name)!; return { swatch: false, text: `${d.measured ? '●' : d.of ? '◆' : '×'} ${name}`, colour: d.of ? SC[stateOf(c, d.of)] : '#d6d8e0', dash: false } })]
   return <Frame x={{ at: X, ticks: x.ticks ?? (x.log ? ticksLog(x.lo, x.hi) : ticksLin(x.lo, x.hi)), log: x.log }} y={{ at: Y, ticks: y.ticks ?? (y.log ? ticksLog(y.lo, y.hi) : ticksLin(y.lo, y.hi)), log: y.log }} xl={x.label} yl={y.label} height={height}>
     <defs><clipPath id={`c${id}`}><rect x={PAD.l} y={PAD.t} width={W - PAD.l - PAD.r} height={height - PAD.t - PAD.b} /></clipPath>
       <pattern id={`h${id}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#ffffff" strokeOpacity=".18" strokeWidth="1.4" /></pattern></defs>
     <g clipPath={`url(#c${id})`}>
       {bands.map((b, i) => { const x0 = X(b.x0 ?? x.lo), x1 = X(b.x1 ?? x.hi), y0 = Y(b.y1 ?? y.hi), y1 = Y(b.y0 ?? y.lo); return <rect key={`b${i}`} x={Math.min(x0, x1)} y={Math.min(y0, y1)} width={Math.abs(x1 - x0)} height={Math.abs(y1 - y0)} fill={b.hatch ? `url(#h${id})` : 'rgba(255,255,255,.07)'}><title>{b.name}</title></rect> })}
       {marks.map((m, i) => m.x !== undefined ? <line key={`m${i}`} x1={X(m.x)} x2={X(m.x)} y1={PAD.t} y2={height - PAD.b} stroke="#ffffff" strokeOpacity={.3} strokeDasharray="2 3" /> : <line key={`m${i}`} x1={PAD.l} x2={W - PAD.r} y1={Y(m.y!)} y2={Y(m.y!)} stroke="#ffffff" strokeOpacity={.3} strokeDasharray="2 3" />)}
-      {lines.map((l, k) => <path key={l.name} d={path(l)} fill="none" stroke={colourOf(l)} strokeWidth={l.theory ? 1.8 : 2} strokeDasharray={l.theory ? undefined : l.of ? '1.5 3' : DASHES[(l.k ?? k) % 4]} strokeLinecap="round"><title>{l.name}</title></path>)}
+      {lines.map(l => <path key={l.name} d={path(l)} fill="none" stroke={colourOf(l)} strokeWidth={2} strokeDasharray={!l.theory && l.of ? SCHEMATIC : undefined} strokeLinecap="round"><title>{l.name}</title></path>)}
+      {lines.filter(shared).map(l => { const e = end(l); return e ? <text key={`e${l.name}`} x={e[0] - 3} y={e[1] - 4} textAnchor="end" style={{ fill: colourOf(l), fontSize: 8 }}>{l.tag ?? l.name.split(/[:(]/)[0].trim().slice(0, 22)}</text> : null })}
       {dots.map((d, i) => { const cx = X(d.x), cy = Y(d.y); if (!Number.isFinite(cx) || !ok(d.y)) return null; const col = d.of ? SC[stateOf(c, d.of)] : '#e6e8ef'
         return <g key={`d${i}`}>{d.lo !== undefined && d.hi !== undefined && <line x1={cx} x2={cx} y1={Y(d.lo)} y2={Y(d.hi)} stroke={col} strokeOpacity={.7} />}{d.xlo !== undefined && d.xhi !== undefined && <line x1={X(d.xlo)} x2={X(d.xhi)} y1={cy} y2={cy} stroke={col} strokeOpacity={.7} />}
           {d.measured ? <Point i={i} cx={cx} cy={cy} ok on={on === i} title={`${d.name}: ${fmt(d.x)}, ${fmt(d.y)}`} /> : d.of ? <path d={`M${cx},${cy - 4.5} L${cx + 4.5},${cy} L${cx},${cy + 4.5} L${cx - 4.5},${cy} Z`} fill={col}><title>{d.name}</title></path> : <path d={`M${cx - 3},${cy - 3} L${cx + 3},${cy + 3} M${cx + 3},${cy - 3} L${cx - 3},${cy + 3}`} stroke={col} strokeWidth={1.3}><title>{`${d.name}: ${fmt(d.x)}, ${fmt(d.y)}`}</title></path>}</g> })}
     </g>
     {marks.map((m, i) => m.x !== undefined ? <text key={`t${i}`} className="small" x={X(m.x) + 2} y={PAD.t + 8 + (i % 3) * 8}>{m.name}</text> : <text key={`t${i}`} className="small" x={W - PAD.r - 2} y={Y(m.y!) - 2} textAnchor="end">{m.name}</text>)}
-    {legend && tagged.map((t, k) => <text key={`l${k}`} className="tag ghost" x={W - PAD.r - 4} y={PAD.t + 10 + k * 10} textAnchor="end" style={{ fill: t.colour, fontSize: 8.5 }}>{t.text}</text>)}
+    {legend && tagged.map((t, k) => <g key={`l${k}`}>{t.swatch && <line x1={W - PAD.r - 16} x2={W - PAD.r - 4} y1={PAD.t + 7 + k * 10} y2={PAD.t + 7 + k * 10} stroke={t.colour} strokeWidth={2.4} strokeDasharray={t.dash ? SCHEMATIC : undefined} />}<text className="tag" x={W - PAD.r - (t.swatch ? 20 : 4)} y={PAD.t + 10 + k * 10} textAnchor="end" style={{ fill: t.colour, fontSize: 8.5 }}>{t.text}</text></g>)}
   </Frame>
 }
 const Note = ({ children }: { children: React.ReactNode }) => <p className="law-why">{children}</p>
@@ -53,7 +58,7 @@ const range = (a: number, b: number, n: number) => Array.from({ length: n }, (_,
 // ---- gravity ----
 function metric(c: Ctx) {
   const A = (x: number) => 1 - 1 / x
-  const lines: Line[] = [{ name: "GR's A = 1 − r_s/r (clocks)", f: A }, { name: "GR's B = 1/A (rulers)", f: x => 1 / A(x) }, { name: 'the derive: A = 1 − r_s/r', f: A, theory: true }]
+  const lines: Line[] = [{ name: "GR's A = 1 − r_s/r (clocks)", f: A, tag: 'A' }, { name: "GR's B = 1/A (rulers)", f: x => 1 / A(x), tag: 'B' }, { name: 'the derive: A = 1 − r_s/r', f: A, theory: true }]
   if (c.law === 'relativity.gravitational-dilation') lines.push({ name: 'G (research): the shape at ~5% of GR', f: x => 1 - .05 / x, of: 'G' })
   return <><Plot c={c} x={{ lo: 1, hi: 10, label: 'r, of r_s' }} y={{ lo: 0, hi: 2.5, label: 'A(r), B(r)' }} lines={lines} marks={[{ x: 1, name: 'horizon' }, { x: 1.5, name: 'light circles' }]} />
     {c.law === 'gravity.redshift' && <Plot c={c} height={130} x={{ lo: 1.05, hi: 10, label: 'r, of r_s (light sent from here, read far off)' }} y={{ lo: 0, hi: 3, label: 'z' }} lines={[{ name: 'GR: z = 1/√A − 1', f: x => 1 / Math.sqrt(A(x)) - 1 }]} />}
@@ -76,8 +81,8 @@ function Rosette({ c }: { c: Ctx }) {
   const e = .5, p = 1, d = .07, cx = 150, cy = 88, k = 36, pt = (phi: number, q: number) => { const r = p / (1 + e * Math.cos(phi * (1 - q))); return [cx + k * r * Math.cos(phi), cy - k * r * Math.sin(phi)] }
   const path = (q: number, turns: number) => range(0, 2 * Math.PI * turns, 600).map((f, i) => { const [x, y] = pt(f, q); return `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}` }).join(' ')
   void c
-  return <Sheet h={180}><path d={path(0, 1)} fill="none" stroke={GHOST} strokeWidth={2} strokeDasharray="5 4" /><path d={path(d, 4)} fill="none" stroke={LIVE} strokeWidth={1.2} opacity={.7} />
-    <circle cx={cx} cy={cy} r={5} fill="#ffb02a" /><T x={8} y={14}>- - Newton: one ellipse, closed</T><T x={8} y={25} col={LIVE}>— GR: it turns each orbit (drawn ~1000× faster)</T></Sheet>
+  return <Sheet h={180}><path d={path(0, 1)} fill="none" stroke={REF.newton} strokeWidth={2} /><path d={path(d, 4)} fill="none" stroke={REF.gr} strokeWidth={1.4} />
+    <circle cx={cx} cy={cy} r={5} fill="#ffb02a" /><T x={8} y={14} col={REF.newton}>Newton: one ellipse, closed</T><T x={8} y={25} col={REF.gr}>GR: it turns each orbit (drawn ~1000× faster)</T></Sheet>
 }
 function kepler(c: Ctx) {
   const pl: [string, number, number][] = [['Mercury', .387, .241], ['Venus', .723, .615], ['Earth', 1, 1], ['Mars', 1.524, 1.881], ['Jupiter', 5.203, 11.86], ['Saturn', 9.537, 29.46], ['Uranus', 19.19, 84.01], ['Neptune', 30.07, 164.8]]
@@ -365,7 +370,7 @@ function grotrian(c: Ctx) {
   const L = ['s', 'p', 'd', 'f'], Y = (n: number) => 20 + (1 - 1 / n ** 2) * 120, X = (l: number) => 50 + l * 70
   return <><Sheet h={170}>{L.map((l, i) => <T key={l} x={X(i)} y={165} a="middle">{l}</T>)}{[1, 2, 3, 4].flatMap(n => L.slice(0, n).map((_, l) => <line key={`${n}${l}`} x1={X(l) - 18} x2={X(l) + 18} y1={170 - Y(n)} y2={170 - Y(n)} stroke={GHOST} strokeWidth={2} />))}
     {[[2, 1, 1, 0], [3, 1, 2, 0], [3, 2, 2, 1], [4, 3, 3, 2], [3, 0, 2, 1]].map(([n1, l1, n2, l2], i) => <line key={i} x1={X(l1)} y1={170 - Y(n1)} x2={X(l2)} y2={170 - Y(n2)} stroke="#fff" strokeOpacity={.7} />)}
-    <line x1={X(0) - 6} y1={170 - Y(2)} x2={X(0) - 6} y2={170 - Y(1)} stroke="#ff6b6b" strokeDasharray="2 3" /><T x={X(0) - 10} y={170 - Y(1.5)} a="end" col="#ff6b6b">2s→1s: no</T></Sheet>
+    <line x1={X(0) - 6} y1={170 - Y(2)} x2={X(0) - 6} y2={170 - Y(1)} stroke={GHOST} strokeOpacity={.6} strokeDasharray={SCHEMATIC} /><T x={X(0) - 10} y={170 - Y(1.5)} a="end">2s→1s: no</T></Sheet>
     <Note>Light carries one unit of angular momentum, so dipole jumps go only between neighbouring columns: Δl = ±1 (Laporte 1924); 2s cannot fall to 1s by one photon. Needs levels and lines: not posed (research).</Note></>
 }
 function oscillation(c: Ctx) {
@@ -407,9 +412,9 @@ function quarter(c: Ctx) {
   const ov = c.m?.overlay, cx = 60, cy = 160, R = 140
   const pts: [number, number][] = ov?.kind === 'curve' ? ov.x.map((v: number, i: number) => [v, ov.y[i]]) : []
   return <><Sheet h={180}><line x1={cx} x2={cx + R + 10} y1={cy} y2={cy} stroke={GHOST} /><line x1={cx} x2={cx} y1={cy} y2={cy - R - 10} stroke={GHOST} />
-    <path d={`M${cx + R},${cy} A${R},${R} 0 0 0 ${cx},${cy - R}`} fill="none" stroke={GHOST} strokeWidth={2} strokeDasharray="5 4" />
+    <path d={`M${cx + R},${cy} A${R},${R} 0 0 0 ${cx},${cy - R}`} fill="none" stroke={REF.sr} strokeWidth={2} />
     {pts.map(([v, s], i) => <g key={i}><line x1={cx} y1={cy} x2={cx + v * R} y2={cy - s * R} stroke="#fff" strokeOpacity={.15} /><circle cx={cx + v * R} cy={cy - s * R} r={3.4} fill="#fff" /></g>)}
-    <T x={cx + R} y={cy + 14} a="middle">v = 1</T><T x={cx - 4} y={cy - R} a="end">inside 1</T><T x={cx + R / 2 + 30} y={cy + 14} a="middle">motion through space, v</T><T x={cx - 8} y={cy - R / 2} a="end">the clock</T><T x={200} y={24}>- - inside² + v² = 1</T><T x={200} y={36}>● measured (what it sends)</T></Sheet>
+    <T x={cx + R} y={cy + 14} a="middle">v = 1</T><T x={cx - 4} y={cy - R} a="end">inside 1</T><T x={cx + R / 2 + 30} y={cy + 14} a="middle">motion through space, v</T><T x={cx - 8} y={cy - R / 2} a="end">the clock</T><T x={200} y={24} col={REF.sr}>— inside² + v² = 1 (special relativity)</T><T x={200} y={36}>● measured (what it sends)</T></Sheet>
     <Note>Everything moves at c: what a body spends going through space it does not spend inside (the user's reading, memory clock-is-internal-update). So its inside rate and its speed lie on a quarter circle, inside² + v² = 1 - the 1/γ of its clock, and the γmc² of its energy.</Note></>
 }
 function aberration(c: Ctx) {
@@ -417,7 +422,7 @@ function aberration(c: Ctx) {
   const tilt = (t: number) => Math.atan2(Math.sin(t) * Math.sqrt(1 - b * b), Math.cos(t) + b)
   return <><Sheet h={170}>{[0, 1].map(k => <g key={k}>{spokes.map((t, i) => { const a = k ? tilt(t) : t; return <line key={i} x1={cx + k * 150} y1={cy} x2={cx + k * 150 + R * Math.cos(a)} y2={cy - R * Math.sin(a)} stroke="#fff" strokeOpacity={.55} /> })}<circle cx={cx + k * 150} cy={cy} r={5} fill="#ffb02a" />
     <T x={cx + k * 150} y={164} a="middle">{k ? 'going right at 0.6 c: crowded ahead' : 'held: light from every way alike'}</T></g>)}<line x1={cx + 150} x2={cx + 150 + 30} y1={cy + 70} y2={cy + 70} stroke="#fff" /></Sheet>
-    <Plot c={c} height={140} x={{ lo: 0, hi: 180, label: 'angle from ahead, held (degrees)', ticks: [0, 45, 90, 135, 180] }} y={{ lo: 0, hi: 180, label: 'seen moving (degrees)', ticks: [0, 45, 90, 135, 180] }} lines={[{ name: 'v = 0', f: t => t }, { name: 'v = 0.6: cos θ′ = (cos θ + v)/(1 + v cos θ)', f: t => Math.acos((Math.cos(t * Math.PI / 180) + .6) / (1 + .6 * Math.cos(t * Math.PI / 180))) * 180 / Math.PI }]} />
+    <Plot c={c} height={140} x={{ lo: 0, hi: 180, label: 'angle from ahead, held (degrees)', ticks: [0, 45, 90, 135, 180] }} y={{ lo: 0, hi: 180, label: 'seen moving (degrees)', ticks: [0, 45, 90, 135, 180] }} lines={[{ name: 'v = 0', f: t => t }, { name: 'v = 0.6: cos θ′ = (cos θ + v)/(1 + v cos θ)', ref: 'sr', f: t => Math.acos((Math.cos(t * Math.PI / 180) + .6) / (1 + .6 * Math.cos(t * Math.PI / 180))) * 180 / Math.PI }]} />
     <Note>A moving observer sees the light round it tilted forward, crowding ahead (Bradley 1727; the headlight effect). Each spoke is one direction of arriving light. Not measured on any theory here.</Note></>
 }
 function momentum(c: Ctx) {
@@ -431,8 +436,8 @@ function velocityAdd(c: Ctx) {
 function sourceIndependence(c: Ctx) {
   const X = (x: number) => 40 + x * 22, Y = (t: number) => 150 - t * 22
   return <><Sheet h={160}><line x1={X(0)} x2={X(0)} y1={Y(0)} y2={Y(6)} stroke="#ffb02a" strokeWidth={2} /><line x1={X(3)} x2={X(3 + 6 * .5)} y1={Y(0)} y2={Y(6)} stroke="#ffb02a" strokeWidth={2} />
-    <line x1={X(0)} y1={Y(1)} x2={X(5)} y2={Y(6)} stroke="#fff" /><line x1={X(3.5)} y1={Y(1)} x2={X(8.5)} y2={Y(6)} stroke="#fff" /><line x1={X(3.5)} y1={Y(1)} x2={X(3.5 + 5 * 1.5)} y2={Y(6)} stroke={GHOST} strokeDasharray="4 3" />
-    <T x={X(0)} y={156} a="middle">a held source</T><T x={X(3)} y={156} a="middle">a moving one</T><T x={X(9)} y={Y(5.2)} a="end">— light: one slope (c)</T><T x={X(11.5)} y={Y(3.6)} a="end" col="#b9bccb">- - if the source's speed added</T></Sheet>
+    <line x1={X(0)} y1={Y(1)} x2={X(5)} y2={Y(6)} stroke="#fff" /><line x1={X(3.5)} y1={Y(1)} x2={X(8.5)} y2={Y(6)} stroke="#fff" /><line x1={X(3.5)} y1={Y(1)} x2={X(3.5 + 5 * 1.5)} y2={Y(6)} stroke={REF.newton} strokeWidth={1.4} />
+    <T x={X(0)} y={156} a="middle">a held source</T><T x={X(3)} y={156} a="middle">a moving one</T><T x={X(9)} y={Y(5.2)} a="end">— light: one slope (c)</T><T x={X(11.5)} y={Y(3.6)} a="end" col={REF.newton}>Galileo: if the source's speed added</T></Sheet>
     <Note>Light's speed does not take on its source's: a moving and a held source send light along one slope (de Sitter's binaries; π⁰ photons at 0.99975 c). Research: /c steps every ray 1 a tick regardless of source, but a train's mean speed depends on its density.</Note></>
 }
 

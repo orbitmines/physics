@@ -1,12 +1,13 @@
 /*
  * A LAW'S WORLD, DRAWN AS ITS EFFECT (session/Views.ts names which, per law). Not the cloud of rays: what the run makes of the law,
- * drawn crisp on one plane through the body - sharp lines, solid fills, the law's own expectation as thin dashed lines. Each painter
+ * drawn crisp on one plane through the body - sharp lines, solid fills, the reference theory's expectation as thin lines in its colour (Colours.ts). Each painter
  * is a film look of kind 'law' (FilmStage.ts hands it here), so it is drawn from the world as it runs, tick by tick. Drawn at twice
  * the size it shows at, so its edges stay sharp.
  */
 import type { SourceSetup } from '../physics/World.ts'
 import type { Space } from '../physics/Space.ts'
 import type { Moment } from '../session/Runner.ts'
+import { REF } from './Colours.ts'
 
 export type LawLook = {
   kind: 'law'
@@ -20,7 +21,7 @@ export type LawLook = {
 export const lawSize = (look: LawLook): [number, number] => look.show === 'doppler' ? [2400, 960] : [1600, 1600]
 type In = { space: Space, moment: Moment, sources: SourceSetup[], memory: object }
 
-const BACK = '#08090d', LINE = '#5fe39a', WHITE = '#eef0f5', SOURCE = '#ffb02a', PUSH = '#6d8cff', GHOST = 'rgba(238,240,245,.55)'
+const BACK = '#08090d', LINE = '#5fe39a', WHITE = '#eef0f5', SOURCE = '#ffb02a', PUSH = '#6d8cff'
 /** how lit a point is, of one */
 const litOf = (m: Moment, n: number) => { if (m.lit) return m.lit[n]; let v = 0; for (let d = 0; d < m.W; d++) v += m.level === 'field' ? m.rays[n * m.W + d] / 255 : +(m.rays[n * m.W + d] > 0); return v / m.W }
 
@@ -76,7 +77,8 @@ function arrow(s: CanvasRenderingContext2D, x: number, y: number, dx: number, dy
   s.lineTo(bx - px * hw, by - py * hw); s.lineTo(bx - px * w * .5, by - py * w * .5); s.lineTo(x - px * w * .3, y - py * w * .3); s.closePath(); s.fill()
 }
 const disc = (s: CanvasRenderingContext2D, x: number, y: number, r: number, fill: string) => { s.beginPath(); s.arc(x, y, r, 0, 2 * Math.PI); s.fillStyle = fill; s.fill() }
-const dashed = (s: CanvasRenderingContext2D, z: number) => { s.setLineDash([5 * z, 5 * z]); s.lineWidth = 1.2 * z; s.strokeStyle = GHOST }
+/** a reference theory's own curve: thin and solid, in its colour (Colours.ts) */
+const refLine = (s: CanvasRenderingContext2D, z: number, colour: string) => { s.setLineDash([]); s.lineWidth = 1.6 * z; s.strokeStyle = colour }
 
 export function paintLaw(look: LawLook, ink: unknown, W: number, H: number, input: In) {
   const s = ink as CanvasRenderingContext2D; s.setLineDash([]); s.globalAlpha = 1; s.lineCap = 'round'; s.lineJoin = 'round'; s.fillStyle = BACK; s.fillRect(0, 0, W, H)
@@ -87,7 +89,7 @@ export function paintLaw(look: LawLook, ink: unknown, W: number, H: number, inpu
 /**
  * The inverse square. The source's own field - the run less its twin, the test bodies alone - drawn as its level lines on the plane
  * through it: the line at R is where the field is as strong as 1/R² would have it at R, scaled by how strong it is far out (R 7-11).
- * So under 1/R² every green line sits on its dashed circle; where the field falls faster the lines draw in, slower they spread. Close
+ * So under 1/R² every green line sits on its violet (Newton) circle; where the field falls faster the lines draw in, slower they spread. Close
  * to the source (R ≲ 4) the field changes sign with direction - the lattice's ways - so that zone is hatched and no line is drawn in it.
  * Each test body's pull is an arrow toward the source, R²F long; the tick across its line is the length Newton gives every one alike.
  */
@@ -109,7 +111,7 @@ function pull(look: LawLook, s: CanvasRenderingContext2D, W: number, H: number, 
   for (let t = -NEAR * k * 2; t <= NEAR * k * 2; t += 12 * z) { s.moveTo(X(cx) + t - NEAR * k, Y(cy) + NEAR * k); s.lineTo(X(cx) + t + NEAR * k, Y(cy) - NEAR * k) } s.stroke(); s.restore()
   s.lineWidth = 1.2 * z; s.strokeStyle = 'rgba(238,240,245,.4)'; s.beginPath(); s.arc(X(cx), Y(cy), NEAR * k, 0, 2 * Math.PI); s.stroke()
   const radii: number[] = []; for (let R = NEAR + 3; R < reach; R += 2) radii.push(R)
-  dashed(s, z); for (const R of radii) { s.beginPath(); s.arc(X(cx), Y(cy), R * k, 0, 2 * Math.PI); s.stroke() } s.setLineDash([])
+  refLine(s, z, REF.newton); for (const R of radii) { s.beginPath(); s.arc(X(cx), Y(cy), R * k, 0, 2 * Math.PI); s.stroke() }
   if (a > 0) { const f = 6, g = finer(d, nx, ny, f); s.lineWidth = 2.6 * z; s.strokeStyle = LINE
     for (const R of radii) { s.beginPath(); for (const [x0, y0, x1, y1] of contour(g.v, g.mx, g.my, a / (R * R))) { if (r(x0 / f, y0 / f) < NEAR || r(x1 / f, y1 / f) < NEAR) continue; s.moveTo(X(x0 / f), Y(y0 / f)); s.lineTo(X(x1 / f), Y(y1 / f)) } s.stroke() } }
   disc(s, X(cx), Y(cy), 11 * z, SOURCE)
@@ -122,7 +124,7 @@ function pull(look: LawLook, s: CanvasRenderingContext2D, W: number, H: number, 
     if (!Number.isFinite(p.r2f)) { disc(s, X(gx), Y(gy), 6.5 * z, WHITE); continue }
     arrow(s, X(gx), Y(gy), ux * len, uy * len, p.r2f > 0 ? WHITE : PUSH, 3.2 * z)
     // Newton's length, the same for every test body: a crisp tick across the line toward the source
-    const tx = X(gx) + ux * L, ty = Y(gy) + uy * L; s.lineWidth = 2 * z; s.strokeStyle = WHITE; s.beginPath(); s.moveTo(tx - px * 12 * z, ty - py * 12 * z); s.lineTo(tx + px * 12 * z, ty + py * 12 * z); s.stroke()
+    const tx = X(gx) + ux * L, ty = Y(gy) + uy * L; s.lineWidth = 2.4 * z; s.strokeStyle = REF.newton; s.beginPath(); s.moveTo(tx - px * 12 * z, ty - py * 12 * z); s.lineTo(tx + px * 12 * z, ty + py * 12 * z); s.stroke()
     disc(s, X(gx), Y(gy), 6.5 * z, WHITE)
   }
 }
@@ -130,8 +132,8 @@ function pull(look: LawLook, s: CanvasRenderingContext2D, W: number, H: number, 
 /**
  * Doppler. A moving body's own rays, counted out from it along its path, ahead and behind: a crest wherever the count reaches one more
  * equal share of what that side holds (a tenth). The k-th crest ahead and the k-th behind are one wavefront, sent at one moment, so it is drawn as the circle through
- * both - its centre where the body was when it sent it. They crowd ahead and spread behind, as a moving source's crests do. The dashed
- * circles are what a source moving so would send at even periods, growing at the speed the rays' front is seen to: where the green
+ * both - its centre where the body was when it sent it. They crowd ahead and spread behind, as a moving source's crests do. The pink
+ * circles (special relativity) are what a source moving so would send at even periods, growing at the speed the rays' front is seen to: where the green
  * follows them is the Doppler shift. The body's path is the line behind it.
  */
 function doppler(s: CanvasRenderingContext2D, W: number, H: number, { space, moment, sources, memory }: In) {
@@ -154,9 +156,8 @@ function doppler(s: CanvasRenderingContext2D, W: number, H: number, { space, mom
   let front = i0; for (let i = nx - 1; i > i0; i--) if (row[i] > 1e-4) { front = i; break } const c = Math.max(0, front - x0) / dt
   // the ghost: circles sent at even periods from the body's past places, grown at that speed since
   const n = Math.min(at[0].length, at[1].length)
-  if (c > 0 && tr.length > 2 && n > 0) { const period = dt / n; dashed(s, z)
-    for (let q = 1; q <= n; q++) { const te = moment.tick - q * period; if (te < t0) break; const p = tr.reduce((a, t) => Math.abs(t[0] - te) < Math.abs(a[0] - te) ? t : a, tr[0]); s.beginPath(); s.arc(X(p[1]), cy, c * (moment.tick - te) * k, 0, 2 * Math.PI); s.stroke() }
-    s.setLineDash([]) }
+  if (c > 0 && tr.length > 2 && n > 0) { const period = dt / n; refLine(s, z, REF.sr)
+    for (let q = 1; q <= n; q++) { const te = moment.tick - q * period; if (te < t0) break; const p = tr.reduce((a, t) => Math.abs(t[0] - te) < Math.abs(a[0] - te) ? t : a, tr[0]); s.beginPath(); s.arc(X(p[1]), cy, c * (moment.tick - te) * k, 0, 2 * Math.PI); s.stroke() } }
   if (tr.length > 1) { s.lineWidth = 3 * z; s.strokeStyle = SOURCE; s.globalAlpha = .55; s.beginPath(); s.moveTo(X(x0), cy); s.lineTo(X(bx), cy); s.stroke(); s.globalAlpha = 1 }
   s.lineWidth = 2.8 * z; s.strokeStyle = LINE
   for (let q = 0; q < n; q++) { const ahead = at[0][q], behind = at[1][q], R = (ahead - behind) / 2 * k; if (R < 3 * z) continue; s.beginPath(); s.arc(X((ahead + behind) / 2), cy, R, 0, 2 * Math.PI); s.stroke() }
