@@ -2874,3 +2874,46 @@ All runs here are on the field. The reading is newton.ts's: the held body's w.of
 - So the closed space's pull on a body does not depend on the body's polarity. It comes from what XOR+XOR's rules do round an intact nucleus (hand-back keeping its closed ways lit), not from the body's polarity.
 - Under G, with no hand-back, the same space pushes (37.2). **So the attraction belongs to hand-back.**
 - The runs were stopped at t60 (by PID) once the match was clear; s24/E2P_*.log.
+
+## 38. J1: a closed space whose joins are carried by the heading of the rays on them, three readings (scratch, 2026-12-27)
+
+**Harness:** j1/j1.mjs, built on the researcher's T5 (r8/t5/t5.mjs).
+- The closed space is kept in a storage half (x > 4.75). Its lattice ways to the outside become an explicit join list onto the arena: 2830 joins for the 600-cell, 878 for the 24-cell.
+- The arena way a join takes is cut while taken. A ray on a join's ambient slot goes with it. Uncovered points keep what they had (ghost).
+- Rays, ways 48, box 69 × 25 × 25 open, arena centre x −3. A held source b .05 sits at x −3 − R.
+- Moves start at t40; 3 seeds; 200 ticks.
+- Position = the centroid of the joins' offsets; spread = their rms about it. "Drive" re-points every join +0.5 every k ticks from t40 to t80, then releases it.
+- Readings:
+  - (a) each join steps one hop along its way when an inward ray is on it;
+  - (b) each join steps with chance |h|, h the mean (in − out) heading over its own point's and its graph neighbours' joins;
+  - (c) the whole piece steps one hop along the way nearest a store S once S reaches 1. S sums the joins' heading, delayed by the graph's diameter (5 for the 600-cell, 3 for the 24-cell), the time news takes through the closed space's own rays.
+
+Centroid v_x after the moves start, or after release for the driven runs; − = towards the source. Spread at t200 in brackets.
+
+| G | rest | R 8 | R 12 | after drive β .05 | after drive β .1 | 24-cell rest | 24-cell R 8 |
+|---|---|---|---|---|---|---|---|
+| a | −.0002 ± .0002 (6.9) | −.0007 ± .0002 | −.0006 ± .0005 | −.0008 | −.0017 | −.0006 | −.0002 |
+| b | +.0031 ± .0011 (6.4) | +.0037 | +.0028 | +.0014 | +.0074 ± .0008 | +.0072 ± .003 | +.0034 ± .003 |
+| c | wanders to the walls (\|x,y,z\| ≈ 6) | the same | the same | – | – | the same | the same |
+
+| XOR+XOR | rest | R 8 | after drive β .1 |
+|---|---|---|---|
+| a | −.0015 ± .0003 (6.9) | −.0018 ± .0002 | −.0029 |
+| b | +.0007 ± .0004 (2.8) | +.0005 ± .0003 | −.0005 |
+| c | wanders (x −2.2, z −4.6) | the same | −.024 |
+
+- **(a) and (b) tear the closed space apart.** The joins random-walk independently: spread 2.8–7 units by t200, against a ball radius of 1.5.
+  - Nothing in a join-local rule holds the mouth together. Under XOR+XOR the nucleus's interior stays whole (1440), but its mouth dissolves over the arena.
+  - Fall: at most −.0005 against rest (a, G, R 8, 2.5σ); nothing under XOR+XOR or under (b). R 12 is no smaller than R 8.
+  - The rest drift of (b), +.003, points to the cut face at x 4.75. It is probably the open face's asymmetry.
+- **(c) holds together, but runs away by itself.**
+  - The summed heading has a standing bias of about 100 rays a tick at rest. It comes from the joins' own directions: the boundary ways' units, weighted by the steady outflow, do not cancel on the lattice.
+  - So S grows to ~10⁴, and the piece steps every tick (one hop a tick, at c) until it reaches the box walls, with or without a source, on both theories.
+  - Taking the rest bias out would be fitting.
+- **Coasting:** none.
+  - Driven at β .05 or .1 and released, (a) stops dead or drifts slightly back.
+  - (b) keeps at most +.0074 (G, β .1, about 7% of the drive, against a rest drift of +.003) and nothing at β .05.
+  - (c)'s motion is its own runaway.
+- **Equivalence (24-cell against 600-cell):** no fall to compare in either.
+- **The hand-back pull of §37.4 doesn't carry over.** On the field the intact nucleus attracts a held body (−.0016 at R 7). On these rays, the same nucleus made mobile by (a), (b) or (c) does not move towards a source: XOR+XOR R 8 minus rest is −.0003 ± .0004 (a), −.0002 ± .0005 (b).
+- **J1: no reading passes.** A join-local carry has nothing that holds the piece together. A whole-piece carry keeps it together, but needs a rest balance that the lattice embedding does not give, so it self-pushes at c. Neither falls.
