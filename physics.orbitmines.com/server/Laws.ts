@@ -48,11 +48,11 @@ function sample() { try { const now = Date.now(), cpu = new Map<number, number>(
     cpu.set(pid, t); const was = lastCpu.get(pid); if (was !== undefined) used += t - was }
   busy = used / TICK / Math.max(.001, (now - lastAt) / 1000); lastCpu = cpu; lastAt = now } catch { busy = 0 } }
 sample(); setInterval(sample, 5000).unref?.()
-/** How responsive this server is: its event loop's worst delay (ms) over the last few seconds; past 200 a job is dropped. */
+/** How responsive this server is: its event loop's delay (ms, the 90th percentile of 10 s: a page compiled now and then is not lag); past 200 a job is dropped. */
 const lag = monitorEventLoopDelay({ resolution: 20 }); lag.enable(); let fewer = 0
-setInterval(() => { const ms = lag.max / 1e6; lag.reset(); if (ms > 200) { fewer = Math.min(5, fewer + 1); const j = running.at(-1); if (j && running.length > 1) { log(`laws: the server lags ${Math.round(ms)} ms: ${j.id} on ${j.name} stopped, to run again`); j.drop?.() } } else if (fewer) fewer--; }, 10_000).unref?.()
+setInterval(() => { const ms = lag.percentile(90) / 1e6; lag.reset(); if (ms > 200) { fewer = Math.min(5, fewer + 1); const j = running.at(-1); if (j && running.length > 1) { log(`laws: the server lags ${Math.round(ms)} ms: ${j.id} on ${j.name} stopped, to run again`); j.drop?.() } } else if (fewer) fewer--; }, 10_000).unref?.()
 const budget = () => Math.max(1, Math.floor(CORES - 2 - busy))
-const most = () => Math.max(1, Math.min(6, Math.floor(budget() / 2)) - fewer)
+const spread = () => Math.max(1, Math.min(6, Math.floor(budget() / 2))), most = () => Math.max(1, spread() - fewer)
 /** Memory a job is let take: what is left must stay above 6 GB. */
 const roomy = () => freemem() > 7 * 2 ** 30
 const levelOf = (id: string) => { const t = lawOf(id)?.test as { ask?: { level?: string }, world?: { level?: string } } | undefined; return t?.ask?.level ?? t?.world?.level ?? 'rays' }
@@ -71,7 +71,7 @@ function next() {
   // one at a time holds the graphics card (one browser for the server): a rays job first where one waits (the rays on the card are
   // the processor's to the bit); the others run on the processor, the cores shared
   const card = !running.some(j => j.card), at = card ? Math.max(0, queue.findIndex(j => levelOf(j.id) === 'rays')) : 0
-  const threads = Math.max(1, Math.min(left, Math.floor(budget() / K))), job: (typeof running)[number] = { ...queue.splice(at, 1)[0], card, threads }, started = Date.now(); running.push(job)
+  const threads = Math.max(1, Math.min(left, Math.floor(budget() / spread()))), job: (typeof running)[number] = { ...queue.splice(at, 1)[0], card, threads }, started = Date.now(); running.push(job)
   log(`laws: ${job.id} on ${job.name} starts: ${running.length} of at most ${K} running, ${threads} thread(s), ${card ? 'the card and the processor' : 'the processor'}, ${(freemem() / 2 ** 30).toFixed(1)} GB free, ${busy.toFixed(1)} cores busy above it`)
   if (queue.length) setTimeout(next, 2000)
   // nice 10: the page comes first, but these before research runs (nice 19)
