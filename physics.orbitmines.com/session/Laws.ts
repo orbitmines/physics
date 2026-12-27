@@ -471,6 +471,8 @@ export function g2Of(runs: number[][][], from: number, most = 20, /** both detec
 const draw = (seed: number) => { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296 } }
 /** Known answers for g²: clicks drawn independently (g² = 1) and clicks under a thermal intensity, one shared exponential intensity each tick, held a few ticks (g²(0) = 2). */
 const G2_CAL = (ticks: number, rate: number): Calibration[] => [
+  { name: 'a mode of two slots lit at random', analytic: () => { const runs = [0, 1, 2, 3].map(k => { const r = draw(71 + k), a = Array.from({ length: ticks }, () => (r() < rate ? 1 : 0) + (r() < rate ? 1 : 0)); return [a, a] }); return { clicks: runs } as unknown as Measured },
+    expect: m => { const g = g2Of(m.clicks!, 0, 20, true); return { ok: Math.abs(g.g2[0] - .5) < .06, says: `a mode of two slots, each lit at random: g²(0) ${g.g2[0].toFixed(3)} (½ wanted: what two slots lit independently give)`, value: g.g2[0] } } },
   { name: 'one mode, one ray at most', analytic: () => { const runs = [0, 1, 2, 3].map(k => { const r = draw(53 + k), a = Array.from({ length: ticks }, () => (r() < rate ? 1 : 0)); return [a, a] }); return { clicks: runs } as unknown as Measured },
     expect: m => { const g = g2Of(m.clicks!, 0, 20, true); return { ok: g.g2[0] === 0 && Math.abs(g.g2[1] - 1) < .15, says: `a mode lit at random, at most one ray, read by both detectors: g²(0) ${g.g2[0].toFixed(3)} (0 wanted), g²(1) ${g.g2[1].toFixed(3)} (1 wanted)`, value: g.g2[0] } } },
   { name: 'independent clicks', analytic: () => { const runs = [0, 1, 2, 3].map(k => { const r = draw(17 + k); return [0, 1].map(() => Array.from({ length: ticks }, () => (r() < rate ? 1 : 0))) }); return { clicks: runs } as unknown as Measured },
@@ -479,16 +481,18 @@ const G2_CAL = (ticks: number, rate: number): Calibration[] => [
     expect: m => { const g = g2Of(m.clicks!, 0); return { ok: g.g2[0] > 1.6 && g.g2[0] < 2.2, says: `thermal clicks read g²(0) ${g.g2[0].toFixed(3)} ± ${g.err[0].toFixed(3)} (about 2 wanted; the intensity capped at one click a tick)`, value: g.g2[0], hand: { g2: g.g2 } } } },
 ]
 /**
- * Clicks (research/visualizations.md, the `clicks` recording), every tick on the rays, of ONE mode: one way at one point, read by
- * both detectors (a beam split in two, as HBT had it). Summed over a point's ways, M modes give at most 1 + 1/M: that is not the law.
+ * Clicks (research/visualizations.md, the `clicks` recording), every tick on the rays, of ONE mode: the +x mode at one point, read
+ * by both detectors (a beam split in two, as HBT had it). On EVEN24 a mode is two parallel slots (ways 6 and 7, both +x: research
+ * §10.46), so the detector reads both (`@6+7`): one slot alone holds one ray at most and reads 0 by construction. Summed over a
+ * point's ways, M modes give at most 1 + 1/M: that is not the law either.
  *  - thermal: the vacuum's own churn (light with no single emitter) - physics has it bunch, g²(0) = 2;
  *  - one emitter: a held dim body, the detectors either side of it 3.2 out - physics has it antibunch, g²(0) < 1.
  * (EVEN24 has a point only where x + y + z is even: the detectors sit on such points.)
  * Four seeds, read from tick 80 (settled) to 480.
  */
 const clicksTest = (one: boolean): Test => ({
-  version: 2, minutes: 40, world: { space: cube(16), start: { lit: '.197869' }, ...(one ? { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.1' }] } : {}) },
-  ask: { ticks: 480, every: 40, seeds: 4, clicks: one ? ['3,1,0@0', '3,1,0@0'] : ['0,0,0@0', '0,0,0@0'] }, needs: ['matched'],
+  version: 3, minutes: 40, world: { space: cube(16), start: { lit: '.197869' }, ...(one ? { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.1' }] } : {}) },
+  ask: { ticks: 480, every: 40, seeds: 4, clicks: one ? ['3,1,0@6+7', '3,1,0@6+7'] : ['0,0,0@6+7', '0,0,0@6+7'], reads: ['lit'] }, needs: ['matched'],
   calibrate: G2_CAL(4000, .2),
   judge(m, _t, _theory, _more, cal) {
     if (!m.clicks?.length) return { state: 'unknown', says: 'no clicks read' }
@@ -497,7 +501,7 @@ const clicksTest = (one: boolean): Test => ({
     // one way holds one ray at most, so EVERY mode reads g²(0) = 0, the vacuum's as much as the emitter's: under 1 is exclusion, not yet one emitter's light (research §10.46)
     const state = one ? (z < 1 - 3 * e ? 'partial' : 'fails') : (Math.abs(z - 2) <= Math.max(.2, 3 * e) ? 'holds' : z > 1 + 3 * e ? 'partial' : 'fails')
     const calG = cal[one ? 'independent clicks' : 'thermal clicks']?.hand?.g2 as number[] | undefined
-    return { state, says: `${z === 0 ? 'no way ever holds two rays, so a mode never clicks twice at once (exclusion; the vacuum\'s modes as much as the emitter\'s, so not yet one emitter\'s light). ' : ''}${one ? 'one emitter, one way 3.2 out' : 'the vacuum\'s own light, one way at one point'}: g²(0) = ${z.toFixed(3)} ± ${e.toFixed(3)} (${one ? 'under 1 wanted' : '2 wanted'}), g² far out ${tail.toFixed(3)}; ${mean.toFixed(2)} of that way lit a tick, ${m.clicks.length} seeds, ticks 80-480`, value: z,
+    return { state, says: `${z < 1 ? `a mode is two slots of one ray each, so it can hold two rays at most: independent slots read ½, these ${z.toFixed(2)} (exclusion; the vacuum\'s modes as much as the emitter\'s, so not yet one emitter\'s light). ` : ''}${one ? 'one emitter, its +x mode 3.2 out (both slots)' : 'the vacuum\'s own light, the +x mode at one point (both slots)'}: g²(0) = ${z.toFixed(3)} ± ${e.toFixed(3)} (${one ? 'under 1 wanted' : '2 wanted'}), g² far out ${tail.toFixed(3)}; ${mean.toFixed(2)} rays in that mode a tick, ${m.clicks.length} seeds, ticks 80-480`, value: z,
       overlay: { kind: 'g2', tau: g.tau, g2: g.g2, err: g.err, ...(calG ? { cal: { name: one ? 'independent clicks (the kit)' : 'thermal clicks (the kit)', g2: calG } } : {}) } }
   },
 })
@@ -510,9 +514,9 @@ const ran = (rows: Row[], t0: number, level: 'rays' | 'field' = 'field'): Measur
 type Row = Record<string, number>
 /** A body going at p/m = q (mass 2000, brightness .5, only /c, /S.1 and /S.v on, as gravity.clock): the derive's runs. */
 const GOING_STAGE = { space: { geometry: 'EVEN24' as const, size: [64, 8, 8] as [number, number, number], ends: ['open', 'closed', 'closed'] as ['open', 'closed', 'closed'] }, start: { lit: '0' }, level: 'field' as const, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.5', moves: true, mass: 2000, momentum: [2000, 0, 0] as [number, number, number] }] }
-// Derivation.doppler reads what the body sends from its 4th to its 20th tick at planes 14 off: past v ≈ .5 the body is within 4 of
-// the plane ahead before it stops sending (v·20 > 10), so the plane ahead reads its near field, not its light, and falls short
-// (v .71: 2.12 for 2.41; v .89: 2.11 for 4.24, measured 2026-12-27). Only the speeds the window can read are run.
+// Derivation.doppler (a .5 emitter): past v ≈ .5 ahead falls short (v .71: 2.12 for 2.41; v .89: 2.11 for 4.24). Not the window
+// (planes at 26 read the same, the perf agent): occupancy at .5, and above v .707 the diagonal ways' x-speed (see the judge's says).
+// The speeds run are those below both.
 const QS = [.25, .4, .55]
 /**
  * Doppler: what of a moving body's rays crosses a plane 14 ahead and one 14 behind a tick, over what a held body's cross
@@ -530,7 +534,7 @@ const dopplerTest: Test = {
     const worst = Math.max(...m.rows.map(rel)), worstC = Math.max(...m.rows.map(cls))
     const state = worst <= .05 ? 'holds' : worst <= .15 || worstC <= .05 ? 'partial' : 'fails'
     const each = m.rows.map(r => `v ${r.v.toFixed(2)}: ${r.fore.toFixed(3)} ahead (${Math.sqrt((1 + r.v) / (1 - r.v)).toFixed(3)}), ${r.aft.toFixed(3)} behind (${Math.sqrt((1 - r.v) / (1 + r.v)).toFixed(3)})`).join('; ')
-    return { state, says: `${each}. Off relativity's by at most ${pct(worst)}, off Doppler's without a slowed clock by ${pct(worstC)}. Ahead falls short more as v grows: at v .48 the body ends 4.4 from the plane ahead, so part may be the window (Derivation.doppler's planes 14 off)`, value: worst,
+    return { state, says: `${each}. Off relativity's by at most ${pct(worst)}, off Doppler's without a slowed clock by ${pct(worstC)}. Ahead falls short as v grows because one way holds one ray: a .5 emitter packs its forward rays into ways already lit (peak .68 of a way at v .48, .92 at v .89), and the boost saturates at about 2×. A dim emitter follows SR ahead (.05: 1.739 for 1.691 at v .48, 2.37 for 2.41 at v .71), until v passes .707, the speed along x of the diagonal ways, past which only the axis ways outrun the body and ahead stops near 2.5 at any brightness (2026-12-27, scratch dop.ts; the planes at 26 change nothing, the perf agent)`, value: worst,
       overlay: { kind: 'curve', x: m.rows.map(r => r.v), y: m.rows.map(r => r.fore), ys: [{ name: 'behind', y: m.rows.map(r => r.aft) }], law: [{ name: 'ahead √((1+v)/(1−v))', x: vs(40).slice(0, 34), y: vs(40).slice(0, 34).map(v => Math.sqrt((1 + v) / (1 - v))) }, { name: 'behind √((1−v)/(1+v))', x: vs(40), y: vs(40).map(v => Math.sqrt((1 - v) / (1 + v))) }, { name: 'no slowed clock: 1/(1∓v)', x: vs(40).slice(0, 30), y: vs(40).slice(0, 30).map(v => 1 / (1 - v)) }], xlabel: 'v (of c)', ylabel: 'rays crossing a tick, of held' } }
   },
 }
@@ -584,44 +588,81 @@ const massesTest: Test = {
  */
 const TRAIN_YS = [-8, -6, -4, 4, 6, 8], TRAIN_X0 = -8, TRAIN_XP = 8, TRAIN_SETTLE = 100, TRAIN_T = 120
 const BEND_BODY = { name: 'S', points: { at: ['0,0,0'] }, bright: '.05' }
+/**
+ * How a tag passes on where its ray goes dark (`readings.tagPass`; through /t it always follows by identity): light is aggregate
+ * (memory light-is-aggregate), so a ray ending is not a train ending. A tag whose slot went dark waits at its point for the rest of
+ * the tick, and passes to a way lit there since, by the reading:
+ *  - 'die': it ends (the reading the first run used: no train reached the plane);
+ *  - 'a': only onto its own heading;
+ *  - 'b': onto the newly lit way whose heading is nearest its own;
+ *  - 'c': split evenly over every newly lit way, as a weight (the aggregate): the train read by weight;
+ *  - 'd': as G.ray's /1 words it, "each ray leaves the point behind it": onto its own way at the point behind it, where lit.
+ */
+type TagPass = 'die' | 'a' | 'b' | 'c' | 'd'
 function trains(setup: Setup): Measured {
-  const t0 = Date.now(), w = made({ ...setup, follow: true }, 'rays', false, { card: false }) as World, s = w.space, W = s.W, rules = setup.theory.rules
+  const t0 = Date.now(), how = ((setup.readings as { tagPass?: TagPass }).tagPass ?? 'die') as TagPass
+  const w = made({ ...setup, follow: true }, 'rays', false, { card: false }) as World, s = w.space, W = s.W, rules = setup.theory.rules
   const un = Array.from({ length: W }, (_, d) => { const o = [0, 1, 2].map(j => s.offset[d * 3 + j]), l = Math.hypot(...o) || 1; return o.map(c => c / l) })
   let D = 0; for (let d = 1; d < W; d++) if (un[d][0] > un[D][0] + 1e-9) D = d
   const starts = TRAIN_YS.map(y => { const n = s.index(`${TRAIN_X0},${y},0`); if (n < 0) throw new Error(`a train at y ${y} is on no point`); return n })
   const next = (r: number) => { const a = s.across[r]; return a < 0 ? -1 : Math.floor(a / W) * W + (r % W) }
+  const behind = (r: number) => { const a = s.across[s.opposite[r]]; return a < 0 ? -1 : Math.floor(a / W) * W + (r % W) }
   w.run(TRAIN_SETTLE)
-  type Tag = { r: number, k: number, born: number, trades: number }
-  let tags: Tag[] = []; const rows: Row[] = [], diedAt: Record<string, number> = {}; let died = 0, born = 0, farthest = -Infinity
+  type Tag = { r: number, k: number, born: number, trades: number, wt: number, wait?: number }
+  let tags: Tag[] = []; const rows: Row[] = [], diedAt: Record<string, number> = {}; let died = 0, born = 0, farthest = -Infinity, passed = 0
+  const before = new Uint8Array(w.of.active.length), MIN = 1e-3
+  const die = (g: Tag, id: string) => { died += g.wt; diedAt[id] = (diedAt[id] ?? 0) + g.wt }
   for (let t = 0; t < TRAIN_T; t++) {
-    starts.forEach((n, k) => { const r = n * W + D; w.of.active[r] = 1; tags.push({ r, k, born: w.tick, trades: 0 }); born++ })
+    starts.forEach((n, k) => { const r = n * W + D; w.of.active[r] = 1; tags.push({ r, k, born: w.tick, trades: 0, wt: 1 }); born++ })
     for (let p = 0; p < rules.length; p++) {
-      const id = rules[w.pass].id; w.step(); const act = w.of.active, fol = w.of.follow
+      const id = rules[w.pass].id; for (let q = 0; q < before.length; q++) before[q] = w.of.active[q] ? 1 : 0
+      w.step(); const act = w.of.active, fol = w.of.follow, last = p === rules.length - 1
       let to: Map<number, number> | undefined
       if (id === '/t' && fol) { to = new Map(); for (let q = 0; q < fol.length; q++) if (fol[q]) to.set(fol[q] - 1, q) }
       const keep: Tag[] = []
+      // a waiting tag (its ray went dark earlier this tick) takes a way newly lit at its point, by the reading
+      const pass = (g: Tag): Tag[] => {
+        const n = Math.floor(g.r / W), d0 = g.r % W, lit: number[] = []
+        if (how === 'd') { const q = behind(g.r); return q >= 0 && act[q] ? [{ ...g, r: q, wait: undefined }] : [] }
+        for (let e = 0; e < W; e++) { const q = n * W + e; if (act[q] && !before[q]) lit.push(q) }
+        if (!lit.length) return []
+        if (how === 'a') return lit.includes(n * W + d0) ? [{ ...g, r: n * W + d0, wait: undefined }] : []
+        if (how === 'b') { let best = lit[0], bd = -9; for (const q of lit) { const e = q % W, dot = un[e][0] * un[d0][0] + un[e][1] * un[d0][1] + un[e][2] * un[d0][2]; if (dot > bd) { bd = dot; best = q } } return [{ ...g, r: best, wait: undefined }] }
+        return lit.map(q => ({ ...g, r: q, wt: g.wt / lit.length, wait: undefined })).filter(x => x.wt >= MIN)
+      }
       for (const g of tags) {
-        if (id === '/c') { const q = next(g.r); if (q >= 0 && act[q]) { g.r = q; keep.push(g) } else { died++; diedAt[id] = (diedAt[id] ?? 0) + 1 } continue }
+        if (g.wait !== undefined) { const got = pass(g); if (got.length) { passed++; keep.push(...got) } else if (last) die(g, `waiting since ${g.wait}`); else keep.push(g); continue }
+        if (id === '/c') { const q = next(g.r); if (q >= 0 && act[q]) { g.r = q; keep.push(g); continue } if (how === 'die' || q < 0) { die(g, id); continue } g.r = q; g.wait = p; keep.push(g); continue }
         const moved = to?.get(g.r); if (moved !== undefined) { if (moved !== g.r) g.trades++; g.r = moved; keep.push(g); continue }
-        if (act[g.r]) keep.push(g); else { died++; diedAt[id] = (diedAt[id] ?? 0) + 1 }
+        if (act[g.r]) { keep.push(g); continue }
+        if (how === 'die') { die(g, id); continue }
+        g.wait = p; if (last) die(g, id); else keep.push(g)
       }
       tags = []
-      for (const g of keep) { const n = Math.floor(g.r / W); if (s.at[n * 3] >= TRAIN_XP - 1e-9) { const d = g.r % W, y0 = TRAIN_YS[g.k]; rows.push({ y0, y: s.at[n * 3 + 1], z: s.at[n * 3 + 2], uy: un[d][1], ux: un[d][0], took: w.tick - g.born, trades: g.trades, bend: -Math.sign(y0) * un[d][1] }) } else tags.push(g); farthest = Math.max(farthest, s.at[n * 3]) }
+      for (const g of keep) { const n = Math.floor(g.r / W); if (g.wait === undefined && s.at[n * 3] >= TRAIN_XP - 1e-9) { const d = g.r % W, y0 = TRAIN_YS[g.k]; rows.push({ y0, y: s.at[n * 3 + 1], z: s.at[n * 3 + 2], uy: un[d][1], ux: un[d][0], took: w.tick - g.born, trades: g.trades, wt: g.wt, bend: -Math.sign(y0) * un[d][1] }) } else { tags.push(g); farthest = Math.max(farthest, s.at[n * 3]) } }
     }
   }
-  const m = ran(rows, t0, 'rays'); (m as Measured & { tagged?: Row }).tagged = { born, died, alive: tags.length, arrived: rows.length, farthest, ...Object.fromEntries(Object.entries(diedAt).map(([k, v]) => [`died ${k}`, v])) }; return m
+  const m = ran(rows, t0, 'rays'); (m as Measured & { tagged?: Row }).tagged = { born, died, alive: tags.reduce((u, g) => u + g.wt, 0), arrived: rows.reduce((u, r) => u + r.wt, 0), passed, farthest, ...Object.fromEntries(Object.entries(diedAt).map(([k, v]) => [`died ${k}`, v])) }; return m
 }
-const bendOf = (m: Measured) => { const b = m.rows.map(r => r.bend), n = b.length, mean = b.reduce((u, v) => u + v, 0) / Math.max(1, n), sd = Math.sqrt(b.reduce((u, v) => u + (v - mean) ** 2, 0) / Math.max(1, n - 1)); return { mean, se: sd / Math.sqrt(Math.max(1, n)), n } }
+// by weight (reading c splits a tag): the mean bend, its standard error over the effective count, the count
+const bendOf = (m: Measured) => { const r = m.rows, wt = r.map(x => x.wt ?? 1), W1 = wt.reduce((u, v) => u + v, 0), W2 = wt.reduce((u, v) => u + v * v, 0), n = r.length
+  const mean = r.reduce((u, x, i) => u + wt[i] * x.bend, 0) / Math.max(1e-12, W1), sd = Math.sqrt(r.reduce((u, x, i) => u + wt[i] * (x.bend - mean) ** 2, 0) / Math.max(1e-12, W1)), neff = W2 > 0 ? W1 * W1 / W2 : 0
+  const speed = r.reduce((u, x, i) => u + wt[i] * ((TRAIN_XP - TRAIN_X0) / Math.max(1, x.took)), 0) / Math.max(1e-12, W1), dy = r.reduce((u, x, i) => u + wt[i] * Math.abs(x.y - x.y0), 0) / Math.max(1e-12, W1)
+  return { mean, se: sd / Math.sqrt(Math.max(1, neff)), n, neff, weight: W1, speed, dy } }
 const bendingTest: Test = {
-  // held: on G as written no train reaches the plane. In a 24×20×12 box 720 tagged, 694 died (566 at /1, where rays meet, 128 at
-  // /c), none got past x 4 of the 8 (2026-12-27); hyd/why.md L1 found ~25% surviving a step under R0. A ray's tag ends where rays
-  // meet, but light is aggregate (memory light-is-aggregate): how a tag passes on at /1 is the open reading, not a verdict
-  held: 'no tagged train reaches the plane under G as written: tags die at /1, where rays meet (566 of 720 in a small box). How a tag passes on as aggregate light is the open reading',
-  version: 2, minutes: 60, world: { space: { geometry: 'EVEN24', size: [40, 32, 24], ends: ['open', 'open', 'open'] }, start: { lit: '.197869' }, sources: [BEND_BODY] },
+  // held: the readings of how a tag passes on, permuted (box 40×32×24, 720 trains, no body / with the .05 body, 2026-12-27):
+  //  - die (its ray goes dark, it ends): 0 of 720 reach x 8 / 0; 682-692 die at /1, where rays meet;
+  //  - a (onto its own heading): 0 / 1; d (onto its way at the point behind, G.ray's /1 "leaving"): 0 / 2;
+  //  - b (nearest heading among the newly lit): 37 / 52 arrive, bend 0 ± .047 / .014 ± .045, but 62 ticks for 16 steps (.26 a tick);
+  //  - c (split over all newly lit, by weight): 1% of the weight arrives (neff 454 / 263), bend .022 ± .019 / .015 ± .026, 39 ticks (.41 a tick).
+  // b and c arrive straight with no bend (within 3 SE), but none arrives at about a step a tick: no reading passes the calibration,
+  // and with the body neither reads a bend apart from its twin (b +.014 ± .064, c −.006 ± .032). Brought to the coordinator.
+  held: 'no reading of how a tag passes on gives light at c: of the five, b and c arrive straight with no bend but at .26 and .41 steps a tick, the others never arrive (2026-12-27); which reading, if any, is light is open',
+  version: 3, minutes: 60, world: { space: { geometry: 'EVEN24', size: [40, 32, 24], ends: ['open', 'open', 'open'] }, start: { lit: '.197869' }, sources: [BEND_BODY] },
   twin: { sources: [] }, ask: { ticks: TRAIN_SETTLE + TRAIN_T, every: 20 }, needs: [], measure: trains,
-  // the known answer: the same trains with no body bend neither way (their mean bend 0 within 3 standard errors)
+  // the known answer: the same trains with no body arrive straight (mean bend 0 within 3 standard errors), at about a step a tick, enough of them to read
   calibrate: [{ name: 'the trains with no body', world: { sources: [] },
-    expect: m => { const b = bendOf(m); return { ok: b.n > 20 && Math.abs(b.mean) <= 3 * b.se, says: `with no body the ${b.n} arrivals bend ${b.mean.toExponential(2)} ± ${b.se.toExponential(2)} (0 wanted, by symmetry)`, value: b.mean } } }],
+    expect: m => { const b = bendOf(m); return { ok: b.neff > 20 && Math.abs(b.mean) <= 3 * b.se && b.speed >= .8, says: `with no body ${b.weight.toFixed(1)} of the trains' weight arrives (${b.n} arrivals): bend ${b.mean.toExponential(2)} ± ${b.se.toExponential(2)} (0 wanted, by symmetry), at ${b.speed.toFixed(2)} steps a tick along x (about 1 wanted: light's speed)`, value: b.mean } } }],
   judge(m, t) {
     if (!t) return { state: 'unknown', says: 'the twin is not measured' }
     const tg0 = (m as Measured & { tagged?: Row }).tagged
