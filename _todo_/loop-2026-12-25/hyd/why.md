@@ -2630,3 +2630,62 @@ All on the rays. Box 41 (±10), seed 61, cut off. Every switch was checked first
 3. **Hand-back carries charge** (re-reading, to rerun): "the rays hand-back lights carry charge, + on the closed side and − on the lattice". Charge is exact, and the nucleus exposes what it pours out.
 
 Nothing above gives 1/n². The rules' conservation of pairs and of charge closes the growth route; it is open only to a reading that breaks one of them.
+
+## 34. Hand-back carries charge (wording 3), run; the field's Σp drift; EL-3/EL-4 and QM-5 on the shape (2026-12-27)
+
+The theory is hyd/hb33.ray. It is main's XOR+XOR with /c `x.pulled.steps`, plus `plus.each.charge = 1` and `minus.each.charge = -1` in /M.2's hand-back (spelled the same way as `.polarity =`). It ran on the scratch engine hyd-A31, box 52, S3 nucleus, /t off, cut off, seed 61.
+- Points matched in every run: nucleus 120, shell 144, no source.
+- Pairs (the twin is pull31.ray, with uncharged hand-back): intact + four − charged hits (HB1/HB0), broken + hits (HBn/HBn0), intact alone (HBa/HBa0), broken alone (HBe/HBe0).
+- Data are in data34/.
+
+**34.1 Invariants.**
+- Uncharged world: the hash is identical to main (3d6d267c1a9f). Charge stays at −4016 in the wrapped box with a + body, which has no closed ways, so hand-back never fires there. That test is therefore blind to this wording.
+- **Charge is not conserved around a broken nucleus.** In HBe, the box's charge (nucleus plus lattice) rises from +57 at t10 to +296 (t60), +480 (t120), +648 (t200) and +809 (t239). Over the same time, the charge flux at r 8–12 is outward and positive, at +4 to +7 per tick. The contents grow + while + leaves, so hand-back makes about 8 units of + charge a tick.
+- The cause: + goes on the dark closed ways and − on the dark lattice ways. Their counts are not equal at a broken nucleus.
+- The twin HBe0 holds 0 throughout. For the intact nucleus (HBa), the net rises by 73 over t10–239.
+- **This wording breaks the charge ledger. It fails.**
+
+**34.2 Exposed charge against rung.**
+- The nucleus's charge tracks its closed-way + count one for one: HBa 1437 against jw 1416; HB1 435/427 and 257/276; HBn 173/174.
+- So with this wording the nucleus does expose its rung as a charge. That is the one thing it was meant to give.
+
+**34.3 Is an arriving − held?**
+- No. Main's R1 annihilates opposite charges, so an arriving − charge now meets + charged closed ways and they annihilate.
+- **The hits eat the nucleus:** jw falls 1433 → 1292 (t60) → 427 (t120) → 201 (t239). The uncharged twin HB0 holds 1428 throughout.
+- Within r6 the charge is +196 against −85 in the twin (t120) and +68 against −20 (t239). The nucleus's + leaks outward; no − atmosphere is held.
+- With uncharged hand-back the nucleus survives the same hits.
+- A broken nucleus also sits lower: jw 170–310 against 380–590 for its twin.
+
+**34.4 Gauss.**
+- The polarity flux minus the twin's is noise at every shell: ±30 per shell in HBa, the same as in a twin–twin pair. This holds even though the intact nucleus carries +1437 of charge and the lattice only −19 to −73.
+- Charge still sources no field; B never counts charge, as in §32. 1437 units of enclosed charge give zero flux.
+
+**34.5 The em.pass "float drift" is not float.**
+- Main's own /c also drifts on the same engine (Σp −3.3e-8, under the 1e-7 cut).
+- Two changes left `pulled`'s −2.486e-7 unchanged to four figures:
+  - reading every moved share back off storage before the stay is set (Σ tow read back, so the moves and the stay sum exactly as stored);
+  - removing the [0,1] clamp at copy (PROTO_NOCLAMP).
+- Float32 rounding of ~1e5 entries would give a random error around 1e-11 per entry, not a systematic 2.5e-7.
+- So the drift is in the field's model of arrivals: products of independent landing chances with max(0, 1 − Σc). Kahan or pairwise sums cannot remove it.
+- It is about 1e-4 of the turned share, and it grows with how many ways a ray can be steered onto (GH5 nodes over the sphere against main's single cross-product choice).
+- Judged honestly, /c `pulled` passes em.pass on N and J_x but not on the strict Σp cut, for a model-level reason. Main's /c is in the same position, only below the cut.
+
+**34.6 EL-3 and EL-4 on the twin + pole shape** (py/el34.py, pole δ = .03, .1, .3, 1).
+- The order is Madelung for all 19 subshells at every δ.
+- **But the six largest gaps close at Z = 2, 12, 20, 38, 56, 88**, the alkaline earths, not the noble gases 2, 10, 18, 36, 54, 86 (1 of 6).
+- On this shape an ns level sits just above the (n−1)p before it (gap .01–.33) and far below the next p (gap 1.1–2.0). In energy, the shape's periods end one s too late. The noble-gas closures come from counting the fill, not from the gaps.
+- EL-4 is the reverse of the prediction. The ns/(n−1)d boundaries (4s/3d, 5s/4d, 7s/5f) have some of the largest gaps (ranks 14–17 of 19). Only the f/d boundaries (4f/5d, 5f/6d) are mid-ranked (7–8).
+- **Neither an IE-proxy peak nor a "fragile boundary" reading follows from the shape's spectrum.**
+
+**34.7 QM-5, the twin glued by the antipodal map** (py/qm5.py).
+- The 600-cell's levels alternate in parity under x → −x: n² = 1, 4, 9, 16, 25, 36 have parity +, −, +, −, +, −.
+- Gluing x to its twin's −x instead of its twin's x gives exactly the same spectrum, with and without the pole term.
+- What changes is only which sheet-combination is lower in the odd levels. The counting therefore cannot tell the two gluings apart.
+- Any difference has to come from the dynamics, for example which combination a sending nucleus feeds. That is not run.
+
+**34.8 Nelson route.** Parked. The researcher (§10.19) finds no drag: the vacuum pushes bodies to a terminal speed and meets them isotropically.
+
+**Standing of the three wordings.**
+1. `pulled` is still the only one that keeps every invariant.
+2. Charge sends: unbuilt, and it breaks the pair ledger.
+3. Hand-back carries charge: fails, because it breaks charge conservation at a broken nucleus and lets arriving − annihilate the nucleus. Its one gain, exposed charge = rung, gives no field (Gauss is zero).
