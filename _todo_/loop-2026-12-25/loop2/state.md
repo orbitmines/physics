@@ -207,3 +207,4 @@ Critic lesson, for every later round: judge a field by what the rules conserve (
   - phase needs /t to turn rarely; "one trade a point a tick" is the lead.
 - **Article:** new status "under review" for the flawed measurements (B1–B3, B5, B6, B9, B10). Label-body entries are scoped.
 - **critic-round11.md:** top 6 missing (A1, A2, A6, A8, A4, A7) with specs; fix plans for B1–B10. Priority: B1's "what else moves" audit under one trade a point a tick, then HBT, then aberration.
+- **Correction (user):** time dilation is the aggregate internal-share trade-off, not slower rules. T5a's −4.3β is not a Lorentz test. A1 was restated in critic-round11.md.

@@ -15,7 +15,7 @@ Ranking rule: how much a result would decide, divided by what it costs now. It a
 
 | rank | item | literature | why it's decisive | blocked? |
 |---|---|---|---|---|
-| 1 | **A1 Lorentz invariance against the rest frame** (moving clock, light-speed isotropy, Doppler, E² = p² + m²) | Bell, "How to teach special relativity" (1976; reprinted in *Speakable and Unspeakable*), checked via Brown & Pooley gr-qc/9908048: with a preferred frame, relativity must come from the *dynamics* of moving rods and clocks (FitzGerald contraction, slowed internal motion). Strauch 2025 (arXiv:2506.23450, checked) does Bell's electron-round-a-nucleus example numerically in one frame. | The model has a global tick and a rest frame by the user's choice, so special relativity can only come out Bell's way. T5a already measured a closed space's sending falling linearly in β (−4.3β), where a Lorentzian clock would fall as β²/2. That is a first data point, and it points the wrong way. | No: a driven broken nucleus is a ticking clock now |
+| 1 | **A1 Lorentz invariance against the rest frame** (moving clock, light-speed isotropy, Doppler, E² = p² + m²) | Bell, "How to teach special relativity" (1976; reprinted in *Speakable and Unspeakable*), checked via Brown & Pooley gr-qc/9908048: with a preferred frame, relativity must come from what moving rods and clocks are made of, not from slower rules. Strauch 2025 (arXiv:2506.23450, checked) does Bell's electron-round-a-nucleus example numerically in one frame. | The model has a global tick and a rest frame by the user's choice. The user's reading (answers 12-27): every ray moves at c, and a body's internal update is the share of its rays' motion not spent on translation. For a ray set, |Σh|/N = β, so the internal share is √(1−β²) by construction: N² − |Σh|² is invariant (round 9). Time dilation is that aggregate trade-off, not slower rules. T5a's sending, falling as −4.3β, is **not** evidence either way: its motion was imposed by re-pointing joins, not carried by the body's own rays. | No: a driven broken nucleus is a ticking clock now |
 | 2 | **A2 Speed of gravity and aberration** | Laplace (1805): a retarded Newtonian pull needs c_g ≥ 7·10⁶ c for orbits to stay put. In GR the aberration is almost exactly cancelled by velocity-dependent terms, so c_g = c is allowed (Carlip, Phys. Lett. A 267:81 (2000), arXiv:gr-qc/9909087, checked; the journal ref is from memory). | G's pull is a fold-field built up at one step a tick. If it points at the retarded position, orbits grow (memory gravity-critique-audit: "retarded orbits grow"). Whether G has GR's cancellation is a yes/no on whether orbits can exist at all. | No: label bodies on the field are enough |
 | 3 | **A6 Statistics: exclusion and bunching** | Hanbury Brown & Twiss (Nature 177:27, 1956, from memory): light from a chaotic source bunches, g²(0) = 2. Fermions antibunch (Jeltes et al., Nature 445:402, 2007, ³He against ⁴He, from memory). | One ray per way is exclusion, and it is on the **rays, which are light**. Electrons here are clouds, with no exclusion. That is the reverse of nature (bosonic light, fermionic electrons). A g² test on a ray beam is cheap and would show it directly: antibunched light would be a clean falsification. It also bears on the elements (Pauli needs exclusion on the electron side). | No |
 | 4 | **A8 Conservation laws (Noether)** | Discrete translations keep momentum only up to the lattice (crystal momentum, umklapp). Discrete rotations keep angular momentum only up to the cubic group (from memory, standard). | "Energy as frequency" and "momentum as motion" need an operational energy and angular momentum to mean anything. Known: points − rays is kept exactly; Σheading is kept by /c, /t and /1, and not by /S.1's recoil. Unknown: energy, and L = Σ r × h. Cheap, and it is foundational to the rest. | No |
@@ -29,12 +29,14 @@ Ranking rule: how much a result would decide, divided by what it costs now. It a
 
 ### Test specs for the top 6
 
-**A1. Lorentz invariance, Bell's way (no new rule)**
-- **(a) A moving clock.** Take hyd §28.4's broken nucleus (it ticks: 20–42 closed-way changes a tick) in T5a's join-moving harness, using the ghost and lb refills.
-  - Drive at β = 0, .05, .1, .2, .3.
-  - Read the internal update rate (closed-way changes per tick, and rays advanced a lap per tick) against β, at the plateau, with ≥ 8 seeds.
-  - **Lorentz:** rate(β)/rate(0) = √(1−β²) (0.98 at .2). **Lattice-frame:** rate is independent of β, or linear in β (as the sending was).
-  - Control: the sending, already known to fall as 1 − 4.3β.
+**A1. Lorentz invariance as the aggregate trade-off (no new rule)**
+- **(a) The internal share of a body that moves by its own rays.** The quantity is the internal share: the part of its rays' motion not spent on translation. It must be read on a body whose motion is carried by its own rays' heading (|Σh| ≠ 0), not imposed from outside.
+  - The only candidates so far are ray sets and heading packets. Set the excess heading's net |Σh|/N to β = 0, .1, .2, .3 by launching sets with biased headings (B3(b)'s packet and B5's larger structured sets, in the settled vacuum by twin difference). Read:
+    - the centroid speed v (it should equal |Σh|/N);
+    - the internal share 1 − |Σh|/(N·c) per ray against the internal update count: trades and turns per ray per tick that don't move the centroid.
+  - **The user's reading:** internal update rate ∝ √(1 − v²), because N² − |Σh|² is invariant. The test is whether the rules' internal events (trades, meetings) track that share, or whether the vacuum's own churn swamps it.
+  - **Not valid:** T5a's join-driven closed space (imposed motion). Its −4.3β sending is a cost of moving joins and says nothing about dilation.
+  - Once a body coasts by its own rays (B5, /t rewording), repeat on it.
 - **(b) Doppler.** Drive a held dim emitter (label, b .05) at β = .1 and .2 along x, on the field and the rays. Read the arrival rate of its excess rays at shells ahead and behind, R 10–20.
   - **Relativistic:** ν_ahead/ν_behind = (1+β)/(1−β). The same ratio is expected in a lattice frame at first order, so read the transverse Doppler at 90°: 1/γ in the source frame, i.e. a 2% shift at β .2.
 - **(c) Isotropy.** The heading-sound speed c_s by direction (axes, face and body diagonals) under both /t readings, from §10.34's harness with rings along each direction.
@@ -170,14 +172,14 @@ Status in the article: the measurement flaws (B1, B2, B3, B5, B6, B9, B10) are n
 1. **B1 rows 1 and 4** (the sound branch and ν under "one trade"; gravity.newton, em.pass and Coulomb under "one trade"). This is the user's "what else moves" audit, and the precondition for proposing /t's rewording.
 2. **A3 HBT** (cheap; it could falsify "light is rays" at once).
 3. **A2 aberration** (decides whether orbits can exist).
-4. **A1(a) the moving clock** and **B3** (both on the broken nucleus).
+4. **A1(a) the internal share** (on ray sets moving by their own heading) and **B3** (the broken nucleus held near a source).
 5. **A4 conservation audit** (defines energy).
 6. **B4 operational masses**.
 7. **A5 shell**, **A6 currents**, **B5** larger searches, **B6** the no-signalling Bell design, **B9/B10** reruns.
 
 ## 4. For the user (when asked)
 "Two kinds of thing were missing.
-- **Tests of relativity itself.** With one global tick, moving clocks and rulers have to slow and shrink by their own dynamics, as Bell taught it. A first sign says they don't yet: a moving closed space's sending falls in proportion to its speed, not its square. There is also whether gravity points at where a body is or where it was, which decides whether orbits can last.
+- **Tests of relativity itself.** With one global tick, a moving clock is slower because more of its rays' motion goes into moving and less into its internal update, every ray still at c. For a set of rays that is √(1 − v²) by construction. What has to be measured is whether the rules' internal events follow that share on a body that moves by its own rays. There is also whether gravity points at where a body is or where it was, which decides whether orbits can last.
 - **Statistics.** 'One ray per way' makes the rays, which are light, behave like electrons should, and leaves the electrons (clouds) free to pile up. A photon-counting test on a beam would show that directly.
 
 Separately, a number of results were measured under conditions that can't tell: one /t reading, field pictures of narrow beams, a vacuum clock instead of a body's own, small dark boxes. They are marked 'under review' in the article until rerun."

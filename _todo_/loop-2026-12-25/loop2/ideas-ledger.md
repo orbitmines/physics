@@ -427,3 +427,5 @@ The label-body entries are scoped (B8, B4), and B5 in hyd §36.4 reads "not pose
 4. A8 conservation audit (energy, L);
 5. A4 shell theorem and a pulsating shell;
 6. A7 currents (Purcell).
+
+**Correction (user, 2026-12-27, clock):** "Its not about dynamics being slower it's about the internal update which is just also dynamics always moving at c." Time dilation is the aggregate trade-off: for a ray set, internal share = √(1 − (|Σh|/N)²), because N² − |Σh|² is invariant. T5a's −4.3β sending (motion imposed by re-pointing joins) is not evidence against Lorentz. A1 is now: measure the internal share of a body that moves by its own rays.
