@@ -2043,3 +2043,26 @@ The faults, in order of weight:
   - (a) a reading in which a body meets what crosses its jump. No current reading counts crossings for bodies; 'meets: across an edge' is for rays.
   - (b) A's own-share push already falls off past β ≈ .3 and turns negative at .57. A reading that keeps A's high-β drag but removes its low-β thrust would need the thrust's cause: the body's own sends ahead are pushed back on it.
   - Neither exists as written. So there are no wordings to propose yet, only these two candidates for the user.
+
+### 10.20 What makes the forward push (`r8/drag/pass.ts`, `wake.ts`, `spw.ts`; field, box 24 closed, b .1, hand mass 2000; res-qo = the charge package + reading A + own-ways creation, checked equal to res-d2 to the bit for c0)
+- **1. Under own-ways creation** (dp_x/dt at the plateau):
+
+  | β | .05 | .1 | .2 | .3 | .45 | .6 | .8 |
+  |---|---|---|---|---|---|---|---|
+  | own-ways, c0 | 8.9e-4 | 1.68e-3 | 2.55e-3 | 3.24e-3 | 4.34e-3 | 3.35e-3 | 3.6e-4 |
+  | own-ways, A | 1.7e-4 | 3.1e-4 | 3.65e-4 | 3.6e-4 | 8.6e-5 | −2.4e-4 | −4.75e-4 |
+
+  - The low-β thrust stays: own-ways cuts it to ~70% (c0) and ~53% (A).
+  - β\* moves only a little: ≈ .48 under A (from .57), still > .8 under c0.
+- **2. By pass** (Δ(momentum + push)_x a tick, as written and own-ways, c0 and A, β .05/.2/.45/.8): **all of it is /1, the fold push.** /S.1's recoil is 0 to 1e-16 at every β (a body sends alike on every way, so its mean recoil cancels on the field).
+  - **The suspect "its own sends ahead pushed back on it" is excluded as the cause under c0.** The thrust is there at b 0 (7.8e-4 at β .1, §10.14), where a body sends nothing.
+  - What a b 0 body still does is withhold creation: it is a hole. As it moves, the hole's surroundings lag. At β .45 the lit share is 1.5% higher within 1–2 steps ahead (.1980–.2010) than behind (.1949–.1964), against .1983 on every side at rest. At β .2 the near wake is weak (±1e-4) yet the push is already 2.7e-3, so the lit share alone doesn't account for it. The push comes from the fold rates on the body's edges, which hold the edges' two-point state; the share each end has lit is not enough to give it.
+  - Under A only the folds on its own rays count, so it scales with b.
+- **3. "Sends nothing on its step"** (res-wtA's existing reading `sends: 'every way but its step'`; res-wtA's 'what it stands of its step' reproduces res-qa to 4 digits):
+  - it makes the thrust 10–60× worse and linear in β: dp/dt ≈ 0.21·β (.0113, .043, .094, .163 at β .05, .2, .45, .8; the same under A);
+  - not sending forward leaves a net backward emission, a rocket.
+  - "Trading places" (Vertex.swap on a step) is not a reading in any TS engine, only in `mover.c`: a rule change. So no existing reading removes the thrust.
+- **Candidate wordings, for the user (proposals, not adopted; the spelling would need confirming):**
+  - **(a) A body also meets what it crosses on a step.** Today `meets: 'across an edge'` is for rays only. Under (a), the rays a stepping body crosses head-on would be met, and those going along with it would not, since they never cross it. Measured (§10.19): head-on crossings run .036, .122 and .237 a tick at β .1, .3 and .6, ∝ β, with nothing from behind at a step. That is a Doppler intake ∝ β, Einstein–Hopf's drag. If each crossing is met as a fold (half a step against the motion, as /1's sinks), the drag is ≈ 0.2·β rays a tick. That is 100× the thrust, so it would give a terminal speed near rest and a real fluctuation–dissipation balance with the shot noise. It is local: the edge the body steps over, at that tick.
+  - **(b) A body is pushed by its edges as they stood before its step,** so the hole's lag can't push it. This is weaker and less sure: the decomposition shows the thrust lives in /1's edge state, but not that the lag is all of it.
+  - (a) is the one worth testing first. It changes only what a stepping body meets.
