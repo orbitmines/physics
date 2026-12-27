@@ -21,7 +21,7 @@ const day = (t?: number) => t ? new Date(t).toISOString().slice(0, 10) : ''
 /** The report, as markdown. */
 /** The report, as markdown: `full`, every law and the rules (REPORT.md); else the start (REPORT-start.md), what a session reads first. */
 export function report(full = true): string {
-  const l = laws() as unknown as { engine: string, laws: LawRow[], running?: string, queued: number }, rows = l.laws, physics = rows.filter(x => !x.derivation), thms = rows.filter(x => x.derivation)
+  const l = laws() as unknown as { engine: string, laws: LawRow[], running?: string, queued: number }, rows = l.laws.map(x => ({ ...x, by: Object.fromEntries(Object.entries(x.by).filter(([, r]) => (r as { applies?: false }).applies !== false)) })), physics = rows.filter(x => !x.derivation), thms = rows.filter(x => x.derivation)
   const states = ['holds', 'partial', 'unchecked', 'fails', 'unknown', 'not measurable']
   const count = (t: string, s: string, from?: string) => physics.filter(x => x.by[t] && x.by[t].state === s && (!from || x.by[t].from === from)).length
   const out: string[] = []

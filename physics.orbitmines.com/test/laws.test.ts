@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { LAWS, AREAS, THEORY_NAMES, BUILT, asked, setups } from '../session/Laws.ts'
+import { LAWS, AREAS, THEORY_NAMES, BUILT, HAS, asked, ofLaw, setups } from '../session/Laws.ts'
 import { measure } from '../session/Measure.ts'
 import { PRESETS } from '../session/Presets.ts'
 
@@ -17,6 +17,20 @@ test('the catalogue: one entry a law, each in an area, with what physics says an
   for (const l of LAWS) for (const k of Object.values(l.known ?? {})) for (const f of k.research.match(/[\w-]+\/[\w.-]+\.md|REPORT-[\d-]+\.md/g) ?? [])
     assert.ok(existsSync(new URL(`../research/2026-12-25/${f}`, import.meta.url)) || existsSync(new URL(`../${f}`, import.meta.url)), `${l.id}: ${f}`)
 })
+test('a law is asked of every theory that has what it needs, and of no other: its theories follow from its needs, not a list', () => {
+  for (const l of LAWS) {
+    assert.ok(!('of' in l), `${l.id}: its theories are not listed by hand: say what it needs (needs: polarity, charge)`)
+    for (const t of THEORY_NAMES) assert.equal(asked(l, t), (l.needs ?? []).every(n => HAS[t].includes(n)), `${l.id} under ${t}`)
+    // atoms are of the charge's cloud round a nucleus (XOR+XOR's)
+    if (l.area === 'atoms') assert.ok(l.needs?.includes('charge'), `${l.id}: an atom needs charge`)
+    // what research found is of a theory it applies to
+    for (const t of Object.keys(l.known ?? {})) assert.ok(ofLaw(l).includes(t), `${l.id}: research's ${t} verdict, but ${t} has not what it needs`)
+    assert.ok(ofLaw(l).length > 0, `${l.id}: no theory has what it needs`)
+  }
+  // the general theories are asked at least what G is
+  for (const l of LAWS) if (asked(l, 'G')) assert.ok(asked(l, 'XOR') && asked(l, 'XOR+XOR'), `${l.id}`)
+})
+
 test('every measured law\'s world can be built and asked of each theory it is asked of (on the rays: the field is the derive\'s to build)', () => {
   for (const l of LAWS) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) {
     const [a] = setups(l, text(n)); const m = measure({ ...a, space: { ...a.space, size: [6, 6, 6] } }, { ...l.test.ask, ticks: 2, seeds: 1, level: 'rays', ...(l.test.ask.around ? { around: '0,0,0', from: 0 } : {}) })
