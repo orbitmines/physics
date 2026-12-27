@@ -58,7 +58,9 @@ export function report(full = true): string {
     for (const x of xs.filter(x => !blank(x))) {
       const by = Object.entries(x.by).map(([t, r]) => { const src = r.from === 'run' ? `measured ${day(r.at)}${r.checks?.some(c => c.ok === false) ? `, failed checks: ${r.checks.filter(c => c.ok === false).map(c => c.name).join(', ')}` : ''}` : r.from === 'research' ? `research: ${cut(r.research ?? '', 70)}` : r.from === 'derive' ? 'derive' : r.status ?? 'nothing yet'
         const alt = (r as { alt?: { from: string, state: string, says: string } }).alt
-        return `${t}: ${WORD[r.state] ?? r.state}: ${cut(r.says, 120)} [${src}]${alt ? ` **sources disagree:** ${alt.from} says ${WORD[alt.state] ?? alt.state} (${cut(alt.says, 80)})` : ''}` })
+        // its calibrations (research/test-audit.md): what the number's resolution is, read off known answers by the same kit
+        const cals = (r.checks ?? []).filter(c => c.name === 'calibrated'), calLine = r.from === 'run' ? cals.length ? `\n    - calibrations: ${cals.map(c => `${c.ok ? 'passed' : c.ok === false ? 'FAILED' : 'pending'}: ${cut(c.says, 110)}`).join('; ')}` : '\n    - calibrations: none (uncalibrated: its verdict counts as unchecked)' : ''
+        return `${t}: ${WORD[r.state] ?? r.state}: ${cut(r.says, 120)} [${src}]${alt ? ` **sources disagree:** ${alt.from} says ${WORD[alt.state] ?? alt.state} (${cut(alt.says, 80)})` : ''}${calLine}` })
       out.push(`- **${x.name}** \`${x.id}\`${x.priority ? ` P${x.priority}` : ''}${x.tested ? ' (measured)' : ''}: ${cut(x.physics, 110)} (${cut(x.ref, 50)})${by.length ? `\n  - ${by.join('\n  - ')}` : ''}${x.theorem ? `\n  - derive \`${x.theorem.id}\`: ${x.theorem.stands ? 'stands' : 'does not stand'}: ${cut(x.theorem.says || 'no law follows', 140)}` : ''}`)
     }
     out.push('')
