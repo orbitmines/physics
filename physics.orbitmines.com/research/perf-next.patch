@@ -1,0 +1,100 @@
+diff --git a/physics.orbitmines.com/gen/derive.ts b/physics.orbitmines.com/gen/derive.ts
+index 2e9d0411..cc3adabd 100644
+--- a/physics.orbitmines.com/gen/derive.ts
++++ b/physics.orbitmines.com/gen/derive.ts
+@@ -9,23 +9,27 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+ import { read, write } from '../ray/Program.ts'
+ import { RUNS, closedForm, headings, theorems, vacuum, withMatter, type Alone, type Numbers, type Pair, type Off, type Sends, type Doppler } from '../physics/Derivation.ts'
+ import { written } from './written.ts'
+-import { levels } from '../physics/Dynamics.ts'
+ import { SURVEY, type Surveyed } from '../physics/Survey.ts'
+ 
+ // `npm run derive G`, or a theory written anywhere: `node gen/derive.ts <file.ray> <out.json>` (the server, for a session's own rules)
+ const arg = process.argv[2] ?? 'G', own = arg.endsWith('.ray'), here = new URL('..', import.meta.url), text = readFileSync(own ? arg : new URL(`physics/theories/${arg}.ray`, here), 'utf8'), theory = read.theory(text), name = own ? theory.name : arg
+ const t0 = Date.now(), most = Math.max(1, Math.min(6, availableParallelism() - 2)), ALL = [...SURVEY.filter(x => 'pulse' in x || 'pulses' in x).reverse(), ...RUNS, ...SURVEY.filter(x => !('pulse' in x || 'pulses' in x))], results: (Alone | Pair | Off | Sends | Doppler | Surveyed | Surveyed[])[] = new Array(ALL.length)
++// with G, magnetism and electromagnetism too (their rules are G's with a polarity, and a charge, on every ray): each part of it a
++// run of the pool like the rest, the two long clouds first
++const EM_PARTS = name === 'G' && !own ? ['XOR.cloud', 'EM.cloud', 'XOR.small', 'EM.small', 'EM.steer', 'EM.pass', 'XOR.pass', 'XOR.keep', 'EM.shared'] : [], parts: Record<string, unknown> = {}
++// the levels (Dynamics.ts) a run of the pool too: on the main thread they held up every worker waiting for its next run
++const jobs = [{ levels: true as const }, ...EM_PARTS.slice(0, 2).map(part => ({ part })), ...ALL.map((run, i) => ({ run, i })), ...EM_PARTS.slice(2).map(part => ({ part }))]
+ let next = 0
+-const one = (): Promise<void> => { const i = next++; if (i >= ALL.length) return Promise.resolve()
+-  return new Promise<void>((ok, no) => { const w = new Worker(new URL('./derive.worker.ts', import.meta.url), { workerData: { text, run: ALL[i] } }); w.once('message', m => { results[i] = m; process.stdout.write(`  ${JSON.stringify(ALL[i])} ${((Date.now() - t0) / 1000).toFixed(0)}s\n`); void w.terminate(); ok() }); w.once('error', no) }).then(one) }
++let lv: unknown
++const one = (): Promise<void> => { const j = jobs[next++]; if (!j) return Promise.resolve()
++  return new Promise<void>((ok, no) => { const w = 'levels' in j ? new Worker(new URL('./derive.worker.ts', import.meta.url), { workerData: { text, levels: true } }) : 'part' in j ? new Worker(new URL('./electro.worker.ts', import.meta.url), { workerData: { part: j.part } }) : new Worker(new URL('./derive.worker.ts', import.meta.url), { workerData: { text, run: j.run } })
++    w.once('message', m => { if ('levels' in j) lv = m; else if ('part' in j) parts[j.part] = m; else results[j.i] = m; process.stdout.write(`  ${'levels' in j ? 'levels' : 'part' in j ? `electro ${j.part}` : JSON.stringify(j.run)} ${((Date.now() - t0) / 1000).toFixed(0)}s\n`); void w.terminate(); ok() }); w.once('error', no) }).then(one) }
+ const v = vacuum(theory)
+ const n: Numbers = { theory: name, text: write.theory(theory), made: new Date().toISOString(), vacuum: v, closed: closedForm(v.DEG), headings: headings(theory), alone: [], pairs: [], matter: withMatter(theory, v.rho) }
+-const lv = new Promise(ok => setImmediate(() => ok(levels(theory))))
+-// with G, magnetism and electromagnetism too: their rules are G's with a polarity (and a charge) on every ray
+-const em = name === 'G' && !own ? new Promise(ok => new Worker(new URL('./electro.worker.ts', import.meta.url)).once('message', ok)) : undefined
+ await Promise.all(Array.from({ length: most }, one))
+-n.dynamics = await lv as Numbers['dynamics']
+-if (em) n.electro = await em as Numbers['electro']
++n.dynamics = lv as Numbers['dynamics']
++const p = (k: string) => parts[k] as never
++if (EM_PARTS.length) n.electro = { text: { XOR: readFileSync(new URL('physics/theories/XOR.ray', here), 'utf8'), EM: readFileSync(new URL('physics/theories/XOR+XOR.ray', here), 'utf8') }, XOR: { pass: p('XOR.pass'), keep: p('XOR.keep'), cloud: p('XOR.cloud'), small: p('XOR.small') }, EM: { pass: p('EM.pass'), shared: p('EM.shared'), steer: p('EM.steer'), cloud: p('EM.cloud'), small: p('EM.small') } }
+ for (const r of results.flat()) if ('survey' in r) (n.survey ??= []).push(r); else if ('fore' in r) (n.doppler ??= []).push(r); else if ('sent' in r && 'q' in r) (n.sent ??= []).push(r); else if ('after' in r) (n.offs ??= []).push(r); else if ('outflow' in r) n.alone.push(r); else n.pairs.push(r)
+ if (own) { writeFileSync(process.argv[3], JSON.stringify(n)); process.exit(0) }
+ mkdirSync(new URL('derivations/', here), { recursive: true })
+diff --git a/physics.orbitmines.com/gen/derive.worker.ts b/physics.orbitmines.com/gen/derive.worker.ts
+index 247c3129..46619921 100644
+--- a/physics.orbitmines.com/gen/derive.worker.ts
++++ b/physics.orbitmines.com/gen/derive.worker.ts
+@@ -2,5 +2,6 @@
+ import { parentPort, workerData } from 'node:worker_threads'
+ import { read } from '../ray/Program.ts'
+ import { run } from '../physics/Derivation.ts'
++import { levels } from '../physics/Dynamics.ts'
+ const theory = read.theory(workerData.text)
+-parentPort!.postMessage(run(theory, workerData.run))
++parentPort!.postMessage(workerData.levels ? levels(theory) : run(theory, workerData.run))
+diff --git a/physics.orbitmines.com/gen/electro.worker.ts b/physics.orbitmines.com/gen/electro.worker.ts
+index 65b70156..c467feaf 100644
+--- a/physics.orbitmines.com/gen/electro.worker.ts
++++ b/physics.orbitmines.com/gen/electro.worker.ts
+@@ -1,6 +1,13 @@
+-// The rays against the field for G^XOR and G^XOR+XOR (physics/ElectroDynamics.ts), on a thread of its own beside G's runs.
+-import { parentPort } from 'node:worker_threads'
++// The rays against the field for G^XOR and G^XOR+XOR (physics/ElectroDynamics.ts): one part of it (workerData.part, as
++// `XOR.cloud`), on a thread of its own in the derive's pool (derive.ts), or every part where none is named.
++import { parentPort, workerData } from 'node:worker_threads'
+ import { readFileSync } from 'node:fs'
+-import { electro } from '../physics/ElectroDynamics.ts'
++import { cloud, electro, keeping, onePass, sharedField, steering, theoryOf } from '../physics/ElectroDynamics.ts'
+ const text = (name: string) => readFileSync(new URL(`../physics/theories/${name}.ray`, import.meta.url), 'utf8')
+-parentPort!.postMessage(electro({ XOR: text('XOR'), EM: text('XOR+XOR') }))
++const texts = { XOR: text('XOR'), EM: text('XOR+XOR') }, part = workerData?.part as string | undefined
++const x = () => theoryOf(texts.XOR), em = () => theoryOf(texts.EM)
++const PARTS: Record<string, () => unknown> = {
++  'XOR.pass': () => onePass(x()), 'XOR.keep': () => keeping(x()), 'XOR.cloud': () => cloud(x(), 36), 'XOR.small': () => cloud(x(), 20),
++  'EM.pass': () => onePass(em()), 'EM.shared': () => sharedField(em()), 'EM.steer': () => steering(em()), 'EM.cloud': () => cloud(em(), 36), 'EM.small': () => cloud(em(), 20),
++}
++parentPort!.postMessage(part ? PARTS[part]() : electro(texts))
+diff --git a/physics.orbitmines.com/package.json b/physics.orbitmines.com/package.json
+index 6945ab4a..61c1dd38 100644
+--- a/physics.orbitmines.com/package.json
++++ b/physics.orbitmines.com/package.json
+@@ -14,7 +14,7 @@
+     "test": "node --test 'test/*.test.ts'",
+     "test:gpu": "deno run -A --unstable-webgpu test/gpu.ts",
+     "gen": "node gen/languages.ts && node gen/packages.ts",
+-    "derive": "node gen/derive.ts",
++    "derive": "nice -n 10 node gen/derive.ts",
+     "report": "node gen/report.ts",
+     "sheet": "node gen/sheet.ts"
+   },
+diff --git a/physics.orbitmines.com/server/Theorems.ts b/physics.orbitmines.com/server/Theorems.ts
+index d6ba7c51..2e3fd5a3 100644
+--- a/physics.orbitmines.com/server/Theorems.ts
++++ b/physics.orbitmines.com/server/Theorems.ts
+@@ -33,7 +33,7 @@ export function theoremsOf(name: string, go = false): { id: string, asks: string
+   const t = read.theory(text), w = write.theory(t), key = createHash('sha256').update(w).digest('hex').slice(0, 16), at = join(proofs, `${key}.json`)
+   if (!existsSync(at)) {
+     if (go && !deriving) { mkdirSync(proofs, { recursive: true }); const src = join(proofs, `${key}.ray`); writeFileSync(src, w); deriving = name
+-      const c = spawn('nice', ['-n', '19', process.execPath, join(config.here, 'gen/derive.ts'), src, at], { stdio: 'ignore' }); c.on('exit', () => { deriving = '' }) }
++      const c = spawn('nice', ['-n', '10', process.execPath, join(config.here, 'gen/derive.ts'), src, at], { stdio: 'ignore' }); c.on('exit', () => { deriving = '' }) }
+     return []
+   }
+   const when = statSync(at).mtimeMs, had = namedHad.get(name)
