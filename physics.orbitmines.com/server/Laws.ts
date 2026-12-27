@@ -10,7 +10,7 @@ import type { Value } from '../ray/Graph.ts'
 import { read, write } from '../ray/Program.ts'
 import { THEORIES, theoryOf } from '../session/Session.ts'
 import type { Stored } from './Store.ts'
-import { DERIVED, LAWS, AREAS, THEORY_NAMES, asked, lacks, lawOf, ofLaw, setups, type Verdict } from '../session/Laws.ts'
+import { DERIVED, RUN_PICTURE, THEOREM_PICTURE, LAWS, AREAS, THEORY_NAMES, asked, lacks, lawOf, ofLaw, setups, type Verdict } from '../session/Laws.ts'
 import { config, log } from './config.ts'
 import * as thms from './Theorems.ts'
 
@@ -90,7 +90,7 @@ export function laws(text?: string) {
   const deriveOf = (id: string, n: string): Row['derive'] => { for (const d of DERIVED.filter(x => x.law === id)) { const x = thmsOf[n].get(d.theorem); if (x) return { theorem: d.theorem, state: d.reads(x.stands, x.says), says: x.says } } return undefined }
   return {
     areas: AREAS, theories: THEORY_NAMES, here: t ? mine ?? 'these rules' : undefined, engine, running: running?.id, queued: queue.length,
-    laws: [...LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: ofLaw(l), needs: l.needs ?? [], tested: !!l.test, picture: l.picture, configurable: !!l.configurable, priority: l.priority,
+    laws: [...LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: ofLaw(l), needs: l.needs ?? [], tested: !!l.test, drawn: !l.test && !!drawnOn(l.id), picture: l.picture, configurable: !!l.configurable, priority: l.priority,
       by: Object.fromEntries(THEORY_NAMES.map(n => [n, asked(l, n) ? withDerive(rowOf(l.id, named[n], n, false), deriveOf(l.id, n)) : { state: 'not measurable', says: `doesn't apply: no ${lacks(l, n).join(' or ')} in ${n}`, from: 'none', applies: false } as Row])), ...(said(l.theorem) ? { theorem: said(l.theorem) } : {}),
       ...(t && !mine ? { mine: rowOf(l.id, t, 'these rules', true) } : {}) })),
     // every theorem of the derive no law links: the theory's own checks, a row each, opened as its derivation
@@ -100,9 +100,23 @@ export function laws(text?: string) {
         by: { G: { state: a?.stands ? 'holds' : 'fails', says: a?.says || 'no law follows', from: 'derive', status: 'cached' } } } })],
   } as unknown as Value
 }
+/** The derive's run a law without a test is drawn on: its theorem's, or a run that no theorem states. */
+const drawnOn = (id: string) => { const d = DERIVED.find(x => x.law === id && (RUN_PICTURE[id] || THEOREM_PICTURE[x.theorem])); return RUN_PICTURE[id] ? { theorem: d?.theorem, ...RUN_PICTURE[id] } : d ? { theorem: d.theorem, ...THEOREM_PICTURE[d.theorem] } : undefined }
+const numbersG = () => { const f = join(here, 'derivations', 'G.json'); try { return JSON.parse(readFileSync(f, 'utf8')) as Record<string, unknown> } catch { return {} } }
+/**
+ * A law with no test of its own: the world its theorem was found on (the derive's run), its numbers drawn against what physics says.
+ * Only G is derived; under the others it says so.
+ */
+function theoremWorld(id: string, theory: string) {
+  const p = drawnOn(id); if (!p) throw new Error('This law has no measurement yet')
+  if (theory !== 'G') throw new Error(`Not derived under ${theory} yet: its derive waits on the faster engine`)
+  const r = DERIVED.find(y => y.law === id && y.theorem === p.theorem), x = r ? thms.theoremsOf('G').find(y => y.id === r.theorem) : undefined, d = x && r ? { state: r.reads(x.stands, x.says), says: x.says } : undefined, ov = p.plot?.(numbersG() as Record<string, any>) ?? null
+  const m = { ticks: 0, points: 0, ways: 0, level: 'field', rows: [], bodies: [], seconds: 0, runs: 0, checks: [] }
+  return { world: p.world, ask: {}, theory, m, overlay: ov, checks: [], state: d?.state ?? null, says: `${d?.says ?? ''}${d ? ' · ' : ''}the derive's run: ${p.shows}${p.theorem ? ` (theorem ${p.theorem})` : ''}`, drawn: true, companion: p.companion } as unknown as Value
+}
 /** A law's world under a theory, to put on the stage, and what was measured on it. */
 export function lawWorld(id: string, theory: string, text?: string) {
-  const l = lawOf(id); if (!l?.test) throw new Error('This law has no measurement yet')
+  const l = lawOf(id); if (!l) throw new Error(`No law ${id}`); if (!l.test) return theoremWorld(id, theory)
   const t = theory === 'these rules' && text ? write.theory(read.theory(text)) : named[theory]; if (!t) throw new Error(`No theory ${theory}`)
   const v = kept(keyOf(id, t))
   return { world: l.test.world, ask: l.test.ask, theory, m: v?.m ?? null, overlay: v?.overlay ?? null, checks: v?.checks ?? null, state: v?.state ?? null, says: v?.says ?? null } as unknown as Value

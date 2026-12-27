@@ -24,7 +24,9 @@ export type Known = { state: State, says: string, research: string }
 export type Ghost = string
 export const BUILT: Ghost[] = ['equal-flux', 'sum-ring', 'even-churn', 'loglog-slope']
 /** What a law's picture draws over its world: what the law expects, and what was measured, in one visual language. */
-export type Overlay = { kind: 'loglog', /** x and y of each point, its spread, and whether its checks held */ x: number[], y: number[], err?: number[], ok?: boolean[], /** the law's slope, and where its line passes (through the points' mean of y x^-slope) */ slope: number, at: number, xlabel: string, ylabel: string, /** the points the law is judged and fitted on */ fit?: number[] } | { kind: 'track', /** the body's place along x, look by look, and where the ghost (its first speed kept) would be */ t: number[], x: number[], ghost: number[] } | { kind: 'aim', /** per look: the tick, where the source is, where it was when what arrives now left it, and where the test body's pull points (all on the source's line) */ looks: { t: number, present: number, retarded: number, aimed: number }[] } | { kind: 'sum', /** the sum, tick by tick */ series: number[], expect: number } | { kind: 'level', /** how much is lit, tick by tick, and its spread over seeds */ series: number[], spread: number, expect: number } | { kind: 'flux', /** whole shells: radius, and what the body sends through each against its twin */ r: number[], flux: number[], /** what the law has every shell carry */ expect: number }
+export type Overlay = { kind: 'loglog', /** x and y of each point, its spread, and whether its checks held */ x: number[], y: number[], err?: number[], ok?: boolean[], /** the law's slope, and where its line passes (through the points' mean of y x^-slope) */ slope: number, at: number, xlabel: string, ylabel: string, /** the points the law is judged and fitted on */ fit?: number[] } | { kind: 'track', /** the body's place along x, look by look, and where the ghost (its first speed kept) would be */ t: number[], x: number[], ghost: number[] } | { kind: 'aim', /** per look: the tick, where the source is, where it was when what arrives now left it, and where the test body's pull points (all on the source's line) */ looks: { t: number, present: number, retarded: number, aimed: number }[] } | { kind: 'sum', /** the sum, tick by tick */ series: number[], expect: number, /** what is summed: its + and − are in the rows */ sign?: string } | { kind: 'level', /** how much is lit, tick by tick, and its spread over seeds */ series: number[], spread: number, expect: number } | { kind: 'flux', /** whole shells: radius, and what the body sends through each against its twin */ r: number[], flux: number[], /** what the law has every shell carry */ expect: number }
+  | { kind: 'curve', /** measured points against the law's curve, on linear axes */ x: number[], y: number[], ys?: { name: string, y: number[] }[], law: { x: number[], y: number[], name: string }[], xlabel: string, ylabel: string }
+  | { kind: 'bars', /** one value each, against what the law says of it */ names: string[], y: number[], expect?: number[], ylabel: string }
 export type Verdict = { state: State, says: string, value?: number, checks: Check[], m?: Measured, overlay?: Overlay }
 export type Test = {
   /** The world, as a preset is written (its theory is set to the one tested), and what is asked of it. */
@@ -58,7 +60,13 @@ export type Law = {
    * verdict are the same run (every law with a test is pictured so); neither: not built yet,
    * and `shows` says what it is to be.
    */
-  picture: { shows: string, preset?: string, test?: true, /** more worlds it takes to show it, after the first: clicked again, the next */ then?: string[]
+  picture: { shows: string, preset?: string, test?: true,
+    /**
+     * What is set beside the world to make the effect understood (research/visualizations.md), decided per law, never by default:
+     * a physicist's graph where one would draw one, a diagram where a picture of the mechanism explains it, or nothing where the
+     * world itself shows it (then it takes the whole stage, a small chip saying the verdict). `type` names the graph or diagram.
+     */
+    companion?: { kind: 'graph' | 'diagram' | 'none', type?: string, why: string }, /** more worlds it takes to show it, after the first: clicked again, the next */ then?: string[]
     /** (a) what the law says, drawn as a ghost over the world: its kind (a drawing in interface/Ghosts.tsx) and a hover line */
     expect: { kind: Ghost, line: string }
     /** (b) what the theory does, drawn over the ghost in the same language: the overlay its test gives (Verdict.overlay) */
@@ -107,7 +115,7 @@ const kept = (sign: 'polarity' | 'charge'): Test => ({
     const up = series(m, `${sign}+`), down = series(m, `${sign}-`), swing = up.length ? Math.max(...up.map(x => Math.abs(x - up[0]))) : 0
     const pairs: Check = { name: 'active', ok: swing > 1e-6 * scale, says: swing > 1e-6 * scale ? `pairs came and went: Σ+ went ${up[0]} to ${up.at(-1)}, Σ- ${down[0]} to ${down.at(-1)}` : 'no pair made or taken: Σ+ and Σ- each stood still, so being kept tests nothing', value: swing }
     const held = off <= 1e-6 * scale
-    return { state: held && !pairs.ok ? 'unchecked' : held ? 'holds' : 'fails', says: held ? `Σ ${sign} ${xs[0]} a way, kept every tick for ${m.ticks}; ${pairs.says}` : `Σ ${sign} went from ${xs[0]} to ${xs.at(-1)} a way (most off ${off.toPrecision(3)})`, value: off, checks: [pairs], overlay: { kind: 'sum', series: xs, expect: xs[0] } }
+    return { state: held && !pairs.ok ? 'unchecked' : held ? 'holds' : 'fails', says: held ? `Σ ${sign} ${xs[0]} a way, kept every tick for ${m.ticks}; ${pairs.says}` : `Σ ${sign} went from ${xs[0]} to ${xs.at(-1)} a way (most off ${off.toPrecision(3)})`, value: off, checks: [pairs], overlay: { kind: 'sum', series: xs, expect: xs[0], sign } }
   },
 })
 /** Inverse square: what a dim body sends, against its twin without it, crosses every whole shell alike. */
@@ -282,13 +290,13 @@ export const LAWS: Law[] = [
   // gravity
   { id: 'gravity.inverse-square', area: 'gravity', priority: 1, name: 'Inverse-square attraction (Newton)', physics: 'F = G m₁m₂/r², tested from 50 μm to the planets', ref: 'Kapner et al. 2007; Adelberger et al. 2003',
     known: { G: k('partial', 'Newton in the dim limit to 5% out to R 14 on the trade model; R8/R12 as 1/R²; bright bodies drag', 'memory flat-curves-need-no-draws; loop2/research.md R5') }, test: pullAt,
-    picture: { shows: 'a held body and dim test bodies at R 4 to 12, each pulled toward it; beside it the pull against R on log-log axes, a line of slope -2', test: true, expect: { kind: 'loglog-slope', line: 'the pull falls as 1/R²: on log-log axes a line of slope -2, R² F flat' }, measure: 'loglog' } },
+    picture: { companion: { kind: 'graph', type: 'loglog', why: 'the force law is a power: on log-log axes a slope, R²F flat where it holds; the world can only show arrows getting shorter' }, shows: 'a held body and dim test bodies at R 4 to 12, each pulled toward it; beside it the pull against R on log-log axes, a line of slope -2', test: true, expect: { kind: 'loglog-slope', line: 'the pull falls as 1/R²: on log-log axes a line of slope -2, R² F flat' }, measure: 'loglog' } },
   { id: 'gravity.no-short-push', area: 'gravity', priority: 2, name: 'Masses do not push apart up close', physics: 'gravity attracts at every range measured: no repulsion, and no Yukawa-like change of 1/r², down to 52 μm', ref: 'Kapner et al. 2007; Lee et al. 2020',
     theorem: 'force.short',
     picture: { shows: 'a held body and dim bodies near it: inside a few steps they are pushed away rather than pulled', expect: { kind: 'loglog-slope', line: 'the pull at short R: with the law, toward the body at every R' } } },
   { id: 'gravity.gauss', area: 'gravity', priority: 1, name: 'What a body sends obeys Gauss', physics: 'the flux of a point source through any closed shell is the same', ref: 'Gauss 1813', test: flux(true),
     known: { G: k('holds', 'Gauss’s law and superposition hold for what a body sends', 'REPORT-2026-12-26.md §1') },
-    picture: { shows: 'the shells round a dim body glowing alike, each ring as bright as the next (field, open and joined box; rays, joined box, 3 seeds)', test: true, expect: { kind: 'equal-flux', line: 'what a body sends crosses every shell alike: each ring as thick as the first' }, measure: 'flux' }, configurable: true },
+    picture: { companion: { kind: 'graph', type: 'loglog', why: 'what crosses each shell is a number per R, flat where Gauss holds; nothing in the world shows a flux' }, shows: 'the shells round a dim body glowing alike, each ring as bright as the next (field, open and joined box; rays, joined box, 3 seeds)', test: true, expect: { kind: 'equal-flux', line: 'what a body sends crosses every shell alike: each ring as thick as the first' }, measure: 'flux' }, configurable: true },
   { id: 'gravity.wep', area: 'gravity', priority: 1, name: 'Equivalence: all bodies fall alike', physics: 'η < 10⁻¹⁵ between materials', ref: 'MICROSCOPE, Touboul et al. 2022',
     known: { G: k('partial', 'dim bodies fall alike under reading A (not adopted); as written WEP fails', 'REPORT-2026-12-26.md §1, §6; memory critic-findings') },
     picture: { shows: 'a heavy and a light body let go side by side, falling together', expect: { kind: 'falling-pair', line: 'a heavy and a light body fall together' } } },
@@ -322,10 +330,10 @@ export const LAWS: Law[] = [
     picture: { shows: 'two opposite pulling together, then two alike pushing apart', preset: 'xor.opposite', then: ['xor.alike'], expect: { kind: 'drift-arrows', line: 'unlike drift together, like apart' } } },
   { id: 'em.charge', area: 'electromagnetism', needs: ['charge'], priority: 1, name: 'Charge is conserved', physics: 'no violation seen: τ(e → νγ) > 6.6×10²⁸ yr', ref: 'Borexino 2015', test: kept('charge'),
     known: { 'XOR+XOR': k('holds', 'charge kept by every rule, on the rays exactly', 'test/field.test.ts') },
-    picture: { shows: 'one ring for the sum of every charge, staying whole while rays meet and part (its world for now: the rays meeting and parting)', test: true, expect: { kind: 'sum-ring', line: 'the sum of every charge: a ring that stays whole' }, measure: 'sum' }, configurable: true },
+    picture: { companion: { kind: 'diagram', type: 'ledger', why: 'as polarity: + and − made together, their difference held' }, shows: 'one ring for the sum of every charge, staying whole while rays meet and part (its world for now: the rays meeting and parting)', test: true, expect: { kind: 'sum-ring', line: 'the sum of every charge: a ring that stays whole' }, measure: 'sum' }, configurable: true },
   { id: 'em.polarity', area: 'electromagnetism', needs: ['polarity'], priority: 1, name: 'What is made in pairs adds to nothing', physics: 'pair creation and annihilation keep every charge', ref: 'Dirac 1931; Anderson 1933', test: kept('polarity'),
     known: { XOR: k('holds', 'polarity conserved exactly on both levels under the coin-flip dark landing', 'REPORT-2026-12-26.md §1') },
-    picture: { shows: 'pairs made and annihilated, + and − always even', test: true, expect: { kind: 'sum-ring', line: 'the sum of + and −: a ring that stays whole' }, measure: 'sum' }, configurable: true },
+    picture: { companion: { kind: 'diagram', type: 'ledger', why: 'pairs are made and annihilated while + less − stays where it began: the + and the − there, mirrored, swelling and shrinking together, with their difference held, is the mechanism; a flat line is not' }, shows: 'pairs made and annihilated, + and − always even', test: true, expect: { kind: 'sum-ring', line: 'the sum of + and −: a ring that stays whole' }, measure: 'sum' }, configurable: true },
   { id: 'em.light', area: 'electromagnetism', priority: 1, name: 'Light: a transverse wave at c', physics: 'Maxwell’s equations in vacuum', ref: 'Maxwell 1865; Hertz 1887',
     known: { G: k('fails', 'no propagating mode: the vacuum’s response is damped', 'loop2/research.md R1') },
     picture: { shows: 'a pulse of light leaving a source as a front at c', expect: { kind: 'light-front', line: 'a front leaving at c, one step a tick' } } },
@@ -386,14 +394,14 @@ export const LAWS: Law[] = [
   // matter
   { id: 'matter.vacuum', area: 'matter', priority: 1, name: 'Empty space is steady', physics: 'the vacuum is the same everywhere and always', ref: '—', test: vacuum,
     known: { G: k('holds', 'settles from any start, rays and field agreeing', 'REPORT-2026-12-26.md §1') },
-    picture: { shows: 'empty space churning evenly, never still and never different', test: true, expect: { kind: 'even-churn', line: 'the same churn everywhere, always' }, measure: 'level' }, configurable: true },
+    picture: { companion: { kind: 'none', why: 'a calm box is the effect: the world shows it whole; a trace of a flat number adds nothing beyond its chip' }, shows: 'empty space churning evenly, never still and never different', test: true, expect: { kind: 'even-churn', line: 'the same churn everywhere, always' }, measure: 'level' }, configurable: true },
   { id: 'matter.stability', area: 'matter', needs: ['charge'], priority: 1, name: 'Matter is stable', physics: 'atoms don’t collapse; bulk matter has a floor', ref: 'Dyson, Lenard 1967; Lieb 1976',
     known: { 'XOR+XOR': k('partial', 'an intact nucleus of closed space holds its level in every seed', 'hyd/why.md §45; hyd/nucleus-report.md') },
     picture: { shows: 'a nucleus of closed space taking electrons and holding its level', expect: { kind: 'held-level', line: 'the nucleus holding its level' } } },
   // gravity, more
   { id: 'gravity.first-law', area: 'conservation', priority: 1, name: 'A free body coasts', physics: 'with no force on it a body keeps its speed and heading', ref: 'Newton 1687 (first law)', theorem: 'dynamics.selfpush',
     known: { G: k('fails', 'a dim body pushes itself, and slow bodies drag: coasting fails as written. 12-27, one whole kick at natural mass: on the field it goes p/√(m²+p²) as /S.v earns its steps (b .1: .375 against .385; b .01: p drags 1 to .67 in 40 ticks); on the rays its momentum is a random walk of whole kicks (b .1: 1, 2, 0 ... -7), so it stops and turns: no coasting', 'memory moving-body-as-the-rules, heading-keeping-turn; loop2/research.md R5; integration 12-27 coast-perm (field and rays, b .01-.1)') },
-    test: coasting, picture: { shows: 'a body let go at a speed, alone in the vacuum, beside its ghost going straight on', test: true, expect: { kind: 'coasting-body', line: 'the ghost goes on at the same speed, straight' }, measure: 'track' } },
+    test: coasting, picture: { companion: { kind: 'graph', type: 'track', why: 'a body coasting is x against t, a straight line of slope v; its staircase of earned steps is seen there' }, shows: 'a body let go at a speed, alone in the vacuum, beside its ghost going straight on', test: true, expect: { kind: 'coasting-body', line: 'the ghost goes on at the same speed, straight' }, measure: 'track' } },
   { id: 'gravity.superposition', area: 'gravity', priority: 1, name: 'Pulls add', physics: 'the pull of many bodies is the sum of each one’s', ref: 'Newton 1687', theorem: 'gravity.superposition',
     known: { G: k('holds', 'superposition holds for what a body sends', 'REPORT-2026-12-26.md §1; derivations/G.md gravity.superposition') },
     picture: { shows: 'two bodies’ arrows of pull at a point, and their sum', expect: { kind: 'adding-arrows', line: 'the pull at a point is the two pulls added' } } },
@@ -475,7 +483,7 @@ export const LAWS: Law[] = [
   { id: 'gravity.kepler', area: 'gravity', name: 'Bound orbits are ellipses, sweep equal areas and have T² ∝ a³', physics: 'bound orbits are ellipses, sweep equal areas and have T² ∝ a³ (Kepler 1609, 1619).', ref: 'Kepler 1609, 1619', known: { G: k('not measurable', 'not posed. No orbit exists: a dim body is kicked off at its first step, including under reading A with fractional momentum (`loop2/research.md` R3; REPORT §7; round 2 §2.3).', 'research/catalogue.md (gravity.kepler); loop2/research.md, §7, §2.3') }, priority: 3,
     picture: { shows: 'ghost: a closed ellipse with equal-area wedges. Live: the body\'s measured track.', expect: { kind: 'catalogue', line: 'a closed ellipse with equal-area wedges' } } },
   { id: 'gravity.aberration', area: 'gravity', name: 'The pull points at the source\'s present position, not its retarded one', physics: 'the pull points at the source\'s present position, not its retarded one. Laplace\'s bound is c_g > 7×10⁶ c for a retarded Newtonian pull. GR cancels the aberration to O(v²) (Laplace 1805; Carlip 2000).', ref: 'Laplace 1805; Carlip 2000', known: { G: k('unknown', 'not measured. - The old field\'s pull lagged even behind the light-retarded place, at 2–3.6×, and retarded orbits grow (memory:gravity-critique-audit). - `research/harness/aberration.ts` is being written.', 'research/catalogue.md (gravity.aberration); memory:gravity-critique-audit, research/harness/aberration.ts') }, priority: 1,
-    test: aberration, picture: { shows: 'ghost: the source moving, with a faint mark at its present place and one at its retarded place. Live: the test body\'s pull arrow, pointing at one of them.', test: true, expect: { kind: 'catalogue', line: 'the source moving, with a faint mark at its present place and one at its retarded place' }, measure: 'aim' } },
+    test: aberration, picture: { companion: { kind: 'none', why: 'the pull arrows on the world point at where the source is now, not where it was: the arrows are the effect; a light-cone diagram would add the retarded place (to build)' }, shows: 'ghost: the source moving, with a faint mark at its present place and one at its retarded place. Live: the test body\'s pull arrow, pointing at one of them.', test: true, expect: { kind: 'catalogue', line: 'the source moving, with a faint mark at its present place and one at its retarded place' }, measure: 'aim' } },
   { id: 'gravity.tides', area: 'gravity', name: 'Tidal acceleration is 2GMr/R³, which stretches a body along the…', physics: 'tidal acceleration is 2GMr/R³, which stretches a body along the line to the source (Newton 1687).', ref: 'Newton 1687', known: { G: k('unknown', 'not measured. It follows from 1/R² where that holds (critic-round11 A9: cheap, low information).', 'research/catalogue.md (gravity.tides)') }, priority: 2,
     picture: { shows: 'ghost: a round body stretched into an ellipse toward the source. Live: the measured pull arrows on its near and far points.', expect: { kind: 'catalogue', line: 'a round body stretched into an ellipse toward the source' } } },
   { id: 'gravity.lensing', area: 'gravity', name: 'Mass lenses the light behind it', physics: 'mass lenses the light behind it: Einstein rings, multiple images, and weak-lensing mass maps (Walsh, Carswell, Weymann 1979; Clowe et al. 2006).', ref: 'Walsh, Carswell, Weymann 1979; Clowe et al. 2006', known: { G: k('fails', 'fails by implication. It follows gravity.bending, which bends away on G.', 'research/catalogue.md (gravity.lensing)') }, priority: 3,
@@ -730,6 +738,50 @@ export const lawOf = (id: string) => LAWS.find(l => l.id === id)
  * answers into the law's state: `stands` is whether the derive found its answer (not whether the law holds); `says` its answer.
  */
 const yes = (x: string) => /^yes\b/i.test(x), no = (x: string) => /^no\b/i.test(x)
+/**
+ * The world a theorem was found on, as a law's picture where the law has no test of its own: the derive's own run (physics/Derivation.ts)
+ * put on the stage, and its numbers (derivations/G.json) drawn beside it against what physics says. `of` names the run.
+ */
+type Nums = Record<string, any>
+const one = (b: string, n: number) => ({ space: cube(n, 'closed'), start: { lit: '.197869' }, level: 'field' as const, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: b }] })
+const ALONE = one('.01', 16)
+const PAIR = { space: cube(20, 'closed'), start: { lit: '.197869' }, level: 'field' as const, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.04' }, { name: 'B', points: { at: ['6,0,0'] }, bright: '.04' }] }
+// what the derive moves a body with: brightness .5, mass 2000, one p/m = 1 along x, from an empty start, so its own rays are what is seen
+const GOING = { space: { geometry: 'EVEN24' as const, size: [64, 8, 8] as [number, number, number], ends: ['open', 'closed', 'closed'] as ['open', 'closed', 'closed'] }, start: { lit: '0' }, level: 'field' as const, sources: [{ name: 'A', points: { at: ['-20,0,0'] }, bright: '.5', moves: true, mass: 2000, momentum: [2000, 0, 0] as [number, number, number] }] }
+const vs = (k: number) => Array.from({ length: k }, (_, i) => i / (k - 1) * .95)
+const outflow = (n: Nums): Overlay | null => { const a = n.alone?.[0]; return a ? { kind: 'flux', r: a.R, flux: a.outflow } as Overlay : null }
+const clock = (n: Nums): Overlay | null => n.sent?.length ? { kind: 'curve', x: n.sent.map((x: Nums) => x.v), y: n.sent.map((x: Nums) => x.sent), ys: [{ name: 'stood', y: n.sent.map((x: Nums) => x.stood) }], law: [{ name: '√(1 - v²)', x: vs(40), y: vs(40).map(v => Math.sqrt(1 - v * v)) }], xlabel: 'v (of c)', ylabel: 'sent, of what it sends held' } : null
+export const dopplerPlot = (n: Nums): Overlay | null => n.doppler?.length ? { kind: 'curve', x: n.doppler.map((x: Nums) => x.v), y: n.doppler.map((x: Nums) => x.fore), ys: [{ name: 'behind', y: n.doppler.map((x: Nums) => x.aft) }], law: [{ name: 'ahead √((1+v)/(1-v))', x: vs(40).slice(0, 34), y: vs(40).slice(0, 34).map(v => Math.sqrt((1 + v) / (1 - v))) }, { name: 'behind √((1-v)/(1+v))', x: vs(40), y: vs(40).map(v => Math.sqrt((1 - v) / (1 + v))) }], xlabel: 'v (of c)', ylabel: 'rays crossing a tick, of held' } : null
+const pairs = (n: Nums): Overlay | null => n.pairs?.length ? { kind: 'bars', names: n.pairs.map((x: Nums) => `A ${x.A || '0'}, B ${x.B || '0'}`), y: n.pairs.map((x: Nums) => x.onA), ylabel: 'pull on A toward B a tick (− is away)' } : null
+const swept = (n: Nums): Overlay | null => { const o = n.offs?.[0]; return o ? { kind: 'curve', x: o.after.map((_: number, i: number) => o.T0 + i * 10), y: o.after, law: [{ name: 'gone at once', x: [o.T0, o.T0, o.T0 + 10 * o.after.length], y: [1, 0, 0] }], xlabel: 'tick (A dark from T0)', ylabel: "B's pull, of before" } : null }
+type Companion = NonNullable<Law['picture']['companion']>
+const G_ = (type: string, why: string): Companion => ({ kind: 'graph', type, why }), NONE = (why: string): Companion => ({ kind: 'none', why })
+export const THEOREM_PICTURE: Record<string, { world: Partial<Preset>, shows: string, plot?: (n: Nums) => Overlay | null, companion: Companion }> = {
+  'force.short': { world: { ...PAIR, sources: PAIR.sources.map(x => ({ ...x, bright: '0' })) }, shows: 'two bodies that send nothing, 6 apart: the pull each feels of the other, for each brightness the derive ran', plot: pairs , companion: G_('bars', 'the pull of one dark body on another, for each brightness the derive ran: the sign is the effect, one bar each') },
+  'gravity.fall': { world: ALONE, shows: 'one body in its box, the field it holds round it; what it sends through each shell', plot: outflow , companion: NONE('the fall speed is read off the held field; its graph (β² against R) is not built yet, so the world alone') },
+  'gravity.equivalence': { world: PAIR, shows: 'two bodies 6 apart, the pull on each by what each sends', plot: pairs , companion: G_('bars', 'the pull on each body of a pair, side by side: equal where pulling and being pulled are one mass') },
+  'gravity.deflection': { world: ALONE, shows: 'the body whose held field light passes; what it sends through each shell, the field the deflection is read off', plot: outflow , companion: NONE('a lens diagram is what explains it (to build); the flux through shells is not the deflection') },
+  'gravity.metric': { world: ALONE, shows: 'the body whose held field sets clocks and rulers near it', plot: outflow , companion: NONE('clocks and rulers near a body want a diagram of A(r), B(r) (to build)') },
+  'gravity.clock': { world: GOING, shows: 'a body going at p/m = 1: it sends less than held, by √(1 - v²)', plot: clock , companion: G_('curve', 'the rate a body sends at against its speed, beside √(1 - v²): the curve physics draws') },
+  'gravity.horizon': { world: one('.1', 16), shows: 'a bright body: how close one can get, read off its held field', plot: outflow , companion: NONE('the horizon wants an effective-potential diagram (to build)') },
+  'a0.empty': { world: ALONE, shows: 'one body in the vacuum, the growth it keeps from happening', plot: outflow , companion: NONE('a single number of the vacuum; its chip says it') },
+  'a0.measured': { world: ALONE, shows: 'one body in the vacuum, the growth it keeps from happening, with matter', plot: outflow , companion: NONE('a single number of the vacuum with matter; its chip says it') },
+  'rotation.curve': { world: ALONE, shows: 'one body: what goes round it, read off its field', plot: outflow , companion: NONE('a rotation curve (v against R) is the graph, not built from the derive yet') },
+  'gravity.superposition': { world: PAIR, shows: 'two bodies: their pulls add', plot: pairs , companion: G_('bars', 'the pulls of one and of two bodies, side by side: they add') },
+  'gravity.shielding': { world: PAIR, shows: 'two bodies: does one between shield', plot: pairs , companion: G_('bars', 'the pull with and without a body between') },
+  'gravity.waves': { world: PAIR, shows: 'two held bodies 6 apart; at tick 60 one goes dark, and the other\'s pull is followed as the change reaches it', plot: swept , companion: G_('curve', "B's pull after A goes dark, against ticks: when the change arrives and how much of it") },
+  'heading.kept': { world: ALONE, shows: 'the rays\' headings summed: none of the rules changes it' , companion: NONE('a sum no rule changes: its chip says it') },
+  'dynamics.equivalent': { world: ALONE, shows: 'the rays and the field, one body each' , companion: NONE('the rays and the field side by side are the world itself') },
+}
+/** Laws read off one of the derive's runs that no theorem states: the run as their picture. */
+export const RUN_PICTURE: Record<string, { world: Partial<Preset>, shows: string, plot: (n: Nums) => Overlay | null, companion: Companion }> = {
+  // moving clocks: the derive's moving body, its sending against √(1 - v²)
+  'relativity.dilation': { world: GOING, shows: 'a body going at p/m = 1: it sends less than held, by √(1 - v²) (the derive\'s sends run)', plot: clock, companion: G_('curve', 'the rate a moving body sends at against its speed, beside √(1 - v²): the curve physics draws') },
+  // clocks near mass: read off the held field (gravity.clock's metric part); the moving-body curve is not this law's
+  'relativity.gravitational-dilation': { world: ALONE, shows: 'one body and the field it holds: a clock held near it runs as the field there', plot: () => null, companion: NONE('a clock rate against R (A(r)) is the graph, to build from the metric numbers') },
+  'gravity.redshift': { world: ALONE, shows: 'one body and the field it holds: light climbing out of it is read at a clock far off', plot: () => null, companion: NONE('a redshift against R graph, to build from the metric numbers') },
+  'relativity.doppler': { world: GOING, shows: 'a body going at p/m = 1 sends its rays ahead bunched and behind spread: what crosses a plane 14 ahead and 14 behind, of what a held body\'s rays cross', plot: dopplerPlot , companion: G_('curve', 'what crosses ahead and behind against the speed, beside the relativistic Doppler factors') },
+}
 export const DERIVED: { theorem: string, law: string, reads: (stands: boolean, says: string) => State }[] = [
   { theorem: 'gravity.newton', law: 'gravity.inverse-square', reads: st => st ? 'holds' : 'unknown' },
   // the rules push apart up close; physics doesn't
@@ -754,6 +806,7 @@ export const DERIVED: { theorem: string, law: string, reads: (stands: boolean, s
   { theorem: 'heading.kept', law: 'conservation.heading', reads: st => st ? 'holds' : 'unknown' },
   // "does a body going keep its momentum": no, it pushes itself
   { theorem: 'dynamics.selfpush', law: 'gravity.first-law', reads: (st, x) => !st ? 'unknown' : no(x) ? 'fails' : yes(x) ? 'holds' : 'partial' },
+  { theorem: 'dynamics.clock', law: 'relativity.dilation', reads: st => st ? 'holds' : 'unknown' },
   { theorem: 'dynamics.equivalent', law: 'consistency.rays-field', reads: (st, x) => !st ? 'unknown' : yes(x) ? 'holds' : 'partial' },
 ]
 /** What each theory has of what a law may need. */
