@@ -19,7 +19,7 @@ export const VISUALS = Object.fromEntries([...['annihilation', 'creation', 'move
 const asked = process.argv.slice(2), ids = asked.length ? asked : Object.keys(VISUALS).filter(id => !existsSync(join(out, id, 'animation.webm')))
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const dir = mkdtempSync(join(tmpdir(), 'visuals-'))
-const chrome = spawn(process.env.CHROME ?? 'google-chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--window-size=1400,900',
+const chrome = spawn(process.env.CHROME ?? 'google-chrome', ['--headless=new', '--password-store=basic', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--window-size=1400,900',
   '--use-angle=gl-egl', '--enable-unsafe-webgpu', '--enable-features=Vulkan', '--disable-vulkan-surface', '--ignore-gpu-blocklist', 'about:blank'])
 const url = await new Promise(r => { let t = ''; chrome.stderr.on('data', x => { t += x; const m = /ws:\/\/\S+/.exec(t); if (m) r(m[0]) }) })
 const ws = new WebSocket(url); await new Promise(r => { ws.onopen = r }); let n = 0; const waits = new Map()
