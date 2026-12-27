@@ -90,6 +90,8 @@ export class World {
   readonly of: Record<string, Int32Array> = {}
   readonly S: number
   tick = 0
+  /** What each body laid with a speed (one of a crowd) was given: the speed asked, its momentum in whole kicks, and the speed that is (p = m v / √(1 - v²)). */
+  readonly laid: { asked: number[], p: number[], speed: number }[] = []
   /** How many of the rules of this tick have run already. */
   pass = 0
   private setTick: (t: number) => void
@@ -198,7 +200,11 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     for (let n = 0; n < P; n++) { const k = of.source[n]; if (k < 0) continue; for (let d = 0; d < W; d++) sends[k] += of.bright[k * W + d] / 2147483647 }
     sources.forEach((s, k) => { of.weighs[k] = Math.min(20000 * MASS, Math.round(sends[k] * MASS)); if (s.mass == null) of.mass[k] = of.weighs[k] })
     // One of a crowd goes at the speed it was laid with: p = m v / √(1 - v²), as the step rule (Kernel.ts move) reads a speed off a momentum.
-    sources.forEach((s, k) => { const v = s.velocity; if (!v) return; const q = Math.min(.999, Math.hypot(...v)), g = 1 / Math.sqrt(1 - q * q), u = Math.hypot(...v) || 1; v.forEach((x, i) => { of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, Math.round(of.mass[k] / MASS * g * q * x / u))) }) })
+    // A body's momentum is whole kicks (a ray sent or taken is one): what is asked is laid to the nearest whole kick, and a speed
+    // asked for is never laid as none, at least one kick its way (a dim body then goes as fast as one kick takes it: see `laid`).
+    sources.forEach((s, k) => { const v = s.velocity; if (!v) return; const q = Math.min(.999, Math.hypot(...v)), g = 1 / Math.sqrt(1 - q * q), u = Math.hypot(...v) || 1, m = of.mass[k] / MASS
+      v.forEach((x, i) => { const want = m * g * q * x / u; let p = Math.round(want); if (p === 0 && want !== 0) p = Math.sign(want); of.momentum[k * 3 + i] = Math.max(-20000, Math.min(20000, p)) })
+      const p = [0, 1, 2].map(i => of.momentum[k * 3 + i]), at = Math.hypot(...p); this.laid[k] = { asked: v, p, speed: m > 0 ? at / Math.sqrt(m * m + at * at) : at > 0 ? 1 : 0 } })
     // what a body was laid with is not a push it met (Kernel.ts holding)
     if (of.was_p) of.was_p.set(of.momentum.subarray(0, of.was_p.length))
     if (start?.lit?.trim()) {
