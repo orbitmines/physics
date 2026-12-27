@@ -12,7 +12,7 @@ import { PRESETS } from '../session/Presets.ts'
 /** Something to open, as the server lists it (server/Projects.ts). */
 export type Project = { kind: 'session' | 'preset', id: string, name: string, about: string, group: string, when?: number, thumb?: string, link?: string, mine?: boolean }
 import { INKS, STRIP, onLine, type Strip } from '../session/Strip.ts'
-import { csv, type Measured } from '../session/Measure.ts'
+import { csv, SAYS_CHECK, type Check as Checked, type CheckName, type Measured } from '../session/Measure.ts'
 import { pack } from '../session/Pack.ts'
 import { Button, Check, Icon, Num, One, Slide, Text, copy, save } from './parts.tsx'
 import { Scrub } from './Flow.tsx'
@@ -102,18 +102,29 @@ export function Numbers({ link }: { link: Link }) {
     <p className="note">Beside what you see and without changing it; kept with the project.</p>
     <span className="chips"><Button small icon="measure" disabled={busy || !!had} title="Measure" act={() => go()}>{busy ? 'Measuring…' : had ? 'Measured' : 'Measure'}</Button>{had && <Button small disabled={busy} title="Once more" act={() => go(true)}>Again</Button>}{last && <Button icon="save" small title="As a table" act={() => save(`${last.name}.csv`, csv(last.m.rows) + (last.m.shells ? `\n${csv(last.m.shells)}` : ''), 'text/csv')}>as a table</Button>}</span>{bad && <p className="bad">{bad}</p>}
     {last && <><small className="note">{last.name}: {last.m.ticks} ticks{last.m.runs > 1 ? `, ${last.m.runs} runs` : ''}, {+last.m.seconds.toPrecision(2)} s</small>
-      {quantities(last.m.rows, 'tick').map((k, i) => <Quantity key={k} name={k} rows={last.m.rows} x="tick" colour={LINES[i % 7]} open={open === k} act={() => setOpen(open === k ? null : k)} />)}
-      {last.m.shells && <><small className="note">by how far from the middle, at the end</small>{quantities(last.m.shells, 'r').map((k, i) => <Quantity key={`r ${k}`} name={k} rows={last.m.shells!} x="r" colour={LINES[i % 7]} open={open === `r ${k}`} act={() => setOpen(open === `r ${k}` ? null : `r ${k}`)} />)}</>}</>}
+      <Checks checks={last.m.checks} />
+      {quantities(last.m.rows, 'tick').map((k, i) => <Quantity key={k} name={k} rows={last.m.rows} x="tick" colour={LINES[i % 7]} open={open === k} act={() => setOpen(open === k ? null : k)} unchecked={(last.m.checks ?? []).some(c => c.ok === false)} />)}
+      {last.m.shells && <><small className="note">by how far from the middle, at the end</small>{quantities(last.m.shells, 'r').map((k, i) => <Quantity key={`r ${k}`} name={k} rows={last.m.shells!} x="r" colour={LINES[i % 7]} open={open === `r ${k}`} act={() => setOpen(open === `r ${k}` ? null : `r ${k}`)} unchecked={(last.m.checks ?? []).some(c => c.ok === false)} />)}</>}</>}
     <Describe link={link} kind="measure" small="Say what to measure" />
     {kept.length > 1 && <details><summary>Measured before ({kept.length - 1})</summary>{kept.slice(1).map(({ m, name, k }) => <article className="card" key={k}><header><b>{name}</b><small>{m.ticks} ticks{m.runs > 1 ? `, ${m.runs} runs` : ''}</small><i />{link.may.edit && <button type="button" className="eye" title="Forget it" onClick={() => link.commit(link.graph.drop(`${link.id}/measured/${k}`))}><Icon of="out" size={13} /></button>}</header><Curve rows={m.rows} x="tick" /></article>)}</details>}
   </div>
 }
+/** What was checked of a measurement before its numbers were given, seven rings always in one order: filled, it held; broken, it failed
+ * (and the numbers are unchecked); a faint dot, not asked of these numbers. Each ring says its one line where the pointer is. */
+const ORDER: CheckName[] = ['plateau', 'edges', 'active', 'matched', 'identity', 'twin', 'floor', 'form']
+function Checks({ checks }: { checks?: Checked[] }) {
+  if (!checks?.length) return null
+  const by = new Map(checks.map(c => [c.name, c])), failed = checks.filter(c => c.ok === false)
+  return <div className="checks" title={failed.length ? `Unchecked: ${failed.map(c => c.says).join('; ')}` : 'Every check asked of it held'}>{ORDER.filter(n => n !== 'form' || by.has(n)).map(n => { const c = by.get(n), state = !c || c.ok === null ? 'none' : c.ok ? 'held' : 'failed'
+    return <span key={n} className={`check ${state}`} title={`${SAYS_CHECK[n]}: ${c ? c.says : 'not asked of these numbers'}`}><svg viewBox="-8 -8 16 16" width={16} height={16}>{state === 'none' ? <circle r={1.6} />
+      : state === 'held' ? <><circle r={5.2} className="glow" /><circle r={5.2} /></> : <path d="M 3.7 -3.7 A 5.2 5.2 0 1 1 -1.3 -5" />}</svg></span> })}</div>
+}
 const quantities = (rows: Record<string, number>[], x: string) => Object.keys(rows[0] ?? {}).filter(k => k !== x && k !== 'points' && !k.endsWith('±') && rows.some(r => r[k]))
 /** One quantity: its name, its curve drawn small, where it ends; clicked, its curve large, read where the pointer is. */
-function Quantity({ name, rows, x, colour, open, act }: { name: string, rows: Record<string, number>[], x: string, colour: string, open: boolean, act: () => void }) {
+function Quantity({ name, rows, x, colour, open, act, unchecked }: { name: string, rows: Record<string, number>[], x: string, colour: string, open: boolean, act: () => void, unchecked?: boolean }) {
   const v = rows.map(r => r[name]), lo = Math.min(...v), hi = Math.max(...v), W = 80, H = 22, xs = rows.map(r => r[x]), a = Math.min(...xs), b = Math.max(...xs) || 1, end = rows.at(-1)!, e = end[`${name}±`]
   const d = `M${rows.map(r => `${((r[x] - a) / (b - a || 1) * W).toFixed(1)} ${(H - (r[name] - lo) / (hi - lo || 1) * H).toFixed(1)}`).join('L')}`
-  return <div className={`quantity${open ? ' on' : ''}`}><button type="button" onClick={act} title={open ? 'Smaller' : 'Its curve, large'}><b style={{ color: colour }}>{name}</b><svg viewBox={`0 -2 ${W} ${H + 4}`} width={W} height={H + 4}><path d={d} fill="none" stroke={colour} strokeWidth={1.4} /></svg><span>{+end[name].toPrecision(4)}{e !== undefined ? ` ± ${+e.toPrecision(2)}` : ''}</span></button>
+  return <div className={`quantity${open ? ' on' : ''}${unchecked ? ' unchecked' : ''}`}><button type="button" onClick={act} title={`${open ? 'Smaller' : 'Its curve, large'}${unchecked ? ' - unchecked: a check of this measurement failed (the rings above)' : ''}`}><b style={{ color: colour }}>{name}</b><svg viewBox={`0 -2 ${W} ${H + 4}`} width={W} height={H + 4}><path d={d} fill="none" stroke={colour} strokeWidth={1.4} /></svg><span>{+end[name].toPrecision(4)}{e !== undefined ? ` ± ${+e.toPrecision(2)}` : ''}</span></button>
     {open && <Curve rows={rows.map(r => ({ [x]: r[x], [name]: r[name], ...(r[`${name}±`] !== undefined ? { [`${name}±`]: r[`${name}±`] } : {}) }))} x={x} />}</div>
 }
 const LINES = ['#ffa02a', '#6d76ff', '#ff6b6b', '#5fe39a', '#d966ff', '#8fd3ff', '#ffe08a']

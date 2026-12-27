@@ -11,6 +11,7 @@ import type { SpaceSetup } from '../physics/Space.ts'
 import { selected } from '../physics/Space.ts'
 import { respace } from '../session/Session.ts'
 import { scaled, tidy } from '../session/Offers.ts'
+import type { Measured } from '../session/Measure.ts'
 
 /** Redrawn every frame the camera or the canvas moves. */
 function useFrame(view: View | null) {
@@ -76,5 +77,27 @@ export function BodySize({ link, view, k }: { link: Link, view: View, k: string 
     {sizeIt && <circle cx={a[0]} cy={a[1]} r={ring + 6} className="grip ring" onPointerDown={e => { e.stopPropagation(); (e.currentTarget as Element).setPointerCapture(e.pointerId); setSize(far) }}
       onPointerMove={e => { if (size === null) return; const r = box(); setSize(Math.max(4, Math.hypot(e.clientX - r.left - a[0], e.clientY - r.top - a[1]) - 6)) }}
       onPointerUp={() => { if (size === null) return; const k = size / far; setSize(null); if (Math.abs(k - 1) > .03) link.done(`made ${s.name ?? 'a body'} ${k > 1 ? 'larger' : 'smaller'}`, link.graph.set(`${link.id}/sources/${k_}`, { ...s, points: { ...s.points, where: tidy(scaled(s.points.where!, +k.toFixed(2), ca.map(v => Math.round(v * 100) / 100), D)) } } as unknown as Value)) }}><title>Drag the ring: {s.name ?? 'the body'} larger or smaller{size !== null ? ` (×${(size / far).toFixed(2)})` : ''}</title></circle>}
+  </svg>
+}
+
+/**
+ * The last measurement's shells, drawn where they were read: a thin white ring a shell, round the place they were read round, its glow
+ * what crosses it outward (green) or inward (blue), as bright as the strongest of them. A 1/R² flux is rings of one glow. Where a check
+ * of the measurement failed the rings are dashed: what they show is not to be read as a result.
+ */
+export function MeasuredShells({ link, view, open }: { link: Link, view: View, /** the measuring tile is open: else only a law's world shows its rings */ open: boolean }) {
+  useFrame(view)
+  const kept = link.graph.children(`${link.id}/measured`).map(k => link.graph.at(`${link.id}/measured/${k}`).one?.value as unknown as { m: Measured, when: number, law?: string } | undefined).filter(x => x?.m?.shells && x.m.centre).sort((a, b) => b!.when - a!.when)[0]
+  if (!kept || !open && !kept.law) return null
+  const { shells, centre: c, checks } = kept.m as Required<Measured>, o = view.screen(c[0], c[1], c[2]); if (!o) return null
+  // only the shells whole inside the box: past half its smallest width a shell is cut by the ends (or meets itself round them)
+  const sp = link.space; let half = Infinity; if (sp) for (let i = 0; i < sp.D; i++) { let lo = Infinity, hi = -Infinity; for (let n = 0; n < sp.P; n++) { const x = sp.drawn[n * 3 + i]; if (x < lo) lo = x; if (x > hi) hi = x } half = Math.min(half, (hi - lo) / 2) }
+  const { yaw } = view.camera, R = [Math.cos(yaw), Math.sin(yaw), 0], flux = shells.map(s => s.out * s.points), most = Math.max(1e-12, ...flux.map(Math.abs)), unchecked = (checks ?? []).some(x => x.ok === false)
+  return <svg className="handles shells" aria-label="the shells measured">
+    <defs><filter id="shell-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter></defs>
+    {shells.map((s, i) => { if (!(s.r > 0) || s.r > half) return null; const e = view.screen(c[0] + R[0] * s.r, c[1] + R[1] * s.r, c[2] + R[2] * s.r); if (!e) return null
+      const r = Math.hypot(e[0] - o[0], e[1] - o[1]), f = flux[i] / most, colour = f >= 0 ? '#5fe39a' : '#8fd3ff'
+      return <g key={i}><circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke={colour} strokeWidth={5} opacity={.15 + .75 * Math.abs(f)} filter="url(#shell-glow)" />
+        <circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke="#ffffff" strokeWidth={1} opacity={.85} strokeDasharray={unchecked ? '3 5' : undefined}><title>{`${(+s.r.toPrecision(3))} from the middle: ${f >= 0 ? 'out' : 'in'} ${(+Math.abs(flux[i]).toPrecision(3))} through it, lit ${s.lit}`}</title></circle></g> })}
   </svg>
 }

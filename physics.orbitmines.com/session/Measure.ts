@@ -6,7 +6,7 @@ import type { Space } from '../physics/Space.ts'
 
 export type Ask = { ticks: number, every?: number, level?: 'rays' | 'field', /** How many runs with other draws are averaged, and spread over. */ seeds?: number, /** Shells around a point: `true` for the middle, or where. */ around?: string | true, /** From which tick the shells are averaged. */ from?: number }
 export type Row = Record<string, number>
-export type Measured = { ticks: number, points: number, ways: number, level: 'rays' | 'field', rows: Row[], shells?: Row[], bodies: { source: number, points: number, at: number[], momentum: number[] }[], hash?: number, seconds: number, runs: number, /** what was checked of these numbers before they were given (above) */ checks?: Check[] }
+export type Measured = { ticks: number, points: number, ways: number, level: 'rays' | 'field', rows: Row[], shells?: Row[], bodies: { source: number, points: number, at: number[], momentum: number[] }[], hash?: number, seconds: number, runs: number, /** what was checked of these numbers before they were given (above) */ checks?: Check[], /** where the shells are round, as the space places it */ centre?: number[] }
 const centre = (s: Space) => { let best = -1, d = Infinity; for (let n = 0; n < s.P; n++) { const r = Math.hypot(...s.key(n).split(',').map(Number)); if (r < d) { d = r; best = n } } return best }
 const round = (x: number) => Number.isFinite(x) ? +x.toPrecision(6) : 0
 
@@ -42,12 +42,18 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
   const { P, W, at } = last.space, bodies = setup.sources.map((_, s) => { const here = [...Array(P).keys()].filter(n => last.of.source[n] === s); return { source: s, points: here.length, at: [0, 1, 2].map(i => round(here.reduce((a, n) => a + at[n * 3 + i], 0) / Math.max(1, here.length))), momentum: [0, 1, 2].map(i => last.of.momentum[s * 3 + i] + round(lastField?.of.push?.[s * 3 + i] ?? 0)) } })
   const lits = rows.map(r => r.lit), around = typeof ask.around === 'string' ? last.space.index(ask.around) : ask.around ? centre(last.space) : -1
   const asked = setup.sources.flatMap(s => s.points.at ?? []).concat(typeof ask.around === 'string' ? [ask.around] : [])
-  const checks: Check[] = [plateau(lits),
+  // settled: every quantity read, not only how much is lit (a space still growing is not at its plateau however still the lit share is)
+  const moving = Object.keys(rows[0] ?? {}).filter(k => k !== 'tick' && !k.endsWith('±')).map(k => [k, plateau(rows.map(r => r[k]))] as const).filter(([, c]) => !c.ok)
+  const settled: Check = moving.length ? { name: 'plateau', ok: false, says: moving.map(([k, c]) => `${k} ${c.says}`).join('; '), value: moving[0][1].value } : { ...plateau(lits), says: `every quantity settled: ${plateau(lits).says.replace(/^settled: /, '')}` }
+  const checks: Check[] = [settled,
     around >= 0 ? edges(last.space, [around], {}) : { name: 'edges', ok: null, says: 'no place read' },
     asked.length ? matched(last.space, asked) : { name: 'matched', ok: null, says: 'nothing asked by place' },
+    // the field's forms of the trades readings stand in a share for the rays' relaxing, not yet derived (the refraction audit): under
+    // 'one a point' the rays spread headings 1.4 times what the field does, enough to turn theorems. Not to be read as the rule's.
+    ...(level === 'field' && setup.readings.trades && setup.readings.trades !== 'every match' ? [{ name: 'form', ok: false, says: `field form approximate: under /t ${setup.readings.trades} the field stands in a share for the rays' relaxing (the rays spread headings 1.4 times as much under 'one a point'); read it on the rays` } as Check] : []),
     runs > 1 ? floor(lits.at(-1) ?? 0, { seeds: all.map(r => r.at(-1)!.lit) }) : { name: 'floor', ok: null, says: level === 'field' ? 'the field draws nothing: a floor is a mirror read' : 'one run: no seed spread' }]
   return {
-    checks, ticks, points: P, ways: W, level, rows, bodies, runs, seconds: round((performance.now() - started) / 1000), ...(level === 'rays' && runs === 1 ? { hash: last.hash() } : {}),
+    ...(around >= 0 ? { centre: [0, 1, 2].map(i => last.space.drawn[around * 3 + i]) } : {}), checks, ticks, points: P, ways: W, level, rows, bodies, runs, seconds: round((performance.now() - started) / 1000), ...(level === 'rays' && runs === 1 ? { hash: last.hash() } : {}),
     ...(ask.around ? { shells: [...shells.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => ({ r: round(s.r / s.points), points: Math.round(s.points / Math.max(1, looked)), lit: round(s.lit / s.points), out: round(s.out / s.points), ...(setup.theory.carried.includes('polarity') ? { polarity: round(s.polarity / s.points) } : {}), ...(setup.theory.carried.includes('charge') ? { charge: round(s.charge / s.points) } : {}), folds: round(s.folds / s.points) })) } : {}),
   }
 }
@@ -55,11 +61,11 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
 // A number read off a run is said only with these beside it. Each is a flag: passed, failed (and why), or not asked of this reading
 // (null, with why not). `checked` puts a value and its checks together, and what it says lists every check that failed: no verdict
 // can be read off a failed check unlabelled.
-export type CheckName = 'plateau' | 'edges' | 'active' | 'matched' | 'identity' | 'twin' | 'floor'
+export type CheckName = 'plateau' | 'edges' | 'active' | 'matched' | 'identity' | 'twin' | 'floor' | 'form'
 export type Check = { name: CheckName, ok: boolean | null, says: string, value?: number }
 export type Checked<T> = { value: T, checks: Check[], ok: boolean, failed: CheckName[], says: string }
 const fmt = (x: number) => Number.isFinite(x) ? String(+x.toPrecision(3)) : String(x)
-export const SAYS_CHECK: Record<CheckName, string> = { plateau: 'settled', edges: 'far from the ends', active: 'the switch acts', matched: 'on the points asked', identity: 'rays followed', twin: 'against its twin', floor: 'above the noise' }
+export const SAYS_CHECK: Record<CheckName, string> = { plateau: 'settled', edges: 'far from the ends', active: 'the switch acts', matched: 'on the points asked', identity: 'rays followed', twin: 'against its twin', floor: 'above the noise' , form: 'the field form is faithful'}
 export function checked<T>(value: T, checks: Check[]): Checked<T> {
   const failed = checks.filter(c => c.ok === false).map(c => c.name), ok = failed.length === 0
   const v = typeof value === 'number' ? fmt(value) : JSON.stringify(value)
