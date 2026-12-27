@@ -1,6 +1,15 @@
---- a/physics/Field.ts	2026-12-27 11:49:54.112153084 +0100
-+++ b/physics/Field.ts	2026-12-27 15:03:28.342736238 +0100
-@@ -437,6 +437,11 @@
+--- ../Field.orig.ts	2026-12-27 11:49:54.112153084 +0100
++++ physics/Field.ts	2026-12-27 17:23:07.207341205 +0100
+@@ -271,6 +271,8 @@
+     // On a space with joins or parts (`extra`: a point's ways are its own) the rays trade nothing (World.ts tradesOf), so neither does the field.
+     const trades = !s.extra && ts.some(t => t.does === 'trade'), mixes = trades && K1.length > 1
+     if (mixes) this.extra.trade_keep = keeps(s)
++    // scratch (refraction audit): R1F, the field form of one trade a point a tick, reads the quads themselves
++    if (trades && ((globalThis as any).process?.env?.TREAD === 'R1F')) this.extra.trade_quads = Int32Array.from(tradesOf(s).flat())
+     // Φ and φ, as a kernel counts them (Zelen and Severo, to 1e-7): written into a variable, `out`
+     const pdf = (z: string) => `(0.3989422804 * exp(0 - (${z}) * (${z}) / 2))`
+     const phi = (out: string, z: string) => `zz_ = ${z}\nza_ = max(zz_, 0 - zz_)\ntt_ = 1 / (1 + 0.2316419 * za_)\npp_ = ${pdf('za_')} * tt_ * (0.319381530 + tt_ * (0 - 0.356563782 + tt_ * (1.781477937 + tt_ * (0 - 1.821255978 + tt_ * 1.330274429))))\n${out} = zz_ >= 0 ? 1 - pp_ : pp_`
+@@ -437,6 +439,11 @@
          // A point reads each of its rays whole (`pack`, copied out just before), one piece a ray, and works its new mix out there
          // before it is written back.
          const Lp = (x: string) => `(${K1.map(i => pk(x, i)).join(' + ')})`
@@ -12,12 +21,18 @@
          kernels.push({ name: `${name}_pack`, over: 'rays', rule: t.rule, text: K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n') })
          kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
  if N > 0.001 & N < real(W) - 0.001 {\n${K1.length > 1 ? `rho := N / real(W)\npk := real(1)\nArray.range(W - 1).for(k => {\npk = pk * (1 - rho)\n})\nkeep := real(0)\nArray.range(W).for(k => {\nkeep = keep + pk * trade_keep[k + 1]\npk = pk * real(W - 1 - k) / real(k + 1) * rho / (1 - rho)\n})\n` : ''}${K1.map(i => `c${i} := real(0)\nk${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\n${K1.map(i => `c${i} = c${i} + ${pk('r', i)} / N`).join('\n')}\n})\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
-@@ -446,7 +451,8 @@
+@@ -446,7 +453,14 @@
  }
  vs_ := real(0)
  Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
 -${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}\nvs_ = vs_ + v` : `f0[r] = v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / ${TRADEX ? 'max(real(0.000001), vs_)' : 'N'})`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
 +${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}\nvs_ = vs_ + v` : `f0[r] = ${MU1} * f0[r] + ${MU} * v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = ${MU1} * f${i}[r] + ${MU} * max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / ${TRADEX ? 'max(real(0.000001), vs_)' : 'N'})`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
++        // R1F: one trade a point a tick, its mean derived from the rule. Each quad (a, b | e, f) is there to fire, on its coin, with
++        // chance ½ L_a L_b (1 − L_e)(1 − L_f) one way and ½ (1 − L_a)(1 − L_b) L_e L_f the other (each way read on its own); the pass
++        // fires the first one there in its order, so a quad there fires with chance (1 − e^−Λ)/Λ, Λ the sum of those chances (the count
++        // of quads there taken as Poisson). A fired quad moves each kind with its ray, a to e and b to f: N, P and every kind kept exactly.
++        if (TR === 'R1F') { const NT = tradesOf(s).length, Q = (j: number) => `trade_quads[k * 4 + ${j}]`, L = (x: string) => Lp(`n * W + ${x}`)
++          kernels[kernels.length - 1].text = `if there[n] == 1 {\nlam := real(0)\nArray.range(${NT}).for(k => {\nla := ${L(Q(0))}\nlb := ${L(Q(1))}\nle := ${L(Q(2))}\nlf := ${L(Q(3))}\nlam = lam + 0.5 * (la * lb * (1 - le) * (1 - lf) + (1 - la) * (1 - lb) * le * lf)\n})\nsc := lam > 0.000001 ? (1 - exp(0 - lam)) / lam : real(1)\nArray.range(${NT}).for(k => {\nra := n * W + ${Q(0)}\nrb := n * W + ${Q(1)}\nre := n * W + ${Q(2)}\nrf := n * W + ${Q(3)}\nla := ${Lp('ra')}\nlb := ${Lp('rb')}\nle := ${Lp('re')}\nlf := ${Lp('rf')}\nff := 0.5 * sc * lb * (1 - le) * (1 - lf)\nfg := 0.5 * sc * la * (1 - le) * (1 - lf)\nbf := 0.5 * sc * (1 - la) * (1 - lb) * lf\nbg := 0.5 * sc * (1 - la) * (1 - lb) * le\n${K1.map(i => `ma${i} := ff * ${pk('ra', i)}\nmb${i} := fg * ${pk('rb', i)}\nme${i} := bf * ${pk('re', i)}\nmf${i} := bg * ${pk('rf', i)}\nf${i}[ra] = f${i}[ra] - ma${i} + me${i}\nf${i}[re] = f${i}[re] + ma${i} - me${i}\nf${i}[rb] = f${i}[rb] - mb${i} + mf${i}\nf${i}[rf] = f${i}[rf] + mb${i} - mf${i}`).join('\n')}\n})\nArray.range(W).for(d => {\n${K1.map(i => `f${i}[n * W + d] = max(real(0), f${i}[n * W + d])`).join('\n')}\n})\n}` }
 +        if (HEADF) kernels[kernels.length - 1].text = `if there[n] == 1 {\npp := real(0)\nee := real(0)\n${K1.map(i => `m${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\no := opposite[r]\nl := ${Lp('r')}\nlo := ${Lp('o')}\npp = pp + l * lo\nee = ee + (1 - l) * (1 - lo)\n${K1.map(i => `m${i} = m${i} + ${pk('r', i)} * lo`).join('\n')}\n})\nif pp > 0.000000001 {\nkap := pp / (pp + ee)\nArray.range(W).for(d => {\nr := n * W + d\no := opposite[r]\nl := ${Lp('r')}\nlo := ${Lp('o')}\npn := kap * (l * lo + (1 - l) * (1 - lo))\n${K1.map(i => `f${i}[r] = ${MU1} * f${i}[r] + ${MU} * max(real(0), ${pk('r', i)} * (1 - lo) + pn * m${i} / pp)`).join('\n')}\n})\n}\n}`
        }
        if (t.does === 'around') {

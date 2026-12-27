@@ -102,7 +102,35 @@ The field level, unless marked "rays". Under R5 the field is unstable (§4), so 
 
 ## §6 The derive
 
-`gen/derive.ts G` with `TREAD`, one reading at a time. It was paused 13:14–16:03 while SUM 6's derive held the machine. The diff of each derivations/G.md against R0, theorem by theorem, is made with `scripts/dmd.py`. Results: §8.
+`gen/derive.ts G` with `TREAD`, one reading at a time. It was paused 13:14–16:03 while SUM 6's derive held the machine.
+- A derive takes about 4.7 h on the loaded machine (R1: 16 879 s).
+- Order: R1 (done), then R0 on the copy (the baseline), R2, R4, R3, R5.
+- R5's field is unstable (§4), so its field theorems can't be read as physics.
+- The diff, theorem by theorem, is made with `scripts/dmd.py`. Until R0's derive lands, R1 is diffed against main's derivations/G.md.
+
+**R1 against main.** Theorems that change their stand:
+
+| theorem | main | R1 | why |
+|---|---|---|---|
+| outflow.kept | stands: Φ₀ .06678 → .06631 from R 3 to 6 | **does not**: .05987 → .05769 (−3.6%), so Φ₀ is 12% lower | the flux falls faster, as §3's shells do |
+| gravity.superposition | stands: K .0714 / .0738 / .0686 at R 4 / 6 / 8 | **does not**: shapes off by up to 33%, K .126 / .124 / .112 | |
+| gravity.shielding | stands: s ≈ .52 b_C, on the line only | **does not**: "not as a screen"; s ≈ .68 b_C, and the same off the line | |
+| dynamics.pass | stands: /t's heading spread on the rays is 85% of the field's | **does not**: rays 140 ± 7% of the field's | the field's μ = .451 relaxes the second moment too little |
+| dynamics.equivalent | stands | **does not** | follows dynamics.pass |
+| em.pass | stands | **does not**: "/t part" | the same /t closure gap |
+| em.keep | stands | **does not**: rays keep .92 / .86 / .91 of the polarity heading at ρ .05 / .2 / .4, field .95 / .75 / .68 | the field's keep table is the full pass's |
+
+Numbers that move, with their stand unchanged:
+- **gravity.newton:** F at R 6 is 2.218e-6 → 3.038e-6 (+37%), and at R 8 9.90e-7 → 1.29e-6 (+30%). Ḡ goes .000446 → .00084 a tick.
+- **gravity.shadowing:** ×2–5.
+- **gravity.fall and gravity.metric:** the shift goes .00594 → .00984 (+66%).
+- **a0.measured:** up to 10%.
+- **dynamics.selfpush:** .0296 → .0397 (+34%).
+- **gravity.waves and dynamics.wave:** these move a lot.
+- **em.steer:** within 3%.
+- **vacuum.occupancy:** the rays' share is .19886 → .19473.
+
+**Reading this.** Four of the seven flips (dynamics.pass, dynamics.equivalent, em.pass, em.keep) are the field's stand-in for R1 being too weak, not R1 itself. The rays' one trade a point spreads the headings 1.4× more than μ = .451 does, because μ was set from "ends on its own way" and not from the heading's second moment. A faithful field form of R1 would be derived from one trade's effect on each moment (N, P, Q, the keep λ_N), as the full shuffle's was. Until then the field-level R1 numbers, including §3's, carry an error of this size. Superposition and shielding rest on that field too.
 
 ## §7 What each reading costs and gains
 
@@ -157,4 +185,46 @@ The field level, unless marked "rays". Under R5 the field is unstable (§4), so 
 
 So it is a necessary step, not a sufficient one.
 
-[suite, derive and rays-flux results are filled in below as they land]
+**At the halt (2026-12-27, evening).**
+- The R1 suite: 220 pass, and 5 fail, none of them a flip. Two are known fails, and the gr.clock/fall/curve paints fail on the copy under R0 too. The run stalled for 77 min on one test and was stopped.
+- Not run, dropped in the trim: the R0, R2, R3, R4 and R5 derives, and the rest of the suite queue.
+- The rays flux for R0 died at seed 16, so R0 against R5 on the rays is not compared.
+- R1F (§9) is the candidate field form for R1. If its partial derive clears dynamics.pass and em.keep, the remaining R1 costs are the ones in §7, which are on the rays themselves.
+
+## §9 R1's field form, derived from one trade (R1F)
+
+§6 traced four of R1's seven flips to the field's stand-in: a relaxation μ = .451 of the way to the full pass's target, set from
+"a ray ends on its own way". That fixes the first moment's rate, not the second: the rays spread a heading 1.4× more than that field.
+R1F replaces the stand-in with the mean of the rule itself, nothing fitted (`ed/physics/Field.ts`, env `TREAD=R1F`; the rays run R1).
+
+**The rule, on the rays.** A point draws an order of its 531 quads (a start, a stride, a direction) and walks it; each quad has a coin.
+The first quad whose coin lands and which is *there* (a, b lit and e, f dark, or the other way round) trades; then the point is done.
+
+**Its mean, each way read on its own (L_d = the way's occupancy, summed over kinds):**
+- a quad is there and its coin lands, forward, with p⁺ = ½ L_a L_b (1 − L_e)(1 − L_f), and back with p⁻ = ½ (1 − L_a)(1 − L_b) L_e L_f;
+- Λ = Σ_q (p⁺ + p⁻) is the mean count of quads that could fire; taking that count as Poisson, a given one is the first with chance
+  sc = (1 − e^−Λ)/Λ, so it fires with sc·p⁺ (or sc·p⁻), and the point trades at all with 1 − e^−Λ;
+- a fired quad moves each ray whole: a → e and b → f (back: e → a, f → b). So each kind i moves with its ray:
+  Δf_i[a] = −sc·p⁺·f_i[a]/L_a + sc·p⁻·f_i[e]/L_e, and the same for b ↔ f.
+
+**What it keeps, by construction:** N and P exactly (every quad has a + b = e + f); every carried kind exactly (polarity and charge go
+with their ray, so the keep table λ_N is not used: it is replaced by the rays' own bookkeeping); f_i ≥ 0. All four moments (N, P, the
+heading's second moment Q, the keeps) come out of the one formula, which is what the trim asked for. It reads the pass's frozen copy
+(`pack`) and writes into f, so the order of the quads does not matter.
+
+**What it does not take into account:** the ways are read as independent (as every field level does), and the count of quads there
+as Poisson. At ρ ≈ .2 a point has Λ of a few, so the second is the larger approximation.
+
+**Checks (scratch, box 16, 1e-3 bump; `scripts/stab.ts`):** stable: the bump falls from 1e-3 to 2e-6 in 10 ticks and to 5e-7 by
+t 150, at the float's own noise (R0 and R6 .5 behave the same). The settled G field differs from μ-R1's by 2e-5 in its hash
+(`scripts/xtest.ts`): the vacuum is the same, only the transport changes.
+- **Light train on the field** (`scripts/train3.ts`, x wrapped over 160): D .948, against R0 .915 and μ-R1 1.081. The rays' own
+  train is too noisy to read with 4 seeds (the twin difference goes negative), so the rays/field match is read from dynamics.pass in
+  the partial derive below, not from the train.
+
+**The partial derive** (`scripts/partial.ts`, a copy of derive.ts that runs only RUNS, levels, electro and the shape and shield
+surveys; the pulse, phase and coast surveys are carried over from the R1 derive). It covers the flipped theorems (outflow.kept,
+superposition, shielding, dynamics.pass, dynamics.equivalent, em.pass, em.keep) and newton, selfpush and fall. Status at the halt
+(18:2x): RUNS, levels and the shapes are done, the eight shield runs are running on a machine at load 44; electro after that.
+It lands as `data/derive/G_R1F.md` in the scratchpad, perhaps 30–60 min later, and is diffed with `scripts/dmd.py` against G_R1.md and
+main's G.md. Its numbers are not in this note yet.
