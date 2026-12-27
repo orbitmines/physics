@@ -2439,6 +2439,11 @@ The faults, in order of weight:
   - The surroundings make extra rays: net made is +0.067 a point at r 10, ∝ r^−1.1, from less annihilation (−0.048) and more creation (+0.019).
   - Room flows in, **∝ r^−1.35** (−0.045 a tick at r 10): no river.
   - Total events are a deficit of −2.5% at r 10, but it grows toward the open edge (r^+0.6 over r 6–11): box-dominated. Inconclusive until L ≥ 40 (2.6 GB, after the Coulomb runs).
+  - **L 40 rerun (also no-trade, ticks 50–90; `n40_*.json`):** it repeats L 28.
+    - Net rays out 690 → 1500 a tick from r 4 to r 16.
+    - Room inflow ∝ r^−1.37 (−0.040 a tick at r 10).
+    - Total events −0.0056, −0.0127 and −0.031 per point a tick at r 6, 10 and 16. So the deficit grows with r all the way to the edge (r 18), not as 1/r: box- and twin-dominated, as at L 28.
+    - Until it is rerun on hyd-TR, with trades on both sides, there is no closed-space event profile to quote.
 - **Verdict.**
   - D1-pre passes in shape (1/r), in linearity (∝ b) and in sign (slower update near mass), but at ~5% of GR's size.
   - Any wording in which connections respond to update density has a Newtonian-shaped source to read. It would need a coupling of ~20 (or ~65 with m̄) to give GR's clock rate from this deficit.
@@ -2497,3 +2502,63 @@ The faults, in order of weight:
   - E₁ = N: kept on the mean (above).
   - E₂ = Σ 1/(spacing to the next ray on its line): moves by ±3e4 a pass (/1 −3.1e4, /2 +2.1e4, /c +9.8e3, /t +220), but over a tick it nets +0.9 … +9 out of ~5e4. So it is kept on the mean to ~10⁻⁴, not pass by pass.
   - E₃ = rays + room: constant if room means dark ways (trivially P·W). If room means space, it grows with space.
+
+### 10.48 Researcher's summary, rounds 7–11 (halted 2026-12-27 on the user's request; runs still going are listed at the end)
+All of this is scratch, with no rule adopted. Each line points to its section. Checks are named as in session/Measure.ts.
+
+**Bodies and motion**
+- **No ray pattern is a body.** Nothing slower than c stays bound in G's dark box (EVEN24 and ways 48, 3150 sets; §10.31), nor under XOR+XOR's turning, main or `pulled` (§10.40).
+  - §10.40's aimed half was empty (a harness bug): ~140 real sets per configuration, ~45% broken.
+- **Closed space as a body** (600-cell, driven, rays; §10.32, §10.33, §10.35, §10.41):
+  - no thrust;
+  - its velocity force is set entirely by what the uncovered points are refilled with: four refills run monotonically from drag to weak thrust;
+  - sending falls linearly in β (460 → 195 at β .2), ~900–1300 sends lost per jump, whatever the front width;
+  - its fall on the rays is unresolvable: R 8 +0.7 ± 1.0, R 12 +0.1 ± 0.4, 5 seeds.
+- **Label body's self-push** under reading A: flat in β, ~29× gravity per mass at R 6, ∝ R² (§10.30).
+- **Steering's break of Σheading is zero-mean** (§10.44).
+  - Mixed sets: Δh = (+0.03 ± 0.99, −0.00 ± 1.17, −0.05 ± 1.06), n 400.
+  - Unlike pairs along − → +: +0.011 ± 0.173.
+  - It rotates the heading: |h| is kept to ~7% in larger sets, while pairs lose ~35% toward the lattice frame.
+  - So no aggregate self-force.
+
+**Vacuum**
+- **Not in detailed balance:** /1 has no reverse (§10.29).
+- **Heading sound:** damped, longitudinal only, ω/k ≈ .9 and Q ≤ 5 under own-ways, with no transverse branch, so the vacuum is a fluid (§10.28, §10.34). The ring cavity's lines sit at ω_n ≈ .93·2πn/L.
+- **Spectrum** (§10.37): as written, equipartition (flat); under own-ways, ∝ ω^0.8, which is nearly equal packets per mode.
+- **Packets** spread diffusively on the field, with D⊥ ≈ .15 independent of σ₀ (§10.36).
+- **Three slits** (field, §10.42): weak classical nonlinearity. I₂ is +13% (own-ways) or +3.5% (as written), I₃ ≈ I₂²/P, and there are no fringes. On the rays it is below noise (§10.38).
+
+**Gravity-side profiles** (field, own-ways, box 52; §10.43)
+- **Update events round a held dim source:** ∝ b/r (r 6–20, slope −1.02), linear in b (ratios 2.50–2.55 and 4.9–5.1). That's the Newtonian potential's shape, Laplace type.
+  - Fewer updates near mass, so an internal-update clock runs slower: GR's sign.
+  - The size is Δrate/rate ≈ −0.05 Φ (mass 24·b), ~1.5% with m̄. Checks: twin same seed; plateau over ticks 160–240.
+- **Room (dark ways)** flows inward as r^−2.27: no river.
+- **The rays** are unresolvable (1000× under noise).
+- **Closed space:** L 28 and L 40 were no-trade (hyd-M2) and box/twin-dominated, so nothing is quotable. The rerun on main with trades on both sides (`research/harness/nucprof.mjs`, kit checks plateau, edges, twin) is running.
+
+**EM**
+- **Coulomb** (Q rules, field, box 52, b .1; §10.45): the odd part falls as R^−1.0 to R^−1.3 between R 10 and 14. Provisional: R 14 was still rising at t 600 (plateau check failed, extrapolated). R 20 is running.
+
+**QM-type tests**
+- **Bell** (G1, 96 seeds a pair, §10.39): the joins signal, A|b reaching 3.1σ by K 16, so CHSH is valid only for K ≤ 2–3. |S| ≤ 1.52.
+- **HBT** (§10.46; G as written, refraction copy, R0 and R1):
+  - a single way has g²(0) = 0;
+  - the two slots of one axis mode give g_ac 1.3–1.6, so a whole-mode detector reads g²_m ≈ 0.65–0.82: antibunched, the opposite of chaotic light (2);
+  - the b .4 source adds only 2–4% at R 12, so its own statistics need tagged rays or a nearer detector.
+
+**Conservation** (A8, rays, main's engine, 32³ wrapped box; §10.47)
+- **R0 and R1 give the same pattern.** R1's switch acts: vacuum N is 152.8k against 155.9k, and /t's E₂ is 266 against 214.
+- **Exact:** Σheading under /1, /c, /t and /2; N under /c and /t; L under /t, and under /1 in the open box.
+- **On the mean only:** N, and E₂ (to ~10⁻⁴ a tick).
+- **Not kept:** space grows ~0.8 a point a tick.
+- **/S.1:** breaks Σheading by its recoil, which goes into the body's momentum and isn't counted here.
+- **L in the wrapped box:** changes only through seam terms. An interior ledger is still to do.
+- **Points − rays:** the old exact law belongs to the 1D fold3.mjs model, not to G as written.
+
+**Still running at the halt** (results go to these paths; nothing else is started)
+- Closed-space profile on main, R0, L 40: intact, then its twin (`r8/l3/tr40_*.json`). The intact run was at t 0 of 90 at the halt, at ~15% of a core. Lands around 05:00 or later.
+- A2 aberration on main (`research/harness/aberration.ts`, R0 and R1; static, then β .1, then β .05; `r8/a2/a_*.json`, analysis `r8/a2/ana.py`). The static runs are at t 60–90 of 200, so all six land in ~6–10 h.
+- A8 R1, open-box packet (`r8/r11/c_mainR1_pkt_open.json`): ~1 h.
+- Coulomb R 20 (`r8/coul/c52l_R20_{1,-1}.json`, `anlong.py`): ~23:00–01:00.
+
+Scratch paths are under /tmp/claude-1000/s/682900924797/scratchpad/r8/.
