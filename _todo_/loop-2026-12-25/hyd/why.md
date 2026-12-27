@@ -3031,3 +3031,8 @@ Critic round 9's V2 asks which way a beam bends when it passes a source: toward 
 - On G, every source bends heading away.
 - Under XOR+XOR an intact closed space turns heading toward itself, at a size far larger than G's push.
 - That is the first sign that something made of rays could fall toward a closed space. Pattern bodies can still only fall toward closed spaces with hand-back, not toward ordinary sources.
+
+**40, addendum: V2b's no-nucleus twin (c_none6).** This is the same XOR+XOR beam in the same wrapped L 28 box, with no closed space (hyd/v2/c_none6.json).
+- H_y stays at |2.4e-6| or less through t60, against +1.3 to +1.67 with the nucleus. So the nucleus's pull toward itself is about 10⁶ above the floor.
+- H_x falls the same way with no nucleus: 39.6, 21.8 and 8.9 at t16, 32 and 56, against 42.2, 22.1 and 8.6 with it. So the beam's absorption belongs to XOR+XOR's vacuum, not to the closed space.
+- The pull toward an intact closed space is therefore the nucleus's alone. It still can't be split, on the field, into the beam's own bend and heading the medium hands round the nucleus.
