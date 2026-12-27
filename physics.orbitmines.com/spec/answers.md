@@ -1090,3 +1090,4 @@ one which is dynamic, since this thing is actually dynamic right?"
 - **Use the machine fully, keep it usable (2026-12-27):** "Yes it should always try to use most cores to do the test work if possible. Or the GPU. Just use as many resources as possible while having the pc be usable"
 - **The law's simulation must be useful too (2026-12-27):** "the simulatino shown must be useful as well, right now it's not. Perhaps alterenate visualization of the simulation makes sense"
 - **Law views (2026-12-27):** orbitals use the existing counted rendering; pull shells and doppler crests are the useful ones but must look better; "they need to not be so hazy" - crisp lines, no glow or blur.
+- **Reference theories as colours (2026-12-28):** "Have a consistent color for GR/Newton in all the graphs instead of different patterns of the graph. They should be colors."
