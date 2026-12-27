@@ -1069,3 +1069,6 @@ one which is dynamic, since this thing is actually dynamic right?"
   - **Recoil for steering:** "why would this be needed and how would it work?"
   - **`pulled`:** "explain it to me."
   - **Connections responding to update density:** "HOw would that follow from local dynamics without a count or something."
+- **What would recover the most (2026-12-27):** on the proposal (a phase on every ray, advancing with each turn, out-of-phase rays cancelling; possibly ways added and removed by events): "First. Gravity is also a property of space in the folds. Make sure to in the story keep references all these things you also mentioning to me here. WHat is this phase? Isnt it just another polarity which interacts in another way so XOR^3?"
+  - Gravity is not only a shadow of emission: the folds are space, and gravity lives there too.
+  - Every literature reference given to the user goes into the article (Physics.tsx).
