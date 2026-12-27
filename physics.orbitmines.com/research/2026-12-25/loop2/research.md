@@ -2570,3 +2570,16 @@ Scratch paths are under /tmp/claude-1000/s/682900924797/scratchpad/r8/.
   - **The far body is pulled harder** than the near one: |pull| at R 12 is 1.5× that at R 8, not the 0.44× of 1/R².
   - **The "lag" is just a fixed offset:** +53–58 ticks at β .1 and +114–125 at β .05, i.e. ∝ 1/β.
 - This agrees with the audit's finding that the method is flawed (c = √2, and test bodies in the near zone). The laws runner's aberration v4 supersedes it.
+
+### 10.50 Coulomb's long runs, R 20 landed: the odd part falls as R^−1.35 to R^−1.5 (completes §10.45)
+- **R 20 (to t 900):** the odd part settles at 1.18e-6. Increment ratio .63, extrapolated plateau 1.20e-6.
+  - Every 100 ticks: 1.1e-7, 3.5e-7, 5.8e-7, 7.7e-7, 9.3e-7, 1.03e-6, 1.11e-6, 1.16e-6.
+- **Slopes:**
+  - Over the three plateaus (R 10 3.05e-6, R 14 1.97e-6, R 20 1.20e-6): **−1.35**.
+  - At equal time t 560 (R 14 against R 20): −1.52.
+  - Between last values: −1.04.
+- **Checks:**
+  - R 20 is at its plateau.
+  - R 10 (t 300) and R 14 (t 600) are extrapolated: still rising, plateau check failed.
+  - The even part (−3.4e-4 at R 20) is ~300× the odd part and grows with R: a box term.
+- **Verdict:** the like/unlike force falls between 1/R and 1/R², not as Coulomb's 1/R². Provisional only in the extrapolation of R 10 and R 14.
