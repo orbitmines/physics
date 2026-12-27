@@ -13,7 +13,7 @@ import { THEORIES, key, readingsOf, rulesOf, theoryOf, useTheory, type Shape } f
 import { Button, Dot, Drawn, Icon, One, Ray, Text, copy } from './parts.tsx'
 import { Describe } from './Describe.tsx'
 import { useTheorems } from './Theorems.tsx'
-import { LawsList, LawsRing } from './Laws.tsx'
+import { LawsList, LawsRing, lawsAll } from './Laws.tsx'
 import { Dial, type DialItem } from './Flow.tsx'
 import type { Link } from './Link.ts'
 export type Entry = [string, Shape['theory']['rules'][string]]
@@ -28,7 +28,7 @@ export const tried = (t: Theory) => { new World({ theory: t, space: { geometry: 
 
 export function Rules({ link, now, opened, open, theorem, openTheorem }: { link: Link, now: number, /** The rule on the stage, and putting one there. */ opened?: string | null, open?: (k: string | null) => void, /** The theorem on the stage. */ theorem?: string | null, openTheorem?: (id: string | null) => void }) {
   const { graph, id } = link, entries = rulesOf(graph, id), version = graph.version(`${id}/theory`), t = useMemo(() => { try { return theoryOf(graph, id, true) } catch { return null } }, [version]), readings = readingsOf(graph, id)
-  const [adding, setAdding] = useState(false), [laws, setLaws] = useState(false)
+  const [adding, setAdding] = useState(false), [laws, setLaws] = useState(lawsAll)
   useEffect(() => { if (!laws) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as Element)?.closest?.('input,textarea')) setLaws(false) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [laws])
   if (!t) return <p className="bad">These rules can't be read. Start from others, or undo.</p>
   const ring = <LawsRing link={link} on={laws} toggle={() => setLaws(!laws)} />

@@ -18,6 +18,8 @@ type LawRow = { id: string, area: string, name: string, physics: string, ref: st
 type Laws = { areas: string[], theories: string[], here?: string, running?: string, queued: number, laws: LawRow[] }
 
 let last: Laws | null = null
+/** `?laws=all`: the list open from the start with every law opened (the README's picture of it, server/Sheet.ts). */
+export const lawsAll = typeof location !== 'undefined' && new URLSearchParams(location.search).get('laws') === 'all'
 export function useLaws(link: Link, often: boolean) {
   const [l, setL] = useState<Laws | null>(last), version = link.graph.version(`${link.id}/theory`)
   useEffect(() => { let on = true; const ask = () => void link.ask<Laws>('laws').then(x => { last = x; if (on) setL(x) }, () => { }); ask(); const t = setInterval(ask, often ? 5000 : 30000); return () => { on = false; clearInterval(t) } }, [often, version])
@@ -105,11 +107,11 @@ export function LawsList({ link, openTheorem }: { link: Link, openTheorem?: (id:
     {bad && <p className="bad">{bad}</p>}
     <div className="law-row laws-head" style={{ gridTemplateColumns: `1fr repeat(${cols.length}, 48px) 22px` }}><span />{cols.map(c => <b key={c} className={c === here ? 'here' : ''}>{c}</b>)}<span /></div>
     {l.areas.map(area => { const xs = sorted(l.laws.filter(x => x.area === area)); return !xs.length ? null : <section key={area}><h3>{area}</h3>
-      {xs.map(x => <div key={x.id} ref={e => { if (e) rows.current.set(x.id, e); else rows.current.delete(x.id) }} className={`law-row${open === x.id ? ' open' : ''}${onStage === x.id ? ' staged' : ''}`} style={{ gridTemplateColumns: `1fr repeat(${cols.length}, 48px) 22px` }}>
+      {xs.map(x => <div key={x.id} ref={e => { if (e) rows.current.set(x.id, e); else rows.current.delete(x.id) }} className={`law-row${(lawsAll || open === x.id) ? ' open' : ''}${onStage === x.id ? ' staged' : ''}`} style={{ gridTemplateColumns: `1fr repeat(${cols.length}, 48px) 22px` }}>
         <button type="button" className="law-name" onClick={() => void show(x, rowFor(x, here) ? here : Object.keys(x.by).find(t => rowFor(x, t)) ?? here)} title={`Click: its picture, under ${here}\n${x.physics}\n${x.ref}\nIts picture: ${x.picture.shows}${x.picture.preset || x.picture.test ? '' : ' (not built yet)'}`}><span>{x.name}</span>{x.tested && <i className="tested" title="measured on the rules, in the background" />}</button>
         {cols.map(c => { const r = c === 'these rules' ? x.mine : x.by[c], off = r?.applies === false; return <button type="button" key={c} className={`law-cell${c === here ? ' here' : ''}${off ? ' off' : ''}${r?.alt ? ' split' : ''}${calOf(r)}`} disabled={!r || off} title={off ? r!.says : tip(x, c, r)} onClick={() => void show(x, c)}>{r && !off ? <Ring state={r.state} from={r.from} status={r.status} /> : <span className="na" />}</button> })}
         <button type="button" className={`law-more-toggle${open === x.id ? ' on' : ''}`} title={open === x.id ? 'Less' : 'What physics says, and what each theory gives'} aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}>›</button>
-        {open === x.id && <div className="law-more"><p>{x.physics}</p>
+        {(lawsAll || open === x.id) && <div className="law-more"><p>{x.physics}</p>
           <p className="law-refs">{references(x.ref).map(r => <a key={r.text} href={r.url} target="_blank" rel="noreferrer" title={r.doi ? `${r.text}: the paper (${r.url})` : `${r.text}: no DOI kept, so a Scholar search`}>{r.text}{r.doi ? '' : ' ↗'}</a>)}</p>
           {x.theorem && <div className="law-under"><b>derive</b><Ring state={x.theorem.stands ? 'holds' : 'fails'} /><span>{x.theorem.stands ? 'stands' : 'does not stand'} under G: <code>{x.theorem.says || 'no law follows'}</code><small><button type="button" className="link" onClick={() => openTheorem?.(x.theorem!.id)}>{x.theorem.id}, its derivation</button></small></span></div>}
           {cols.map(c => { const r = c === 'these rules' ? x.mine : x.by[c]; return r && <div key={c} className="law-under"><b>{c}</b><Ring state={r.state} from={r.from} status={r.status} /><span>{WORD[r.state] ?? r.state}: {r.says}
