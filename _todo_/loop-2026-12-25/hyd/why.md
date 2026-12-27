@@ -3000,11 +3000,11 @@ Critic round 9's V2 asks which way a beam bends when it passes a source: toward 
 | 12 | −0.0019 | −0.0002 | −0.0012 | +0.0009 | −1.0e-4 |
 
 - **Sign.** Away from the source at every b, 4–20× the floor.
-- **b law.** Not resolved: 1 : ~.9 : .5 against 1/b's 1 : .75 : .5.
+- **b law: withdrawn (§42 audit).** The ratio was 1 : ~.9 : .5 against 1/b's 1 : .75 : .5. But by the time the beam reaches the source it is about 8.5 wide (rms), wider than b, so no b law or range can be read from these field runs. The source was also held only 60 ticks.
 - **Transverse flux.** fy is not above fz, so the transverse flux itself is not resolved.
 - **Arrivals.** A nearer source also lets less heading arrive by t110: a delay or an absorption, scaling roughly as 1/b².
 
-**Verdict on G: away (the sign stands, as the coordinator ruled).** This is the opposite of GR and agrees with metric-from-rules and with G's push (§37: under G, closed spaces push too).
+**Verdict on G: away (the sign stands, as the coordinator ruled, and the §42 audit confirms it with a settled source; the b law and range are withdrawn).** This is the opposite of GR and agrees with metric-from-rules and with G's push (§37: under G, closed spaces push too).
 
 **V2b: an intact closed space under XOR+XOR.**
 - The nucleus is built as e2f.mjs builds it: the 600-cell joined onto the 120 points nearest the origin, its closed ways lit + at tick 1.
@@ -3077,7 +3077,7 @@ Scripts and data are in hyd/par/: run.sh, run2.sh, an.py, rand.json, rsnap2.mjs 
 - **The parity bit is the only quantum number tracked.** This is the first structure in the nucleus's dynamics that tracks a quantum number, but it is only that one bit. There is no ladder in n and no Madelung order.
 - **Mechanism: not established.** One possibility, untested: antipodal points are the farthest apart on the 600-cell (diameter 5). A set made of pairs is spread evenly, so its hand-back fronts meet symmetrically.
 
-## 42. L2, Shapiro timing on G's field: a short-range advance, not a delay (scratch, 2026-12-27)
+## 42. L2, Shapiro timing on G's field: an advance, not a delay; range and b law not measurable on the field (scratch, 2026-12-27; corrected after the audit below)
 
 Critic round 10's L2 asks whether a pulse passing a source arrives late or early. A delay means the source attracts (GR: Δt = (2GM/c³)·ln(4x₁x₂/b²) > 0, growing as b shrinks). An advance means it repels. No new rule; scratch only. Files are in hyd/l2/: l2.mjs (v2o.mjs with K 1), an.py, an.out and p_*.json.
 
@@ -3101,14 +3101,14 @@ Critic round 10's L2 asks whether a pulse passing a source arrives late or early
 | 16 | +.0000 | +.0005 | +.0005 | −.0005 | +.0012 | +2.0e-5 | −.0006 |
 
 - **An advance at every quantile, for b ≤ 12.** The source is a fast region, which by the critic's criterion means repulsive. This confirms §1 of round 10, the outward anti-river.
-- **Short range, not GR's logarithm.** The advance falls by 5× from b 8 to b 12 and is gone by b 16. The z floor at the plane is ≤ 2e-4. GR's ln(1/b²) would fall by only about 15% over that range.
+- ~~**Short range, not GR's logarithm.**~~ **Withdrawn (audit below).** These runs showed the advance falling by 5× from b 8 to b 12 and gone by b 16. But they held the source only 60 ticks, had b 16 about 7.5 from an open edge, and compared against plain ln(1/b²). The finite-chord GR shape gives 1 : .61 at b 4 → 8, which the measured .63 matches. Above all, the pulse is wider than b where it passes the source.
 - **Peak times are not a usable read.** The flux's top is flat, and the parabola fit gives ±0.4 ticks with no consistent sign. The quantiles agree with one another.
 - **Bending.** It bends away (the y centroid moves off the source), with the same short range, matching §40.
 - **Thinning.** Fewer arrive, also short range: about 1/b² from 4 to 8, then dropping off faster.
 
 **Size against the transit.** At b 4 the advance is about 1e-4 of the transit time at the 25% quantile (0.026 of about 45 ticks). It is a tiny effect, and it has the wrong sign.
 
-**Verdict: Fail on GR's terms.** Under G a dim source speeds up and pushes away the heading that passes it, within about 10 steps, and does nothing beyond. That is the held zone, not a 1/r potential. It matches §40's bending away and round 10's structural argument that light can't fall toward an ordinary source in G.
+**Verdict (corrected): Fail on GR's terms in sign only.** Under G a settled dim source speeds up and pushes away the heading that passes it, at every b measured. The "within about 10 steps, the held zone" reading is withdrawn: the field's pulses are about 8.5 wide (rms) at the source, so the range can't be measured there. It matches §40's bending away and round 10's structural argument that light can't fall toward an ordinary source in G.
 
 ## 43. D2-pre, the energy-as-frequency dose test: the self-push per unit pull is ordered by the vacuum's spectral slope, the raw push is not (scratch, 2026-12-27)
 
@@ -3159,3 +3159,23 @@ Files are in hyd/d2pre/:
 - That supports D2's wording, "creation fills modes by count", as the vacuum-side half of a fix.
 - The raw push is not ordered, so the slope is not the only thing setting the push: the creation reading's details matter too (nowown against own-ways).
 - No scratch variant reaches slope 1, so the pass rests on extrapolation.
+
+**42, audit (coordinator, after the user's rule that short-range verdicts are usually measurement faults).** The runs above held the source only 60 ticks, put b 16 about 7.5 from an open edge, used a chord of only ±8, and compared against plain ln(1/b²). Redone with hyd/l2b/l2b.mjs (files: hyd/l2b/):
+- G field, open box 52 × 48 × 32, source matched at (0,0,0).
+- The source is held 250 ticks. Its outward heading-flux shell at r = b plateaus: at b 4, .274522 → .274586 over t175–250 (0.02%); at b 8, .24375 → .24460 (0.35%).
+- The pulse moves instead of the source: one tick at (−20, −b, 0).
+- Four worlds per b (source + pulse, source only, pulse only, nothing), so each b has its no-source pair at the same pulse position and the edges cancel.
+- Planes at x +8, +14 and +20. The pulse's y mean and rms are read in the slab x = 0.
+
+- **The pulse is wider than b where it passes the source:** y mean −3.65 ± rms 8.8 at b 4, −7.03 ± 8.4 at b 8. The pulse's forward motion is diffusive (no quantile reaches x +8 before t 72), so by the time it is at the source it envelops it.
+  - **Withdrawn:** the b law and the range ("falls 5× from b 8 to 12, gone by b 16", and §40's b ratios).
+  - **Kept:** the signs.
+- **Quantile shifts (ticks, negative = advance; b 4 then b 8):**
+  - x +8: q.25 −.0136 and −.0106, a ratio of .78 against the finite-chord GR shape ln[(x₂+√(x₂²+b²))(x₁+√(x₁²+b²))/b²] with x₁ = 20, which gives .67. Every quantile from .05 to .50 is an advance.
+  - x +14: −.0105 and −.0106, a ratio of 1.0 against GR's .70.
+  - x +20, 5 from the open x-edge and still rising at t260: b 4's q.05 and q.10 are a small delay (+.016, +.005) while its later quantiles are an advance; b 8 is an advance throughout (−.011 to −.020). Not resolved.
+  - Floor: the field is deterministic, so there is no seed jitter. The z-centroid floor is ≤ .002. Shifts of about .005 or less are taken as unresolved.
+- **Bending:** away at every plane (dy −.004 to −.009, against a z floor ≤ .002). b 8 bends more than b 4 because the wide pulse straddles the source less.
+- **Thinning:** fewer arrive (−1.0e-3 and −6.6e-4 of the total).
+- **b 12 and 16 were stopped:** with the pulse wider than b, they can't test the range either.
+- **Corrected verdict:** with the source settled, the signs stand. A dim G source is a fast region that turns heading away from itself. Its range and b law can't be measured on the field, because the field's pulses are wider than b. A narrow probe at c needs the rays: round 10's L1.

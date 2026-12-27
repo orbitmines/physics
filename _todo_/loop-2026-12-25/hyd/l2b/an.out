@@ -1,0 +1,8 @@
+b 4: settle shell flux [[175, 0.274522], [200, 0.274554], [225, 0.274571], [250, 0.274586]]  pulse at x=0: y mean -3.648 (source at 0, so b_eff 3.65) rms 8.77
+   plane x +8: none q(.05,.1,.25,.5) = 72.3 88.0 121.7 167.6 | shift -0.00556 -0.00985 -0.01363 -0.01916 | arrivals -1.004e-03 | dy -0.00456 (toward source = +) dz -0.00065 | GR shape 1.000
+   plane x +14: none q(.05,.1,.25,.5) = 89.4 106.0 139.7 182.4 | shift +0.00174 -0.00495 -0.01049 -0.01558 | arrivals -1.081e-03 | dy -0.00473 (toward source = +) dz -0.00109 | GR shape 1.000
+   plane x +20: none q(.05,.1,.25,.5) = 103.2 119.9 152.4 191.9 | shift +0.01565 +0.00517 -0.00213 -0.00822 | arrivals -1.009e-03 | dy -0.00427 (toward source = +) dz -0.00199 | GR shape 1.000
+b 8: settle shell flux [[175, 0.243754], [200, 0.244165], [225, 0.244422], [250, 0.244595]]  pulse at x=0: y mean -7.033 (source at 0, so b_eff 7.03) rms 8.40
+   plane x +8: none q(.05,.1,.25,.5) = 72.1 87.8 121.5 167.3 | shift -0.00425 -0.00768 -0.01057 -0.01495 | arrivals -6.646e-04 | dy -0.00649 (toward source = +) dz +0.00009 | GR shape 0.673
+   plane x +14: none q(.05,.1,.25,.5) = 89.3 106.0 139.7 182.4 | shift -0.00048 -0.00536 -0.01058 -0.01413 | arrivals -6.812e-04 | dy -0.00765 (toward source = +) dz +0.00042 | GR shape 0.695
+   plane x +20: none q(.05,.1,.25,.5) = 103.3 119.9 152.5 192.0 | shift -0.01975 -0.01543 -0.01566 -0.01107 | arrivals -5.625e-04 | dy -0.00908 (toward source = +) dz +0.00099 | GR shape 0.712
