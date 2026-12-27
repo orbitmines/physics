@@ -13,18 +13,19 @@ import { laws } from './Laws.ts'
 
 type Row = { state: string, says: string, value?: number, checks?: { name: string, ok: boolean | null, says: string }[], from: string, status?: string, research?: string, at?: number }
 type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, by: Record<string, Row>, theorem?: { id: string, stands: boolean, says: string }, derivation?: string, priority?: number, picture?: { shows: string, expect?: { kind: string } } }
-export const at = () => join(config.data, 'REPORT.md')
+export const at = (full = true) => join(config.data, full ? 'REPORT.md' : 'REPORT-start.md')
 const WORD: Record<string, string> = { holds: 'HOLDS', fails: 'FAILS', partial: 'PARTIAL', unchecked: 'UNCHECKED', unknown: 'unknown', 'not measurable': 'not measurable' }
 const cut = (s: string, n: number) => s.length > n ? `${s.slice(0, n - 1)}…` : s
 const day = (t?: number) => t ? new Date(t).toISOString().slice(0, 10) : ''
 
 /** The report, as markdown. */
-export function report(): string {
+/** The report, as markdown: `full`, every law and the rules (REPORT.md); else the start (REPORT-start.md), what a session reads first. */
+export function report(full = true): string {
   const l = laws() as unknown as { engine: string, laws: LawRow[], running?: string, queued: number }, rows = l.laws, physics = rows.filter(x => !x.derivation), thms = rows.filter(x => x.derivation)
   const states = ['holds', 'partial', 'unchecked', 'fails', 'unknown', 'not measurable']
   const count = (t: string, s: string, from?: string) => physics.filter(x => x.by[t] && x.by[t].state === s && (!from || x.by[t].from === from)).length
   const out: string[] = []
-  out.push(`# The theory as it stands`, '', `Generated ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC from the editor's laws cache (engine ${l.engine}) and its registry (session/Laws.ts); it is written again whenever a result lands.${l.running ? ` Measuring now: ${l.running}, ${l.queued} waiting.` : ''} Read spec/answers.md before asking the user anything.`, '')
+  out.push(full ? `# The theory as it stands` : `# The theory as it stands: where to start`, '', ...(full ? [] : ['The short report. The full one, every law with its verdict and source, the rules and the theorems, is REPORT.md beside this (the `report` ask or MCP tool with `full`).', '']), `Generated ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC from the editor's laws cache (engine ${l.engine}) and its registry (session/Laws.ts); it is written again whenever a result lands.${l.running ? ` Measuring now: ${l.running}, ${l.queued} waiting.` : ''} Read spec/answers.md before asking the user anything.`, '')
   // ---- start here ----
   out.push('## Start here', '')
   for (const t of THEORY_NAMES) {
@@ -41,7 +42,12 @@ export function report(): string {
   out.push('## Counts', '', `| theory | ${states.join(' | ')} | measured here |`, `|---|${states.map(() => '---').join('|')}|---|`)
   for (const t of THEORY_NAMES) out.push(`| ${t} | ${states.map(s => count(t, s)).join(' | ')} | ${physics.filter(x => x.by[t]?.from === 'run').length} |`)
   out.push('')
+  out.push('By area (holds / in part / fails / not known, per theory):', '', `| area | laws | ${THEORY_NAMES.join(' | ')} |`, `|---|---|${THEORY_NAMES.map(() => '---').join('|')}|`)
+  for (const area of AREAS) { const xs = physics.filter(x => x.area === area); if (!xs.length) continue
+    out.push(`| ${area} | ${xs.length} | ${THEORY_NAMES.map(t => { const r = xs.filter(x => x.by[t]).map(x => x.by[t].state); return r.length ? `${r.filter(x => x === 'holds').length} / ${r.filter(x => x === 'partial').length} / ${r.filter(x => x === 'fails').length} / ${r.filter(x => !['holds', 'partial', 'fails'].includes(x)).length}` : '-' }).join(' | ')} |`) }
+  out.push('')
   // ---- the laws ----
+  if (full) {
   out.push('## Every law, by area', '', 'Each: what physics says (reference), its priority (P1 central and testable now with a harness, P2 with a new harness, P3 not yet testable; research/catalogue.md); then per theory its verdict, what came out, and where it is from: **measured** on this engine (with the checks of the measurement), **derive** (the prover, derivations/G.md), or **research** (not yet rerun here, with the note it is in, under research/2026-12-25/ unless said).', '')
   for (const area of AREAS) {
     const xs = physics.filter(x => x.area === area); if (!xs.length) continue
@@ -56,10 +62,12 @@ export function report(): string {
     }
     out.push('')
   }
+  }
   // ---- what to build next ----
   const cat = join(config.here, 'research', 'catalogue.md')
   if (existsSync(cat)) { const t = readFileSync(cat, 'utf8'), k = t.indexOf('## The 20 most important new measurements to build'); if (k >= 0) out.push(t.slice(k).replace(/^## /, '## ').trim(), '') }
   // ---- theorems ----
+  if (full) {
   out.push('## The prover\'s theorems (G, derivations/G.md)', '', 'Those no law above links, as the theory\'s own checks:', '')
   for (const x of thms) out.push(`- \`${x.derivation}\` ${x.by.G.state === 'holds' ? 'stands' : 'does not stand'}: ${cut(x.name, 120)}: ${cut(x.by.G.says, 110)}`)
   out.push('')
@@ -70,6 +78,7 @@ export function report(): string {
   out.push('## What the rules leave open (readings)', '', 'Every reading defaults to as written (the first); the others are switches in the engine (physics/Kernel.ts READINGS):', '')
   for (const [k, v] of Object.entries(READINGS)) out.push(`- \`${k}\`: ${(v as string[]).map((x, i) => i ? x : `**${x}**`).join(' · ')}`)
   out.push('')
+  }
   // ---- caveats ----
   out.push('## Caveats of measuring (read before trusting a number)', '',
     '- A result that dies off within a few steps is first suspected as a measurement error: check the observable before a verdict, then rerun.',
@@ -88,8 +97,8 @@ export function report(): string {
     out.push('## The user\'s decisions and answers (from spec/answers.md: read it whole before asking)', '')
     // how to work (§1) and the decisions taken (§7) whole; the rest of §2-6 is in the file
     const sec = (n: number) => { const i = from(new RegExp(`^## ${n}\\. `)), j = from(new RegExp(`^## ${n + 1}\\. `)); return i >= 0 && j > i ? lines.slice(i, j).map(x => x.replace(/^## /, '### ')) : [] }
-    if (a >= 0 && b > a) out.push(...sec(1), ...sec(7))
-    if (c >= 0) out.push('', '### Since 2026-12-25', '', cut(lines.slice(c + 1).join('\n'), 5000))
+    if (a >= 0 && b > a) out.push(...(full ? sec(1) : []), ...sec(7))
+    if (c >= 0) out.push('', '### Since 2026-12-25', '', cut(lines.slice(c + 1).join('\n'), full ? 5000 : 600))
     out.push('')
   }
   // ---- where ----
@@ -107,7 +116,7 @@ let soon: ReturnType<typeof setTimeout> | null = null, last = 0
 /** Write it again, at most once a minute. */
 export function written(now = false) {
   if (soon) return; const wait = now ? 0 : Math.max(0, 60_000 - (Date.now() - last))
-  soon = setTimeout(() => { soon = null; last = Date.now(); try { writeFileSync(at(), report()) } catch { /* the next result writes it */ } }, wait); soon.unref?.()
+  soon = setTimeout(() => { soon = null; last = Date.now(); try { writeFileSync(at(), report()); writeFileSync(at(false), report(false)) } catch { /* the next result writes it */ } }, wait); soon.unref?.()
 }
 /** On the server: written on start, when a result lands (Laws.ts calls `written`), and when the user's answers change. */
 export function keep() {

@@ -53,7 +53,7 @@ const asks: Asks = {
   /** What physics needs against what each theory gives (session/Laws.ts), measured in the background; with this session's rules beside. */
   laws: ({ stored }) => lawsOf.laws(lawsOf.rulesHere(stored)),
   /** The whole theory as markdown, for a session to start from (server/Report.ts): what is on disk in DATA/REPORT.md, as current. */
-  report: () => reportOf.report(),
+  report: (_, { full }) => reportOf.report(!!full),
   law_world: ({ stored }, { id, theory }) => lawsOf.lawWorld(String(id), String(theory), lawsOf.rulesHere(stored)),
   /** One theorem's derivation, step by step: anyone may read what follows from the theory. */
   derivation: (_, { id }) => thms.derivation(String(id)),
