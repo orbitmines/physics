@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process'
 import { availableParallelism, freemem } from 'node:os'
 import { monitorEventLoopDelay } from 'node:perf_hooks'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Value } from '../ray/Graph.ts'
 import { read, write } from '../ray/Program.ts'
@@ -34,7 +34,7 @@ const cache = new Map<string, Kept>()
 const kept = (k: string): Kept | undefined => { if (cache.has(k)) return cache.get(k); const f = join(folder, `${k}.json`); if (!existsSync(f)) return; try { const v = JSON.parse(readFileSync(f, 'utf8')) as Kept; cache.set(k, v); return v } catch { return } }
 
 type Job = { key: string, id: string, text: string, name: string }
-const queue: Job[] = [], running: (Job & { card: boolean, threads: number, drop?: () => void })[] = []
+const queue: Job[] = [], running: (Job & { card: boolean, threads: number, pid?: number, drop?: () => void })[] = []
 // HOW MUCH RUNS AT ONCE (the user 2026-12-27: "use as many resources as possible while having the pc be usable"). The budget is
 // the machine's cores less 2 (the desktop and the editor) less what runs at a higher priority than these jobs (nice < 10: the
 // user's own programs, this server); runs at nice 19 (research) give way to these by themselves and are not counted. It is
@@ -75,22 +75,52 @@ function next() {
   const threads = Math.max(1, Math.min(left, Math.floor(budget() / spread()))), job: (typeof running)[number] = { ...queue.splice(at, 1)[0], card, threads }, started = Date.now(); running.push(job)
   log(`laws: ${job.id} on ${job.name} starts: ${running.length} of at most ${K} running, ${threads} thread(s), ${card ? 'the card and the processor' : 'the processor'}, ${(freemem() / 2 ** 30).toFixed(1)} GB free, ${busy.toFixed(1)} cores busy above it`)
   if (queue.length) setTimeout(next, 2000)
-  // nice 10: the page comes first, but these before research runs (nice 19)
-  // and it dies with the server: a restart (--watch) must not leave a measurement running beside the next one
-  const watch = 'node "$@" & w=$!; trap "kill $w 2>/dev/null; exit 143" TERM; while kill -0 "$S" 2>/dev/null && kill -0 $w 2>/dev/null; do sleep 2; done; kill $w 2>/dev/null; wait $w'
-  const c = spawn('nice', ['-n', '10', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? { PHYSICS_CARD_LEAST: String(16 ** 3 * 24) } : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, key: job.key, card, version: lawOf(job.id)!.test!.version }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
-  // the engine says where each run of it went (physics/Card.ts made, PHYSICS_LOG): into the server's log
-  let out = ''; c.stdout.on('data', d => { out += d; for (const l of String(d).split('\n')) if (l.startsWith('engine: ')) log(`laws ${job.id} on ${job.name}: ${l.slice(8)}`) })
-  const done = (v: Verdict) => { if (dropped) { running.splice(running.indexOf(job), 1); queue.unshift({ key: job.key, id: job.id, text: job.text, name: job.name }); setTimeout(next, 30_000); return }
+  // nice 10: the page comes first, but these before research runs (nice 19). A job outlives the server: it runs in a group of its
+  // own, says what it says into a file beside it, and the next server takes it on (adopt) - a restart (--watch, any edit to a
+  // file it watches) must not throw away a measurement half an hour in
+  mkdirSync(jobs, { recursive: true }); const outFile = join(jobs, `${job.key}.out`); rmSync(outFile, { force: true }); const fd = openSync(outFile, 'a')
+  const c = spawn('nice', ['-n', '10', process.execPath, '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { detached: true, stdio: ['ignore', fd, fd], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? { PHYSICS_CARD_LEAST: String(16 ** 3 * 24) } : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version, key: job.key, card }) } })
+  closeSync(fd); c.unref(); c.on('error', e => { log(`laws: ${e.message}`) })
+  if (!c.pid) return
+  writeFileSync(join(jobs, `${job.key}.json`), JSON.stringify({ pid: c.pid, key: job.key, id: job.id, name: job.name, text: job.text, card, threads, started }))
+  follow(job, c.pid, started)
+}
+/** Where the running jobs are said: <key>.json (who, since when, its pid) and <key>.out (what it says, its verdict last). */
+const jobs = join(folder, 'running')
+const alive = (pid: number) => { try { process.kill(pid, 0); return /laws\.worker/.test(readFileSync(`/proc/${pid}/cmdline`, 'utf8')) } catch { return false } }
+const stop = (pid: number, sig: NodeJS.Signals) => { try { process.kill(-pid, sig) } catch { try { process.kill(pid, sig) } catch { /* gone */ } } }
+/** Watches a running job (started here or adopted): its engine lines into the log, its verdict into the cache when it ends. */
+function follow(job: (typeof running)[number], pid: number, started: number, taken = false) {
+  // taken on from a server before: what it said then is in that server's log already
+  job.pid = pid; const outFile = join(jobs, `${job.key}.out`); let read = taken ? (() => { try { return statSync(outFile).size } catch { return 0 } })() : 0, dropped = false
+  const lines = () => { try { const size = statSync(outFile).size; if (size <= read) return; const b = Buffer.alloc(size - read), f = openSync(outFile, 'r'); readSync(f, b, 0, b.length, read); closeSync(f); read = size
+    for (const l of b.toString().split('\n')) if (l.startsWith('engine: ')) log(`laws ${job.id} on ${job.name}: ${l.slice(8)}`) } catch { /* not yet */ } }
+  const done = (v: Verdict) => { clearInterval(w); clearTimeout(t); rmSync(join(jobs, `${job.key}.json`), { force: true }); rmSync(outFile, { force: true }); const i = running.indexOf(job); if (i >= 0) running.splice(i, 1)
+    if (dropped) { queue.unshift({ key: job.key, id: job.id, text: job.text, name: job.name }); setTimeout(next, 30_000); return }
     const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000) }; // what did not measure (stopped, failed, or a worker that read other sources than this server keyed) is kept for this run only, and tried again by the next
-    if (!/^(no measurement yet|the measurement (stopped|failed))/.test(v.says)) { mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)) } cache.set(job.key, k); running.splice(running.indexOf(job), 1); for (const f of landed) f(); setTimeout(next, 2000) }
-  let dropped = false; job.drop = () => { dropped = true; c.kill('SIGTERM') }
-  const t = setTimeout(() => c.kill('SIGKILL'), (lawOf(job.id)?.test?.minutes ?? 30) * 60_000)
-  c.on('exit', code => { clearTimeout(t); try { done(JSON.parse(out.trim().split('\n').at(-1)!) as Verdict) } catch { done({ state: 'unknown', says: `the measurement stopped (${code ?? 'killed'})`, checks: [] }) } })
-  c.on('error', e => { log(`laws: ${e.message}`) })
+    if (!/^(no measurement yet|the measurement (stopped|failed))/.test(v.says)) { mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)); rmSync(join(jobs, `${job.key}.memo`), { recursive: true, force: true }) } cache.set(job.key, k); for (const f of landed) f(); setTimeout(next, 2000) }
+  const end = () => { lines(); let v: Verdict; try { v = JSON.parse(readFileSync(outFile, 'utf8').trim().split('\n').filter(l => l.startsWith('{')).at(-1)!) as Verdict } catch { v = { state: 'unknown', says: 'the measurement stopped (it ended without a verdict)', checks: [] } } done(v) }
+  const w = setInterval(() => { lines(); if (!alive(pid)) end() }, 3000); w.unref?.()
+  job.drop = () => { dropped = true; stop(pid, 'SIGTERM') }
+  const t = setTimeout(() => stop(pid, 'SIGKILL'), Math.max(1000, (lawOf(job.id)?.test?.minutes ?? 30) * 60_000 - (Date.now() - started))); t.unref?.()
+}
+/** The jobs a server before this one started: those still current are followed again (the card too, if one held it); those whose
+ * key is no longer one this server would ask for (the engine, the test or the theory changed) are stopped; those that ended while no
+ * server watched land as they would have. */
+function adopt() {
+  if (!existsSync(jobs)) return
+  for (const f of readdirSync(jobs)) { if (!f.endsWith('.json')) continue
+    let r: { pid: number, key: string, id: string, name: string, text: string, card: boolean, threads: number, started: number }; try { r = JSON.parse(readFileSync(join(jobs, f), 'utf8')) } catch { rmSync(join(jobs, f), { force: true }); continue }
+    const current = !!lawOf(r.id)?.test && keyOf(r.id, r.text) === r.key && !running.some(j => j.key === r.key)
+    if (!current) { if (alive(r.pid)) stop(r.pid, 'SIGTERM'); rmSync(join(jobs, f), { force: true }); rmSync(join(jobs, `${r.key}.out`), { force: true }); rmSync(join(jobs, `${r.key}.memo`), { recursive: true, force: true }); log(`laws: ${r.id} on ${r.name} was for an engine or a test that has moved on: stopped`); continue }
+    const job = { key: r.key, id: r.id, text: r.text, name: r.name, card: r.card, threads: r.threads }; running.push(job)
+    log(`laws: ${r.id} on ${r.name} taken on from the server before, ${Math.round((Date.now() - r.started) / 60000)} min in${alive(r.pid) ? '' : ' (it ended meanwhile)'}${r.card ? ', with the card' : ''}`)
+    follow(job, r.pid, r.started, true)
+  }
 }
 // Every named theory's laws, from a minute after the server starts.
 // most important first (research/catalogue.md's priority), each on every theory that has what it needs
+if (runs) void ready.then(() => { adopt(); setTimeout(next, 0) })
 if (runs) setTimeout(() => void ready.then(() => { for (const l of [...LAWS].sort((a, b) => (a.priority ?? 3) - (b.priority ?? 3))) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) want(l.id, named[n], n) }), 60_000).unref?.()
 
 type Row = { /** the kept run (server/Runs.ts) the verdict is */ run?: string, state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, /** false: the theory has not what the law needs */ applies?: false

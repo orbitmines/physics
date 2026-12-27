@@ -11,7 +11,18 @@ export type Measured = { /** Ask.full: every tick's row, run by run (on the proc
 const centre = (s: Space) => { let best = -1, d = Infinity; for (let n = 0; n < s.P; n++) { const r = Math.hypot(...s.key(n).split(',').map(Number)); if (r < d) { d = r; best = n } } return best }
 const round = (x: number) => Number.isFinite(x) ? +x.toPrecision(6) : 0
 
+/**
+ * Where measurements are kept to go on from (`memo`, set by the laws' worker): a law's test is several runs, and a worker stopped
+ * half way (a machine restarted) takes up the runs it had done instead of running them again. Keyed by all a run depends on;
+ * only runs of a minute or more are kept. A run taken up so keeps no last state (`keepStates`).
+ */
+let memo: { get: (key: string) => Measured | undefined, set: (key: string, m: Measured) => void, key: (setup: Setup, ask: Ask) => string } | null = null
+export function memoize(m: typeof memo) { memo = m }
 export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
+  const k = memo ? memo.key(setup, ask) : '', had = k ? memo!.get(k) : undefined; if (had) return had
+  const t = performance.now(), m = measureRun(setup, ask, until); if (k && performance.now() - t > 60_000) memo!.set(k, m); return m
+}
+function measureRun(setup: Setup, ask: Ask, until: number): Measured {
   const started = performance.now(), seeds = Math.max(1, Math.min(200, Math.round(ask.seeds ?? 1))), level = ask.level ?? 'rays', runs = level === 'field' ? 1 : seeds, ticks = Math.max(0, Math.min(1e6, Math.round(ask.ticks))), every = Math.max(1, Math.round(ask.every ?? Math.max(1, ticks / 40))), from = ask.from ?? Math.floor(ticks / 2)
   const nw = Math.max(1, Math.round(ask.windows ?? 1)), wins: Map<number, { r: number, points: number, out: number, looks: Set<number> }>[] = []
   const clicks: number[][][] = []
