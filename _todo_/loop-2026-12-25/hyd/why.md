@@ -2917,3 +2917,50 @@ Centroid v_x after the moves start, or after release for the driven runs; − = 
 - **Equivalence (24-cell against 600-cell):** no fall to compare in either.
 - **The hand-back pull of §37.4 doesn't carry over.** On the field the intact nucleus attracts a held body (−.0016 at R 7). On these rays, the same nucleus made mobile by (a), (b) or (c) does not move towards a source: XOR+XOR R 8 minus rest is −.0003 ± .0004 (a), −.0002 ± .0005 (b).
 - **J1: no reading passes.** A join-local carry has nothing that holds the piece together. A whole-piece carry keeps it together, but needs a rest balance that the lattice embedding does not give, so it self-pushes at c. Neither falls.
+
+## 39. V1: a vortex ring of heading in G's vacuum, on the field: it is gone in about 7 ticks at every size (scratch, 2026-12-27)
+
+Critic round 9 asked for V1 (loop2/critic-round9.md): can a ring of circulating heading in G's own vacuum hold itself together and move by itself, as Kelvin's vortex atom does? If it could, that would be a body with no body object. No new rule; scratch only. Scripts and data: hyd/v1/ (v1.mjs, nu.py, one.sh, jobs.txt, *.json).
+
+**Setup.**
+- G.ray, EVEN24, Field(w, true) with F64, closed box L 32 (L 48 for R0 10), 40 ticks of settling from lit .197869, seed 1.
+- An unraised twin is run alongside, and every reading is the difference from it.
+- **Ring seed.** At each point within the core radius a of the circle (radius R0, axis x), each way's share is raised by s·(1 − (ρ/a)²)·(u_d·e). Here e is the unit vector round the core, −dr x̂ + x r̂. Because Σ_d u_d·e = 0, no point's lit count changes. No share was clipped.
+- **Shear seed** (to measure ν first): every way raised by .05·sin(2πmx/L)·(u_d·ŷ), for m = 1, 2, 4.
+
+**ν: G's vacuum is a plain viscous fluid.** The shear amplitude decays as e^{−Γt} with no oscillation:
+
+| m | k | Γ | Γ/k² |
+|---|---|---|---|
+| 1 | .196 | .0059 | .152 |
+| 2 | .393 | .0234 | .152 |
+| 4 | .785 | .0899 | .146 |
+
+So Γ = νk² with ν ≈ 0.15 (half-step² a tick). There is no transverse branch and no shear rigidity, which agrees with §10.34's overdamped transverse current.
+
+**The ring.** The circulation is the line sum of heading round the core in the plane z = 0, about the energy centroid. Its e-fold time is fitted on t 2–16:
+
+| R0 | core a | s | e-fold (ticks) |
+|---|---|---|---|
+| 4 | 1.5 | .05 | 6.6 |
+| 4 | 1.5 | .1 | 6.6 |
+| 6 | 1.5 | .05 | 6.9 |
+| 6 | 1.5 | .1 | 6.9 |
+| 6 | 2 | .1 | 7.7 |
+| 10 | 2 | .1 | 7.8 (L 48, read to t28) |
+
+- **The lifetime doesn't depend on strength.** The response is linear.
+- **It doesn't depend on R0.** It is set by the core spreading at ν, and grows only a little with a.
+- **The ring Reynolds number Γ/ν is about 7.** Shares are bounded by 1, so it cannot be raised much.
+- By t60 the circulation is down by about 500×.
+
+**Self-propulsion.**
+- **Size and sign.** The energy centroid moves −0.01 (s .05) and −0.02 (s .1) in 10 ticks, and about −0.2 by t60, when almost nothing is left. That is along −x, the direction of the seed's net heading (the outer half of the ring, which is longer, carries −x). Kelvin's ring goes the other way, with the through-flow (+x).
+- **Against Kelvin.** The shift is proportional to s, so it is weak self-advection of the seeded heading. Kelvin's U ≈ (Γ/4πR0)(ln 8R0/a − ¼) is about 0.04 a tick for R0 6, roughly 0.3 over one lifetime. The observed shift is about 30× smaller and has the opposite sign.
+- **Coasting.** There is no coasting: the lifetime is far shorter than R0/U.
+
+**Σheading.** The first tick loses about 3% of the seeded Hx (−5.137 → −4.99 at R0 6, s .05), with no clipping. That is probably the first creation/annihilation pass acting on the raised shares. After that, Hx holds to 4 digits through t60 in every run.
+
+**Not run:** the fall near a b .05 source. The ring does not live long enough for a fall to mean anything.
+
+**Verdict: Fail, by the critic's own criterion.** The circulation is gone in a few ticks at every size. G's vacuum is a fluid with ν ≈ 0.15, too viscous for any coherent heading structure (Re about 7). The bound on shares keeps Re from growing, and the lifetime does not grow with R0, so a pattern body made of the vacuum's own heading is excluded on the field. V2 (light deflection) decides the rest of the pattern route.

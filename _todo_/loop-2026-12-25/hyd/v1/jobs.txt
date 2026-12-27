@@ -1,0 +1,9 @@
+r4s05 ring 32 4 1.5 .05 1
+r4s10 ring 32 4 1.5 .1 1
+r6s05 ring 32 6 1.5 .05 1
+r6s10 ring 32 6 1.5 .1 1
+r6c2 ring 32 6 2 .1 1
+sh1 shear 32 0 0 .05 1
+sh2 shear 32 0 0 .05 2
+sh4 shear 32 0 0 .05 4
+r10s10 ring 48 10 2 .1 1
