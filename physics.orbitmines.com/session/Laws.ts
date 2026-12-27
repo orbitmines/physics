@@ -5,7 +5,7 @@
 import { read } from '../ray/Program.ts'
 import { AS_WRITTEN, type Setup } from '../physics/World.ts'
 import type { Readings } from '../physics/Kernel.ts'
-import { measure, checked, type Ask, type Check, type CheckName, type Measured } from './Measure.ts'
+import { measure, checked, plateau, type Ask, type Check, type CheckName, type Measured } from './Measure.ts'
 import type { Preset } from './Session.ts'
 
 export type Area = 'gravity' | 'electromagnetism' | 'quantum' | 'atoms' | 'chemistry' | 'matter' | 'nuclear' | 'particles' | 'relativity' | 'thermodynamics' | 'conservation' | 'consistency'
@@ -72,20 +72,28 @@ export type Law = {
 }
 
 // ---- The tests ----
+/**
+ * A sweep (research/visualizations.md §3): the same test at several values of one setting, each its own world, handed to the judge
+ * as `more['<name> <value>']` (and its twin as `more['<name> <value> twin']` where `twin` gives one). One point of the graph each.
+ */
+export const sweep = (name: string, values: number[], world: (v: number) => Partial<Preset> & { ask?: Partial<Ask> }, twin?: (v: number) => Partial<Preset> & { ask?: Partial<Ask> }): NonNullable<Test['also']> =>
+  Object.fromEntries(values.flatMap(v => [[`${name} ${v}`, world(v)], ...(twin ? [[`${name} ${v} twin`, twin(v)]] : [])]))
 const cube = (n: number, end: 'open' | 'closed' = 'closed') => ({ geometry: 'EVEN24', size: [n, n, n] as [number, number, number], ends: [end, end, end] as ['open', 'open', 'open'] })
 const pct = (x: number) => `${(x * 100).toFixed(x < .01 ? 2 : 1)}%`
 const series = (m: Measured, k: string) => m.rows.map(r => r[k]).filter(x => x !== undefined)
 
 /** Empty space settles: from a fiftieth lit at random, how much is lit comes to one value, the same over seeds. */
 const vacuum: Test = {
-  version: 4, world: { space: cube(12), start: { lit: '.02' } }, ask: { ticks: 160, seeds: 3, cells: 3 },
+  version: 5, world: { space: cube(12), start: { lit: '.02' } }, ask: { ticks: 160, seeds: 3, cells: 3 },
   judge(m) {
     const lit = m.rows.at(-1)!.lit, spread = m.rows.at(-1)!['lit±'] ?? 0
     // the same everywhere: the lit share of 3-step cubes spreads no more than ways drawn alike at that share would (binomial)
     const cs = m.cells ?? [], sd = cs.length > 1 ? Math.sqrt(cs.reduce((a, c) => a + (c.lit - lit) ** 2, 0) / (cs.length - 1)) : NaN, expect = cs.length ? Math.sqrt(cs.reduce((a, c) => a + lit * (1 - lit) / c.ways, 0) / cs.length) : NaN
     const even: Check = { name: 'identity', ok: Number.isFinite(sd) ? sd < 1.5 * expect : null, says: Number.isFinite(sd) ? `the same everywhere: ${cs.length} cubes of 3 steps spread ${sd.toFixed(4)} against ${expect.toFixed(4)} for ways lit alike at random` : 'no cells read', value: sd / expect }
+    // what settles here is how much is lit (the closed box's folded space is still being made: another quantity, not this law's)
+    const settledLit: Check = { ...plateau(series(m, 'lit')), name: 'plateau' }
     const ok = spread < .01 * lit && even.ok !== false
-    return { state: ok ? 'holds' : 'fails', says: `settles at ${lit.toFixed(4)} lit, ± ${pct(spread / lit)} over ${m.runs} seeds; ${even.says}`, value: lit, checks: [even],
+    return { state: ok ? 'holds' : 'fails', says: `settles at ${lit.toFixed(4)} lit, ± ${pct(spread / lit)} over ${m.runs} seeds; ${even.says}`, value: lit, checks: [even, settledLit],
       overlay: { kind: 'level', series: series(m, 'lit').slice(Math.floor(m.rows.length / 2)), spread, expect: lit } }
   },
 }
@@ -365,7 +373,7 @@ export const LAWS: Law[] = [
     picture: { shows: 'a nucleus of closed space taking electrons and holding its level', expect: { kind: 'held-level', line: 'the nucleus holding its level' } } },
   // gravity, more
   { id: 'gravity.first-law', area: 'conservation', priority: 1, name: 'A free body coasts', physics: 'with no force on it a body keeps its speed and heading', ref: 'Newton 1687 (first law)', theorem: 'dynamics.selfpush',
-    known: { G: k('fails', 'a dim body pushes itself, and slow bodies drag: coasting fails as written', 'memory moving-body-as-the-rules, heading-keeping-turn; loop2/research.md R5') },
+    known: { G: k('fails', 'a dim body pushes itself, and slow bodies drag: coasting fails as written. 12-27, one whole kick at natural mass: on the field it goes p/√(m²+p²) as /S.v earns its steps (b .1: .375 against .385; b .01: p drags 1 to .67 in 40 ticks); on the rays its momentum is a random walk of whole kicks (b .1: 1, 2, 0 ... -7), so it stops and turns: no coasting', 'memory moving-body-as-the-rules, heading-keeping-turn; loop2/research.md R5; integration 12-27 coast-perm (field and rays, b .01-.1)') },
     test: coasting, picture: { shows: 'a body let go at a speed, alone in the vacuum, beside its ghost going straight on', test: true, expect: { kind: 'coasting-body', line: 'the ghost goes on at the same speed, straight' }, measure: 'track' } },
   { id: 'gravity.superposition', area: 'gravity', priority: 1, name: 'Pulls add', physics: 'the pull of many bodies is the sum of each one’s', ref: 'Newton 1687', theorem: 'gravity.superposition',
     known: { G: k('holds', 'superposition holds for what a body sends', 'REPORT-2026-12-26.md §1; derivations/G.md gravity.superposition') },

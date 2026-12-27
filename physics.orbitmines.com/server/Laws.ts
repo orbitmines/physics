@@ -64,7 +64,7 @@ function rowOf(id: string, text: string, name: string, measure: boolean): Row {
   const l = lawOf(id)!, known = l.known?.[name]
   if (l.test) {
     const key = measure ? want(id, text, name) : keyOf(id, text), v = kept(key)
-    if (v) return { state: v.state, says: v.says, value: v.value, checks: v.checks, from: 'run', status: 'cached', at: v.at, ...(known ? { research: known.research } : {}) }
+    if (v) return { state: v.state, says: v.says, value: v.value, checks: v.checks, from: 'run', status: 'cached', at: v.at, ...(known ? { research: known.research, ...(known.state !== v.state ? { alt: { from: 'research', state: known.state, says: known.says } } : {}) } : {}) }
     const status = running?.key === key ? 'running' : queue.some(j => j.key === key) ? 'queued' : undefined
     if (known) return { ...known, from: 'research', status }
     return { state: 'unknown', says: 'not yet measured', from: 'none', status }
@@ -78,7 +78,7 @@ function derived(): Thm[] { try { return thms.theorems() as unknown as Thm[] } c
 /** A theory's row of a law with what the derive says of it: the background's own run first, then the derive, then research. */
 function withDerive(r: Row, d: Row['derive']): Row {
   if (!d) return r
-  if (r.from === 'run') return { ...r, derive: d, ...(d.state !== r.state ? { alt: { from: 'derive', state: d.state, says: d.says } } : {}) }
+  if (r.from === 'run') return { ...r, derive: d, ...(d.state !== r.state ? { alt: { from: 'derive', state: d.state, says: d.says } } : {}) } // the derive's word is the one set beside the run
   return { state: d.state, says: `the derive (${d.theorem}): ${d.says}`, from: 'derive', derive: d, status: r.status, ...(r.from === 'research' ? { research: r.research, ...(r.state !== d.state ? { alt: { from: 'research', state: r.state, says: r.says } } : {}) } : {}) }
 }
 export function laws(text?: string) {
@@ -105,6 +105,6 @@ export function lawWorld(id: string, theory: string, text?: string) {
   const l = lawOf(id); if (!l?.test) throw new Error('This law has no measurement yet')
   const t = theory === 'these rules' && text ? write.theory(read.theory(text)) : named[theory]; if (!t) throw new Error(`No theory ${theory}`)
   const v = kept(keyOf(id, t))
-  return { world: l.test.world, ask: l.test.ask, theory, m: v?.m ?? null, overlay: v?.overlay ?? null, checks: v?.checks ?? null } as unknown as Value
+  return { world: l.test.world, ask: l.test.ask, theory, m: v?.m ?? null, overlay: v?.overlay ?? null, checks: v?.checks ?? null, state: v?.state ?? null, says: v?.says ?? null } as unknown as Value
 }
 export const rulesHere = ({ graph, id }: Stored) => write.theory(theoryOf(graph, id))
