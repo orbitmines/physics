@@ -2313,3 +2313,18 @@ The faults, in order of weight:
 - **The velocity force stays small** (|F − F0| ≤ 3) under ghost at every w. Under dark it is −2 to −13 for w ≤ 2.
 - *Under dark at w = k−1 the force turns to a thrust (+6 at .05, +13 at .1, +18 at .2), and at β .1 the cost falls to 476. Not counted: with a front that never rests, front-first re-pointing leaves points uncovered for up to w ticks before the point behind covers them again. Dark clears them each time, so a bubble of cleared points travels through the body's image. That is the harness's, not the vacuum's.
 - **Bearing on §10.34:** the vacuum has no shear wave, so there is no rigidity for a dislocation-like front to work against. That matches the cost not falling with w.
+
+### 10.36 B3(b): a packet spreads by diffusion, at a rate independent of its width (`r8/pk/pkf.ts`; G on the **field**, EVEN24 40×24×24 periodic, settled, own-ways (qo) and as written (qa); at t 60 the +x way's share is raised by 0.9·e^{−r²/2σ₀²}·(1 − f), against an unraised twin; 30 ticks)
+- **Why the field.** On the rays, packet − twin decorrelates across the whole box within ~10 ticks. With 12–600 rays of excess against vacuum noise of ~500, the signed moments blow up (σ_x² reached −2e5 by t 30; `pk.ts`, kept as the record). The spreading law is a statement about the ensemble mean, and the field gives that exactly.
+- **Σ excess heading is kept to 4 figures in every run** (11.3, 89.5, 627 for σ₀ 1, 2, 4).
+- **Transverse variance σ⊥² (mean of y and z):**
+
+  | | σ₀ 1 | σ₀ 2 | σ₀ 4 |
+  |---|---|---|---|
+  | own-ways: dσ⊥²/dt, t 0–5 / 10–20 / 20–30 | .250 / .296 / .296 | .252 / .296 / .294 | .244 / .267 / .248 |
+  | as written | .268 / .308 / .308 | .268 / .308 / .304 | .255 / .272 / .253 |
+
+- **Fail (expected): classical diffusion.** σ⊥² grows linearly at the same rate (D⊥ ≈ .15) whatever the starting width. QM's (ħt/2mσ₀)² would make σ₀ 1 spread 16× faster than σ₀ 4. Here it is 1.2× (σ₀ 4 is a little slower, probably the 24-wide box).
+- No ballistic start either. The early rate (t 0–5) is already 85% of the late one, so there is no t² phase of the telegraph kind (Gaveau–Jacobson–Kac–Schulman) to read.
+- **The packet's centre moves at .23–.32 c**, slower for wider packets. The excess heading is carried by the medium (the sound of §10.34) rather than by the injected rays at c.
+- For the article: a free packet of heading in G spreads as plain diffusion. Nelson's osmotic term, which would give the 1/σ₀² dependence, isn't there.
