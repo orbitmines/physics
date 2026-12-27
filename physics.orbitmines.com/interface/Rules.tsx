@@ -13,6 +13,7 @@ import { THEORIES, key, readingsOf, rulesOf, theoryOf, useTheory, type Shape } f
 import { Button, Dot, Drawn, Icon, One, Ray, Text, copy } from './parts.tsx'
 import { Describe } from './Describe.tsx'
 import { useTheorems } from './Theorems.tsx'
+import { LawsList, LawsRing } from './Laws.tsx'
 import { Dial, type DialItem } from './Flow.tsx'
 import type { Link } from './Link.ts'
 export type Entry = [string, Shape['theory']['rules'][string]]
@@ -27,10 +28,13 @@ export const tried = (t: Theory) => { new World({ theory: t, space: { geometry: 
 
 export function Rules({ link, now, opened, open, theorem, openTheorem }: { link: Link, now: number, /** The rule on the stage, and putting one there. */ opened?: string | null, open?: (k: string | null) => void, /** The theorem on the stage. */ theorem?: string | null, openTheorem?: (id: string | null) => void }) {
   const { graph, id } = link, entries = rulesOf(graph, id), version = graph.version(`${id}/theory`), t = useMemo(() => { try { return theoryOf(graph, id, true) } catch { return null } }, [version]), readings = readingsOf(graph, id)
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState(false), [laws, setLaws] = useState(false)
+  useEffect(() => { if (!laws) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape' && !(e.target as Element)?.closest?.('input,textarea')) setLaws(false) }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [laws])
   if (!t) return <p className="bad">These rules can't be read. Start from others, or undo.</p>
+  const ring = <LawsRing link={link} on={laws} toggle={() => setLaws(!laws)} />
+  if (laws) return <div className="rules"><Theories link={link} t={t} ring={ring} /><LawsList link={link} /></div>
   return <div className="rules">
-    <Theories link={link} t={t} />
+    <Theories link={link} t={t} ring={ring} />
     <Warnings link={link} t={t} openTheorem={openTheorem} />
     <>
       {entries.map((e, i) => <Card key={e[0]} link={link} t={t} entry={e} entries={entries} i={i} readings={readings} opened={opened === e[0]} onStage={open ? () => open(opened === e[0] ? null : e[0]) : undefined} now={e[1].on !== false && entries.slice(0, i).filter(x => x[1].on !== false).length === now} />)}
@@ -195,12 +199,12 @@ function Fields({ link, t }: { link: Link, t: Theory }) {
     {may && <form className="sentence" onSubmit={e => { e.preventDefault(); const n = name.trim().replace(/\W/g, '_'), vs = values.split(/[\s,]+/).filter(Boolean).map(Number); if (!n || vs.some(isNaN) || !vs.length) return link.tell('A name, and numbers it can be'); if (t.fields.some(f => f.name === n)) return link.tell(`Rays have ${n} already`); put({ ...t, fields: [...t.fields, { name: n, values: vs }], carried: [...t.carried, n] }, `gave rays ${n}`); setName('') }}>+ <input className="mono short" placeholder="spin" value={name} aria-label="Its name" onChange={e => setName(e.target.value)} /> taking <input className="mono" value={values} aria-label="The values it takes" onChange={e => setValues(e.target.value)} /> <button type="submit" className="chip">give rays it</button></form>}
   </div>
 }
-function Theories({ link, t }: { link: Link, t: Theory }) {
+function Theories({ link, t, ring }: { link: Link, t: Theory, /** what physics needs, against these rules: a ring on the header */ ring?: React.ReactNode }) {
   const [open, setOpen] = useState(false), [kept, setKept] = useState<KeptTheory[]>([]), refresh = () => void link.ask<KeptTheory[]>('theories').then(setKept).catch(() => { })
   useEffect(() => { if (open) refresh() }, [open, link.joined])
   const use = (text: string, what: string) => { try { const n = read.theory(text); tried(n); link.done(what, ...useTheory(link.graph, link.id, n)); setOpen(false) } catch (e) { link.tell((e as Error).message) } }
   const rename = (name: string) => { const n = { ...t, name: name.trim() || 'Mine' }; link.done(`called the theory ${n.name}`, ...useTheory(link.graph, link.id, n)) }
-  return <div className="theories"><header className="rules-head"><h2>Rules of <button type="button" className={`theory-name${open ? ' on' : ''}`} aria-expanded={open} title="The theory: rename it, see it whole as text, put in another, or keep it" onClick={() => setOpen(!open)}>{t.name} <span className="caret">▾</span></button></h2></header>
+  return <div className="theories"><header className="rules-head"><h2>Rules of <button type="button" className={`theory-name${open ? ' on' : ''}`} aria-expanded={open} title="The theory: rename it, see it whole as text, put in another, or keep it" onClick={() => setOpen(!open)}>{t.name} <span className="caret">▾</span></button></h2>{ring}</header>
     {open && <div className="inside"><Text label="Its name" mono={false} value={t.name} set={rename} /><details className="whole"><summary>The whole theory, as text</summary><Whole link={link} t={t} /></details><Fields link={link} t={t} /><span className="chips"><Button small icon="add" title="A theory with no rules yet: add them below, draw them, or describe them" act={() => use(`Mine: Theory = class {\n  name = "${t.name === 'Mine' ? 'Mine 2' : 'Mine'}"\n}`, 'began a theory of its own')}>An empty one</Button><Button small icon="save" title="Kept on this server under its name, for anyone here to put in their session" act={() => void link.ask<KeptTheory>('keep_theory', { text: write.theory(t) }).then(k => { link.tell(`Kept as ${k.name}: under Theories here, for everyone on this server`); refresh() }).catch((e: Error) => link.tell(e.message))}>Keep this one</Button></span>
       <h3>Written here</h3><span className="chips">{Object.keys(THEORIES).map(n => <button type="button" className={read.theory(THEORIES[n]).name === t.name ? 'chip on' : 'chip'} key={n} title={`Put it in: ${against(t, THEORIES[n])}`} onClick={() => use(THEORIES[n], `put in ${n}`)}>{read.theory(THEORIES[n]).name}</button>)}</span>
       <h3>Kept here</h3>{!kept.length ? <p className="note">None yet. Make one, and keep it.</p> : kept.map(k => <div className="line" key={k.name}><button type="button" className="name" title="Put it in, in place of these rules" onClick={() => use(k.text, `put in ${k.name}`)}><b>{k.name}</b></button><small>{k.rules} rule{k.rules === 1 ? '' : 's'} · {k.by} · {against(t, k.text)}</small>{link.here && <button type="button" className="eye" title={`No longer keep ${k.name} on this server`} onClick={() => { if (confirm(`No longer keep ${k.name}?`)) void link.ask('forget_theory', { name: k.name }).then(refresh, e => link.tell((e as Error).message)) }}><Icon of="out" size={13} /></button>}</div>)}

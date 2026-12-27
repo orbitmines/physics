@@ -314,3 +314,41 @@ aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%;
 .patch .share { fill: #c9c9d6; font-size: 9.5px; text-anchor: middle; } .patch .empty { fill: none; stroke: #ffffff40; stroke-dasharray: 2 2; }
 .patch .tie { stroke: #ffffff33; stroke-dasharray: 2 2; } .patch .given { stroke: #c9c9d6; stroke-width: 1.2; fill: none; } .patch .was { fill: none; stroke: #ffb45a55; stroke-dasharray: 2 2; } .patch .dragging { stroke: #d966ff; stroke-width: 1.5; stroke-dasharray: 4 3; }
 .rule-patch .elsewhere { display: flex; flex-direction: column; gap: 2px; align-self: stretch; } .rule-patch .elsewhere code { font-size: 11.5px; color: var(--soft); } .rule-patch .why { color: #ff8a8a; margin: 0; }
+
+/* a measurement's checks (Panels.tsx Checks): white rings on the navy, a held check filled with a soft green glow, a failed one broken */
+.numbers .checks { display: flex; gap: 3px; padding: 2px 6px; }
+.numbers .check svg { display: block; overflow: visible; }
+.numbers .check circle, .numbers .check path { fill: none; stroke: #ffffffd9; stroke-width: 1.3; }
+.numbers .check.held circle:not(.glow) { fill: #b9f5d0; stroke: #ffffff; }
+.numbers .check.held .glow { stroke: #5fe39a; stroke-width: 4; opacity: .35; filter: blur(1.5px); }
+.numbers .check.failed path { stroke: #ffffff; stroke-width: 1.5; stroke-linecap: round; filter: drop-shadow(0 0 2px #6d76ff); }
+.numbers .check.none circle { fill: #ffffff40; stroke: none; }
+.numbers .quantity.unchecked span { color: #a2a2b680; text-decoration: line-through #a2a2b660; }
+.numbers .quantity.unchecked span::after { content: ' unchecked'; font-size: 10.5px; color: #8fd3ff; text-decoration: none; display: inline-block; margin-left: 4px; }
+.handles.shells circle { pointer-events: stroke }
+/* what physics needs against what the theory gives (Laws.tsx) */
+.rules-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.laws-ring { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--soft); font: inherit; font-size: 12px; padding: 3px 8px; border-radius: 999px; cursor: pointer; margin-right: 26px; }
+.laws-ring b { color: var(--on); font-weight: 700; } .laws-ring:hover, .laws-ring.on { background: #ffffff10; color: var(--text); }
+.laws-ring circle { fill: none; stroke-width: 2.2; } .laws-ring .track { stroke: #ffffff26; } .laws-ring .held { stroke: #5fe39a; filter: drop-shadow(0 0 2px #5fe39a); } .laws-ring .failed { stroke: #fff; }
+.laws { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; min-width: 0; overflow-x: hidden; }
+.laws button, .laws p, .laws span, .laws small, .laws b { font-family: inherit; }
+.laws .law-more, .laws .law-under { font-size: 12px; line-height: 1.4; }
+.laws h3 { margin: 12px 0 2px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+.laws .law-row { display: grid; grid-template-columns: 1fr repeat(3, 44px); align-items: center; border-radius: 6px; }
+.laws .law-row:hover { background: #ffffff08; }
+.laws .laws-head { position: sticky; top: 0; z-index: 1; background: var(--panel, #0d0f14); padding: 4px 0; } .laws .laws-head b { font-size: 10px; text-align: center; overflow: hidden; white-space: nowrap; color: var(--soft); font-weight: 600; } .laws .laws-head b.here { color: var(--on); }
+.laws .law-name { all: unset; font: inherit; cursor: pointer; padding: 4px 6px; display: flex; overflow: hidden; gap: 6px; align-items: baseline; min-width: 0; } .laws .law-name span { color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
+.laws .law-name .tested { flex: none; width: 5px; height: 5px; border-radius: 50%; background: #5fe39a; box-shadow: 0 0 4px #5fe39a; align-self: center; }
+.laws .law-cell { all: unset; font: inherit; display: grid; place-items: center; height: 24px; cursor: pointer; border-radius: 6px; } .laws .law-cell:disabled { cursor: default; } .laws .law-cell:not(:disabled):hover { background: #ffffff14; } .laws .law-cell.here { background: #ffffff06; }
+.laws .law-more { grid-column: 1 / -1; padding: 2px 8px 8px; color: var(--soft); } .laws .law-more p { margin: 2px 0 6px; } .laws .law-more small { opacity: .7; }
+.laws .law-under { display: grid; grid-template-columns: 58px 16px 1fr; gap: 6px; align-items: start; margin: 3px 0; } .laws .law-under b { font-size: 11px; color: var(--text); } .laws .law-under > span { display: flex; flex-direction: column; gap: 2px; }
+.laws .law-checks { display: flex; gap: 3px; }
+.law-ring { overflow: visible; } .law-ring circle, .law-ring path { fill: none; stroke: #ffffffd9; stroke-width: 1.3; }
+.law-ring.holds .fill { fill: #b9f5d0; stroke: #fff; } .law-ring .glow { stroke: #5fe39a; stroke-width: 4; opacity: .35; filter: blur(1.5px); }
+.law-ring.partial .fill { fill: #b9f5d0; stroke: none; }
+.law-ring.fails path { stroke: #fff; stroke-width: 1.5; stroke-linecap: round; filter: drop-shadow(0 0 2px #6d76ff); }
+.law-ring .dashed { stroke: #8f96ff; stroke-dasharray: 2 2; } .law-ring .faint { stroke: #ffffff55; } .law-ring.unknown .faint { fill: #ffffff55; stroke: none; }
+.law-ring .halo { stroke: #ffffff66; stroke-width: .9; stroke-dasharray: .6 1.6; stroke-linecap: round; }
+.law-ring.running { animation: law-pulse 1.4s ease-in-out infinite; } .law-ring.queued { opacity: .55; }
+@keyframes law-pulse { 50% { opacity: .35; } }

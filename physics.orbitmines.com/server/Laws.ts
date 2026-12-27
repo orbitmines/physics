@@ -1,0 +1,74 @@
+// WHAT PHYSICS NEEDS, MEASURED IN THE BACKGROUND (session/Laws.ts). Every law with a test is measured on each theory, one at a time,
+// in a niced process beside the server, so the page is never kept waiting. A result is kept in DATA under a key of exactly what it
+// depends on - the law's test, the theory's rules, the readings, and the engine's source - so nothing is measured twice, and when a
+// rule changes only what reads that theory is measured again.
+import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { Value } from '../ray/Graph.ts'
+import { read, write } from '../ray/Program.ts'
+import { THEORIES, theoryOf } from '../session/Session.ts'
+import type { Stored } from './Store.ts'
+import { LAWS, AREAS, THEORY_NAMES, asked, lawOf, setups, type Verdict } from '../session/Laws.ts'
+import { config, log } from './config.ts'
+
+const folder = join(config.data, 'laws'), here = config.here
+/** The engine as source: everything a measurement runs through. A change to any of it measures everything again. */
+const engine = (() => {
+  const h = createHash('sha256'), walk = (d: string) => { for (const f of readdirSync(join(here, d), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) { const p = join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.(ts|ray)$/.test(f.name)) h.update(p).update(readFileSync(join(here, p))) } }
+  for (const d of ['physics', 'ray', 'languages']) walk(d); for (const f of ['session/Measure.ts', 'session/Laws.ts']) h.update(f).update(readFileSync(join(here, f)))
+  return h.digest('hex').slice(0, 16)
+})()
+const named = Object.fromEntries(THEORY_NAMES.map(n => [n, write.theory(read.theory(THEORIES[n]))]))
+const keyOf = (id: string, text: string) => { const l = lawOf(id)!; return createHash('sha256').update(JSON.stringify([id, l.test!.version, text, setups(l, text).map(s => ({ ...s, theory: undefined })), engine])).digest('hex').slice(0, 20) }
+type Kept = Verdict & { at: number, seconds: number }
+const cache = new Map<string, Kept>()
+const kept = (k: string): Kept | undefined => { if (cache.has(k)) return cache.get(k); const f = join(folder, `${k}.json`); if (!existsSync(f)) return; try { const v = JSON.parse(readFileSync(f, 'utf8')) as Kept; cache.set(k, v); return v } catch { return } }
+
+type Job = { key: string, id: string, text: string, name: string }
+const queue: Job[] = []; let running: Job | null = null
+function want(id: string, text: string, name: string, first = false) { const key = keyOf(id, text); if (kept(key) || running?.key === key || queue.some(j => j.key === key)) return key; (first ? queue.unshift : queue.push).call(queue, { key, id, text, name }); setTimeout(next, 0); return key }
+function next() {
+  if (running || !queue.length) return; const job = running = queue.shift()!, started = Date.now()
+  // nice 19: the page and everything else on the machine come first
+  const c = spawn('nice', ['-n', '19', process.execPath, '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['pipe', 'pipe', 'ignore'] })
+  let out = ''; c.stdout.on('data', d => { out += d }); c.stdin.end(JSON.stringify({ id: job.id, text: job.text, name: job.name }))
+  const done = (v: Verdict) => { const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000) }; mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)); cache.set(job.key, k); running = null; setTimeout(next, 2000) }
+  const t = setTimeout(() => c.kill('SIGKILL'), 30 * 60_000)
+  c.on('exit', code => { clearTimeout(t); try { done(JSON.parse(out.trim().split('\n').at(-1)!) as Verdict) } catch { done({ state: 'unknown', says: `the measurement stopped (${code ?? 'killed'})`, checks: [] }) } })
+  c.on('error', e => { log(`laws: ${e.message}`) })
+}
+// Every named theory's laws, from a minute after the server starts.
+setTimeout(() => { for (const l of LAWS) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) want(l.id, named[n], n) }, 60_000).unref?.()
+
+type Row = { state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none', status?: 'cached' | 'running' | 'queued', research?: string, at?: number }
+function rowOf(id: string, text: string, name: string, measure: boolean): Row {
+  const l = lawOf(id)!, known = l.known?.[name]
+  if (l.test) {
+    const key = measure ? want(id, text, name) : keyOf(id, text), v = kept(key)
+    if (v) return { state: v.state, says: v.says, value: v.value, checks: v.checks, from: 'run', status: 'cached', at: v.at, ...(known ? { research: known.research } : {}) }
+    const status = running?.key === key ? 'running' : queue.some(j => j.key === key) ? 'queued' : undefined
+    if (known) return { ...known, from: 'research', status }
+    return { state: 'unknown', says: 'not yet measured', from: 'none', status }
+  }
+  return known ? { ...known, from: 'research' } : { state: 'unknown', says: 'no measurement yet', from: 'none' }
+}
+/** The catalogue with what each named theory gives, and the rules asked about (`text`) where they are none of them. */
+export function laws(text?: string) {
+  const t = text ? write.theory(read.theory(text)) : undefined, mine = t ? Object.entries(named).find(([, x]) => x === t)?.[0] : undefined
+  return {
+    areas: AREAS, theories: THEORY_NAMES, here: t ? mine ?? 'these rules' : undefined, engine, running: running?.id, queued: queue.length,
+    laws: LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: l.of ?? THEORY_NAMES, tested: !!l.test,
+      by: Object.fromEntries(THEORY_NAMES.filter(n => asked(l, n)).map(n => [n, rowOf(l.id, named[n], n, false)])),
+      ...(t && !mine ? { mine: rowOf(l.id, t, 'these rules', true) } : {}) })),
+  } as unknown as Value
+}
+/** A law's world under a theory, to put on the stage, and what was measured on it. */
+export function lawWorld(id: string, theory: string, text?: string) {
+  const l = lawOf(id); if (!l?.test) throw new Error('This law has no measurement yet')
+  const t = theory === 'these rules' && text ? write.theory(read.theory(text)) : named[theory]; if (!t) throw new Error(`No theory ${theory}`)
+  const v = kept(keyOf(id, t))
+  return { world: l.test.world, ask: l.test.ask, theory, m: v?.m ?? null } as unknown as Value
+}
+export const rulesHere = ({ graph, id }: Stored) => write.theory(theoryOf(graph, id))
