@@ -3109,3 +3109,53 @@ Critic round 10's L2 asks whether a pulse passing a source arrives late or early
 **Size against the transit.** At b 4 the advance is about 1e-4 of the transit time at the 25% quantile (0.026 of about 45 ticks). It is a tiny effect, and it has the wrong sign.
 
 **Verdict: Fail on GR's terms.** Under G a dim source speeds up and pushes away the heading that passes it, within about 10 steps, and does nothing beyond. That is the held zone, not a 1/r potential. It matches §40's bending away and round 10's structural argument that light can't fall toward an ordinary source in G.
+
+## 43. D2-pre, the energy-as-frequency dose test: the self-push per unit pull is ordered by the vacuum's spectral slope, the raw push is not (scratch, 2026-12-27)
+
+Critic round 10's D2-pre asks whether a mode's share of the vacuum's churn, growing with its frequency, removes the moving body's self-push. Measure the label body's self-push against the vacuum's per-mode spectral slope, for several creation readings, and check that Newton's pull is kept.
+
+**Pass criterion:** the push extrapolates to about 0 at slope 1 (occupation flat across modes) while Newton holds.
+
+Files are in hyd/d2pre/:
+- chain*.sh, slope.py, slopes.out;
+- push_*.json, newton_*.json, sk_*.json;
+- Kernel.cv.diff and Field.cv.diff: the scratch engine, a copy of res-qo with a CV env switch. Nothing is adopted.
+
+**Four creation readings.** Own-ways is the as-written rule with two changes: (i) it reads the tick's start ("was … and still"), and (ii) it lights its own ways instead of the rays a step on. The two scratch variants each take one of those changes alone.
+- **as written** (res-qa): `x.lights_around`.
+- **wasstep** (scratch): (i) only. It reads the tick's start and lights the rays a step on.
+- **nowown** (scratch): (ii) only. It reads the current state and lights its own ways.
+- **own-ways** (res-qo): both.
+
+**Measures.**
+- **Self-push:** r8/drag/pass.ts. Field, box 24 closed, b .1, β .1, hand mass 2000, plateau over 40 ticks after 60. Readings c0 and A. All of it is /1, as in §10.20.
+- **Newton pull:** r8/grav/settle.ts. γ between two held b .01 points, L 36, T 160, averaged over the last 5 windows of 10.
+- **Spectral slope:** r8/sk/sk.ts. Rays, box 32 periodic, 256 ticks after 60. The slope is d ln P/d ln k of the x-current power over k = .2–1.57.
+  - The estimator reproduces the researcher's own-ways spectrum (1.53, 1.10, 1.94, …).
+  - For as written it gives −0.25 where §10.37 quotes −0.06. The low-k values differ (6.2 here against 3.9); not resolved.
+
+| reading | slope | push c0 | push A | γ R8 | γ R12 | R8/R12 | push/γ c0 | push/γ A |
+|---|---|---|---|---|---|---|---|---|
+| as written | −0.25 | 2.11e-3 | 5.10e-4 | −1.01e-7 | −4.12e-8 | 2.44 | 2.09e4 | 5.1e3 |
+| wasstep | +0.15 | 1.38e-3 | 2.24e-4 | −1.10e-7 | −3.72e-8 | 2.95 | 1.26e4 | 2.0e3 |
+| nowown | +0.47 | 1.95e-3 | 4.44e-4 | −1.50e-7 | −5.49e-8 | 2.73 | 1.30e4 | 3.0e3 |
+| own-ways | +0.49 | 1.68e-3 | 3.07e-4 | −1.97e-7 | −7.59e-8 | 2.59 | 0.85e4 | 1.6e3 |
+
+**Results.**
+- **Raw push: not ordered by slope** (r = −0.33 under c0, −0.40 under A). nowown and own-ways share a slope but differ in push by 16% (c0) and 45% (A), and wasstep has the lowest push. Read this way, it is a Fail.
+- **Push per unit pull: ordered by slope** (r = −0.91 under c0, −0.81 under A). A linear fit extrapolated to slope 1 gives:
+  - c0: 3.2e3, which is 15% of as written;
+  - A: 76, which is 1.5% of as written, about zero.
+- **Read on the aggregate (the force against the pull, as the user asked),** D2 passes under A and gets most of the way under c0.
+- **Caveats:**
+  - There are only 4 points, and two of them share a slope. The extrapolation runs from .49 to 1.
+  - The push (b .1) and the pull (b .01) are taken at different b, so the ratio is comparable across readings but not absolute.
+- **Newton is kept in every reading.** The pull is attractive everywhere, and its size grows with the slope (×1.95 from as written to own-ways). Its R8/R12 ratio is 2.4–2.95 against 1/R²'s 2.25. That is steeper in every reading, within one closed L 36 box.
+
+**Size against the orbit (the user: drag may be negligible on the aggregate).** At β .1 and hand mass 2000, the push of about 2e-3 a tick changes the velocity by about 1e-6 a tick, an e-fold in about 1e5 ticks. As a ratio, push/γ ≈ 1e4 (c0) under as written, falling to about 3e3 extrapolated at slope 1. Under A it falls from 5e3 to about 80. If the pull scales as b², then at a body's own brightness the push is still about 100× its pull under c0, which is not negligible. Under A, at slope 1, it would be.
+
+**Verdict.**
+- The vacuum's spectral slope orders the self-push only once the push is measured against the pull. Under A, the flat-occupation limit removes nearly all of it.
+- That supports D2's wording, "creation fills modes by count", as the vacuum-side half of a fix.
+- The raw push is not ordered, so the slope is not the only thing setting the push: the creation reading's details matter too (nowown against own-ways).
+- No scratch variant reaches slope 1, so the pass rests on extrapolation.
