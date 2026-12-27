@@ -81,18 +81,26 @@ export function phase(theory: Theory, R: number, which: Phase['which']): Phase {
  * the always-on mixed pull (what it would swing by if the pull followed A at once), and its mean over half the always-on one.
  */
 export type Pulse = { survey: 'pulse', N: number, R: number, P: number, still: number, swing: number, mean: number }
-export function pulse(theory: Theory, N: number, R: number, P: number): Pulse {
+export function pulse(theory: Theory, N: number, R: number, P: number): Pulse { return pulses(theory, N, R, [P])[0] }
+/** pulse at each of these periods, from one set of runs: what does not depend on the period (B alone, the empty box, the always-on
+ * pair) is run once, as long as the longest period needs, and the same worlds give the same numbers as one run a period would. */
+export function pulses(theory: Theory, N: number, R: number, Ps: number[]): Pulse[] {
   const xa = -Math.floor(R / 2), xb = xa + R
   const series = (A: string, Bb: string, when: string | undefined, T: number) => {
     const w = new World({ theory, space: EVEN(N), sources: [{ name: 'A', points: { at: [`${xa},0,0`] }, bright: A, ...(when ? { when } : {}) }, { name: 'B', points: { at: [`${xb},0,0`] }, bright: Bb }], events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '.197869' } })
     const f = new Field(w, true), p = () => w.of.momentum[3] + f.of.push[3], out: number[] = []; let was = p()
     for (let t = 0; t < T; t++) { f.run(1); const now = p(); out.push(now - was); was = now } return out
   }
-  const mixed = (when: string | undefined, T: number) => { const [ab, a, b, o] = [series(DIM, DIM, when, T), series(DIM, '0', when, T), series('0', DIM, when, T), series('0', '0', when, T)]; return ab.map((v, t) => v - a[t] - b[t] + o[t]) }
-  const still = mixed(undefined, 90).slice(40).reduce((x, y) => x + y, 0) / 50
-  const warm = 60 + 2 * P - (60 % P), tail = mixed(`t % ${P} < ${P / 2}`, warm + 3 * P).slice(warm)
-  let c = 0, s = 0; tail.forEach((v, i) => { const t = warm + i; c += v * Math.cos(2 * Math.PI * t / P); s += v * Math.sin(2 * Math.PI * t / P) })
-  return { survey: 'pulse', N, R, P, still, swing: 2 * Math.hypot(c, s) / tail.length / (2 / Math.PI * Math.abs(still)), mean: tail.reduce((x, y) => x + y, 0) / tail.length / (still / 2) }
+  const warmOf = (P: number) => 60 + 2 * P - (60 % P), T = Math.max(90, ...Ps.map(P => warmOf(P) + 3 * P))
+  // A dark sends nothing whenever it is said to: B alone and the empty box are the same worlds at every period
+  const b = series('0', DIM, undefined, T), o = series('0', '0', undefined, T)
+  const mixed = (ab: number[], a: number[]) => ab.map((v, t) => v - a[t] - b[t] + o[t])
+  const still = mixed(series(DIM, DIM, undefined, 90), series(DIM, '0', undefined, 90)).slice(40).reduce((x, y) => x + y, 0) / 50
+  return Ps.map(P => {
+    const when = `t % ${P} < ${P / 2}`, warm = warmOf(P), tail = mixed(series(DIM, DIM, when, warm + 3 * P), series(DIM, '0', when, warm + 3 * P)).slice(warm)
+    let c = 0, s = 0; tail.forEach((v, i) => { const t = warm + i; c += v * Math.cos(2 * Math.PI * t / P); s += v * Math.sin(2 * Math.PI * t / P) })
+    return { survey: 'pulse' as const, N, R, P, still, swing: 2 * Math.hypot(c, s) / tail.length / (2 / Math.PI * Math.abs(still)), mean: tail.reduce((x, y) => x + y, 0) / tail.length / (still / 2) }
+  })
 }
 
 /**
@@ -110,7 +118,7 @@ export function coast(theory: Theory, level: Coast['level'], N: number, b: strin
   return { survey: 'coast', level, N, b, q, rules, gain: m, err: e }
 }
 
-export type SurveyRun = { coast: [Coast['level'], number, string, number, Coast['rules'], number?, number?] } | { shape: [number, string, number] } | { shield: [number, string, number[]] } | { phase: [number, Phase['which']] } | { pulse: [number, number, number] }
+export type SurveyRun = { coast: [Coast['level'], number, string, number, Coast['rules'], number?, number?] } | { shape: [number, string, number] } | { shield: [number, string, number[]] } | { phase: [number, Phase['which']] } | { pulse: [number, number, number] } | { pulses: [number, number, number[]] }
 export type Surveyed = Shape | Shield | Phase | Pulse | Coast
 /** Every survey run, each independent of the others (`npm run derive` runs them beside the rest). */
 export const SURVEY: SurveyRun[] = [
@@ -121,9 +129,11 @@ export const SURVEY: SurveyRun[] = [
   ...[4, 5, 6, 7].flatMap(R => (['on', 'in', 'out'] as const).map(which => ({ phase: [R, which] as [number, Phase['which']] }))),
   ...[.25, .5, 1, 2, -.5].map(q => ({ coast: ['field', 32, '.25', q, 'all'] as [Coast['level'], number, string, number, Coast['rules']] })), { coast: ['field', 20, '.25', .5, 'all'] },
   ...([['field', 16, '1', .5, 'own'], ['rays', 16, '1', .5, 'own', 2000, 8], ['rays', 16, '1', -.5, 'own', 2000, 8], ['field', 16, '1', .5, 'all'], ['rays', 16, '1', .5, 'all', 1000, 8]] as [Coast['level'], number, string, number, Coast['rules'], number?, number?][]).map(coast => ({ coast })),
-  ...[8, 16, 32, 64].map(P => ({ pulse: [28, 6, P] as [number, number, number] })), ...[16, 32, 64].map(P => ({ pulse: [28, 10, P] as [number, number, number] })),
+  // every period at one R in one run (pulses): the derive puts them first, R 10 then R 6, each longest period first
+  { pulses: [28, 6, [64, 32, 16, 8]] }, { pulses: [28, 10, [64, 32, 16]] },
 ]
-export function surveyRun(theory: Theory, x: SurveyRun): Surveyed {
+export function surveyRun(theory: Theory, x: SurveyRun): Surveyed | Surveyed[] {
+  if ('pulses' in x) return pulses(theory, ...x.pulses)
   return 'coast' in x ? coast(theory, ...x.coast) : 'shape' in x ? shape(theory, ...x.shape) : 'shield' in x ? shield(theory, ...x.shield) : 'phase' in x ? phase(theory, ...x.phase) : pulse(theory, ...x.pulse)
 }
 

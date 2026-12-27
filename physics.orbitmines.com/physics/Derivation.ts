@@ -198,7 +198,7 @@ export function lawRuns(theory: Theory, made = ''): Numbers {
   for (const x of RUNS) { if ('off' in x || 'sends' in x || 'doppler' in x) continue; if ('alone' in x) { if (x.alone[1] === '.01') n.alone.push(alone(theory, ...x.alone)) } else if (x.pair[3] === B || x.pair[2] === '0' && x.pair[3] === '0') n.pairs.push(pair(theory, ...x.pair)) }
   return n
 }
-export function run(theory: Theory, x: (typeof RUNS)[number] | SurveyRun): Alone | Pair | Off | Sends | Doppler | Surveyed { return 'coast' in x || 'shape' in x || 'shield' in x || 'phase' in x || 'pulse' in x ? surveyRun(theory, x) : 'doppler' in x ? doppler(theory, ...x.doppler) : 'sends' in x ? sends(theory, ...x.sends) : 'off' in x ? off(theory, ...x.off) : 'alone' in x ? alone(theory, ...x.alone) : pair(theory, ...x.pair) }
+export function run(theory: Theory, x: (typeof RUNS)[number] | SurveyRun): Alone | Pair | Off | Sends | Doppler | Surveyed | Surveyed[] { return 'pulses' in x || 'coast' in x || 'shape' in x || 'shield' in x || 'phase' in x || 'pulse' in x ? surveyRun(theory, x) : 'doppler' in x ? doppler(theory, ...x.doppler) : 'sends' in x ? sends(theory, ...x.sends) : 'off' in x ? off(theory, ...x.off) : 'alone' in x ? alone(theory, ...x.alone) : pair(theory, ...x.pair) }
 
 const f = (x: number, d = 4) => Number(x.toPrecision(d)).toString()
 /** The mixed part of a pull: what is there only because both bodies send, divided by both brightnesses. */
