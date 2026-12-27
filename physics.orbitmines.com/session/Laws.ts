@@ -10,6 +10,8 @@ import { measure, checked, plateau, type Ask, type Check, type CheckName, type M
 import type { Preset } from './Session.ts'
 import THEORIES from './theories.ts'
 import { doppler as dopplerRun, sends as sendsRun, pair as pairRun } from '../physics/Derivation.ts'
+import { made } from '../physics/Card.ts'
+import type { World } from '../physics/World.ts'
 
 export type Area = 'gravity' | 'electromagnetism' | 'quantum' | 'atoms' | 'chemistry' | 'matter' | 'nuclear' | 'particles' | 'relativity' | 'thermodynamics' | 'conservation' | 'consistency'
 export const AREAS: Area[] = ['gravity', 'electromagnetism', 'quantum', 'atoms', 'chemistry', 'matter', 'nuclear', 'particles', 'relativity', 'thermodynamics', 'conservation', 'consistency']
@@ -572,36 +574,64 @@ const massesTest: Test = {
 }
 
 /**
- * Bending, as a beam (Eddington's measurement, not the derive's): an emitter at x −18, b = 4 above a held body, on the field; a
- * plane of detectors at x 18 (Ask.clicks, every way at a point) reads where its rays arrive, ticks 50-80. Four runs, so only the
- * emitter's rays are read: (emitter + body) − (body alone) against (emitter alone) − (vacuum alone). The centroid's shift over
- * the 18 from body to plane is the bend; toward the body is GR's sign. The derive's 2 r_s/b is beside it, with r_s at m̄ ∝ b.
+ * Bending, as tagged trains of light on the rays (research/harness/l1.mjs, with identity through /t): a held dim source at the
+ * origin, settled 100 ticks; then every tick the +x way of each train's start (x −8, y = ±4, ±6, ±8, z 0) is lit and its ray tagged.
+ * A tag follows its ray through /c (the same way, a point on) and through /t by identity (World `follow`: where the ray now on a
+ * slot was as /t began); where its slot goes dark otherwise, it dies. At the plane x 8 each arrival's heading across (u_y) and
+ * place are read. The bend is −sign(y₀)·u_y: toward the source positive, the source's run less its sourceless twin (the same seed).
+ * Only tags are read, so the vacuum's own churn is not (the plane of detectors read it at 4× the beam, 2026-12-27).
+ * On the processor: tags are read pass by pass, which the card does not hand back.
  */
-const BEND_B = 4, BEND_X = 18, BEND_YS = Array.from({ length: 23 }, (_, i) => BEND_B - 11 + i)
-const BEND_DET = BEND_YS.map(y => `${BEND_X},${y},${((BEND_X + y) % 2 + 2) % 2}`)
-const BEND_E = { name: 'E', points: { at: [`-18,${BEND_B},0`] }, bright: '.5' }, BEND_BODY = { name: 'A', points: { at: ['0,0,0'] }, bright: '.1' }
-const arrivals = (m: Measured, from: number) => { const c = m.clicks?.[0]; return c ? c.map(d => d.slice(from).reduce((u, v) => u + v, 0)) : [] }
-const centroid = (a: number[]) => { const t = a.reduce((u, v) => u + v, 0); return a.reduce((u, v, i) => u + v * BEND_YS[i], 0) / t }
+const TRAIN_YS = [-8, -6, -4, 4, 6, 8], TRAIN_X0 = -8, TRAIN_XP = 8, TRAIN_SETTLE = 100, TRAIN_T = 120
+const BEND_BODY = { name: 'S', points: { at: ['0,0,0'] }, bright: '.05' }
+function trains(setup: Setup): Measured {
+  const t0 = Date.now(), w = made({ ...setup, follow: true }, 'rays', false, { card: false }) as World, s = w.space, W = s.W, rules = setup.theory.rules
+  const un = Array.from({ length: W }, (_, d) => { const o = [0, 1, 2].map(j => s.offset[d * 3 + j]), l = Math.hypot(...o) || 1; return o.map(c => c / l) })
+  let D = 0; for (let d = 1; d < W; d++) if (un[d][0] > un[D][0] + 1e-9) D = d
+  const starts = TRAIN_YS.map(y => { const n = s.index(`${TRAIN_X0},${y},0`); if (n < 0) throw new Error(`a train at y ${y} is on no point`); return n })
+  const next = (r: number) => { const a = s.across[r]; return a < 0 ? -1 : Math.floor(a / W) * W + (r % W) }
+  w.run(TRAIN_SETTLE)
+  type Tag = { r: number, k: number, born: number, trades: number }
+  let tags: Tag[] = []; const rows: Row[] = [], diedAt: Record<string, number> = {}; let died = 0, born = 0, farthest = -Infinity
+  for (let t = 0; t < TRAIN_T; t++) {
+    starts.forEach((n, k) => { const r = n * W + D; w.of.active[r] = 1; tags.push({ r, k, born: w.tick, trades: 0 }); born++ })
+    for (let p = 0; p < rules.length; p++) {
+      const id = rules[w.pass].id; w.step(); const act = w.of.active, fol = w.of.follow
+      let to: Map<number, number> | undefined
+      if (id === '/t' && fol) { to = new Map(); for (let q = 0; q < fol.length; q++) if (fol[q]) to.set(fol[q] - 1, q) }
+      const keep: Tag[] = []
+      for (const g of tags) {
+        if (id === '/c') { const q = next(g.r); if (q >= 0 && act[q]) { g.r = q; keep.push(g) } else { died++; diedAt[id] = (diedAt[id] ?? 0) + 1 } continue }
+        const moved = to?.get(g.r); if (moved !== undefined) { if (moved !== g.r) g.trades++; g.r = moved; keep.push(g); continue }
+        if (act[g.r]) keep.push(g); else { died++; diedAt[id] = (diedAt[id] ?? 0) + 1 }
+      }
+      tags = []
+      for (const g of keep) { const n = Math.floor(g.r / W); if (s.at[n * 3] >= TRAIN_XP - 1e-9) { const d = g.r % W, y0 = TRAIN_YS[g.k]; rows.push({ y0, y: s.at[n * 3 + 1], z: s.at[n * 3 + 2], uy: un[d][1], ux: un[d][0], took: w.tick - g.born, trades: g.trades, bend: -Math.sign(y0) * un[d][1] }) } else tags.push(g); farthest = Math.max(farthest, s.at[n * 3]) }
+    }
+  }
+  const m = ran(rows, t0, 'rays'); (m as Measured & { tagged?: Row }).tagged = { born, died, alive: tags.length, arrived: rows.length, farthest, ...Object.fromEntries(Object.entries(diedAt).map(([k, v]) => [`died ${k}`, v])) }; return m
+}
+const bendOf = (m: Measured) => { const b = m.rows.map(r => r.bend), n = b.length, mean = b.reduce((u, v) => u + v, 0) / Math.max(1, n), sd = Math.sqrt(b.reduce((u, v) => u + (v - mean) ** 2, 0) / Math.max(1, n - 1)); return { mean, se: sd / Math.sqrt(Math.max(1, n)), n } }
 const bendingTest: Test = {
-  version: 1, minutes: 30, world: { space: { geometry: 'EVEN24', size: [48, 32, 24], ends: ['open', 'closed', 'closed'] }, start: { lit: '.197869' }, level: 'field', sources: [BEND_E, BEND_BODY] },
-  twin: { sources: [BEND_E] }, also: { 'body alone': { sources: [BEND_BODY] }, 'vacuum alone': { sources: [] } },
-  ask: { ticks: 80, every: 10, clicks: BEND_DET }, needs: [],
-  calibrate: [{ name: 'straight past nothing', world: { sources: [BEND_E], start: { lit: '0' } as Preset['start'], rules: ['/c', '/S.1'] },
-    expect: m => { const A = arrivals(m, 50), y = centroid(A); return { hand: { beam: A }, ok: Math.abs(y - BEND_B) < .2, says: `rays alone, movement alone: they arrive centred at y ${y.toFixed(3)} (the emitter's ${BEND_B} wanted, to .2: the window's edges cut the beam's wings unevenly by about .13)`, value: y - BEND_B } } }],
-  judge(m, t, _theory, more, cal) {
-    if (!t || !more['body alone'] || !more['vacuum alone']) return { state: 'unknown', says: 'the twins are not measured' }
-    const W = arrivals(m, 50), B = arrivals(more['body alone'], 50), E = arrivals(t, 50), V = arrivals(more['vacuum alone'], 50)
-    const S = W.map((v, i) => v - B[i]), T = E.map((v, i) => v - V[i]), dy = centroid(S) - centroid(T), alpha = -dy / BEND_X
-    // resolved only if the emitter's own arrivals (emitter less vacuum) look like the clean beam the calibration read: the full
-    // rules' vacuum answers any change with its own churn, and where that is larger than the beam, a centroid reads the churn
-    const beam = cal['straight past nothing']?.hand?.beam as number[] | undefined, level = beam ? beam.reduce((u, v) => u + v, 0) / beam.length : NaN
-    const churn = beam ? Math.sqrt(T.reduce((u, v, i) => u + (v - beam[i]) ** 2, 0) / T.length) : NaN
-    if (!(churn < .3 * level)) return { state: 'unknown', says: `not resolved: the emitter's rays reach the plane at ${level.toExponential(2)} a point over ticks 50-80 (the calibration's clean beam), but with the vacuum the emitter-less-vacuum arrivals scatter by ${churn.toExponential(2)} a point about it: the vacuum's own response to the emitter is ${(churn / level).toFixed(0)}× the beam, so no bend can be read off it (would be: ${Math.abs(dy).toFixed(2)} ${dy < 0 ? 'toward' : 'away from'} the body)`, value: NaN,
-      overlay: { kind: 'curve', x: BEND_YS, y: T, ys: [{ name: 'the clean beam (rays alone)', y: beam ?? [] }], law: [], xlabel: 'y on the plane (steps; the body at 0, the emitter at 4)', ylabel: 'the emitter\'s arrivals, ticks 50-80' } }
-    const rs = 2 * .000446 * 6.65 * .1, want = 2 * rs / BEND_B
-    const state = alpha <= 0 ? 'fails' : Math.abs(alpha / want - 1) <= .25 ? 'holds' : 'partial'
-    return { state, says: `the beam's rays arrive ${Math.abs(dy).toExponential(2)} ${dy < 0 ? 'toward' : 'away from'} the body (centroid ${centroid(S).toFixed(4)} against ${centroid(T).toFixed(4)} without it): a bend of ${alpha.toExponential(2)} rad ${alpha > 0 ? 'toward' : 'away'}, against the derive's 2 r_s/b = ${want.toExponential(2)} (r_s = 2Ḡm̄ at m̄ = 6.65·b, b = .1, an assumed scaling)`, value: alpha,
-      overlay: { kind: 'curve', x: BEND_YS, y: S, ys: [{ name: 'without the body', y: T }], law: [], xlabel: 'y on the plane (steps; the body at 0, the emitter at 4)', ylabel: 'the emitter\'s rays arriving, ticks 50-80' } }
+  // held: on G as written no train reaches the plane. In a 24×20×12 box 720 tagged, 694 died (566 at /1, where rays meet, 128 at
+  // /c), none got past x 4 of the 8 (2026-12-27); hyd/why.md L1 found ~25% surviving a step under R0. A ray's tag ends where rays
+  // meet, but light is aggregate (memory light-is-aggregate): how a tag passes on at /1 is the open reading, not a verdict
+  held: 'no tagged train reaches the plane under G as written: tags die at /1, where rays meet (566 of 720 in a small box). How a tag passes on as aggregate light is the open reading',
+  version: 2, minutes: 60, world: { space: { geometry: 'EVEN24', size: [40, 32, 24], ends: ['open', 'open', 'open'] }, start: { lit: '.197869' }, sources: [BEND_BODY] },
+  twin: { sources: [] }, ask: { ticks: TRAIN_SETTLE + TRAIN_T, every: 20 }, needs: [], measure: trains,
+  // the known answer: the same trains with no body bend neither way (their mean bend 0 within 3 standard errors)
+  calibrate: [{ name: 'the trains with no body', world: { sources: [] },
+    expect: m => { const b = bendOf(m); return { ok: b.n > 20 && Math.abs(b.mean) <= 3 * b.se, says: `with no body the ${b.n} arrivals bend ${b.mean.toExponential(2)} ± ${b.se.toExponential(2)} (0 wanted, by symmetry)`, value: b.mean } } }],
+  judge(m, t) {
+    if (!t) return { state: 'unknown', says: 'the twin is not measured' }
+    const tg0 = (m as Measured & { tagged?: Row }).tagged
+    if (m.rows.length < 20 || t.rows.length < 20) return { state: 'unknown', says: `too few trains reach the plane (${m.rows.length} with the source, ${t.rows.length} without)${tg0 ? `: of ${tg0.born} tagged, ${tg0.died} died (${Object.entries(tg0).filter(([k]) => k.startsWith('died ')).map(([k, v]) => `${v} at ${k.slice(5)}`).join(', ')}), none past x ${tg0.farthest}` : ''}` }
+    const a = bendOf(m), b = bendOf(t), d = a.mean - b.mean, se = Math.hypot(a.se, b.se), tg = (m as Measured & { tagged?: Row }).tagged
+    const rs = 2 * .000446 * 6.65 * .05, want = 2 * rs / 6
+    const state = !(Math.abs(d) > 3 * se) ? 'unknown' : d > 0 ? 'partial' : 'fails'
+    const says = `${a.n} tagged arrivals at x ${TRAIN_XP} with the source, ${b.n} without (${tg ? `${tg.born} tagged, ${tg.died} died on the way` : ''}): the bend toward it is ${d.toExponential(2)} ± ${se.toExponential(2)} rad (${state === 'unknown' ? 'not resolved: under 3 standard errors' : d > 0 ? 'toward, GR\'s sign; its size not read against GR' : 'away from the body: against GR'}); GR's 2 r_s/b at b ≈ 6 is ${want.toExponential(1)} (r_s = 2Ḡm̄, m̄ = 6.65·b assumed)`
+    const ys = [...new Set(TRAIN_YS)], per = (x: Measured) => ys.map(y => { const r = x.rows.filter(q => q.y0 === y); return r.length ? r.reduce((u, q) => u + q.uy, 0) / r.length : NaN })
+    return { state, says, value: d, overlay: { kind: 'curve', x: ys, y: per(m), ys: [{ name: 'no body', y: per(t) }], law: [], xlabel: 'the train\'s y at the start (the body at 0)', ylabel: 'mean heading across at the plane (u_y)' } }
   },
 }
 
