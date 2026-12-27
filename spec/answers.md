@@ -1064,3 +1064,8 @@ one which is dynamic, since this thing is actually dynamic right?"
 - **Charge attraction (2026-12-27):** on the /c reading "a charged ray turns, of the ways round it, towards the side where the polarities beside it are opposite its charge": "Prototype it" (scratch, both levels; adopt only with the user's OK).
 - **The cut (2026-12-27):** "Leave cut out": hydrogen doesn't need it; layer3 stays out of main.
 - **Validate every idea, then loop (2026-12-27):** "Once they return try to validate all my previous ideas, seeing if you can make it all work with the new findings. Then continue the critic loop taking inspiration from existing literature properly. Thinking of certain things to test for elements and other things like quantum mechanics. Work autonomously from here."
+- **Round 10 decisions (2026-12-27):** on the four ranked decisions (connections responding to update density; energy as frequency for the vacuum; a recoil wording for steering; `pulled`), answered shifted by one:
+  - **Energy as frequency (to remove drag):** "Again drag might be so small an effect it and energy might be not hindered by it on the aggregate always keep that sort of thing in mind." Judge drag by its size on the aggregate; don't reword creation to remove a drag that may be negligible.
+  - **Recoil for steering:** "why would this be needed and how would it work?"
+  - **`pulled`:** "explain it to me."
+  - **Connections responding to update density:** "HOw would that follow from local dynamics without a count or something."
