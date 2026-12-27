@@ -13,7 +13,7 @@ import { SAYS_CHECK, type Check, type Measured } from '../session/Measure.ts'
 import type { Link } from './Link.ts'
 
 type Row = { state: string, says: string, value?: number, checks?: Check[], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, applies?: false, derive?: { theorem: string, state: string, says: string }, alt?: { from: string, state: string, says: string } }
-type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, picture: { shows: string, preset?: string, test?: true, then?: string[], expect: { kind: string, line: string }, measure?: string }, configurable: boolean, derivation?: string, theorem?: { id: string, stands: boolean, says: string }, by: Record<string, Row>, mine?: Row }
+type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, /** no test, but drawn on the derive's run its theorem was found on */ drawn?: boolean, picture: { shows: string, preset?: string, test?: true, then?: string[], companion?: { kind: 'graph' | 'diagram' | 'none', type?: string, why: string }, expect: { kind: string, line: string }, measure?: string }, configurable: boolean, derivation?: string, theorem?: { id: string, stands: boolean, says: string }, by: Record<string, Row>, mine?: Row }
 type Laws = { areas: string[], theories: string[], here?: string, running?: string, queued: number, laws: LawRow[] }
 
 let last: Laws | null = null
@@ -69,17 +69,18 @@ export function LawsList({ link, openTheorem }: { link: Link, openTheorem?: (id:
     try {
       // a picture of more than one world: clicked again, the next of them
       const ids = law.picture.preset ? [law.picture.preset, ...(law.picture.then ?? [])] : [], was = link.graph.at(`${link.id}/law`).one?.value as { id?: string, shown?: number } | undefined, n = was?.id === law.id && ids.length > 1 ? ((was.shown ?? 0) + 1) % ids.length : 0
-      const pre = ids.length ? PRESETS.find(p => p.id === ids[n]) : undefined, mark = (name: string) => link.graph.set(`${link.id}/law`, { id: law.id, name, right: law.configurable, shown: n } as unknown as Value)
+      const pre = ids.length ? PRESETS.find(p => p.id === ids[n]) : undefined, mark = (name: string, companion: string = law.picture.companion?.kind ?? 'none') => link.graph.set(`${link.id}/law`, { id: law.id, name, right: law.configurable, shown: n, companion } as unknown as Value)
       // it plays at once: a picture paused at its first tick shows nothing of the effect
       if (pre) { const p = { ...pre, clock: { ...pre.clock, playing: true }, ...(theory === 'these rules' ? {} : { theory }) }; return link.done(`put ${law.name} on the stage, under ${theory}`, ...rules(p), mark(p.name)) }
-      if (!law.picture.test || !law.tested) return link.tell(`Its picture is not built yet: ${law.picture.shows}`)
-      const w = await link.ask<{ world: Omit<Preset, 'id' | 'group' | 'name' | 'about'>, m: Measured | null, overlay: unknown, checks: Measured['checks'] | null, state: string | null, says: string | null }>('law_world', { id: law.id, theory })
+      if (!(law.picture.test && law.tested) && !law.drawn) return link.tell(`Its picture is not built yet: ${law.picture.shows}`)
+      const w = await link.ask<{ world: Omit<Preset, 'id' | 'group' | 'name' | 'about'>, m: Measured | null, overlay: unknown, checks: Measured['checks'] | null, state: string | null, says: string | null, drawn?: boolean, companion?: { kind: string, type?: string } }>('law_world', { id: law.id, theory })
       // its world without the rays drawn: a test's box of every ray lit is a white cube that hides the bodies
       // the other theories it is asked of, measured: their points beside this one's in the graph
-      const others = (await Promise.all(Object.keys(law.by).filter(t => t !== theory && rowFor(law, t)).map(async t => { try { const o = await link.ask<{ overlay: unknown, state: string | null }>('law_world', { id: law.id, theory: t }); return o.overlay ? { theory: t, overlay: o.overlay, state: o.state } : null } catch { return null } }))).filter(Boolean)
-      const p: Preset = { id: law.id, group: 'Laws', name: law.name, about: law.picture.expect.line, ...w.world, look: { rays: 'no', ...((w.world.sources ?? []).length ? { points: 'nothing' as const } : {}), ...w.world.look }, clock: { playing: true }, ...(theory === 'these rules' ? {} : { theory }) }
-      link.done(`put ${law.name} on the stage, under ${theory}`, ...rules(p), mark(p.name),
-        ...(w.m ? [link.graph.set(`${link.id}/measured/${key()}`, { m: { ...w.m, checks: w.checks ?? w.m.checks }, of: '', name: `${law.name}, under ${theory}`, when: Date.now(), law: law.id, overlay: w.overlay, expect: law.picture.expect, state: w.state, says: w.says, theory, others } as unknown as Value)] : []))
+      const others = w.drawn ? [] : (await Promise.all(Object.keys(law.by).filter(t => t !== theory && rowFor(law, t)).map(async t => { try { const o = await link.ask<{ overlay: unknown, state: string | null }>('law_world', { id: law.id, theory: t }); return o.overlay ? { theory: t, overlay: o.overlay, state: o.state } : null } catch { return null } }))).filter(Boolean)
+      const p: Preset = { id: law.id, group: 'Laws', name: law.name, about: law.picture.expect.line, ...w.world, look: { rays: 'no', ...((w.world.sources ?? []).length && !w.drawn ? { points: 'nothing' as const } : {}), ...w.world.look }, clock: { playing: true }, ...(theory === 'these rules' ? {} : { theory }) }
+      const comp = w.companion ?? law.picture.companion
+      link.done(`put ${law.name} on the stage, under ${theory}`, ...rules(p), mark(p.name, comp?.kind ?? 'none'),
+        ...(w.m ? [link.graph.set(`${link.id}/measured/${key()}`, { m: { ...w.m, checks: w.checks ?? w.m.checks }, of: '', name: `${law.name}, under ${theory}`, when: Date.now(), law: law.id, overlay: w.overlay, expect: law.picture.expect, state: w.state, says: w.says, theory, others, companion: comp } as unknown as Value)] : []))
       if (!w.m) link.tell('Not measured yet: its rings come when the background has measured it')
     } catch (e) { setBad((e as Error).message) }
   }
