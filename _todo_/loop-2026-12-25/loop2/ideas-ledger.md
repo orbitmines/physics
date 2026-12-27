@@ -337,3 +337,14 @@ Two routes that don't touch Movement:
 - the "meets what it crosses" drag, weighted by what the body actually sends (dim bodies barely brake), so that dim orbits survive.
 
 The second is under test. The first is a /1 wording to propose.
+
+## Update 2026-12-27c (research §10.25–10.27)
+
+| idea | result | now |
+|---|---|---|
+| A12 weighted (absorb a crosser with the body's own send chance) | γ ≈ 0.006 a tick for every body (equivalence-safe), books hold; but it no longer beats the thrust below β* ≈ .2 (b .1), so there is no equipartition and 2mD_x is not universal; and γ stops any orbit in ~170 ticks, ~100× the LLR and ephemeris bound on secular orbital change even at a 1 Gyr tick | **fails** |
+| FOLDP (critic's /1 wording: a fold on the edge passes the folded point's own heading) | self-push at b 0 → 0, but gravity becomes a push (×14, ∝ R^−2.3): the vacuum's rays near a source head outward, so it is radiation pressure | **not useful**: the kick towards the fold IS the attraction |
+| Coulomb slope | box 52, t 300: odd part still rising at R 10 (τ ≈ 185) and R 20 (no deceleration yet); slope 2.37 and falling, could end at 1–2; box 32's 1.93 was early | **open again**; runs to t 600/900 under way |
+| A8 "it expands on all its ways" | bulk room grows everywhere, at a constant rate a point (≈ 13.6 a point per 10 ticks), not ∝ its room; own-ways slows | real bulk growth, but still **coasting** |
+
+**Critic reading.** Both routes that leave Movement alone are now closed. The thrust and the attraction come from the same term: the whole-unit kick towards a fold on a body's edge. Anything that removes the thrust by changing that kick removes gravity with it; anything that brakes the thrust by a crossing drag brakes orbits. So the self-propelled hole cannot be cancelled inside "body = a held label stepped by edge folds". Critic round 7 (critic-round7.md) questions that definition of a body.

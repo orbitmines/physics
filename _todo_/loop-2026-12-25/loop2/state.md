@@ -157,3 +157,10 @@ Critic lesson, for every later round: judge a field by what the rules conserve (
   - hand-back with charge fails.
 - **Elements:** Madelung fill order throughout; but the largest gaps fall after the alkaline earths, the exception boundaries are reversed, and antipodal gluing changes nothing.
 - **Critic:** the first-law failure lives in G/1 at a body's own edge (the hole self-propels). The smallest wording to try is that a fold on a body's edge passes the folded point's own (zero-mean) momentum rather than a whole unit towards the fold.
+
+## Update 2026-12-27c (research §10.25–10.27)
+
+- **Drag:** both routes fail. The weighted crossing drag is universal (γ ≈ 0.006/tick) but stops orbits in ~170 ticks (~100× too fast for Gyr orbits even at a 1 Gyr tick) and loses to the thrust below β ≈ .2. FOLDP makes gravity repel (×14). The kick towards a fold is both the thrust and the attraction.
+- **Coulomb:** slope open again. Box 52 at t 300 is unsettled: 2.37 and falling, could end at 1–2. Box 32's 1.93 was early. Runs to t 600/900 are going.
+- **Cosmology:** space grows in the bulk at a constant rate a point, so it coasts (own-ways slows).
+- **Critic round 7:** the body definition itself (critic-round7.md).
