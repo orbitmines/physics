@@ -2434,7 +2434,7 @@ The faults, in order of weight:
   - Its speed is −1.8e-5·(b/.05) a tick at r 10, **∝ r^−2.27** at every b. That's a nearly conserved outflow seen from the dark side. **v ∝ r^−1/2 (a river) is excluded.**
   - The current is mostly headings re-sorted (excess radial current 3.4e-4 a point at r 10), not extra rays (2.2e-5).
 - **Rays:** the twin difference is noise-dominated. It is ~2–3e-3 per point per tick per shell against a signal of ~4e-6, so unresolvable; seeds 2–4 stopped.
-- **Round an intact closed space** (`nuc.mjs`; XOR+XOR M2, hyd v2b's 600-cell built in place, field, open box L 28, ticks 40–80, against a no-nucleus twin):
+- **Round an intact closed space — NO-TRADE RESULT** (`nuc.mjs`; XOR+XOR M2, hyd v2b's 600-cell built in place, field, open box L 28, ticks 40–80, against a no-nucleus twin). hyd-M2 has no /t at all in joined spaces (tradesOf returns [] when space.extra), so the nucleus world ran without refraction while its no-nucleus twin (no joins, no extra ways) had it: the difference mixes "no /t" with "nucleus". To be rerun on hyd-TR (per-point trades):
   - **It's a bright, steady source.** Net rays out through r 4 is ~690 a tick, rising to ~1170 at r 11; the lit inside r 11 changes by ~1%.
   - The surroundings make extra rays: net made is +0.067 a point at r 10, ∝ r^−1.1, from less annihilation (−0.048) and more creation (+0.019).
   - Room flows in, **∝ r^−1.35** (−0.045 a tick at r 10): no river.
@@ -2457,3 +2457,23 @@ The faults, in order of weight:
   - Mean Δh over all 800: x −0.001 ± 0.38, y −0.015 ± 0.36, z +0.001 ± 0.30.
   - Unlike pairs along − → +: +0.011 ± 0.173 (n 384, z 1.3). No bias.
   - Along ĥ0: −0.13 (like) and −0.12 (unlike). Here the broken pairs also lose size, |h| 1.88 → 1.23 (like) and 1.69 → 1.19 (unlike): a ~35% relaxation of a pair's heading toward the lattice frame per break, still zero-mean in every fixed direction.
+
+### 10.45 Coulomb's long runs: the like/unlike odd part falls as R^−1.0 to R^−1.3 (`r8/coul/one.ts`, `anlong.py`; Q rules (res-q), field, EVEN24 open box 52, b .1; B (+,+) at +R/2, A charge ±1 at −R/2; B's push per 10-tick window, NOSTOP; R 10 to t 300, R 14 to t 600, R 20 to t 900 running)
+- **The odd part, (like − unlike)/2, is still rising at t 600 for R 14.**
+  - Every 50 ticks: 2.9e-7, 5.9e-7, 8.3e-7, 1.01e-6, 1.17e-6, 1.30e-6, 1.41e-6, 1.51e-6, 1.59e-6, 1.65e-6, 1.71e-6.
+  - The increment ratio is .88, so the extrapolated plateau is 1.97e-6.
+- **R 10:** last 2.40e-6, plateau 3.05e-6 (ratio .87, run to t 300 only).
+- **Slope R 10 → 14 (provisional until R 20 lands, since R 14 is still rising at t 600):** −1.30 between the plateaus, −1.00 between the last values. That's ~1/R, the potential's shape, not Coulomb's 1/R². It fits §10.4 (polarity unscreened, profile 1/r).
+- **The even part** (−1.4e-4 at R 10, −2.0e-4 at R 14) is ~100× the odd part, and roughly constant in time.
+- R 20 (to t 900) is pending. It gives the third point.
+
+### 10.46 HBT (round 11, critic A3): exclusion antibunches a mode; the source's own light is unresolvable at R 12 (`r8/r11/hbt.ts`, `anh.py`; G rays on the refraction engine copy (creation as written there, not own-ways), TREAD R0 and R1, EVEN24 open box 32; detectors at R 12 on +x, bits per tick for 5000 ticks after 60 of settling; a held source b .4, and a vacuum control, for each reading)
+- **Detector.** EVEN24 has two parallel copies of each axis way (ways 6 and 7 are both +x). So "a" and "c" are two slots of one mode at one point: the natural HBT pair. "b" is the same way at the neighbouring point; "d" is the way one step back.
+- **Single slot.** g²(0) in normal order is 0 exactly (one ray a way). g²(τ = 1 … 20) is 0.93–1.11 everywhere: no bunching peak.
+- **Two slots of one mode (a,c):**
+  - vacuum: 1.38 ± .05 (R0), 1.64 ± .11 (R1);
+  - b .4: 1.29 ± .09 (R0), 1.54 ± .06 (R1).
+  - The same with and without the source.
+  - **A whole-mode detector m = a + c gives g²_m(0) ≈ g_ac/2 = 0.65–0.69 (R0) and 0.77–0.82 (R1): sub-Poissonian, antibunched.** Rays count like fermions per way, below 1 per mode. That's the critic's predicted falsification of "light is rays" on photon counting (HBT 1956: chaotic light gives 2).
+- **Neighbouring points (a,b):** 0.91–1.10. **The way one step back, lag 1 (d → a):** 1.56 (R0) and 2.50 (R1). That's propagation, not bunching. Under R1 rays carry on more often.
+- **Measurement audit.** b .4 raises ⟨n⟩ at R 12 by only 2–4% (0.200 → 0.205 under R0, 0.202 → 0.209 under R1). The source's own g² is buried under the vacuum's: its excess coincidences are ~(0.005)², against an error of ±0.002 on ⟨n_a n_c⟩. To measure the source's statistics, tag its rays (L1) or move the detector much closer. The verdict above is about what a passive detector sees, which is mostly the vacuum.

@@ -3213,3 +3213,52 @@ Files are in hyd/b10/: run.sh, an.py, an.out and rsnap_B10_*.json.
 - **What it doesn't change.** §41's parity result stands as a property of the nucleus with /t effectively off. The +85 against +88 agreement is two different coin streams of the same dynamics.
 - **To test it properly** would need `tradesOf` to give a joined space's lattice ways their trades. That is an engine change for the refraction agent or main to decide, not done here.
 - **The refraction engine's patch** (tread-Kernel.diff and tread-Field.diff, applied to hyd-TR) works: in plain spaces, R0 and R1 differ for G and XOR+XOR on both lattices.
+
+## 45. Real trades in joined spaces (scratch hyd-TR, 2026-12-27; interim, runs going)
+
+**The change** (hyd/trades/trades.diff, scratch only; for the coordinator to put to the user). /t as worded applies at every point. The `if (space.extra) return []` in tradesOf was an implementation shortcut from 7e94d5ff.
+- **Rays.**
+  - The standard quads are built over the lattice's own ways (d < WAYS) on a joined space too.
+  - A point with join ways skips every quad that touches one of its parted lattice ways.
+  - Join ways are in no quad.
+- **Field.**
+  - Trades are on whenever WAYS > 0. The point solve and the write-back cover only the masked ways (lattice, and not parted); join ways are left exactly as they are.
+  - A point missing any lattice way is not solved, because its Newton system can be singular.
+  - **Remaining mismatch:** on the rays such points still trade among their unparted quads. This covers at most the 120 ball points.
+  - **Error found and fixed.** The first field version mixed join ways into the lattice: the closed + fell 1440 → 315 by t20.
+- **Checks.**
+  - Plain-space ray hashes are unchanged under R0 and R1 (G and XOR+XOR, ways-48 and EVEN24).
+  - The plain field is unchanged: e2f src L 16 gives the same pull to all digits.
+  - Far from the joins, a joined space matches plain. Box 20, 81 points joined to each other, shell 3–5:
+    - ρ .1020 against .1021 (G) and .1154 against .1155 (XOR+XOR);
+    - trades a point a tick 1.927 against 1.933 (G) and 2.179 against 2.179 (XOR+XOR).
+
+**(a) Survival and the attractor** (rays, R0, 8 seeds 201–208, 120 ticks, box 24, S3, CUT off).
+- The intact L0 holds jw 1440 in every seed.
+- Every mode still falls onto one broken attractor within 10–20 ticks, but 60–95 lower than without trades:
+
+  | mode | parity | late jw, trades | without trades |
+  |---|---|---|---|
+  | L1 | odd | 458.4 ± 3.6 | 553.6 |
+  | L2 | even | 578.8 ± 4.8 | 664.1 |
+  | L3 | odd | 468.2 ± 2.0 | 536.0 |
+  | L4 | even | 542.4 ± 5.1 | 598.9 |
+  | L5 | odd | 478.8 ± 1.9 | 548.4 |
+
+**(b) Parity** (R0, modes). Even − odd ≈ +92 with trades, against +85.5 ± 10.8 without. **So far the ordering survives real refraction.** The random sets and R1 are pending.
+
+**(c) E2 on the field** (EVEN24 closed L 32, intact, R 10, R0).
+- With trades: −0.000092 (t30), −0.000106 (t40), −0.000110 (t50).
+- Without trades (s24/E2G_intact_10): −0.000302 (t30), −0.000873 (t40), then a plateau of −0.001278 from t70.
+- **The pull keeps its sign but is about 12× weaker so far.** Most of §37.1's attraction at R 10 came from an unrefracted lattice round the nucleus.
+- B9's open L ≥ 48 is out of reach as things stand:
+  - L 48 closed took 3.7 GB and was still growing at 97 s a tick;
+  - ends 'vacuum' crashes with joins, because the empty twin has no join layout (Field.ts:616).
+
+**A1, a packet's clock against its own heading** (wrapped L 32, 16 seeds; tags passed at /t to the newly lit way nearest their heading).
+- Turns a ray a tick are flat in κ: 1.01 ± .02 (R0) and .958 ± .018 (R1) at κ 8, against √(1−β²) = .35.
+- **This rests on the nearest-heading tag rule, which is not ray identity.** It picks the least-turning outcome, and it counts the vacuum's trades of the packet's rays, which are external and isotropic.
+- **Next: identity tracking.** The env TLOG switch logs on took[] where each traded ray came from, first lit to first dark, followed through the pass (pk/pk3.mjs). With it the partners split into (i) internal (another tag) and (ii) external.
+  - Smoke test (R1, L 16): (i) is 0–8 of 22–54 moved tags a tick.
+  - These runs, and P1/P2, wait for the editor's main and its measurement kit (the coordinator's decision).
+- The near-source half (open L 56, no-source twins) is still running.
