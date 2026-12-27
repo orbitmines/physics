@@ -1,0 +1,8 @@
+c3 hold on points .04 / .01                     mA 0.961 mB 0.238: F_A 1.598e-5 F_B -1.016e-5 sum 5.82e-6 imbalance 0.446  F_B/F_A 0.636
+c3 hold on points .01 / .0025                   mA 0.238 mB 0.059: F_A 9.738e-7 F_B -9.963e-7 sum -2.25e-8 imbalance -0.023  F_B/F_A 1.023
+c3 hold on points .004 / .001                   mA 0.098 mB 0.023: F_A 1.573e-7 F_B -1.582e-7 sum -9.18e-10 imbalance -0.006  F_B/F_A 1.006
+c3 hold on points .04 / .001                    mA 0.961 mB 0.023: F_A 1.577e-6 F_B -1.009e-6 sum 5.68e-7 imbalance 0.440  F_B/F_A 0.640
+c3 hold on points .01 / .01                     mA 0.238 mB 0.238: F_A 3.989e-6 F_B -3.994e-6 sum -5.50e-9 imbalance -0.001  F_B/F_A 1.001
+c3 hold on 19 pts M .96 / point .01             mA 0.961 mB 0.238: F_A 1.509e-5 F_B -2.283e-6 sum 1.28e-5 imbalance 1.474  F_B/F_A 0.151
+c3 hold on 81 pts M .96 / point .01             mA 0.961 mB 0.238: F_A 1.518e-5 F_B -7.152e-7 sum 1.45e-5 imbalance 1.820  F_B/F_A 0.047
+c3 hold on point .04 / point .01 going y b .1   mA 0.961 mB 0.238: F_A 1.253e-5 F_B -1.608e-6 sum 1.09e-5 imbalance 1.545  F_B/F_A 0.128

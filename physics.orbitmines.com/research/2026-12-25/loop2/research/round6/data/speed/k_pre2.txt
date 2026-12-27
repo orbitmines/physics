@@ -1,0 +1,13 @@
+field1_noise 43146
+field1_step 25753
+field0 11392
+field2 7622
+field0_done 582
+field0_pack 535
+field3_gain 383
+field1_done 374
+field3 281
+field1_field 222
+field0_space 194
+field2_pack 145
+{"ID":"hydrogen.n2l1m0","level":"field","size":[57,57,57],"ends":["open","open","open"],"geo":"ways","P":185193,"W":48,"world":17891,"field":15587,"first":91085,"perTick":0,"hash":847826276659140}

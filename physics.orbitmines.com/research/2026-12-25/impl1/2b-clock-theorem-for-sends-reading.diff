@@ -1,0 +1,57 @@
+--- a/physics.orbitmines.com/physics/Derivation.ts
++++ b/physics.orbitmines.com/physics/Derivation.ts
+@@ -440,22 +440,23 @@
+         const turn = (s: number) => { const k = 4000, hh = 1e-4; let t = 0; for (let i = 0; i < k; i++) { const th = Math.PI * (i + .5) / k - Math.PI / 2, z = Math.tan(th), dz = Math.PI / k / Math.cos(th) ** 2, ix = (r: number) => 1 / A(r, s); t -= (ix(Math.hypot(1 + hh, z)) - ix(Math.hypot(1 - hh, z))) / (2 * hh) * dz } return t / s }
+         const one = turn(2e-4), two = turn(1e-4), bend = 2 * two - one
+         let rc = 0, bc = Infinity; for (let r = 1.01; r < 5; r += 1e-4) { const b = r / Math.sqrt(A(r, 1)); if (b < bc) { bc = b; rc = r } }
+-        const CLOCK = R`\frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}`, FALL = R`\beta^{2} = 2\Phi = \frac{2\bar{G}\bar{m}}{\bar{R}}`, METRIC = R`A = 1 - \frac{r_{s}}{r}, \quad B = \frac{1}{A}`
++        const CLOCK = R`\frac{d\tau}{dt} = \sqrt{1 - \beta^{2}}`, CLOCK_RULES = R`\frac{d\tau}{dt} = 1 - \frac{n_{\parallel}}{W}\,\frac{\text{steps}}{\text{tick}}`, FALL = R`\beta^{2} = 2\Phi = \frac{2\bar{G}\bar{m}}{\bar{R}}`, METRIC = R`A = 1 - \frac{r_{s}}{r}, \quad B = \frac{1}{A}`
+         out.push({
+-          id: 'gravity.clock', about: R`\frac{d\tau}{dt}`, asks: 'A body moving: what does it do less of?', rules: ids, stands: !!n.sent?.length && n.sent.every(x => Math.abs(x.sent / Math.sqrt(1 - x.v * x.v) - 1) < .05), notes: [],
+-          line: CLOCK, says: 'its rays go a step a tick, and what of that goes along with it is not left for standing; only standing does it send: its clock runs at √(1 − β²). What it sends is a little less again: walking into its own rays ahead, it lights some ways already lit (G/S.1 lights only a dark way)',
+-          steps: [
+-            ruleStep('/S.v', 'how fast a body goes for what it carries, m its own rays and p what it was pushed by: of the step its rays take a tick, p/√(m² + p²) goes along'),
+-            ruleStep('/S.1', 'a body sends on what it stands of its step: what goes along is not left for standing'),
+-            { kind: 'computed', because: 'what it stands of the step', eq: R`\frac{d\tau}{dt} = \frac{m}{\sqrt{m^{2} + p^{2}}} = \sqrt{1 - v^{2}}`, says: 'going and standing are the two parts of one step, at right angles', work: [R`\paren{\frac{m}{\sqrt{m^{2} + p^{2}}}}^{2} + \paren{\frac{p}{\sqrt{m^{2} + p^{2}}}}^{2} = 1`], notes: [] },
++          // The user, 2026-12-25: a body that steps can't send along its step ("since it would send it to the step on itself"), and
++          // sends on every other way. So what it sends going is 1 − (n_∥/W)·(how often it steps), n_∥ the ways along its step: on EVEN24
++          // along an axis, 2 of 24 ways at β a tick, 1 − β/12. That is no √(1 − β²).
++          id: 'gravity.clock', about: R`\frac{d\tau}{dt}`, asks: 'A body moving: what does it do less of?', rules: ids, stands: !!n.sent?.length && n.sent.every(x => Math.abs(x.sent / (1 - x.v / 12) - 1) < .02), notes: n.sent?.length ? [`not √(1 − β²): ${n.sent.map(x => `${f(x.sent, 3)} against ${f(Math.sqrt(1 - x.v * x.v), 3)} at β = ${f(x.v, 3)}`).join(', ')}; what rests on that clock (gravity.metric, deflection, horizon) does not follow from these rules`] : [],
++          line: CLOCK_RULES, says: 'a body that steps sends on every way but those along its step - what it sent there would land on its own step: it sends less by the ways along its step, as often as it steps. Not √(1 − β²): going and sending are not the two parts of one step any more',
++          steps: [
++            ruleStep('/S.1', 'a body sends on every way it does not step along this tick (`spare`), worked out as /S.v will step it'),
++            ruleStep('/S.v', 'how fast a body goes for what it carries: along an axis it steps a step every 1/β ticks'),
++            { kind: 'computed', because: 'what it leaves out', eq: CLOCK_RULES, says: 'n_∥ of its W ways, on the ticks it steps: on EVEN24 along an axis, the axis way twice of 24', work: [R`n_{\parallel} = 2, \quad W = 24 \Rightarrow \frac{d\tau}{dt} = 1 - \frac{\beta}{12}`], notes: [] },
+             ...(n.sent?.length ? [
+-              ...(n.sent.every(x => x.stood !== undefined) ? [{ kind: 'computed' as const, because: 'a body going along x, on the field, only movement, emission and transport on: what it stands of its step', eq: n.sent.map(x => R`${f(x.stood!, 4)} \aside{at} \beta = ${f(x.v, 3)}`).join(R`, \quad `), says: 'm/√(m² + p²), to the rounding of a 1024th', work: n.sent.map(x => R`\sqrt{1 - ${f(x.v, 3)}^{2}} = ${f(Math.sqrt(1 - x.v * x.v), 4)}`), notes: [] }] : []),
+-              { kind: 'computed' as const, because: 'and what it sends, over what it sends held', eq: n.sent.map(x => R`${f(x.sent, 3)} \aside{at} \beta = ${f(x.v, 3)}`).join(R`, \quad `), says: `below √(1 − β²) by ${n.sent.map(x => `${f((1 - x.sent / Math.sqrt(1 - x.v * x.v)) * 100, 2)}%`).join(', ')}, more the faster it goes: with no noise on the field this is no scatter but its own rays ahead, lit already where it would light them; so the clock is √(1 − β²) of what it stands, not exactly of what it sends`, work: n.sent.map(x => R`\sqrt{1 - ${f(x.v, 3)}^{2}} = ${f(Math.sqrt(1 - x.v * x.v), 3)}`), notes: [] }] : []),
++              { kind: 'computed' as const, because: 'a body going along x, on the field, only movement, emission and transport on: what it sends, over what it sends held', eq: n.sent.map(x => R`${f(x.sent, 4)} \aside{at} \beta = ${f(x.v, 3)}`).join(R`, \quad `), says: `against 1 − β/12: ${n.sent.map(x => f(1 - x.v / 12, 4)).join(', ')}; against √(1 − β²): ${n.sent.map(x => f(Math.sqrt(1 - x.v * x.v), 4)).join(', ')}`, work: n.sent.map(x => R`1 - \frac{${f(x.v, 3)}}{12} = ${f(1 - x.v / 12, 4)}`), notes: [] }] : []),
+             ...(n.dynamics ? [{ kind: 'theorem' as const, because: 'dynamics.clock', eq: n.dynamics.send.map(x => R`${f(x.sent, 3)} \pm ${f(x.err, 1)}`).join(R`, \quad `), says: 'and on the rays: the same', work: [], notes: [], derive: 'dynamics.clock' }] : []),
+-            { kind: 'computed', because: 'with β = v', eq: CLOCK, says: 'of what it stands; what it sends falls short of that by its own rays ahead', work: [], notes: [] },
+           ],
+         })
+-        out.push({
++                out.push({
+           id: 'gravity.fall', about: R`\beta^{2}`, asks: 'How fast is a body going that fell in from far away?', rules: ids, stands: Math.abs(work / phi0 - 1) < 1e-3, notes: [],
+           line: FALL, says: 'twice the potential, whatever it is made of',
+           steps: [
+@@ -629,14 +630,15 @@
+       { kind: 'computed', because: 'to first order round ρ∞', eq: R`\paren{F' - 1}\paren{\rho_{rays} - \rho_{\infty}} = c^{-} - c^{+}`, says: 'so the drift is the correlations over how hard the field pulls back to ρ∞', work: [R`F'\paren{\rho_{\infty}} = ${f(dF, 4)}`, R`\frac{${f(cm, 3)} - ${f(cp, 3)}}{${f(dF, 4)} - 1} = ${f(pred, 3)} \aside{said}, \quad \rho_{rays} - \rho_{\infty} = ${f(meas, 3)} \aside{counted}`], notes: [] },
+     ],
+   })
+-  const ok = lv.send.every(x => Math.abs(x.sent - Math.sqrt(1 - x.v * x.v)) < Math.max(3 * x.err, .05))
++  // against the field's, as the rays and the field must agree (gravity.clock: 1 − β/12 along an axis of EVEN24)
++  const ok = lv.send.every(x => { const fl = n.sent?.find(y => y.q === x.q)?.sent ?? 1 - x.v / 12; return Math.abs(x.sent - fl) < Math.max(3 * x.err, .02) })
+   out.push({
+     id: 'dynamics.clock', about: R`\frac{d\tau}{dt}`, asks: 'Does a body going send less on the rays too?', rules: ids, stands: ok, notes: [],
+-    line: R`\frac{\text{sent going}}{\text{sent held}} = \sqrt{1 - \beta^{2}} \aside{on the rays}`,
++    line: R`\frac{\text{sent going}}{\text{sent held}} = 1 - \frac{n_{\parallel}}{W}\,\frac{\text{steps}}{\text{tick}} \aside{on the rays}`,
+     says: ok ? 'yes: the rays send what the field does, at every speed run' : 'not as the field does',
+     steps: [
+-      { kind: 'theorem', because: 'gravity.clock', eq: R`\frac{d\tau}{dt} = \frac{m}{\sqrt{m^{2} + p^{2}}}`, says: '', work: [], notes: [], derive: 'gravity.clock' },
+-      ...lv.send.map(x => ({ kind: 'computed' as const, because: `β = ${f(x.v, 3)}, on the rays, 16 seeds`, eq: R`${f(x.sent, 3)} \pm ${f(x.err, 1)}`, says: '', work: [R`\sqrt{1 - ${f(x.v, 3)}^{2}} = ${f(Math.sqrt(1 - x.v * x.v), 3)}`, ...(n.sent?.find(y => y.q === x.q) ? [R`${f(n.sent.find(y => y.q === x.q)!.sent, 3)} \aside{field}`] : [])], notes: [] })),
++      { kind: 'theorem', because: 'gravity.clock', eq: R`\frac{d\tau}{dt} = 1 - \frac{n_{\parallel}}{W}\,\frac{\text{steps}}{\text{tick}}`, says: '', work: [], notes: [], derive: 'gravity.clock' },
++      ...lv.send.map(x => ({ kind: 'computed' as const, because: `β = ${f(x.v, 3)}, on the rays, 16 seeds`, eq: R`${f(x.sent, 3)} \pm ${f(x.err, 1)}`, says: '', work: [R`1 - \frac{${f(x.v, 3)}}{12} = ${f(1 - x.v / 12, 3)}`, ...(n.sent?.find(y => y.q === x.q) ? [R`${f(n.sent.find(y => y.q === x.q)!.sent, 3)} \aside{field}`] : [])], notes: [] })),
+     ],
+   })
+   const ro = lv.out, fa = n.alone.find(a => a.bright === ro?.bright && a.N === ro?.N)

@@ -1,0 +1,3 @@
+c3 hold off points .04 / .01                     mA 0.961 mB 0.238: F_A 1.138e-7 F_B -1.174e-7 sum -3.69e-9 imbalance -0.032  F_B/F_A 1.032
+c3 hold off points .004 / .001                   mA 0.098 mB 0.023: F_A 1.222e-9 F_B -1.128e-9 sum 9.43e-11 imbalance 0.080  F_B/F_A 0.923
+c3 hold off 19 pts M .96 / point .01             mA 0.961 mB 0.238: F_A 1.061e-7 F_B -1.127e-7 sum -6.57e-9 imbalance -0.060  F_B/F_A 1.062

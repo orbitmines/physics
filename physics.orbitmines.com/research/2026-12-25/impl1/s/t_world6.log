@@ -1,0 +1,35 @@
+✔ a theory reads back as it was written (33.08612ms)
+✔ a lone ray steps once a tick (20.645212ms)
+✔ G alone beats: every edge meets, every point is made again (111.874206ms)
+✔ on twenty-four ways the trades melt the beat: about a fifth lit, a body in it (9196.38106ms)
+✔ the density is what is held, always (112.340424ms)
+✔ a world is taken over where it was left (154.095995ms)
+✔ two bodies after one point: a draw has it, not the list, and they never share a point (4497.136048ms)
+▶ every language gives the same world
+  ✔ G in js (1254.594385ms)
+  ✔ G in ts (1229.928977ms)
+  ✔ G in py (1208.361886ms)
+  ✔ G in c (1700.548938ms)
+  ✔ G in cpp (2063.29266ms)
+  ✔ G in rs (4664.62724ms)
+  ✔ XOR in js (875.183304ms)
+  ✔ XOR in ts (846.202621ms)
+  ✔ XOR in py (2821.177924ms)
+  ✔ XOR in c (1992.987015ms)
+  ✔ XOR in cpp (1848.8243ms)
+  ✔ XOR in rs (5117.123891ms)
+  ✔ XOR+XOR in js (553.660044ms)
+  ✔ XOR+XOR in ts (906.975584ms)
+  ✔ XOR+XOR in py (2536.96026ms)
+  ✔ XOR+XOR in c (1997.030528ms)
+  ✔ XOR+XOR in cpp (1920.513172ms)
+  ✔ XOR+XOR in rs (5213.420949ms)
+✔ every language gives the same world (6416.918878ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20899.490211

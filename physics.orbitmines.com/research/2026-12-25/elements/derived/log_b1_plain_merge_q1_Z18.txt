@@ -1,0 +1,7 @@
+b1_plain_merge_q1_Z18 10 9s nucleus 4.20 outside -239.03 links 720
+b1_plain_merge_q1_Z18 20 19s nucleus 0.84 outside 0.51 links 720
+b1_plain_merge_q1_Z18 30 29s nucleus 0.08 outside 0.07 links 720
+b1_plain_merge_q1_Z18 40 36s nucleus 0.01 outside 0.01 links 720
+b1_plain_merge_q1_Z18 50 46s nucleus 0.00 outside 0.00 links 720
+b1_plain_merge_q1_Z18 60 55s nucleus 0.00 outside 0.00 links 720
+b1_plain_merge_q1_Z18 done; W 49 edits 1 nucleus points 18 electron points 23 of 120

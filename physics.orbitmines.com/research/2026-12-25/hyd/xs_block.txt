@@ -1,0 +1,50 @@
+    if (XS) {
+      // ON AN EDITED SPACE the ways of a point are not the lattice's everywhere: a point with joins, or with lattice ways parted,
+      // has ways of its own. Its rays get rows of their own (`steer_of`, a ray's row), made the same way from its own ways and
+      // only those that still lead somewhere, as Kernel.ts `steered` takes them; every other point keeps the lattice's rows.
+      const plain = space(world.setup.space, []), W0 = plain.W, W = s.W, same = plain.P === s.P && !plain.extra
+      const own: number[] = []
+      for (let n = 0; n < s.P; n++) { let o = !same
+        for (let d = 0; d < W && !o; d++) { const live = s.across[n * W + d] >= 0; if (d >= W0 ? live : live !== (plain.across[n * W0 + d] >= 0)) o = true }
+        if (o) own.push(n) }
+      const base = W0 + 1, R = base + own.length * W, rowOf = new Int32Array(s.P * W).fill(W0), at = new Map(own.map((n, i) => [n, base + i * W]))
+      for (let n = 0; n < s.P; n++) { const b = at.get(n); for (let d = 0; d < W; d++) rowOf[n * W + d] = b !== undefined ? b + d : d < W0 ? d : W0 }
+      // a row: the way's direction, and the ways it may turn onto (index at its point, direction)
+      const dir = (row: number): number[] | undefined => { if (row < W0) return [0, 1, 2].map(i => plain.unit[row * 3 + i] / 256.0001); if (row === W0) return undefined
+        const k = row - base, n = own[Math.floor(k / W)], d = k % W; return s.across[n * W + d] >= 0 ? [0, 1, 2].map(i => s.unit[(n * W + d) * 3 + i] / 256.0001) : undefined }
+      const cands = (row: number): [number, number[]][] => { if (row < W0) return [...Array(W0).keys()].map(e => [e, dir(e)!]); if (row === W0) return []
+        const k = row - base, n = own[Math.floor(k / W)], b = base + Math.floor(k / W) * W, out: [number, number[]][] = []; for (let e = 0; e < W; e++) { const v = dir(b + e); if (v) out.push([e, v]) } return out }
+      const to = new Int32Array(R * STEER * 2), basis = new Float32Array(R * 6), cs = new Float32Array(STEER * 2), tied: number[][] = Array.from({ length: R * STEER * 2 }, () => [])
+      for (let k = 0; k < STEER; k++) { cs[k * 2] = Math.cos(2 * Math.PI * (k + .5) / STEER); cs[k * 2 + 1] = Math.sin(2 * Math.PI * (k + .5) / STEER) }
+      const cr = (x: number[], y: number[]) => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]
+      for (let row = 0; row < R; row++) {
+        const v = dir(row), d = row < W0 ? row : row === W0 ? -1 : (row - base) % W
+        if (!v || Math.hypot(...v) < 1e-6) { for (let k = 0; k < STEER * 2; k++) to[row * STEER * 2 + k] = d; continue }
+        const a = Math.abs(v[0]) < .9 ? [1, 0, 0] : [0, 1, 0]
+        let e1 = cr(v, a); const l1 = Math.hypot(...e1); e1 = e1.map(x => x / l1); const e2 = cr(v, e1)
+        for (let i = 0; i < 3; i++) { basis[row * 6 + i] = e1[i]; basis[row * 6 + 3 + i] = e2[i] }
+        const cand = cands(row)
+        for (const [qi, q] of [[0, 1], [1, -1]]) for (let k = 0; k < STEER; k++) {
+          const B = [0, 1, 2].map(i => cs[k * 2] * e1[i] + cs[k * 2 + 1] * e2[i]), c = cr(v, B).map(x => q * x)
+          let best = -9, side = 0, pick = d
+          for (const [e, w] of cand) { const over = w[0] * c[0] + w[1] * c[1] + w[2] * c[2], along = w[0] * v[0] + w[1] * v[1] + w[2] * v[2]
+            if (e !== d && over > 0.0001 && (along > best + 0.001 || (along > best - 0.001 && over > side + 0.0001))) { best = along; side = over; pick = e } }
+          to[(row * 2 + qi) * STEER + k] = pick
+          if (pick !== d) for (const [e, w] of cand) { const over = w[0] * c[0] + w[1] * c[1] + w[2] * c[2], along = w[0] * v[0] + w[1] * v[1] + w[2] * v[2]
+            if (e !== d && Math.abs(along - best) < 0.001 && Math.abs(over - side) < 0.0001) tied[(row * 2 + qi) * STEER + k].push(e) }
+        }
+      }
+      TIE = tied.reduce((a, x) => Math.max(a, x.length), 1)
+      const into: number[][] = [...Array(R)].map(() => []), slot = new Int32Array(R * STEER * 2 * TIE).fill(-1)
+      for (let row = 0; row < R; row++) { const d = row < W0 ? row : (row - base) % W; into[row] = [...new Set(tied.slice(row * 2 * STEER, (row * 2 + 2) * STEER).flat())].filter(e => e !== d).sort((a, b) => a - b) }
+      WT = into.reduce((a, x) => Math.max(a, x.length), 1)
+      for (let row = 0; row < R; row++) for (let k = 0; k < STEER * 2; k++) tied[row * 2 * STEER + k].forEach((e, j) => { slot[(row * 2 * STEER + k) * TIE + j] = into[row].indexOf(e) })
+      // the row a way at the same point has: the lattice's way itself, or the point's own
+      const sib = (row: number, e: number) => row < W0 ? e : row === W0 ? W0 : base + Math.floor((row - base) / W) * W + e
+      const from: [number, number][][] = [...Array(R)].map(() => [])
+      for (let row = 0; row < R; row++) { const e = row < W0 ? row : row === W0 ? -1 : (row - base) % W; if (e < 0) continue; into[row].forEach((d, j) => from[sib(row, d)].push([e, j])) }
+      FROM = from.reduce((a, x) => Math.max(a, x.length), 1); const list = new Int32Array(R * FROM * 2).fill(-1)
+      for (let row = 0; row < R; row++) from[row].sort((a, b) => a[0] - b[0]).forEach(([e, j], k) => { list[(row * FROM + k) * 2] = e; list[(row * FROM + k) * 2 + 1] = j })
+      const back = new Int32Array(R * W).fill(-1); into.forEach((ds, row) => ds.forEach((d, j) => { back[row * W + d] = j }))
+      Object.assign(this.extra, { steer_to: to, steer_basis: basis, steer_cs: cs, steer_slot: slot, steer_from: list, steer_into: back, steer_of: rowOf })
+    }

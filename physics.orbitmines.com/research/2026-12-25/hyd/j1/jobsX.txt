@@ -1,0 +1,9 @@
+X_a_rest X a 600 - -
+X_a_R8 X a 600 8 -
+X_a_d10 X a 600 - 5,80
+X_b_rest X b 600 - -
+X_b_R8 X b 600 8 -
+X_b_d10 X b 600 - 5,80
+X_c_rest X c 600 - -
+X_c_R8 X c 600 8 -
+X_c_d10 X c 600 - 5,80

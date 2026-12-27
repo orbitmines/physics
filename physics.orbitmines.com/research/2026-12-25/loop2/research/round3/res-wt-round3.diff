@@ -1,0 +1,140 @@
+diff --git a/physics.orbitmines.com/physics/Field.ts b/physics.orbitmines.com/physics/Field.ts
+index ddbb2c5d..728d9dc3 100644
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -37,7 +37,8 @@ export class Field {
+   constructor(world: World, sent = false) {
+     this.world = world; this.setup = world.setup
+     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
+-    if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
++    const MANY = readings.holds === 'many', LAND0 = (globalThis as any).process?.env?.LAND ?? 'merge', LAND = LAND0 === 'darkc' ? 'dark' : LAND0
++    if (readings.holds !== 'one' && !MANY) throw new Error('The field is read for ways that hold one ray')
+     // A charge is steered by the polarities of the rays beside it as they are, not by their mean: where the field steers (G^XOR+XOR)
+     // it reads what the steering does over every way they can stand, each way on its own (the one closure) - `noisy`.
+     const noisy = ts.some(t => t.does === 'move' && t.steered) && s.D === 3 && !s.extra
+@@ -90,15 +91,15 @@ export class Field {
+     // kinds (the charged first), then stp and stm, written just before it is read in the same pass.
+     const slotOf = [...every.keys()].sort((a, b) => +!(every[a].charge ?? 0) - +!(every[b].charge ?? 0)), PK = Math.ceil((K + 2) / 8) * 8, TW = 2 * WT
+     const pk = (r: string, i: number | 'p' | 'm') => `pack[${r} * ${PK} + ${i === 'p' ? K : i === 'm' ? K + 1 : slotOf.indexOf(i)}]`
+-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
++    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ['cnt', P * W], ...every.map((_, i): [string, number] => [`ls${i}`, P * W]), ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
+     // Each list starts where a binding of the card may (256 bytes), so a card can hold them in more than one (Device.ts).
+     // `pushl` is what a body's push owes past what its 32-bit `push` holds (owe, below): the two are the push.
+     lists.push(['pushl', 3 * Math.max(1, world.S)])
+     let at = 0; for (const [n, length] of lists) { at = Math.ceil(at / 64) * 64; this.layout[n] = { at, length }; at += length }
+-    this.reals = new Float32Array(Math.ceil(at / 64) * 64); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
++    this.reals = new ((globalThis as any).process?.env?.F64 ? Float64Array : Float32Array)(Math.ceil(at / 64) * 64); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
+     if (s.weight) this.of.tap_weight.set(s.weight)
+ 
+-    const kernels: { name: string, over: Kernel['over'], text: string, rule: number }[] = [], K1 = [...every.keys()], T = s.spread, flat = s.D < 3
++    const kernels: { name: string, over: Kernel['over'], text: string, rule: number }[] = [], K1 = [...every.keys()], T = (globalThis as any).process?.env?.NOTAP ? 1 : s.spread, flat = s.D < 3
+     // What a body b sends on a way (Kernel.ts `spare`): what it stands of its step, alike on every way.
+     const spares = theory.rules.some(r => JSON.stringify(r).includes('"spare"'))
+     const spareOf = (b: string) => spares ? `\nsp := real(stand[${b}]) / 1024` : '\nsp := real(1)'
+@@ -139,7 +140,7 @@ sum := real(0)\nArray.range(${STEER}).for(k => {\nct := steer_cs[k * 2] * c1 + s
+ g := exp(0 - k2 * k2 / 2) + kc * 2.5066283 * zd * exp(0 - k2 * k2 * st2 / 2)\nsum = sum + g
+ ${TIE > 1 ? `np_ := real(0)\nnm_ := real(0)\nArray.range(${TIE}).for(j => {\nif steer_slot[((d * 2) * ${STEER} + k) * ${TIE} + j] >= 0 {\nnp_ = np_ + 1\n}\nif steer_slot[((d * 2 + 1) * ${STEER} + k) * ${TIE} + j] >= 0 {\nnm_ = nm_ + 1\n}\n})\n` : ''}Array.range(${TIE}).for(j => {\nep := steer_slot[((d * 2) * ${STEER} + k) * ${TIE} + j]\nem := steer_slot[((d * 2 + 1) * ${STEER} + k) * ${TIE} + j]\n${[...Array(WT).keys()].map(j => `if ep == ${j} {\ntp${j} = tp${j} + g${TIE > 1 ? ' / np_' : ''}\n}\nif em == ${j} {\ntm${j} = tm${j} + g${TIE > 1 ? ' / nm_' : ''}\n}`).join('\n')}\n})\n})
+ sp_ := real(0)\nsm_ := real(0)\n${[...Array(WT).keys()].map(j => `tp${j} = sum > 0 ? turn * tp${j} / sum : real(0)\ntm${j} = sum > 0 ? turn * tm${j} / sum : real(0)\nsp_ = sp_ + tp${j}\nsm_ = sm_ + tm${j}\ntow[r * ${TW} + ${j}] = tp${j}\ntow[r * ${TW} + ${WT + j}] = tm${j}`).join('\n')}\nstp[r] = sp_\nstm[r] = sm_\n${K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n')}\n${pk('r', 'p')} = sp_\n${pk('r', 'm')} = sm_`
+-    const copy = (name: string, rule: number, more = '') => kernels.push({ name: `${name}_done`, over: 'rays', rule, text: K1.map(i => `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') + more })
++    const copy = (name: string, rule: number, more = '') => kernels.push({ name: `${name}_done`, over: 'rays', rule, text: K1.map(i => MANY ? `f${i}[r] = max(real(0), g${i}[r])` : `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') + more })
+     const sum = (n: string) => K1.map(i => `${n}${i}[r]`).join(' + ')
+     // The same outcomes for every chosen kind are said once: `terms` collects what is not nought.
+     const terms = (xs: [number, string][]) => { const ys = xs.filter(([w]) => Math.abs(w) > 1e-9); return ys.length ? ys.map(([w, t]) => Math.abs(w - 1) < 1e-9 ? t : `${num(w)} * ${t}`).join(' + ') : 'real(0)' }
+@@ -324,7 +325,7 @@ ${K1.map(i => `in${i} = in${i} + turn[o] * win[o] / real(W) * f${i}[g]`).join('\
+ })
+ }
+ ${K1.map(i => `g${i}[r] = f${i}[r] * (1 - out) + in${i} * max(real(0), 1 - ${F('r')})`).join('\n')}` })
+-          kernels.push({ name: `${name}_kept`, over: 'rays', rule: t.rule, text: K1.map(i => `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') })
++          kernels.push({ name: `${name}_kept`, over: 'rays', rule: t.rule, text: K1.map(i => MANY ? `f${i}[r] = max(real(0), g${i}[r])` : `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') })
+         }
+         if (t.turns) {
+           kernels.push({ name: `${name}_turn`, over: 'points', rule: t.rule, text: `folds := real(0)\nArray.range(W).for(d => {\nfolds = folds + held[n * W + d]\n})\nturn[n] = 2 * folds / (1 + 2 * folds)` })
+@@ -355,11 +356,19 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
+         const gathered = rest.map(j => [...from(false, j).map(i => charge(i) ? (noisy ? `u${j} = u${j} + part * ${pk('q', i)} * (1 - ${pk('q', charge(i) > 0 ? 'p' : 'm')})` : `if ${aims(charge(i), 'q')} {\nu${j} = u${j} + part * f${i}[q]\n} else {\nu${j} = u${j} + part * f${i}[q] * (1 - much[q])\n}\nArray.range(W).for(e => {\ny := m * W + e\nif ${aims(charge(i), 'y')} & e != d {\nw${j} = w${j} + part * f${i}[y] * much[y]\n}\n})`) : `u${j} = u${j} + part * ${noisy ? pk('q', i) : `f${i}[q]`}`), ...from(true, j).map(i => noisy ? `v${j} = v${j} + part * ${pk('o_', i)}` : `v${j} = v${j} + part * f${i}[opposite[q]]`)].join('\n')).filter(Boolean).join('\n')
+         let left = 'u', joined = ''
+         for (const [n, g] of groups.slice(1).entries()) {
++          if (MANY) { joined += rest.map(j => `m${n}${j} := ${left}${j} + ${g}${j}`).join('\n') + '\n'; left = `m${n}`; continue }
+           joined += `${left}_ := max(real(0), 1 - (${rest.map(j => `${left}${j}`).join(' + ')}))\n${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${rest.map(j => `${g}${j} = ${g}${j} / ${g}all`).join('\n')}\n${g}_ := 1 - (${rest.map(j => `${g}${j}`).join(' + ')})\n`
+           const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]
+           joined += rest.map(j => `m${n}${j} := ${terms(side(left).flatMap(([a, x]) => side(g).map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n') + '\n'; left = `m${n}`
+         }
+-        kernels.push({ name: `${name}_step`, over: 'rays', rule: t.rule, text: `${groups.flatMap(g => rest.map(j => `${g}${j} := real(0)`)).join('\n')}\nb := opposite[r]\n${T === 1 ? 'Array.range(1).for(k => {\nq := across[b]\npart := real(1)' : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}\nif q >= 0 {\nm := quotient(max(q, 0), W)\nd := q - m * W\n${noisy ? 'o_ := opposite[q]\n' : ''}${gathered}\n${folded}\n}\n})\n${joined}${K1.map(j => `g${j}[r] = ${rest.includes(j) ? `${left}${j}` : 'real(0)'}`).join('\n')}` })
++        kernels.push({ name: `${name}_step`, over: 'rays', rule: t.rule, text: `${groups.flatMap(g => rest.map(j => `${g}${j} := real(0)`)).join('\n')}\nb := opposite[r]\n${T === 1 ? 'Array.range(1).for(k => {\nq := across[b]\npart := real(1)' : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}\nif q >= 0 {\nm := quotient(max(q, 0), W)\nd := q - m * W\n${noisy ? 'o_ := opposite[q]\n' : ''}${gathered}\n${folded}\n}\n})\n${joined}${K1.map(j => `g${j}[r] = ${rest.includes(j) ? `${left}${j}` : 'real(0)'}`).join('\n')}${LAND !== 'merge' ? '\n' + (() => { const pol = (j: number) => every[j].polarity ?? 0, P_ = (g: string, j: number) => `(${rest.filter(k => pol(k) === pol(j)).map(k => `${g}${k}`).join(' + ') || 'real(0)'})`, pairs = groups.flatMap((g, a) => groups.slice(a + 1).map(h => [g, h]))
++          return K1.map(j => `ls${j}[r] = ${rest.includes(j) && pol(j) && pairs.length ? pairs.map(([g, h]) => `(${g}${j} * ${P_(h, j)} + ${h}${j} * ${P_(g, j)}) / 2`).join(' + ') : 'real(0)'}`).join('\n') })() : ''}` })
++        if (LAND !== 'merge') { // LANDING (scratch): what the alike merge would lose is placed instead, as far as there is dark room for it
++          const G = (x: string) => `(${K1.map(i => `g${i}[${x}]`).join(' + ')})`, L = (x: string) => `(${K1.map(i => `ls${i}[${x}]`).join(' + ')})`
++          if (LAND === 'bounce') kernels.push({ name: `${name}_land`, over: 'rays', rule: t.rule, text: `o := opposite[r]\nroom := max(real(0), 1 - ${G('r')})\na := ${L('o')}\nk := ${(globalThis as any).process?.env?.BOUNCE === 'min' ? 'a > room ? room / a : real(1)' : 'room'}\n${K1.map(i => `g${i}[r] = g${i}[r] + k * ls${i}[o]`).join('\n')}` })
++          if (LAND === 'wait') kernels.push({ name: `${name}_land`, over: 'rays', rule: t.rule, text: `x := across[r]\nif x >= 0 {\no := opposite[x]\nroom := max(real(0), 1 - ${G('r')})\na := ${L('o')}\nk := a > room ? room / a : real(1)\n${K1.map(i => `g${i}[r] = g${i}[r] + k * ls${i}[o]`).join('\n')}\n}` })
++          if (LAND === 'dark') kernels.push({ name: `${name}_land`, over: 'points', rule: t.rule, text: `R := real(0)\nA := real(0)\n${K1.map(i => `L${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\nif across[r] >= 0 {\nR = R + max(real(0), 1 - ${G('r')})\n}\n${K1.map(i => `L${i} = L${i} + ls${i}[r]`).join('\n')}\n})\n${K1.map(i => `A = A + L${i}`).join('\n')}\nif A > 0 & R > 0 {\nk := A > R ? 1 / A : 1 / R\nArray.range(W).for(d => {\nr := n * W + d\nif across[r] >= 0 {\nroom := max(real(0), 1 - ${G('r')})\n${K1.map(i => `g${i}[r] = g${i}[r] + k * room * L${i}`).join('\n')}\n}\n})\n}` })
++        }
+         if (readings.meets === 'on a point too') {
+           // Two rays that land on one point from opposite sides meet there (Kernel.ts, `meets`): each arrival stays only where the
+           // opposite one does not come, and what met is counted as lost, as across an edge (half a meeting at each of its two rays).
+@@ -371,6 +380,12 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
+     }
+     const carry = ts.find(t => t.does === 'carry'), of = world.lowered, js = new JavaScript(); js.reals = new Set(Object.keys(this.layout))
+     if (s.tap) this.extra.tap = s.tap
++    if (MANY) { // holds 'many' (scratch diagnostic): a way holds a count of each kind; Movement adds arrivals; every other rule reads a
++      // way as one ray of its mix (counts over their sum, when more than one) and its outcome is scaled back by that count.
++      const moves = new Set(ts.filter(t => t.does === 'move' || t.does === 'trade').map(t => t.rule)), rules = [...new Set(kernels.map(k => k.rule))].filter(r => r >= 0 && !moves.has(r))
++      for (const R of rules) { const first = kernels.findIndex(k => k.rule === R); let last = -1; kernels.forEach((k, i) => { if (k.rule === R) last = i })
++        kernels.splice(last + 1, 0, { name: `many${R}_out`, over: 'rays', rule: R, text: K1.map(i => `f${i}[r] = f${i}[r] * cnt[r]`).join('\n') })
++        kernels.splice(first, 0, { name: `many${R}_in`, over: 'rays', rule: R, text: `c_ := max(real(1), ${K1.map(i => `f${i}[r]`).join(' + ')})\ncnt[r] = c_\n` + K1.map(i => `f${i}[r] = f${i}[r] / c_`).join('\n') }) } }
+     const made = kernels.map(k => { try { return { rule: k.rule, kernel: { name: k.name, over: k.over, body: read.program(k.text) } as Kernel } } catch (e) { throw new Error(`${k.name}: ${(e as Error).message}\n${k.text}`) } })
+     const order = [...of.begin.map(kernel => ({ rule: -1, kernel })), ...made, ...(carry ? of.passes[carry.rule].kernels.map(kernel => ({ rule: carry.rule, kernel })) : [])].sort((a, b) => a.rule - b.rule)
+     const names = [...Object.keys(world.of), ...Object.keys(this.of), ...Object.keys(this.extra)].filter((n, i, all) => all.indexOf(n) === i)
+diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
+index 0f17cd07..7f75da99 100644
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -45,7 +45,8 @@ export function lists(theory: Theory): Record<string, Shape> {
+   if (/"keeps"/.test(says)) Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
+   // the trades a point's ways allow (\`trade\`), four ways each, written once when the world is made (World.ts tradesOf)
+   if (/"trade"/.test(says)) out.trade_of = ray
+-  Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
++  Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray, x_n: ray })
++  for (const f of theory.carried) out[`x_${f}`] = ray
+   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
+   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
+   for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
+@@ -64,9 +65,10 @@ export const fixed = (theory: Theory) => ({ ...FIXED, ...Object.fromEntries(theo
+ /** What the vacuum makes in opposite pairs, where the rays carry it: a polarity (G^XOR). A charge is open (Electro readings). */
+ export const PAIRED: { fields: string[] } = { fields: ['polarity'] }
+ export class Unknown extends Error {}
++const LAND: string = (globalThis as any).process?.env?.LAND ?? 'merge'
+ /** Words some language keeps for itself, so no ray can have something of that name. */
+ const KEPT = 'int float long short char double void static struct enum union const let var fn def class from import in is not and or if elif else for while loop return break continue switch case default match mut ref self Self super type use where impl trait mod pub move async await yield lambda pass None True False true false new this delete typeof function export with raise try except finally global assert del as do goto register signed unsigned volatile sizeof typedef extern auto bool array atomic ptr vec2 vec3 vec4 f32 i32 u32 target final get set'.split(' ')
+-const NAMES = new Set([...KEPT, 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
++const NAMES = new Set([...KEPT, 'x_n', 'x_polarity', 'x_charge', 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
+ 
+ type Thing =
+   | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean, then?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean, then?: boolean }
+@@ -248,10 +250,11 @@ class Lowering {
+         for (const f of this.theory.fields) {
+           const least = Math.min(...f.values), most = Math.max(...f.values)
+           if (!this.theory.carried.includes(f.name)) { this.out.push(`${f.name}[${r}] = 0`); continue }
+-          this.out.push(`${f.name}[${r}] = active[${r}] > 0 ? max(${least}, min(${most}, arriving_${f.name}[${r}])) : 0`, `arriving_${f.name}[${r}] = 0`)
++          this.out.push(`${f.name}[${r}] = active[${r}] > 0 ? max(${least}, min(${most}, arriving_${f.name}[${r}])) : 0`, ...(LAND !== 'merge' ? [`x_${f.name}[${r}] = active[${r}] > 0 ? arriving_${f.name}[${r}] - ${f.name}[${r}] : 0`] : []), `arriving_${f.name}[${r}] = 0`)
+           // Two of opposite sign onto one way are neither: they are gone.
+           if (!f.values.includes(0)) this.out.push(`if ${f.name}[${r}] == 0 {\nactive[${r}] = 0\n}`)
+         }
++        if (LAND !== 'merge' && this.theory.carried.includes('polarity')) this.out.push(`x_n[${r}] = x_polarity[${r}] > 0 ? x_polarity[${r}] : 0 - x_polarity[${r}]`)
+         this.out.push(`arriving[${r}] = 0`); return
+       }
+       if (name === 'hand') {
+@@ -583,6 +586,15 @@ came[n * W + d] = 0
+   // own says when (`x.settle`, the older G/4), it lands at the end of the pass that handed it.
+   if (l.handed && !theory.rules.some(r => JSON.stringify(r.body).includes('"settle"'))) {
+     const m = new Lowering(theory, readings, i + 1, 'r'); m.act({ is: 'ray', r: 'r' }, 'settle', []); out.push(K(`${name}_land`, 'rays', m.out.join('\n')))
++    if (LAND !== 'merge' && theory.carried.includes('polarity')) { // LANDING (scratch): the alike ray the merge would drop is put where the reading says, if that way is dark
++      const put = (o: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[r] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
++      const putd = (o: string, t: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[${t}] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
++      if (LAND === 'bounce') out.push(K(`${name}_xland`, 'rays', `o := opposite[r]\nif x_n[o] > 0 & active[r] == 0 & across[r] >= 0 {\nactive[r] = 1\n${put('o')}\n}`))
++      if (LAND === 'wait') out.push(K(`${name}_xland`, 'rays', `x := across[r]\nif x >= 0 {\no := opposite[x]\nif x_n[o] > 0 & active[r] == 0 {\nactive[r] = 1\n${put('o')}\n}\n}`))
++      if (LAND === 'darkc') out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\nk := 0\nto := -1\nArray.range(W).for(e => {\nt := n * W + e\nif active[t] == 0 & across[t] >= 0 {\nk = k + 1\nif rnd(4093, o * W + e) % k == 0 {\nto = t\n}\n}\n})\nif to >= 0 {\nactive[to] = 1\n${putd('o', 'to')}\n}\n}\n})`))
++      if (LAND === 'dark') out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\nplaced := 0\nArray.range(W).for(e => {\nt := n * W + e\nif placed == 0 & active[t] == 0 & across[t] >= 0 {\nactive[t] = 1\n${putd('o', 't')}\nplaced = 1\n}\n})\n}\n})`))
++      out.push(K(`${name}_xclear`, 'rays', `x_n[r] = 0\n${theory.carried.map(f => `x_${f}[r] = 0`).join('\n')}`))
++    }
+   }
+   return out
+ }

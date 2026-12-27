@@ -1,0 +1,22 @@
+diff --git a/physics.orbitmines.com/physics/theories/G.ray b/physics.orbitmines.com/physics/theories/G.ray
+index 36fc0905..5a78e712 100644
+--- a/physics.orbitmines.com/physics/theories/G.ray
++++ b/physics.orbitmines.com/physics/theories/G.ray
+@@ -22,15 +22,15 @@ G: Theory = class {
+   /* a point lights the rays a step on along every line dark at it, both ways - and where it lit them it is handed back a point */
+   rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
+ 
+-  /* a body sends on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
++  /* a body sends on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back only by what it sends */
+   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+     s := x.vertex.source
+     out := x.ray
+     if out != None {
+       if !(out.active) {
+         out.activate
++        s.momentum = s.momentum - x.ray.along
+       }
+-      s.momentum = s.momentum - x.ray.along
+     }
+   }
+ 

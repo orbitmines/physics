@@ -1,0 +1,10 @@
+m_radial7_bounce     local sign -1 p(R2) 0.00 | held sign +1 p(R2) 0.05 p(split) 0.40 | held sign per run: +2 -14
+m_radial7_merge      local sign -1 p(R2) 0.00 | held sign +1 p(R2) 0.04 p(split) 0.02 | held sign per run: +4 -12
+m_rot1_bounce        local sign -1 p(R2) 0.00 | held sign +1 p(R2) 0.91 p(split) 0.98 | held sign per run: +4 -12
+m_rot1_merge         local sign -1 p(R2) 0.07 | held sign -1 p(R2) 0.60 p(split) 0.44 | held sign per run: +1 -15
+m_rot2_bounce        local sign -1 p(R2) 0.00 | held sign -1 p(R2) 0.11 p(split) 0.40 | held sign per run: +5 -11
+m_rot2_merge         local sign -1 p(R2) 0.29 | held sign -1 p(R2) 0.01 p(split) 0.01 | held sign per run: +3 -13
+m_shell1_bounce      local sign -1 p(R2) 0.87 | held sign +1 p(R2) 0.86 p(split) 0.93 | held sign per run: +0 -16
+m_shell1_merge       local sign -1 p(R2) 0.96 | held sign +1 p(R2) 0.84 p(split) 0.79 | held sign per run: +0 -16
+m_shuffle1_bounce    local sign +1 p(R2) 0.48 | held sign +1 p(R2) 0.81 p(split) 0.86 | held sign per run: +2 -14
+m_shuffle1_merge     local sign -1 p(R2) 0.99 | held sign +1 p(R2) 0.83 p(split) 0.74 | held sign per run: +3 -13

@@ -53,6 +53,7 @@
     "interface/visual.worker.ts",
     "interface/make.worker.ts",
     "generated",
-    "derivations"
+    "derivations",
+    "research"
   ]
 }

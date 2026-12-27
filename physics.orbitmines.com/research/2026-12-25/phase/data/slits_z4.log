@@ -1,0 +1,8 @@
+P3 T0 w 0.000: band/source 1.1e-05 | max|I2(AB)|/peak(AB) 0.51, sign flips of I2(AB) over y 14-34: 0; I2(AC)/peak 0.487 flips 0 | max|I3|/peak(ABC) 9.47e-03 | ABC profile minima 0
+P3 T0 w 0.055: band/source 7.09e-06 | max|I2(AB)|/peak(AB) 0.504, sign flips of I2(AB) over y 14-34: 0; I2(AC)/peak 0.487 flips 0 | max|I3|/peak(ABC) 5.05e-03 | ABC profile minima 0
+P3 T0 w 0.300: band/source 7.69e-07 | max|I2(AB)|/peak(AB) 0.479, sign flips of I2(AB) over y 14-34: 1; I2(AC)/peak 0.419 flips 2 | max|I3|/peak(ABC) 4.06e-03 | ABC profile minima 0
+P3 T1 w 0.000: band/source 8.27e-27 | max|I2(AB)|/peak(AB) 0.276, sign flips of I2(AB) over y 14-34: 9; I2(AC)/peak 0.268 flips 8 | max|I3|/peak(ABC) 4.22e-05 | ABC profile minima 6
+P3 T1 w -0.313: band/source 1.8e-27 | max|I2(AB)|/peak(AB) 0.223, sign flips of I2(AB) over y 14-34: 9; I2(AC)/peak 0.264 flips 9 | max|I3|/peak(ABC) 4.31e-05 | ABC profile minima 7
+P3 T2 w 0.000: band/source 3.52e-12 | max|I2(AB)|/peak(AB) 0.262, sign flips of I2(AB) over y 14-34: 5; I2(AC)/peak 0.0931 flips 5 | max|I3|/peak(ABC) 2.66e-03 | ABC profile minima 2
+P3 T2 w 1.469: band/source 2.31e-12 | max|I2(AB)|/peak(AB) 0.426, sign flips of I2(AB) over y 14-34: 7; I2(AC)/peak 0.407 flips 10 | max|I3|/peak(ABC) 8.94e-04 | ABC profile minima 2
+P3 T2 w 1.700: band/source 2.63e-12 | max|I2(AB)|/peak(AB) 0.434, sign flips of I2(AB) over y 14-34: 6; I2(AC)/peak 0.489 flips 10 | max|I3|/peak(ABC) 1.21e-03 | ABC profile minima 1

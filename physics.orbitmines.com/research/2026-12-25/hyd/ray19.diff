@@ -1,0 +1,268 @@
+diff --git a/implementation/physics.ray/Space.ray b/implementation/physics.ray/Space.ray
+index 903d3bf8..a17b8190 100644
+--- a/implementation/physics.ray/Space.ray
++++ b/implementation/physics.ray/Space.ray
+@@ -41,6 +41,8 @@ Ray += {
+   activate (): boolean => { this.initial.activate; this.terminal.activate }
+   deactivate (): boolean => { this.initial.deactivate; this.terminal.deactivate }
+   emits (): boolean => this.vertex.emits(this.exit)
++  /* a way that is there because space was joined (a `join` edit), past the geometry's own exits */
++  joined (): boolean => this.exit >= this.vertex.world.geometry.DEG
+   neutral (): boolean => !this.active & !this.emits
+ 
+   /* the end a ray leaves its point by */
+@@ -320,3 +322,15 @@ Boundary += {
+     this.vertex.world.grow(this)
+   }
+ }
++
++Array += {
++  /*
++   * k of these rays, on their World's stream: in their order round the point, from a start drawn there - one draw
++   * for the list, none where nothing is asked for or there is nothing to take
++   */
++  drawn (k: N): Array => {
++    return [] if k == 0 | this.empty
++    a := this.first.vertex.world.random.below(this.length)
++    this.drop(a).concat(this.take(a)).take(k)
++  }
++}
+diff --git a/implementation/ray/Number.ray b/implementation/ray/Number.ray
+index efded186..4e32f8be 100644
+--- a/implementation/ray/Number.ray
++++ b/implementation/ray/Number.ray
+@@ -36,6 +36,9 @@ Number := class < Ordered {
+   - (b: Number): Number
+   * (b: Number): Number
+   / (b: Number): Number
++
++  /* the smaller of the two (this one on a tie), as `floor` and `sqrt` are methods */
++  min (b: Number): Number => b < this ? b : this
+ }
+ 
+ N | Natural := class < Number, digits: Digit[]{length >= 1} {
+diff --git a/implementation/ray/bootstrap/runtime.ts b/implementation/ray/bootstrap/runtime.ts
+index 726b767a..0f00cf68 100644
+--- a/implementation/ray/bootstrap/runtime.ts
++++ b/implementation/ray/bootstrap/runtime.ts
+@@ -1445,6 +1445,7 @@ export class Runtime {
+         case "<": return recv < b; case "<=": return recv <= b; case ">": return recv > b; case ">=": return recv >= b;
+         case "==": return recv === b; case "!=": return recv !== b;
+         case "pow": return Math.pow(recv, b);
++        case "min": return b < recv ? b : recv;
+         case "atan2": return Math.atan2(recv, b);
+         case "divided": return [Math.trunc(recv / b), recv % b];
+         case "shifted_by": return recv * b;
+@@ -1512,6 +1513,13 @@ export class Runtime {
+           recv.forEach((x, i) => { const k = fn(a)(x) as number; if (best === null || k > bestKey) { best = x; at = i; bestKey = k; } });
+           return best === null ? null : [best, at];
+         }
++        // Space.ray `drawn(k)`: k of the rays, from a start drawn on their World's stream, round in order
++        case "drawn": {
++          const k = a as number; if (!(k > 0) || !recv.length) return [];
++          const w = this.member(this.member(recv[0], "vertex", env, loc), "world", env, loc);
++          const s = this.callMethod(this.member(w, "random", env, loc), "below", [{ value: recv.length }], env, loc) as number;
++          return recv.slice(s).concat(recv.slice(0, s)).slice(0, k);
++        }
+         case "sorted_by": return [...recv].map((x, i) => ({ x, i, k: fn(a)(x) as number })).sort((p, q) => p.k - q.k || p.i - q.i).map(p => p.x);
+         case "as": return recv;
+         case "instance_of": return this.instanceOf(recv, a);
+diff --git a/languages/physics.cpp/src/physics_0.cpp b/languages/physics.cpp/src/physics_0.cpp
+index 97c41b2d..de47660b 100644
+--- a/languages/physics.cpp/src/physics_0.cpp
++++ b/languages/physics.cpp/src/physics_0.cpp
+@@ -52,6 +52,10 @@ static void C_Ray(Cls& c) {
+     return call(get(self, S<"vertex">()), S<"emits">(), { get(self, S<"exit">()) });
+     return null;
+   });
++  c.getter("joined", [](Value self, const Args& a1) -> Value {
++    return ge(get(self, S<"exit">()), get(get(get(get(self, S<"vertex">()), S<"world">()), S<"geometry">()), S<"DEG">()));
++    return null;
++  });
+   c.getter("neutral", [](Value self, const Args& a1) -> Value {
+     return (truthy((!truthy(get(self, S<"active">())))) && truthy((!truthy(get(self, S<"emits">())))));
+     return null;
+diff --git a/languages/physics.cs/src/Physics.cs b/languages/physics.cs/src/Physics.cs
+index 2289dd66..3f3213e7 100644
+--- a/languages/physics.cs/src/Physics.cs
++++ b/languages/physics.cs/src/Physics.cs
+@@ -62,6 +62,10 @@ public static class C_Ray {
+       return call(get(self, "vertex"), "emits", new object[] { get(self, "exit") });
+       return null;
+     });
++    c.getter("joined", (self, a1) => {
++      return ge(get(self, "exit"), get(get(get(get(self, "vertex"), "world"), "geometry"), "DEG"));
++      return null;
++    });
+     c.getter("neutral", (self, a1) => {
+       return (truthy(not(get(self, "active"))) && truthy(not(get(self, "emits"))));
+       return null;
+diff --git a/languages/physics.go/physics.go b/languages/physics.go/physics.go
+index cb079bc3..86e57ecf 100644
+--- a/languages/physics.go/physics.go
++++ b/languages/physics.go/physics.go
+@@ -79,6 +79,12 @@ func init() {
+       }
+       return nil
+     })
++    c.Getter("joined", func(self any, a1 []any) any {
++      if true {
++        return Ge(Get(self, "exit"), Get(Get(Get(Get(self, "vertex"), "world"), "geometry"), "DEG"))
++      }
++      return nil
++    })
+     c.Getter("neutral", func(self any, a1 []any) any {
+       if true {
+         return (Truthy(Not(Get(self, "active"))) && Truthy(Not(Get(self, "emits"))))
+diff --git a/languages/physics.java/src/main/java/com/orbitmines/physics/Physics.java b/languages/physics.java/src/main/java/com/orbitmines/physics/Physics.java
+index 1834eff2..3e182b9d 100644
+--- a/languages/physics.java/src/main/java/com/orbitmines/physics/Physics.java
++++ b/languages/physics.java/src/main/java/com/orbitmines/physics/Physics.java
+@@ -64,6 +64,10 @@ static final class C_Ray {
+       if (true) return call(get(self, "vertex"), "emits", new Object[] { get(self, "exit") });
+       return null;
+     });
++    c.getter("joined", (self, a1) -> {
++      if (true) return ge(get(self, "exit"), get(get(get(get(self, "vertex"), "world"), "geometry"), "DEG"));
++      return null;
++    });
+     c.getter("neutral", (self, a1) -> {
+       if (true) return (truthy(not(get(self, "active"))) && truthy(not(get(self, "emits"))));
+       return null;
+diff --git a/languages/physics.jl/src/OrbitMinesPhysics.jl b/languages/physics.jl/src/OrbitMinesPhysics.jl
+index fe80acdc..efa58191 100644
+--- a/languages/physics.jl/src/OrbitMinesPhysics.jl
++++ b/languages/physics.jl/src/OrbitMinesPhysics.jl
+@@ -61,6 +61,9 @@ end
+   function emits(self::__class__)
+     return emits(vertex(self), exit(self))
+   end
++  function joined(self::__class__)
++    return (exit(self) >= DEG(geometry(world(vertex(self)))))
++  end
+   function neutral(self::__class__)
+     return (truthy(!(active(self))) && truthy(!(emits(self))))
+   end
+diff --git a/languages/physics.lean/OrbitMines/Physics/Part0.lean b/languages/physics.lean/OrbitMines/Physics/Part0.lean
+index c2279092..e9acd747 100644
+--- a/languages/physics.lean/OrbitMines/Physics/Part0.lean
++++ b/languages/physics.lean/OrbitMines/Physics/Part0.lean
+@@ -46,6 +46,9 @@ ray_impl_getter "deactivate" : Bool := do
+ ray_impl_getter "emits" : Bool := do
+   if true then return (← call! (← ωget self "vertex") "emits" ((← ωget self "exit")))
+   return ωnull
++ray_impl_getter "joined" : Bool := do
++  if true then return (← ωge (← ωget self "exit") (← ωget (← ωget (← ωget (← ωget self "vertex") "world") "geometry") "DEG"))
++  return ωnull
+ ray_impl_getter "neutral" : Bool := do
+   if true then return (← ωandV (ωnotV (← ωget self "active")) (do pure (ωnotV (← ωget self "emits"))))
+   return ωnull
+diff --git a/languages/physics.lean/OrbitMines/Physics/Types.lean b/languages/physics.lean/OrbitMines/Physics/Types.lean
+index 7586b525..6045da2f 100644
+--- a/languages/physics.lean/OrbitMines/Physics/Types.lean
++++ b/languages/physics.lean/OrbitMines/Physics/Types.lean
+@@ -141,6 +141,7 @@ ray_getter "arriving" : Bool
+ ray_getter "activate" : Bool
+ ray_getter "deactivate" : Bool
+ ray_getter "emits" : Bool
++ray_getter "joined" : Bool
+ ray_getter "neutral" : Bool
+ ray_getter "leaving" : Boundary
+ ray_getter "along" : Vector
+diff --git a/languages/physics.r/R/physics.R b/languages/physics.r/R/physics.R
+index 927f4054..2a325fb3 100644
+--- a/languages/physics.r/R/physics.R
++++ b/languages/physics.r/R/physics.R
+@@ -54,6 +54,10 @@ Ray <- ray_class("Ray", Iterable, function(cl) {
+     return(self$vertex$emits(self$exit))
+     NULL
+   })
++  getter(cl, "joined", function() {
++    return(ge(self$exit, self$vertex$world$geometry$DEG))
++    NULL
++  })
+   getter(cl, "neutral", function() {
+     return((if (truthy(.x <- (!truthy(self$active)))) (!truthy(self$emits)) else .x))
+     NULL
+diff --git a/languages/physics.rb/lib/orbitmines/physics.rb b/languages/physics.rb/lib/orbitmines/physics.rb
+index 39de4d1b..a132067f 100644
+--- a/languages/physics.rb/lib/orbitmines/physics.rb
++++ b/languages/physics.rb/lib/orbitmines/physics.rb
+@@ -299,6 +299,9 @@ class Ray < Iterable
+   def emits
+     return self.vertex.emits(self.exit)
+   end
++  def joined
++    return Ops.ge(self.exit, self.vertex.world.geometry.DEG)
++  end
+   def neutral
+     return (!(self.active) && !(self.emits))
+   end
+diff --git a/languages/physics.rs/src/physics.rs b/languages/physics.rs/src/physics.rs
+index 95a9eef9..51bd28b0 100644
+--- a/languages/physics.rs/src/physics.rs
++++ b/languages/physics.rs/src/physics.rs
+@@ -246,6 +246,13 @@ pub mod c_Ray {
+       Value::Null
+     }
+   }
++  pub mod g_joined {
++    use crate::rt::*;
++    pub fn f(self_: &Value, a1: &[&Value]) -> Value {
++      return own(&ge(&get(&self_, "exit"), &get(&get(&get(&get(&self_, "vertex"), "world"), "geometry"), "DEG")));
++      Value::Null
++    }
++  }
+   pub mod g_neutral {
+     use crate::rt::*;
+     pub fn f(self_: &Value, a1: &[&Value]) -> Value {
+@@ -448,6 +455,7 @@ pub mod c_Ray {
+     c.getter("activate", g_activate::f);//<
+     c.getter("deactivate", g_deactivate::f);//<
+     c.getter("emits", g_emits::f);//<
++    c.getter("joined", g_joined::f);//<
+     c.getter("neutral", g_neutral::f);//<
+     c.getter("leaving", g_leaving::f);//<
+     c.getter("along", g_along::f);//<
+diff --git a/languages/physics.swift/Sources/OrbitMinesPhysics/Physics.swift b/languages/physics.swift/Sources/OrbitMinesPhysics/Physics.swift
+index d3c94f6f..e893cd84 100644
+--- a/languages/physics.swift/Sources/OrbitMinesPhysics/Physics.swift
++++ b/languages/physics.swift/Sources/OrbitMinesPhysics/Physics.swift
+@@ -61,6 +61,10 @@ enum C_Ray {
+       return try call(try get(this_, "vertex"), "emits", [try get(this_, "exit")])
+       return V.null
+     })
++    c.getter("joined", { (this_: V, a1: [V]) throws -> V in
++      return try ge(try get(this_, "exit"), try get(try get(try get(try get(this_, "vertex"), "world"), "geometry"), "DEG"))
++      return V.null
++    })
+     c.getter("neutral", { (this_: V, a1: [V]) throws -> V in
+       return try and_(not(try get(this_, "active")), not(try get(this_, "emits")))
+       return V.null
+diff --git a/languages/physics.ts/src/physics.ts b/languages/physics.ts/src/physics.ts
+index 73000401..3413337f 100644
+--- a/languages/physics.ts/src/physics.ts
++++ b/languages/physics.ts/src/physics.ts
+@@ -162,6 +162,9 @@ export class Ray extends Iterable {
+   get emits(): boolean {
+     return this.vertex.emits(this.exit);
+   }
++  get joined(): boolean {
++    return ge(this.exit, this.vertex.world.geometry.DEG);
++  }
+   get neutral(): boolean {
+     return (!(this.active) && !(this.emits));
+   }
+diff --git a/languages/physics.wl/Kernel/Physics.wl b/languages/physics.wl/Kernel/Physics.wl
+index 59b06cfc..77be04cc 100644
+--- a/languages/physics.wl/Kernel/Physics.wl
++++ b/languages/physics.wl/Kernel/Physics.wl
+@@ -608,6 +608,8 @@ DefineClass[Ray, "Ray", Iterable, Function[{klass},
+     Throw[self["terminal"]["deactivate"], ret]]];
+   getter[klass, "emits", mfn[1,
+     Throw[self["vertex"]["emits", self["exit"]], ret]]];
++  getter[klass, "joined", mfn[1,
++    Throw[ge[self["exit"], self["vertex"]["world"]["geometry"]["DEG"]], ret]]];
+   getter[klass, "neutral", mfn[1,
+     Throw[andV[not[self["active"]], not[self["emits"]]], ret]]];
+   getter[klass, "leaving", mfn[1,

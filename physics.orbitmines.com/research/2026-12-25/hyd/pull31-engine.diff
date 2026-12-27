@@ -1,0 +1,61 @@
+diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
+index 55f080d3..b9103685 100644
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -91,7 +91,7 @@ export const WORDS: Record<string, Record<string, string>> = {
+     active: 'it is there', activate: 'light it', deactivate: 'it goes dark', vertex: 'the point it stands on', exit: 'which way it goes', leaving: 'the end it leaves by', facing: 'the ray coming the other way over the same edge',
+     behind: 'the ray straight behind it at the same point', steps: 'where one step straight on lands', 'hand(to)': 'it steps onto another ray, arriving', turns: 'straight on, or onto a folded way at the weight of its folds, trading ways',
+     keeps: 'straight on, or along a folded way at the weight of its folds still heading as it was, trading lanes with the ray beside it that would have come there',
+-    steered: 'its own way, or the next one round the field of the polarities beside it, by its charge', settle: 'what was arriving is here', 'emits, neutral': 'lit by a source; nothing on it', was: 'as it stood when the tick began: `x.was.active`',
++    steered: 'its own way, or the next one round the field of the polarities beside it, by its charge', pulled: 'its own way, or the next one towards the polarities beside it that are opposite its charge (a prototype, not adopted)', settle: 'what was arriving is here', 'emits, neutral': 'lit by a source; nothing on it', was: 'as it stood when the tick began: `x.was.active`',
+   },
+   Vertex: {
+     neutral: 'nothing stands on it, no source and no ray', busy: 'something does', vacuum: 'no source stands on it', alive: 'it is not folded into another', rays: 'every way out of it', source: 'the body here', density: 'how many points it stands for',
+@@ -193,6 +193,7 @@ class Lowering {
+       if (name === 'turns') return { is: 'turns', r }
+       if (name === 'keeps') return { is: 'keeps', r }
+       if (name === 'steered') return { is: 'ray', r: this.steered(r) }
++      if (name === 'pulled') return { is: 'ray', r: this.steered(r, true) }
+       if (name === 'along') return { is: 'along', r }
+       if (this.field(name)) return { is: 'number', text: this.ofRay(name, r, maybe) }
+       if (['activate', 'deactivate', 'settle', 'grow'].includes(name)) { this.act(x, name, []); return { is: 'none' } }
+@@ -339,7 +340,7 @@ class Lowering {
+     })
+   }
+   /** One step round the field beside it: `q v × B`, on what ways there are. In a plane the field is the net polarity, out of it. */
+-  private steered(r: string) {
++  private steered(r: string, pull = false) {
+     if (!this.field('polarity') || !this.field('charge')) return this.no('`steered` needs rays with a `polarity` and a `charge`')
+     const to = this.fresh(), n = this.point(r), d = this.hold(`${r} - ${n} * W`), [bx, by, bz, size, best, side] = Array.from({ length: 6 }, () => this.fresh())
+     const other = this.fresh(), e = this.fresh(), ties = this.fresh(), turn = this.next(), tie = this.next()
+@@ -360,7 +361,7 @@ ${bz} = ${bz} + polarity[${other}] * unit[UNIT(${other}, ${e}) * 3 + 2]
+ ${size} := root(${bx} * ${bx} + ${by} * ${by} + ${bz} * ${bz})
+ if rnd(${turn}, ${r}) % 256 < ${size} {
+ ux := unit[UNIT(${r}, ${d}) * 3]\nuy := unit[UNIT(${r}, ${d}) * 3 + 1]\nuz := unit[UNIT(${r}, ${d}) * 3 + 2]
+-cx := charge[${r}] * (uy * ${bz} - uz * ${by})\ncy := charge[${r}] * (uz * ${bx} - ux * ${bz})\ncz := charge[${r}] * (ux * ${by} - uy * ${bx})
++${pull ? `cx := charge[${r}] * ${bx}\ncy := charge[${r}] * ${by}\ncz := charge[${r}] * ${bz}` : `cx := charge[${r}] * (uy * ${bz} - uz * ${by})\ncy := charge[${r}] * (uz * ${bx} - ux * ${bz})\ncz := charge[${r}] * (ux * ${by} - uy * ${bx})`}
+ ${best} := -100000\n${side} := 0\n${ties} := 0
+ Array.range(W).for(e2 => {
+ ex := unit[UNIT(${n} * W + e2, e2) * 3]\ney := unit[UNIT(${n} * W + e2, e2) * 3 + 1]\nez := unit[UNIT(${n} * W + e2, e2) * 3 + 2]
+diff --git a/physics.orbitmines.com/physics/Reading.ts b/physics.orbitmines.com/physics/Reading.ts
+index 6105269d..e827064f 100644
+--- a/physics.orbitmines.com/physics/Reading.ts
++++ b/physics.orbitmines.com/physics/Reading.ts
+@@ -194,7 +194,7 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
+             rows.push(row); puts.push(put) }
+           bySum.push(rows); putSum.push(puts) }
+       }
+-      out.push({ does: 'move', both, ...(X ? { placed } : {}), ...(bySum ? { bySum, putSum } : {}), rule: i, back: went, turns: words.includes('turns'), keeps: words.includes('keeps'), steered: words.includes('steered'), settle }); return
++      out.push({ does: 'move', both, ...(X ? { placed } : {}), ...(bySum ? { bySum, putSum } : {}), rule: i, back: went, turns: words.includes('turns'), keeps: words.includes('keeps'), steered: words.includes('steered') || words.includes('pulled'), settle }); return
+     }
+     throw new NoField(`${rule.id} ${rule.name} is none of what a field can follow: meeting, making, sending, moving, arriving`)
+   })
+@@ -210,7 +210,7 @@ export type Case = { before: Picture, after: { picture: Picture, share: number }
+ export function cases(theory: Theory, index: number, readings: Readings = AS_WRITTEN): Case[] {
+   const rule = theory.rules[index], m = among(rule), out: Case[] = []
+   const words = [...walk(rule.body), ...(rule.where ? [...walk(rule.where)] : [])].flatMap(x => x.construct === 'member' ? [x.name] : x.construct === 'method' ? [x.method] : x.construct === 'name' ? [x.name] : x.construct === 'string' ? [x.value] : [])
+-  const steers = words.includes('steered'), asked = (f: string) => words.includes(f) || (steers && f === 'charge'), first = kinds(theory, true)[0]
++  const steers = words.includes('steered') || words.includes('pulled'), asked = (f: string) => words.includes(f) || (steers && f === 'charge'), first = kinds(theory, true)[0]
+   const vary = (marked: boolean) => kinds(theory, marked).filter(k => theory.fields.every(f => asked(f.name) || k[f.name] === (f.values.includes(0) ? 0 : f.values.at(-1)!)))
+   const ks = vary(false).length ? vary(false) : [first]
+   const line = { geometry: 'LINE2', size: [4, 1, 1], ends: ['open', 'open', 'open'] } as Setup['space'], cross = { geometry: 'SQUARE4', size: [3, 3, 1], ends: ['open', 'open', 'open'], keep: 'abs(x) + abs(y) <= 1' } as Setup['space'], wide = { ...line, size: [5, 1, 1] } as Setup['space']

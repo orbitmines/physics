@@ -1,0 +1,7 @@
+b1_S3_merge_q0_Z10 10 15s nucleus 55.76 outside -126.37 links 720
+b1_S3_merge_q0_Z10 20 25s nucleus 30.17 outside 0.25 links 720
+b1_S3_merge_q0_Z10 30 36s nucleus 18.00 outside 0.03 links 720
+b1_S3_merge_q0_Z10 40 46s nucleus 10.92 outside 0.00 links 720
+b1_S3_merge_q0_Z10 50 56s nucleus 6.68 outside 0.00 links 720
+b1_S3_merge_q0_Z10 60 66s nucleus 4.16 outside 0.00 links 720
+b1_S3_merge_q0_Z10 done; W 60 edits 2185 nucleus points 10 electron points 13 of 120

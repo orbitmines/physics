@@ -1,0 +1,14 @@
+centre 0,0,0 0 0 0 P 9261 W 48
+after one tick 22
+differing rays right after the flip 11 way 0
+t21 statediff 159 rho 0.129 churn/5t 0.216 differing share by r/2: 57 17 0 0 0 0 0 0 0 0 0 0
+t22 statediff 1873 rho 0.129 churn/5t 0.216 differing share by r/2: 405 445 61 0 0 0 0 0 0 0 0 0
+t23 statediff 13587 rho 0.130 churn/5t 0.217 differing share by r/2: 1567 3626 1235 42 0 0 0 0 0 0 0 0
+t25 statediff 126783 rho 0.127 churn/5t 0.214 differing share by r/2: 2698 18562 28467 7876 96 0 0 0 0 0 0 0
+t30 statediff 273093 rho 0.129 churn/5t 0.213 differing share by r/2: 2708 20007 49226 25861 643 0 0 0 0 0 0 0
+t35 statediff 313029 rho 0.128 churn/5t 0.213 differing share by r/2: 2707 19715 49664 25201 634 0 0 0 0 0 0 0
+t40 statediff 345728 rho 0.129 churn/5t 0.214 differing share by r/2: 2787 19676 50064 25427 655 0 0 0 0 0 0 0
+t45 statediff 373038 rho 0.128 churn/5t 0.215 differing share by r/2: 2779 20284 49098 25460 672 0 0 0 0 0 0 0
+t50 statediff 398271 rho 0.129 churn/5t 0.214 differing share by r/2: 2744 19704 49767 25518 602 0 0 0 0 0 0 0
+t55 statediff 421803 rho 0.128 churn/5t 0.214 differing share by r/2: 2748 19451 49953 26360 635 0 0 0 0 0 0 0
+t60 statediff 439362 rho 0.127 churn/5t 0.214 differing share by r/2: 2765 20030 49229 25437 647 0 0 0 0 0 0 0

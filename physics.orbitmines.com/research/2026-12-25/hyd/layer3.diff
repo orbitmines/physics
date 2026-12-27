@@ -1,0 +1,145 @@
+diff --git a/physics.orbitmines.com/physics/Field.ts b/physics.orbitmines.com/physics/Field.ts
+index 26ab6ae8..6eb382a7 100644
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -72,6 +72,7 @@ export class Field {
+     const turnsBack = ts.some(t => t.does === 'meet') && ts.some(t => t.does === 'move' && t.back.some(Boolean)) && every.some(k => (k.polarity ?? 0) !== 0)
+     this.subs = turnsBack && s.extra ? subCycles(world.of.across, world.of.opposite, s.W, s.WAYS) : []
+     this.whole = new Float64Array(this.subs.length)
++    { const acr = world.of.across, out: [number, number][] = []; if (s.extra) for (let r = 0; r < acr.length; r++) if (r % s.W >= s.WAYS && acr[r] > r) out.push([r, acr[r]]); this.links = out }
+     // A charge is steered by the polarities of the rays beside it as they are, not by their mean: where the field steers (G^XOR+XOR)
+     // it reads what the steering does over every way they can stand, each way on its own (the one closure) - `noisy`.
+     const noisy = ts.some(t => t.does === 'move' && t.steered) && s.D === 3, XS = noisy && (!!s.extra || (() => { for (let r = 0; r < s.P * s.W; r++) if (s.across[r] < 0) return true; return false })())
+@@ -588,12 +589,21 @@ ${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t },
+     this.setTick(this.tick)
+     if (this.pass === 0) for (const k of this.kernels) if (k.rule < 0) k.run()
+     if (this.subs.length) this.closure('before')
++    // THE CUT (Edge.part in the meeting, 2026-12-26): a joined link is parted where a fold lands on it. The field holds how many folds
++    // land on each way this pass (held); a link is in space or not, so it is parted on a coin with that chance, drawn off the seed.
++    const meet = this.tables.find(x => x.rule === this.pass), cutting = meet?.does === 'meet' && meet.parts && this.links.length > 0
++    const held = this.of.held, acr = this.world.of.across, h0 = cutting ? this.links.map(([r, o]) => held[r] + held[o]) : null
+     for (const k of this.kernels) if (k.rule === this.pass) k.run()
++    if (h0) this.links.forEach(([r, o], i) => { if (acr[r] !== o) return
++      const coin = (Math.imul((this.world.setup.seed | 0) * 7919 + this.tick * 104729 + r, 2654435761) >>> 0) / 4294967296
++      if (coin < held[r] + held[o] - h0[i]) { acr[r] = -1; acr[o] = -1 } })
+     if (this.twin) { this.twin.step(); this.calm() }
+     if (++this.pass >= this.setup.theory.rules.length) { if (this.subs.length) this.closure('end'); this.pass = 0; this.tick++; this.world.tick = this.tick; this.act() }
+   }
+   /** The whole sub-cycles (subCycles) and the chance each is whole. */
+   readonly subs: { links: [number, number][], ways: number[] }[]
++  /** The joined links, each once, for the cut. */
++  readonly links: [number, number][]
+   readonly whole: Float64Array
+   private landed: (number[] | null)[] | null = null
+   /*
+diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
+index c54909a5..48113ed6 100644
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -45,6 +45,8 @@ export function lists(theory: Theory): Record<string, Shape> {
+   if (/"keeps"/.test(says)) Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
+   // the trades a point's ways allow (\`trade\`), four ways each, written once when the world is made (World.ts tradesOf)
+   if (/"trade"/.test(says)) out.trade_of = ray
++  // Edge.part (2026-12-26): the edge's two ways are parted at the end of the pass that parts it, so only rules that part keep the mark
++  if (/"part"/.test(says)) out.parts = ray
+   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
+   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
+   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
+@@ -96,7 +98,7 @@ export const WORDS: Record<string, Record<string, string>> = {
+ /** Draws that are not the rule's own: which end of an edge is called which, and which of two folds goes first. */
+ export const FLIP = 15, COIN = 14
+ /** What a rule's program touches, and so what has to be made so when its pass is over. */
+-type Touched = { light?: true, fields?: true, folds?: true, returns?: true, lands?: true }
++type Touched = { light?: true, fields?: true, folds?: true, returns?: true, lands?: true, parts?: true }
+ 
+ class Lowering {
+   readonly out: string[] = []
+@@ -162,6 +164,8 @@ class Lowering {
+       if (name === 'initial') return { is: 'boundary', r: x.a }
+       if (name === 'terminal') return { is: 'boundary', r: x.b }
+       if (name === 'active') return { is: 'truth', text: `active[${x.a}] > 0 & active[${x.b}] > 0` }
++      // Edge.part (confirmed 2026-12-26): its two ways stop meeting - each leads nowhere from the end of this pass on. Local: only this edge.
++      if (name === 'part') { this.touched.parts = true; this.out.push(`parts[${x.a}] = 1`); return { is: 'none' } }
+     }
+     if (x.is === 'boundary' || x.is === 'ray') {
+       const { r, maybe } = x
+@@ -592,6 +596,8 @@ came[n * W + d] = 0
+   if (l.touched.returns) out.push(K(`${name}_lose`, 'points', `if returning[n] == 1 {\nk := into[n]\non := k >= 0 ? 1 : 0\nArray.range(64).for(i => {\nif on == 1 {\nlose[k] = lose[k] + density[n]\nif returning[k] == 1 | into[k] < 0 {\non = 0\n} else {\nk = into[k]\n}\n}\n})\n}`),
+     K(`${name}_return`, 'points', `density[n] = density[n] - lose[n]\nlose[n] = 0\nif returning[n] == 1 {\ninto[n] = -1\nreturning[n] = 0\n}`))
+   if (l.touched.folds) out.push(...swallow(name, readings, K))
++  // An edge parted in the pass is parted once the pass is over: each thread writes only the edge it marked (one end marks it).
++  if (l.touched.parts) out.push(K(`${name}_part`, 'rays', `if parts[r] == 1 {\no := across[r]\nacross[r] = -1\nif o >= 0 {\nacross[o] = -1\n}\nparts[r] = 0\n}`))
+   if (l.touched.folds || l.touched.returns) out.push(
+     K(`${name}_held`, 'points', 'last[n] = 0\nnewest[n] = 0'),
+     K(`${name}_newest`, 'points', 'k := into[n]\nif k >= 0 {\nnewest[k] = max(newest[k], folded_at[n] + 1)\n}'),
+diff --git a/physics.orbitmines.com/physics/Reading.ts b/physics.orbitmines.com/physics/Reading.ts
+index fa0ad0e5..aaa8eb09 100644
+--- a/physics.orbitmines.com/physics/Reading.ts
++++ b/physics.orbitmines.com/physics/Reading.ts
+@@ -53,7 +53,7 @@ const same = (a: Kind | null, b: Kind | null) => a === b || (!!a && !!b && Objec
+ export class NoField extends Error {}
+ 
+ // ---- Tables ----
+-export type Meeting = { does: 'meet', rule: number, /** after[a][b]: what stands on a's way, so often. 0 is dark. */ after: number[][][], fold: number[][], /** Room made behind a, where that way is dark and where it is lit; and at its own point. */ behind: [number, number][][], own: number[][], beyond: number[][] }
++export type Meeting = { does: 'meet', rule: number, /** Edge.part where the meeting folds on a joined way: the cut (2026-12-26). */ parts?: boolean, /** after[a][b]: what stands on a's way, so often. 0 is dark. */ after: number[][][], fold: number[][], /** Room made behind a, where that way is dark and where it is lit; and at its own point. */ behind: [number, number][][], own: number[][], beyond: number[][] }
+ export type Making = { does: 'make', rule: number, lit: number[], grows: number, /** A point a source stands on makes too. */ sources: boolean, /** Only where nothing stood when the tick began as well (`was`). */ then: boolean }
+ export type Sending = { does: 'send', rule: number, /** it lights its own ray, not the one a step on */ own?: boolean, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][], /** kick[before]: how often it is pushed back by a send there (G/S.1's recoil), on the mean. */ kick: number[] }[] }
+ export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][] }
+@@ -138,6 +138,7 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
+         })
+         t.after[x].push(after); t.fold[x].push(fold); t.behind[x].push(behind); t.own[x].push(own); t.beyond[x].push(beyond)
+       } }
++      if (words.includes('part')) t.parts = true
+       out.push(t); return
+     }
+     if (rule.over === 'Vertex' && words.includes('trade')) { out.push({ does: 'trade', rule: i }); return }
+diff --git a/physics.orbitmines.com/physics/theories/XOR+XOR.ray b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+index 38503074..d1a8aaf0 100644
+--- a/physics.orbitmines.com/physics/theories/XOR+XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+@@ -25,6 +25,8 @@ G_XOR_XOR: Theory = class {
+       a.behind.leaving.grow if !(a.behind.active)
+       b.behind.leaving.grow if !(b.behind.active)
+       a.vertex.fold(b.vertex)
++      /* a fold on a joined way parts it: the two ends no longer meet (the cut; the user 2026-12-26: "fine as long as they stay local") */
++      x.part if a.joined
+     }
+   }
+ 
+diff --git a/physics.orbitmines.com/test/field.test.ts b/physics.orbitmines.com/test/field.test.ts
+index ce72e8fb..b7db8f53 100644
+--- a/physics.orbitmines.com/test/field.test.ts
++++ b/physics.orbitmines.com/test/field.test.ts
+@@ -202,11 +202,11 @@ test('what a creation hands its own rays is read off the rule, whatever it says:
+ })
+ // A hexagon of six points joined round, its two round ways at each point made straight on to each other (as a nucleus of space has
+ // them along its great circles), lit + on its closed ways at tick 1; `minus` lights − on some of its points' lattice ways at 10.
+-const hexagon = (seed: number, minus = false) => {
++const hexagon = (seed: number, minus = false, more: { tick: number, edit: any }[] = []) => {
+   const at = [[2, 0, 0], [1, 2, 0], [-1, 2, 0], [-2, 0, 0], [-1, -2, 0], [1, -2, 0]].map(p => p.join(','))
+   const w = new World({ ...setup('XOR+XOR', { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.2' }, seed }),
+     events: [...at.map((a, i) => ({ tick: 0, edit: { do: 'join' as const, from: a, to: at[(i + 1) % 6] } })), { tick: 1, edit: { do: 'light' as const, points: { at }, polarity: 1, charge: 1, ways: `i >= 24` } },
+-      ...(minus ? [{ tick: 10, edit: { do: 'light' as const, points: { at }, polarity: -1, charge: -1, ways: 'i < 24 & i - 4 * floor(i / 4) == 0' } }] : [])] })
++      ...(minus ? [{ tick: 10, edit: { do: 'light' as const, points: { at }, polarity: -1, charge: -1, ways: 'i < 24 & i - 4 * floor(i / 4) == 0' } }] : []), ...more] })
+   const s = w.space, W = s.W
+   for (const a of at) { const p = s.index(a), ways = [...Array(W - s.WAYS).keys()].map(k => s.WAYS + k).filter(d => s.across[p * W + d] >= 0); s.opposite[p * W + ways[0]] = p * W + ways[1]; s.opposite[p * W + ways[1]] = p * W + ways[0] }
+   w.of.opposite.set(s.opposite); const closed: number[] = []; for (let r = 0; r < s.P * W; r++) if (r % W >= s.WAYS && s.across[r] >= 0) closed.push(r)
+@@ -230,3 +230,18 @@ test('a whole sub-cycle holds in the vacuum, and electrons break it, on the rays
+     else assert.ok(rays < 5 && field < 5 && rays > .5 && field > .5, `with electrons: ${rays} on the rays, ${field.toFixed(2)} on the field`)
+   }
+ })
++test('a fold on a joined way parts it, on the rays and on the field, and nowhere else', () => {
++  // XOR+XOR /M.1 `x.part if a.joined` (Edge.part, 2026-12-26). Lit whole, nothing folds on the hexagon: no link is parted on either
++  // level. Its closed ways lit − at every other point, each link meets opposite across itself and folds: every link is parted, on both.
++  const T = 12, parted = (w: World, closed: number[], was: Int32Array) => closed.filter(r => w.of.across[r] !== was[r]).length / 2
++  for (const minus of [false, true]) {
++    const make = (seed: number) => hexagon(seed, false, minus ? [{ tick: 4, edit: { do: 'light', points: { at: ['2,0,0', '-1,2,0', '-1,-2,0'] }, polarity: -1, charge: -1, ways: 'i >= 24' } }] : [])
++    const { w, closed } = make(1), was = Int32Array.from(w.of.across), f = new Field(w); f.run(T); const field = parted(w, closed, was)
++    let rays = 0; for (let seed = 1; seed <= 8; seed++) { const { w: v, closed: c } = make(seed), vw = Int32Array.from(v.of.across); v.run(T); rays += parted(v, c, vw) / 8 }
++    if (!minus) assert.ok(rays === 0 && field === 0, `whole: ${rays} parted on the rays, ${field} on the field`)
++    else assert.ok(rays > 4 && field > 4, `lit opposite across: ${rays} parted on the rays, ${field} on the field`)
++  }
++  // a space with nothing joined has no links to part
++  const plain = new Field(new World(setup('XOR+XOR', { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] } })))
++  assert.equal(plain.links.length, 0)
++})

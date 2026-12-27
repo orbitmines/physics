@@ -1,0 +1,34 @@
+diff --git a/physics.orbitmines.com/physics/Derivation.ts b/physics.orbitmines.com/physics/Derivation.ts
+index 43e29389..e1913d95 100644
+--- a/physics.orbitmines.com/physics/Derivation.ts
++++ b/physics.orbitmines.com/physics/Derivation.ts
+@@ -103,12 +103,17 @@ export function alone(theory: Theory, N: number, bright: string, ticks = 80): Al
+ 
+ /** RUN: two single points, `dx` apart along x, in a wrapped box: the momentum each gains a tick toward the other (the field's push included). */
+ export type Pair = { N: number, dx: number, A: string, B: string, onA: number, onB: number }
+-export function pair(theory: Theory, N: number, dx: number, A: string, B: string, from = 30, to = 90): Pair {
++export function pair(theory: Theory, N: number, dx: number, A: string, B: string, from = 30, to = 600): Pair {
+   const xa = -Math.floor(dx / 2), xb = xa + dx
+   const w = new World({ theory, space: EVEN(N), sources: [{ name: 'A', points: point(xa), bright: A }, { name: 'B', points: point(xb), bright: B }], events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '.197869' } })
+   // what each body is sent, not what it holds of it: Newton's own (rotation.curve holds it)
+-  const f = new Field(w, true), p = () => [0, 3].map(i => w.of.momentum[i] + f.of.push[i]); f.run(from); const a = p(); f.run(to - from); const b = p()
+-  return { N, dx, A, B, onA: (b[0] - a[0]) / (to - from), onB: -(b[1] - a[1]) / (to - from) }
++  // Read at the pull's plateau, not at fixed ticks: a pull builds up over many ticks, the longer the further apart (round 4's N3 read
++  // R 20 at 66% of it). From `from` on, a window of 10 ticks at a time, until two windows running agree to 0.2% (at most `to` ticks).
++  const f = new Field(w, true), p = () => [0, 3].map(i => w.of.momentum[i] + f.of.push[i]); f.run(from)
++  let a = p(), was: number[] | undefined, got: number[] = [0, 0]
++  for (let t = from; t < to; t += 10) { f.run(10); const b = p(), now = [(b[0] - a[0]) / 10, -(b[1] - a[1]) / 10]; a = b; got = now
++    if (was && now.every((v, i) => Math.abs(v - was![i]) <= .002 * Math.max(Math.abs(v), 1e-12))) break; was = now }
++  return { N, dx, A, B, onA: got[0], onB: got[1] }
+ }
+ 
+ /**
+@@ -530,7 +535,7 @@ export function theorems(theory: Theory, n: Numbers): Found[] {
+         })
+       }
+       out.push({
+-        id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: Math.abs(r6.G / r8.G - 1) < .12, notes: [ORBIT_NOT_RUN, THIRD_NOT_HELD],
++        id: 'gravity.newton', about: R`F_{g}`, asks: 'Now let both send: how do they pull each other?', rules: ids, stands: r6.G > 0 && r8.G > 0 && Math.abs(r6.G / r8.G - 1) < .12, /* it must pull them together (G > 0), and alike at 6 and 8 */ notes: [ORBIT_NOT_RUN, THIRD_NOT_HELD],
+         line: a0 === undefined ? NEWTON : R`F_{g} = \frac{\bar{G}·\bar{m}·\bar{m}'}{\bar{R}^{2}}·\paren{1 + \frac{a_{0}}{recur}}`, beneath: [...(a0 === undefined ? [] : [R`F_{g} = \frac{2·\bar{m}'·a_{0}}{\sqrt{\frac{4·a_{0}·\bar{R}^{2}}{\bar{G}·\bar{m}} + 1} - 1} \aside{solved, nothing recursive}`]), R`\bar{G} = ${f(Gm, 3)} \aside{a tick}, \quad a_{0} = ${f(a0r, 4)} \aside{steps a tick²}`, ...(n.offs?.length ? [R`\bar{m}, \bar{R} \aside{as each was when it sent, at least} \bar{R} \aside{ticks back}`] : [])],
+         says: `each pulled toward the other alike, as m m' / R² G = ${f(Gm, 3)} a tick, with the masses read on the shells far out, held by each body as (1 + a₀/recur), the pull itself in its own place: Newton where the pull is strong, flat where it is weak`,
+         steps: [

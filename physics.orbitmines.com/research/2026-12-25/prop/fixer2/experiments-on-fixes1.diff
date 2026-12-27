@@ -1,0 +1,51 @@
+diff -ru f/physics.orbitmines.com/physics/Field.ts e/physics.orbitmines.com/physics/Field.ts
+--- a/physics.orbitmines.com/physics/Field.ts	2026-12-25 04:23:51.590357628 +0100
++++ b/physics.orbitmines.com/physics/Field.ts	2026-12-25 04:23:51.596357555 +0100
+@@ -174,7 +174,7 @@
+           // number, and handed to the body's momentum a whole step at a time (one a tick at most, the rest waits), so what it is given is the mean.
+           // Each point keeps its own share (`pushp`) and each body gathers its points' after, along its own list of them (`body_head`,
+           // `body_next`, kept as the body steps): on the graphics card many points adding to one body at once lost some.
+-          kernels.push({ name: `${name}_sinks`, over: 'points', rule: t.rule, text: `px := real(0)\npy := real(0)\npz := real(0)\nif source[n] >= 0 {\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nif source[quotient(o, W)] != source[n] {\nk := ${readings.folds === 'standing points' && T === 1 ? 'taken[r] / 2' : 'aim[r] / 4'}\nu := ${s.extra ? 'r' : 'd'}\npx = px + k * real(offset[u * 3])\npy = py + k * real(offset[u * 3 + 1])\npz = pz + k * real(offset[u * 3 + 2])\n}\n}\n})\n}\npushp[n * 3] = px\npushp[n * 3 + 1] = py\npushp[n * 3 + 2] = pz` })
++          kernels.push({ name: `${name}_sinks`, over: 'points', rule: t.rule, text: `px := real(0)\npy := real(0)\npz := real(0)\nif source[n] >= 0 {\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nif source[quotient(o, W)] != source[n] {\nk := (${readings.folds === 'standing points' && T === 1 ? 'taken[r] / 2' : 'aim[r] / 4'})${process.env.PUSHW ? ` * (1 - (real(beta[source[n] * 3]) * real(offset[d * 3]) + real(beta[source[n] * 3 + 1]) * real(offset[d * 3 + 1]) + real(beta[source[n] * 3 + 2]) * real(offset[d * 3 + 2])) / 1024 / sqrt(real(offset[d * 3] * offset[d * 3] + offset[d * 3 + 1] * offset[d * 3 + 1] + offset[d * 3 + 2] * offset[d * 3 + 2])) * ${process.env.PUSHW})` : ''}\nu := ${s.extra ? 'r' : 'd'}\npx = px + k * real(offset[u * 3])\npy = py + k * real(offset[u * 3 + 1])\npz = pz + k * real(offset[u * 3 + 2])\n}\n}\n})\n}\npushp[n * 3] = px\npushp[n * 3 + 1] = py\npushp[n * 3 + 2] = pz` })
+           // S holds what it meets (spec/answers.md 2026-12-23): each tick it keeps half of what it held and takes in the push it met,
+           // so what it holds is twice the push it meets on the mean. Let go in pairs at the vacuum it meets, it is handed the part
+           // past Newton on top: g = g_N (1/2 + sqrt(1/4 + a0 / g_N)), g_N the held mean over its mass, a0 what that vacuum would
+@@ -249,7 +249,7 @@
+         // The ray lit is the one a step on: seen from it, the body is a step back.
+         const is = (chosen: Record<string, number>) => theory.carried.map(f => `choose_${f}[s * W + d] * (1 - 2 * flip_${f}[s * W + d]) == ${chosen[f]}`).join(' & ') || '1 == 1'
+         kernels.push({ name, over: 'rays', rule: t.rule, text: `b := opposite[r]\n${t.own ? `Array.range(1).for(k => {\nq := r\npart := real(1)` : T === 1 ? `Array.range(1).for(k => {\nq := across[b]\npart := real(1)` : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}
+-if q >= 0 {\nm := quotient(max(q, 0), W)\ns := source[m]\nif s >= 0 {\nd := q - m * W\nif on[s] > 0 & gate[s * W + d] > 0 {\nsent := part * real(bright[s * W + d]) / 2147483647.5 * real(stand[s]) / 1024\n${K1.map(i => `x${i} := f${i}[r]`).join('\n')}\nx := max(real(0), 1 - (${K1.map(i => `x${i}`).join(' + ')}))
++if q >= 0 {\nm := quotient(max(q, 0), W)\ns := source[m]\nif s >= 0 {\nd := q - m * W\nif on[s] > 0 & gate[s * W + d] > 0 {\nsent := part * real(bright[s * W + d]) / 2147483647.5 * ${process.env.STAND ? `(${process.env.STAND === 'way' ? 'real(stand[s]) / 1024' : 'real(1)'}) * (1 - (real(beta[s * 3]) * real(offset[d * 3]) + real(beta[s * 3 + 1]) * real(offset[d * 3 + 1]) + real(beta[s * 3 + 2]) * real(offset[d * 3 + 2])) / 1024 / sqrt(real(offset[d * 3] * offset[d * 3] + offset[d * 3 + 1] * offset[d * 3 + 1] + offset[d * 3 + 2] * offset[d * 3 + 2])))` : 'real(stand[s]) / 1024'}\n${K1.map(i => `x${i} := f${i}[r]`).join('\n')}\nx := max(real(0), 1 - (${K1.map(i => `x${i}`).join(' + ')}))
+ ${t.by.map(({ chosen, after }) => `if ${is(chosen)} {\n${K1.map(i => `f${i}[r] = x${i} * (1 - sent) + sent * (${terms(after.map((row, x): [number, string] => [row[i + 1], x ? `x${x - 1}` : 'x']))})`).join('\n')}\n}`).join('\n')}\n}\n}\n}\n})` })
+       }
+       if (t.does === 'move') {
+diff -ru f/physics.orbitmines.com/physics/Kernel.ts e/physics.orbitmines.com/physics/Kernel.ts
+--- a/physics.orbitmines.com/physics/Kernel.ts	2026-12-25 04:23:51.590357628 +0100
++++ b/physics.orbitmines.com/physics/Kernel.ts	2026-12-25 04:23:51.597357543 +0100
+@@ -50,7 +50,7 @@
+   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
+   for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
+   for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'body_next', 'body_next_new']) out[x] = point
+-  Object.assign(out, { momentum: { over: 'source', each: 3 }, hold_p: { over: 'source', each: 3 }, was_p: { over: 'source', each: 3 }, owed_p: { over: 'source', each: 3 }, room_s: { over: 'source', each: 2 }, advance: { over: 'source', each: 3 }, moved: source, stand: source, going: source, blocked: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
++  Object.assign(out, { momentum: { over: 'source', each: 3 }, hold_p: { over: 'source', each: 3 }, was_p: { over: 'source', each: 3 }, owed_p: { over: 'source', each: 3 }, room_s: { over: 'source', each: 2 }, advance: { over: 'source', each: 3 }, beta: { over: 'source', each: 3 }, moved: source, stand: source, going: source, blocked: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
+   return out
+ }
+ /** What never changes in a run: the space, and what the sources were told. */
+@@ -205,6 +205,7 @@
+       if (name === 'moves') return { is: 'truth', text: `moves[${x.s}] > 0` }
+       if (name === 'move') { this.moving = x.s; return { is: 'none' } }
+       // what it stands of its step (/S.v sets it, of 1024): a tick spent going is one not spent standing, and only standing does it send
++      if (name === 'spare' && process.env.STAND) { const k = this.next(), o = (i: number) => `offset[UNIT(r, r - quotient(r, W) * W) * 3 + ${i}]`, bd = `quotient((beta[${x.s} * 3] * ${o(0)} + beta[${x.s} * 3 + 1] * ${o(1)} + beta[${x.s} * 3 + 2] * ${o(2)}) * 1024, max(1, root((${o(0)} * ${o(0)} + ${o(1)} * ${o(1)} + ${o(2)} * ${o(2)}) * 1048576)))`, base = process.env.STAND === 'way' ? `stand[${x.s}]` : '1024'; return { is: 'truth', text: `quotient(rnd(${k}, ${x.s}), 2097152) < quotient(${base} * (1024 - ${bd}), 1024)` } }
+       if (name === 'spare') return { is: 'truth', text: `quotient(rnd(${this.next()}, ${x.s}), 2097152) < stand[${x.s}]` }
+     }
+     if (x.is === 'world' && name === 'ticks') return { is: 'number', text: 'tick' }
+@@ -827,6 +828,9 @@
+ pz = quotient(pz * fine, cut)
+ size := max(1, root(m * m + px * px + py * py + pz * pz))
+ stand[s] = quotient(m * 1024, size)
++beta[s * 3] = quotient(px * 1024, size)
++beta[s * 3 + 1] = quotient(py * 1024, size)
++beta[s * 3 + 2] = quotient(pz * 1024, size)
+ advance[s * 3] = advance[s * 3] + quotient(px * 1024, size)
+ advance[s * 3 + 1] = advance[s * 3 + 1] + quotient(py * 1024, size)
+ advance[s * 3 + 2] = advance[s * 3 + 2] + quotient(pz * 1024, size)

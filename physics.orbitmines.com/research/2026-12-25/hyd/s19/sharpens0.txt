@@ -1,0 +1,1 @@
+joins false noisy |field - rays mean over 24 seeds| summed 3664.3 off by > 0.75: 1812

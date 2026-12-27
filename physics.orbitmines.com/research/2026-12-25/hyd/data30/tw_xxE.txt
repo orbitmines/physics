@@ -1,0 +1,14 @@
+centre 0,0,0 0 0 0 P 15625 W 24
+after one tick 11
+differing rays right after the flip 5 way 1
+t21 statediff 78 rho 0.205 churn/5t 0.318 differing share by r/2: 26 10 0 0 0 0 0 0 0 0 0 0
+t22 statediff 517 rho 0.205 churn/5t 0.318 differing share by r/2: 76 129 16 0 0 0 0 0 0 0 0 0
+t23 statediff 2879 rho 0.204 churn/5t 0.317 differing share by r/2: 196 752 305 18 0 0 0 0 0 0 0 0
+t25 statediff 25585 rho 0.205 churn/5t 0.316 differing share by r/2: 191 1736 4446 3510 836 88 0 0 0 0 0 0
+t30 statediff 313097 rho 0.204 churn/5t 0.316 differing share by r/2: 220 1846 5423 10193 16731 23925 30265 19340 5942 492 1 0
+t35 statediff 439096 rho 0.205 churn/5t 0.317 differing share by r/2: 213 1873 5389 10282 16812 24124 30828 22833 11810 3136 193 0
+t40 statediff 500286 rho 0.203 churn/5t 0.316 differing share by r/2: 221 1931 5404 9898 16992 24288 30915 22635 11686 3005 222 0
+t45 statediff 541898 rho 0.201 churn/5t 0.314 differing share by r/2: 203 1802 5317 10078 16600 23877 30949 22284 11807 3086 210 0
+t50 statediff 575968 rho 0.204 churn/5t 0.314 differing share by r/2: 209 1873 5328 10093 16932 24061 30986 22622 11804 3082 204 0
+t55 statediff 601634 rho 0.204 churn/5t 0.317 differing share by r/2: 225 1826 5298 9959 16670 24413 30560 22640 11857 3148 208 0
+t60 statediff 624033 rho 0.206 churn/5t 0.318 differing share by r/2: 243 1888 5498 10072 16768 24181 30759 22596 11899 3252 238 0

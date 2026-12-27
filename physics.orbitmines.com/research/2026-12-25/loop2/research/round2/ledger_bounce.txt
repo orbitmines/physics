@@ -1,0 +1,28 @@
+XOR none:
+  /M.1  Σpol mean 0.00 rms 0.00 max|0|   Σcharge -
+  /c    Σpol mean 0.07 rms 3.91 max|9|   Σcharge -
+  /t    Σpol mean 0.00 rms 0.00 max|0|   Σcharge -
+  /M.2  Σpol mean 0.00 rms 0.00 max|0|   Σcharge -
+  /S.1  Σpol mean 0.00 rms 0.00 max|0|   Σcharge -
+  /S.v  Σpol mean 0.00 rms 0.00 max|0|   Σcharge -
+XOR nuclei+electron:
+  /M.1  Σpol mean 0.00 rms 0.00 max|0|   Σcharge -
+  /c    Σpol mean -1.15 rms 4.17 max|11|   Σcharge -
+  /t    Σpol mean 0.00 rms 0.00 max|0|   Σcharge -
+  /M.2  Σpol mean 0.00 rms 0.00 max|0|   Σcharge -
+  /S.1  Σpol mean 1.84 rms 3.00 max|7|   Σcharge -
+  /S.v  Σpol mean 0.00 rms 0.00 max|0|   Σcharge -
+XOR+XOR none:
+  /M.1  Σpol mean 0.00 rms 0.00 max|0|   Σcharge mean 0.00 rms 0.00 max|0|
+  /c    Σpol mean 0.07 rms 3.91 max|9|   Σcharge mean 0.00 rms 0.00 max|0|
+  /t    Σpol mean 0.00 rms 0.00 max|0|   Σcharge mean 0.00 rms 0.00 max|0|
+  /M.2  Σpol mean 0.00 rms 0.00 max|0|   Σcharge mean 0.00 rms 0.00 max|0|
+  /S.1  Σpol mean 0.00 rms 0.00 max|0|   Σcharge mean 0.00 rms 0.00 max|0|
+  /S.v  Σpol mean 0.00 rms 0.00 max|0|   Σcharge mean 0.00 rms 0.00 max|0|
+XOR+XOR nuclei+electron:
+  /M.1  Σpol mean 0.00 rms 0.00 max|0|   Σcharge mean -1.16 rms 2.10 max|5|
+  /c    Σpol mean -0.63 rms 3.99 max|11|   Σcharge mean -0.88 rms 1.74 max|5|
+  /t    Σpol mean 0.00 rms 0.00 max|0|   Σcharge mean 0.00 rms 0.00 max|0|
+  /M.2  Σpol mean 0.00 rms 0.00 max|0|   Σcharge mean 0.00 rms 0.00 max|0|
+  /S.1  Σpol mean 1.92 rms 3.07 max|10|   Σcharge mean 1.92 rms 3.07 max|10|
+  /S.v  Σpol mean 0.00 rms 0.00 max|0|   Σcharge mean 0.00 rms 0.00 max|0|

@@ -1,0 +1,22 @@
+--- a/physics.orbitmines.com/physics/Derivation.ts	2026-12-25 05:23:45.266543448 +0100
++++ b/physics.orbitmines.com/physics/Derivation.ts	2026-12-25 05:23:45.292543105 +0100
+@@ -65,12 +65,16 @@
+   return r
+ }
+ 
+-/** Every rule, counted on the rays: how much the total heading and the number of rays change in each pass. */
++/**
++ * Every rule, counted on the rays: how much the total heading, with what the bodies carry, and the number of rays change in each
++ * pass. Two free bodies are in it, one bright and one dim, so that what /S.1 and /S.v do is counted too: with none, those two
++ * rules never fire and the count says nothing of them.
++ */
+ export function headings(theory: Theory, seeds = 6, ticks = 30) {
+   const out: Record<string, { most: number, rays: number, passes: number }> = {}
+   for (let seed = 1; seed <= seeds; seed++) {
+-    const w = new World({ theory, space: EVEN(8), sources: [], events: [], readings: AS_WRITTEN, seed, start: { lit: '.2' } }), s = w.space, W = s.W
+-    const total = () => { const p = [0, 0, 0]; let n = 0; for (let r = 0; r < w.of.active.length; r++) if (w.of.active[r]) { n++; for (let i = 0; i < 3; i++) p[i] += s.offset[(r % W) * 3 + i] } return { p, n } }
++    const w = new World({ theory, space: EVEN(8), sources: [{ name: 'A', points: point(-2), bright: '.5', moves: true, mass: 2000 }, { name: 'B', points: point(2), bright: '.1', moves: true, mass: 2000 }], events: [], readings: { ...AS_WRITTEN, keeps: 'nothing' }, seed, start: { lit: '.2' } }), s = w.space, W = s.W
++    const total = () => { const p = [0, 0, 0]; let n = 0; for (let r = 0; r < w.of.active.length; r++) if (w.of.active[r]) { n++; for (let i = 0; i < 3; i++) p[i] += s.offset[(r % W) * 3 + i] } for (let k = 0; k < w.S; k++) for (let i = 0; i < 3; i++) p[i] += w.of.momentum[k * 3 + i]; return { p, n } }
+     for (let k = 0; k < ticks * theory.rules.length; k++) {
+       const id = theory.rules[w.pass].id, a = total(); w.step(); const b = total(), o = out[id] ??= { most: 0, rays: 0, passes: 0 }
+       o.most = Math.max(o.most, Math.hypot(...a.p.map((v, i) => b.p[i] - v))); o.rays += b.n - a.n; o.passes++

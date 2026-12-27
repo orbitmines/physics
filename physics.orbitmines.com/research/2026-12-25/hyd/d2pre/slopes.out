@@ -1,0 +1,4 @@
+sk_nowown.json P_j(k): 1.21 2.51 2.27 2.74 2.92 3.21 3.38 3.71  slope all 0.47  slope k>=.8 0.43
+sk_own.json P_j(k): 1.53 1.10 1.94 2.06 2.25 2.98 2.94 3.85  slope all 0.49  slope k>=.8 0.87
+sk_qa.json P_j(k): 6.16 5.82 5.33 4.71 5.22 3.93 3.83 3.80  slope all -0.25  slope k>=.8 -0.43
+sk_wasstep.json P_j(k): 2.67 2.87 2.92 3.02 3.12 3.49 3.89 3.35  slope all 0.15  slope k>=.8 0.26

@@ -1,0 +1,10 @@
+--- a/implementation/README.md	2026-12-26 17:04:20.165040896 +0100
++++ b/implementation/README.md	2026-12-26 17:04:20.213040258 +0100
+@@ -171,6 +171,7 @@
+ | `x.unfold` | clear `x`'s record, and hand back the point itself where `x` was folded away, its last held point where it stands — marked, standing again at the pass's end, once however many creations handed it back (space +1); with nothing to hand back, `grow` |
+ | `x.lights_around` | (Vertex) a point lights the rays a step on along every line dark at it, both ways — none where one of those is lit already; true where it lit any (G /2 as it stood before round 6) |
+ | `x.was.lights_around` | the same read off the tick's start, and lit on its own ways: the point lights its own two ways along every line dark at it as the tick began and still, none where a ray a step on was lit as the tick began (user 2026-12-26: "Adopt", spelling confirmed). Local: it reads only its own ways and the rays a step on, and writes only its own ways |
++| `a.charge + b.charge == 0` | (two rays of one meeting) their charges sum to nought; `+` adds two rays' carried values as numbers (G^XOR+XOR /M.1, R1: opposite polarities annihilate only where their charges cancel; the user 2026-12-26 "R1 + LANDQ"; spelling **to confirm**). Local: it reads only the two rays of the edge |
+ | `r.hand(to)` | ray `r` steps onto boundary `to` as *arriving* (settled by the Arrival rule) |
+ | `x.grow` | make a new point past boundary `x` at the frontier |
+ | `this.leaving` | the boundary a ray exits by (its terminal) |

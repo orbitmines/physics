@@ -1,0 +1,4 @@
+b 0.001 mass 4000 p0 400 coin hold off: β 0.0995 → 0.0995, dp/dt 5.639e-4, over b·β 5.667
+b 0.001 mass 4000 p0 400 NO-STEP-SEND hold off: β 0.0995 → 0.0995, dp/dt 5.634e-4, over b·β 5.662
+b 0.01 mass 4000 p0 80 coin hold off: β 0.0200 → 0.0200, dp/dt -6.214e-5, over b·β -0.311
+b 0.01 mass 4000 p0 80 NO-STEP-SEND hold off: β 0.0200 → 0.0200, dp/dt -6.150e-5, over b·β -0.308

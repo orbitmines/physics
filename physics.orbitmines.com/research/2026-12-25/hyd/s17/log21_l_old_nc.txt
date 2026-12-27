@@ -1,0 +1,23 @@
+l_old_nc 10 25s nucleus net 983.41 jw 1440.0 twin jw 537.7 outside 272.24
+l_old_nc 20 47s nucleus net 773.40 jw 1440.0 twin jw 660.8 outside 8.89
+l_old_nc 30 73s nucleus net 768.48 jw 1423.4 twin jw 616.8 outside -60.29
+l_old_nc 40 89s nucleus net 713.92 jw 1381.7 twin jw 627.4 outside 16.10
+l_old_nc 50 118s nucleus net 710.77 jw 1382.4 twin jw 633.2 outside 7.05
+l_old_nc 60 143s nucleus net 705.98 jw 1376.4 twin jw 633.8 outside -2390.64
+l_old_nc 70 170s nucleus net 684.39 jw 1359.0 twin jw 634.5 outside -7.78
+l_old_nc 80 198s nucleus net 689.25 jw 1360.6 twin jw 635.0 outside 6.56
+l_old_nc 90 222s nucleus net 686.89 jw 1357.8 twin jw 635.2 outside 6.91
+l_old_nc 100 253s nucleus net 684.79 jw 1355.7 twin jw 635.2 outside -2393.18
+l_old_nc 110 267s nucleus net 653.68 jw 1326.2 twin jw 635.2 outside -4.53
+l_old_nc 120 284s nucleus net 633.03 jw 1301.3 twin jw 635.2 outside 12.63
+l_old_nc 130 300s nucleus net 563.12 jw 1227.6 twin jw 635.2 outside 23.98
+l_old_nc 140 321s nucleus net 448.25 jw 1118.1 twin jw 635.2 outside -2368.59
+l_old_nc 150 337s nucleus net 239.97 jw 906.7 twin jw 635.2 outside 36.56
+l_old_nc 160 351s nucleus net -42.35 jw 635.1 twin jw 635.2 outside 58.09
+l_old_nc 170 367s nucleus net -59.86 jw 621.4 twin jw 635.2 outside 18.87
+l_old_nc 180 382s nucleus net -52.09 jw 639.6 twin jw 635.2 outside -2384.13
+l_old_nc 190 397s nucleus net -53.38 jw 641.9 twin jw 635.2 outside -2.60
+l_old_nc 200 411s nucleus net -45.76 jw 644.2 twin jw 635.2 outside 13.41
+l_old_nc 210 424s nucleus net -44.24 jw 643.4 twin jw 635.2 outside 14.00
+l_old_nc 220 444s nucleus net -40.59 jw 643.6 twin jw 635.2 outside 12.69
+l_old_nc done; W 60 edits 2185 shell points 120

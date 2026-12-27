@@ -1,0 +1,16 @@
+diff --git a/physics.orbitmines.com/physics/Geometry.ts b/physics.orbitmines.com/physics/Geometry.ts
+index ce3fd26b..5cdb76c6 100644
+--- a/physics.orbitmines.com/physics/Geometry.ts
++++ b/physics.orbitmines.com/physics/Geometry.ts
+@@ -23,6 +23,11 @@ export const GEOMETRIES: Record<string, Geometry> = Object.fromEntries([
+   // direction (_todo_/gravity-readings/small/keepways.c, n2 = 102). Way 23 - d is straight behind way d.
+   ((): Geometry => { const u: Vector[] = [[1, 1, 0], [1, -1, 0], [1, 0, 1], [1, 0, -1], [0, 1, 1], [0, 1, -1], [1, 0, 0], [1, 0, 0], [0, 1, 0], [0, 1, 0], [0, 0, 1], [0, 0, 1]]
+     return { name: 'EVEN24', D: 3, ways: [...u, ...u.slice().reverse().map(v => v.map(c => 0 - c) as Vector)], back: Array.from({ length: 24 }, (_, d) => 23 - d), about: 'Cubes: edges, and faces twice - heading carried alike every way' } })(),
++  // EVEN30 (an option, not G's): the 6 ways (1,0,0) once and the 12 ways (1,1,0) twice. With a ray on a way of length ℓ going on with
++  // chance 1/ℓ (light one step a tick every way) its headings carry alike in every direction, sum x^4 = 3 sum x^2 y^2; with the step
++  // as it is (EVEN24's rule) they do not: 18 against 24. Way 29 - d is straight behind way d.
++  ((): Geometry => { const u: Vector[] = [[1, 1, 0], [1, 1, 0], [1, -1, 0], [1, -1, 0], [1, 0, 1], [1, 0, 1], [1, 0, -1], [1, 0, -1], [0, 1, 1], [0, 1, 1], [0, 1, -1], [0, 1, -1], [1, 0, 0], [0, 1, 0], [0, 0, 1]]
++    return { name: 'EVEN30', D: 3, ways: [...u, ...u.slice().reverse().map(v => v.map(c => 0 - c) as Vector)], back: Array.from({ length: 30 }, (_, d) => 29 - d), about: 'Cubes: faces, and edges twice - alike every way only where light goes a step a tick on every way' } })(),
+ ].map(g => [g.name, g]))
+ 
+ /** `count` directions, evenly spread, each with its opposite: `d` and `d + count / 2`. */

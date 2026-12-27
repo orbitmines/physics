@@ -1,0 +1,5 @@
+s7_charge_vacuum 10 13s nucleus 0.00 outside 0.00 links 720
+s7_charge_vacuum 20 24s nucleus 0.00 outside 0.00 links 720
+s7_charge_vacuum 30 31s nucleus 0.00 outside 0.00 links 720
+s7_charge_vacuum 40 37s nucleus 0.00 outside 0.00 links 720
+s7_charge_vacuum done; W 49 edits 1 nucleus points 1 electron points 1 of 120

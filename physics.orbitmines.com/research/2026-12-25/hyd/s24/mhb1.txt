@@ -1,0 +1,14 @@
+rays /c merges (extra at J, at L; placed onto J, onto L) per tick {"0":[5.625,0.125,0.5625,5.0625],"1":[4.875,0.1875,0.0625,4.9375]}
+start J+ 140 L+ 28 L- 39
+tick +1 after /M.1  J+ rays  150.3 field  150.1 | J- 0.4 0.2 | L+ 41.6 41.5 | L- 45.2 44.9 | J+ bounced 136.0 129.6
+   field /c: J+ before 150.1 merge extra + at nucleus 6.70 of it on joined 6.64
+tick +1 after /c    J+ rays  137.9 field  131.7 | J- 0.9 0.5 | L+ 40.4 41.6 | L- 38.4 38.0 | J+ bounced 0.0 0.0
+tick +1 after /M.2  J+ rays  142.1 field  135.9 | J- 1.1 0.5 | L+ 46.6 46.9 | L- 47.9 47.4 | J+ bounced 0.0 0.0
+tick +1 after /S.1  J+ rays  142.1 field  135.9 | J- 1.1 0.5 | L+ 46.6 46.9 | L- 47.9 47.4 | J+ bounced 0.0 0.0
+tick +1 after /S.v  J+ rays  142.1 field  135.9 | J- 1.1 0.5 | L+ 46.6 46.9 | L- 47.9 47.4 | J+ bounced 0.0 0.0
+tick +2 after /M.1  J+ rays  141.8 field  135.6 | J- 0.8 0.2 | L+ 45.1 45.1 | L- 45.7 45.9 | J+ bounced 130.9 111.9
+   field /c: J+ before 135.6 merge extra + at nucleus 7.39 of it on joined 7.33
+tick +2 after /c    J+ rays  132.4 field  116.1 | J- 0.5 0.5 | L+ 33.8 37.9 | L- 34.8 35.9 | J+ bounced 0.0 0.0
+tick +2 after /M.2  J+ rays  137.8 field  119.9 | J- 0.9 0.6 | L+ 40.8 43.9 | L- 47.6 45.6 | J+ bounced 0.0 0.0
+tick +2 after /S.1  J+ rays  137.8 field  119.9 | J- 0.9 0.6 | L+ 40.8 43.9 | L- 47.6 45.6 | J+ bounced 0.0 0.0
+tick +2 after /S.v  J+ rays  137.8 field  119.9 | J- 0.9 0.6 | L+ 40.8 43.9 | L- 47.6 45.6 | J+ bounced 0.0 0.0

@@ -1,0 +1,5 @@
+lone dim B at centre: held g 1.034e-9, floor ma*UNIT 1.222e-8, nu on 0 off 200 (last half); weighs 0.23828125, mass 0.23828125; dp/tick -9.255e-10 1.227e-9 -1.048e-11; at 7212
+A .04 at 0, B .01 at 6: held g 1.743e-7, floor ma*UNIT 1.222e-8, nu on 200 off 0 (last half); weighs 0.23828125, mass 0.23828125; dp/tick -2.161e-5 3.026e-8 2.248e-8; at 7215
+A .04 at 0, B .01 at 10: held g 9.631e-8, floor ma*UNIT 1.222e-8, nu on 200 off 0 (last half); weighs 0.23828125, mass 0.23828125; dp/tick -1.485e-5 2.295e-8 -4.237e-8; at 7217
+A .01024, B .01024 at 12 (gravity.rest bodies, 3D): held g 2.011e-10, floor ma*UNIT 1.223e-8, nu on 0 off 200 (last half); weighs 0.24609375, mass 0.24609375; dp/tick 2.480e-10 -9.080e-11 -1.083e-10; at 7218
+same, B hand mass 4000: held g 2.011e-10, floor ma*UNIT 1.223e-8, nu on 0 off 200 (last half); weighs 0.24609375, mass 4000; dp/tick 2.480e-10 -9.080e-11 -1.083e-10; at 7218

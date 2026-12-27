@@ -1,0 +1,10 @@
+ok   tests/algebra.ray:16 on product
+ok   tests/algebra.ray:17 on product
+ok   tests/algebra.ray:18 on product
+ok   tests/algebra.ray:19 on product
+ok   tests/algebra.ray:20 on product
+skip tests/algebra.ray:24 on product (the refinement never held)
+skip tests/algebra.ray:25 on product (the refinement never held)
+skip tests/algebra.ray:26 on product (the refinement never held)
+5/5 passed
+EXIT 0

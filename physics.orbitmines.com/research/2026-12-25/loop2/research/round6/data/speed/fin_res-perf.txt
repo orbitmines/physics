@@ -1,0 +1,1 @@
+{"ID":"hydrogen.n2l1m0","level":"field","size":[57,57,57],"ends":["open","open","open"],"geo":"ways","P":185193,"W":48,"world":5090,"field":38022,"first":101770,"perTick":93735,"hash":"67960e6cafa6aa0a"}

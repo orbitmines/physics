@@ -1,0 +1,5 @@
+b2_n17_Z10 10 23s nucleus 92.45 outside -253.52 links 720
+b2_n17_Z10 20 38s nucleus 81.06 outside -4.17 links 720
+b2_n17_Z10 30 50s nucleus 79.24 outside -0.08 links 720
+b2_n17_Z10 40 62s nucleus 79.01 outside -0.01 links 720
+b2_n17_Z10 done; W 60 edits 2185 nucleus points 10 electron points 13 of 120

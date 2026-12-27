@@ -1,0 +1,40 @@
+Bphicut 10 43s nucleus net 983.25 jw 1440.0 twin jw 537.7 outside 313.90
+Bphicut 20 100s nucleus net 785.53 jw 1440.0 twin jw 660.8 outside 136.12
+Bphicut t 30 parted 1 links; left 719
+Bphicut 30 164s nucleus net 765.15 jw 1419.8 twin jw 616.4 outside -99.99
+Bphicut t 34 parted 1 links; left 718
+Bphicut t 40 parted 1 links; left 717
+Bphicut 40 220s nucleus net 720.76 jw 1388.7 twin jw 623.4 outside -29.61
+Bphicut t 42 parted 1 links; left 716
+Bphicut t 46 parted 1 links; left 715
+Bphicut t 49 parted 1 links; left 714
+Bphicut 50 284s nucleus net 694.16 jw 1359.2 twin jw 625.8 outside 3.00
+Bphicut t 51 parted 2 links; left 712
+Bphicut t 53 parted 2 links; left 710
+Bphicut t 55 parted 1 links; left 709
+Bphicut t 56 parted 1 links; left 708
+Bphicut t 57 parted 1 links; left 707
+Bphicut t 60 parted 1 links; left 706
+Bphicut 60 343s nucleus net 691.40 jw 1346.7 twin jw 617.8 outside -2390.66
+Bphicut t 61 parted 3 links; left 703
+Bphicut t 64 parted 2 links; left 701
+Bphicut t 65 parted 1 links; left 700
+Bphicut t 66 parted 1 links; left 699
+Bphicut t 69 parted 3 links; left 696
+Bphicut 70 414s nucleus net 666.01 jw 1316.2 twin jw 603.3 outside -123.20
+Bphicut t 72 parted 2 links; left 694
+Bphicut t 74 parted 1 links; left 693
+Bphicut t 75 parted 1 links; left 692
+Bphicut 80 480s nucleus net 679.38 jw 1317.3 twin jw 599.6 outside -34.72
+Bphicut t 83 parted 2 links; left 690
+Bphicut t 88 parted 1 links; left 689
+Bphicut 90 538s nucleus net 683.99 jw 1316.4 twin jw 597.6 outside -4.48
+Bphicut t 93 parted 1 links; left 688
+Bphicut t 94 parted 1 links; left 687
+Bphicut t 95 parted 1 links; left 686
+Bphicut 100 593s nucleus net 685.01 jw 1315.7 twin jw 596.2 outside -2395.01
+Bphicut t 106 parted 1 links; left 685
+Bphicut t 107 parted 1 links; left 684
+Bphicut t 110 parted 1 links; left 683
+Bphicut 110 656s nucleus net 668.47 jw 1308.8 twin jw 594.2 outside -125.60
+Bphicut done; W 60 edits 2185 shell points 120

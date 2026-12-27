@@ -1,0 +1,6 @@
+{"seed":1,"t":34,"fields":["polarity","charge","bounced"],"start":{"rays":[1013,21,141,104],"field":[1013,21,141,104]}}
+{"seed":1,"after":"/M.1","rays":[1003,11,141,103],"field":[1003,11,141,103]}
+{"seed":1,"after":"/c","rays":[967,11,113,90],"field":[967.1,10,126,90]}
+{"seed":2,"t":34,"fields":["polarity","charge","bounced"],"start":{"rays":[972,18,151,106],"field":[972,18,151,106]}}
+{"seed":2,"after":"/M.1","rays":[966,12,147,105],"field":[966,12,147,105]}
+{"seed":2,"after":"/c","rays":[945,12,127,95],"field":[944.2,12.2,133.8,95.8]}

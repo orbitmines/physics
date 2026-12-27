@@ -1,0 +1,15 @@
+phicut 10 28s nucleus net 155.87 jw 192.0 twin jw 43.9 outside 29.49
+phicut 20 45s nucleus net 131.68 jw 192.0 twin jw 62.6 outside 13.02
+phicut 30 64s nucleus net 90.39 jw 156.8 twin jw 66.1 outside -33.56
+phicut t 31 parted 1 links; left 95
+phicut t 38 parted 2 links; left 93
+phicut 40 84s nucleus net 52.20 jw 112.1 twin jw 59.7 outside -12.93
+phicut t 41 parted 1 links; left 92
+phicut t 44 parted 2 links; left 90
+phicut 50 104s nucleus net 14.82 jw 69.6 twin jw 52.0 outside -32.56
+phicut t 52 parted 2 links; left 88
+phicut t 54 parted 1 links; left 87
+phicut t 57 parted 2 links; left 85
+phicut t 58 parted 2 links; left 83
+phicut 60 121s nucleus net 6.58 jw 48.8 twin jw 40.4 outside -11.54
+phicut done; W 56 edits 233 shell points 84

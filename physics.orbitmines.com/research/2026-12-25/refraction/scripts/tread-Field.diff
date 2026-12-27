@@ -1,0 +1,24 @@
+--- a/physics/Field.ts	2026-12-27 11:49:54.112153084 +0100
++++ b/physics/Field.ts	2026-12-27 15:03:28.342736238 +0100
+@@ -437,6 +437,11 @@
+         // A point reads each of its rays whole (`pack`, copied out just before), one piece a ray, and works its new mix out there
+         // before it is written back.
+         const Lp = (x: string) => `(${K1.map(i => pk(x, i)).join(' + ')})`
++        // scratch (refraction audit): env TREAD. The trade relaxes a share MU of the way to its target (fewer trades a tick: R1 R2 R4
++        // R5), and under head-on only (R3, R4) the target is: what is unpaired on a line stays, the facing pairs spread evenly over
++        // the lines that are paired or dark (each way read on its own, as the field reads every way). env TRADEMU overrides MU.
++        const TR = (globalThis as any).process?.env?.TREAD ?? 'R0', MUS: Record<string, number> = { R0: 1, R1: +((globalThis as any).process?.env?.MU1 ?? .452), R2: +((globalThis as any).process?.env?.MU2 ?? .866), R3: 1, R4: +((globalThis as any).process?.env?.MU4 ?? .748), R5: +((globalThis as any).process?.env?.MU5 ?? .0122), R6: .452 * +((globalThis as any).process?.env?.Q6 ?? 1) }
++        const MUv = +((globalThis as any).process?.env?.TRADEMU ?? MUS[TR] ?? 1), MU = MUv.toFixed(6), MU1 = (1 - MUv).toFixed(6), HEADF = TR === 'R3' || TR === 'R4'
+         kernels.push({ name: `${name}_pack`, over: 'rays', rule: t.rule, text: K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n') })
+         kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
+ if N > 0.001 & N < real(W) - 0.001 {\n${K1.length > 1 ? `rho := N / real(W)\npk := real(1)\nArray.range(W - 1).for(k => {\npk = pk * (1 - rho)\n})\nkeep := real(0)\nArray.range(W).for(k => {\nkeep = keep + pk * trade_keep[k + 1]\npk = pk * real(W - 1 - k) / real(k + 1) * rho / (1 - rho)\n})\n` : ''}${K1.map(i => `c${i} := real(0)\nk${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\n${K1.map(i => `c${i} = c${i} + ${pk('r', i)} / N`).join('\n')}\n})\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
+@@ -446,7 +451,8 @@
+ }
+ vs_ := real(0)
+ Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
+-${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}\nvs_ = vs_ + v` : `f0[r] = v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / ${TRADEX ? 'max(real(0.000001), vs_)' : 'N'})`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
++${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}\nvs_ = vs_ + v` : `f0[r] = ${MU1} * f0[r] + ${MU} * v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = ${MU1} * f${i}[r] + ${MU} * max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / ${TRADEX ? 'max(real(0.000001), vs_)' : 'N'})`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
++        if (HEADF) kernels[kernels.length - 1].text = `if there[n] == 1 {\npp := real(0)\nee := real(0)\n${K1.map(i => `m${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\no := opposite[r]\nl := ${Lp('r')}\nlo := ${Lp('o')}\npp = pp + l * lo\nee = ee + (1 - l) * (1 - lo)\n${K1.map(i => `m${i} = m${i} + ${pk('r', i)} * lo`).join('\n')}\n})\nif pp > 0.000000001 {\nkap := pp / (pp + ee)\nArray.range(W).for(d => {\nr := n * W + d\no := opposite[r]\nl := ${Lp('r')}\nlo := ${Lp('o')}\npn := kap * (l * lo + (1 - l) * (1 - lo))\n${K1.map(i => `f${i}[r] = ${MU1} * f${i}[r] + ${MU} * max(real(0), ${pk('r', i)} * (1 - lo) + pn * m${i} / pp)`).join('\n')}\n})\n}\n}`
+       }
+       if (t.does === 'around') {
+         // A point lights the rays a step on along every line dark at it, all of them or none where one of those is lit already: it does,

@@ -1,0 +1,74 @@
+n16tr3 10 73s nucleus net 1446.72 outside 59.73
+n16tr3 20 150s nucleus net 1440.03 outside 0.45
+n16tr3 30 230s nucleus net 1392.39 outside -27.03
+  J+ J- L+ L- 1379.0 0.0 113.8 101.0
+t31 after /M.1  nucleus net   1391.9 box+ 2444.4 box- 1190.2
+  J+ J- L+ L- 1333.5 0.1 128.1 103.6
+t31 after /c    nucleus net   1357.9 box+ 1940.3 box- 618.5
+  J+ J- L+ L- 1333.8 0.3 129.7 105.2
+t31 after /M.2  nucleus net   1357.9 box+ 2315.1 box- 993.3
+  J+ J- L+ L- 1333.8 0.3 129.7 105.2
+t31 after /S.1  nucleus net   1357.9 box+ 2315.1 box- 993.3
+  J+ J- L+ L- 1333.8 0.3 129.7 105.2
+t31 after /S.v  nucleus net   1357.9 box+ 2315.1 box- 993.3
+  J+ J- L+ L- 1333.6 0.1 127.2 103.4
+t32 after /M.1  nucleus net   1357.2 box+ 2327.5 box- 1005.7
+  J+ J- L+ L- 1269.1 0.2 142.3 104.5
+t32 after /c    nucleus net   1306.7 box+ 1835.4 box- 481.6
+  J+ J- L+ L- 1270.3 1.3 144.2 106.4
+t32 after /M.2  nucleus net   1306.7 box+ 2097.7 box- 743.9
+  J+ J- L+ L- 1270.3 1.3 144.2 106.4
+t32 after /S.1  nucleus net   1306.7 box+ 2097.7 box- 743.9
+  J+ J- L+ L- 1270.3 1.3 144.2 106.4
+t32 after /S.v  nucleus net   1306.7 box+ 2097.7 box- 743.9
+  J+ J- L+ L- 1269.7 0.8 141.1 104.6
+t33 after /M.1  nucleus net   1305.5 box+ 2113.7 box- 759.9
+  J+ J- L+ L- 1191.8 0.7 156.4 110.2
+t33 after /c    nucleus net   1237.3 box+ 1669.8 box- 310.5
+  J+ J- L+ L- 1194.8 3.6 158.8 112.6
+t33 after /M.2  nucleus net   1237.3 box+ 1843.8 box- 484.4
+  J+ J- L+ L- 1194.8 3.6 158.8 112.6
+t33 after /S.1  nucleus net   1237.3 box+ 1843.8 box- 484.4
+  J+ J- L+ L- 1194.8 3.6 158.8 112.6
+t33 after /S.v  nucleus net   1237.3 box+ 1843.8 box- 484.4
+  J+ J- L+ L- 1193.7 2.6 155.4 110.7
+t34 after /M.1  nucleus net   1235.9 box+ 1860.8 box- 501.5
+  J+ J- L+ L- 1114.3 2.3 167.9 117.3
+t34 after /c    nucleus net   1162.7 box+ 1494.9 box- 152.5
+  J+ J- L+ L- 1119.9 7.9 171.0 120.4
+t34 after /M.2  nucleus net   1162.7 box+ 1618.9 box- 276.5
+  J+ J- L+ L- 1119.9 7.9 171.0 120.4
+t34 after /S.1  nucleus net   1162.7 box+ 1618.9 box- 276.5
+  J+ J- L+ L- 1119.9 7.9 171.0 120.4
+t34 after /S.v  nucleus net   1162.7 box+ 1618.9 box- 276.5
+  J+ J- L+ L- 1118.1 6.0 167.3 118.4
+t35 after /M.1  nucleus net   1161.0 box+ 1635.2 box- 292.8
+  J+ J- L+ L- 1039.5 5.4 176.2 126.0
+t35 after /c    nucleus net   1084.2 box+ 1341.6 box- 37.3
+  J+ J- L+ L- 1047.0 12.9 180.0 129.8
+t35 after /M.2  nucleus net   1084.2 box+ 1416.1 box- 111.9
+  J+ J- L+ L- 1047.0 12.9 180.0 129.8
+t35 after /S.1  nucleus net   1084.2 box+ 1416.1 box- 111.9
+  J+ J- L+ L- 1047.0 12.9 180.0 129.8
+t35 after /S.v  nucleus net   1084.2 box+ 1416.1 box- 111.9
+  J+ J- L+ L- 1044.1 10.1 176.1 127.6
+t36 after /M.1  nucleus net   1082.6 box+ 1430.9 box- 126.7
+  J+ J- L+ L- 963.9 8.9 184.6 133.3
+t36 after /c    nucleus net   1006.2 box+ 1196.3 box- -51.9
+  J+ J- L+ L- 973.3 18.3 189.3 138.0
+t36 after /M.2  nucleus net   1006.2 box+ 1238.3 box- -9.8
+  J+ J- L+ L- 973.3 18.3 189.3 138.0
+t36 after /S.1  nucleus net   1006.2 box+ 1238.3 box- -9.8
+  J+ J- L+ L- 973.3 18.3 189.3 138.0
+t36 after /S.v  nucleus net   1006.2 box+ 1238.3 box- -9.8
+  J+ J- L+ L- 969.1 14.1 185.2 135.7
+t37 after /M.1  nucleus net   1004.5 box+ 1251.9 box- 3.8
+  J+ J- L+ L- 881.7 12.2 192.8 141.1
+t37 after /c    nucleus net    921.1 box+ 1064.4 box- -115.3
+  J+ J- L+ L- 892.4 22.9 198.6 146.9
+t37 after /M.2  nucleus net    921.1 box+ 1061.6 box- -118.1
+  J+ J- L+ L- 892.4 22.9 198.6 146.9
+t37 after /S.1  nucleus net    921.1 box+ 1061.6 box- -118.1
+  J+ J- L+ L- 892.4 22.9 198.6 146.9
+t37 after /S.v  nucleus net    921.1 box+ 1061.6 box- -118.1
+n16tr3 done; W 60 edits 2185 shell points 120

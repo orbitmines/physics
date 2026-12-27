@@ -1,0 +1,14 @@
+Sbincut 10 14s nucleus net 155.87 jw 192.0 twin jw 43.9 outside 29.49
+Sbincut 20 25s nucleus net 131.68 jw 192.0 twin jw 62.6 outside 13.02
+Sbincut 30 36s nucleus net 84.06 jw 151.3 twin jw 66.1 outside -33.28
+Sbincut t 38 parted 3 links; left 93
+Sbincut 40 47s nucleus net -28.08 jw 37.2 twin jw 60.4 outside -10.22
+Sbincut t 42 parted 1 links; left 92
+Sbincut t 43 parted 2 links; left 90
+Sbincut t 44 parted 3 links; left 87
+Sbincut 50 57s nucleus net -8.57 jw 38.1 twin jw 43.4 outside -33.32
+Sbincut t 52 parted 1 links; left 86
+Sbincut t 54 parted 1 links; left 85
+Sbincut t 57 parted 1 links; left 84
+Sbincut 60 66s nucleus net -2.62 jw 33.6 twin jw 34.8 outside -12.85
+Sbincut done; W 56 edits 233 shell points 84

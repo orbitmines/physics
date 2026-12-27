@@ -1,0 +1,51 @@
+/*
+ * G^XOR+XOR: G^XOR, and a charge on the same ray. Polarity decides what happens when two rays meet, charge which way a ray turns
+ * in the field of the polarities around it. What the vacuum makes has no charge.
+ */
+Boundary += {
+  polarity: -1 | 1
+  charge: -1 | 0 | 1
+  bounced: boolean
+}
+
+G_XOR_XOR: Theory = class {
+  name = "G^XOR+XOR"
+  carried = ["polarity", "charge"]
+
+  rule /M.1 "Annihilation and turning" | σ (x: 1 Edge{active}) => {
+    a := x.initial.ray
+    b := x.terminal.ray
+    if a.polarity == b.polarity {
+      a.bounced = 1
+      b.bounced = 1
+      a.leaving.grow
+    } else {
+      a.deactivate
+      b.deactivate
+      a.behind.leaving.grow if !(a.behind.active)
+      b.behind.leaving.grow if !(b.behind.active)
+      a.vertex.fold(b.vertex)
+    }
+  }
+
+  /* straight on, back if it turned, or the next way round the field of the polarities beside it, by its charge */
+  rule /c "Movement, steered" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steered.steps)
+
+  rule /t "Refraction" | ν (x: Vertex) => x.trade
+
+  rule /M.2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
+
+  rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+    s := x.vertex.source
+    out := x.ray
+    /* only onto a way that is dark */
+    if out != None & !(out.active) {
+      out.activate
+      out.polarity = s.choose("polarity")(x.ray.exit)
+      out.charge = s.choose("charge")(x.ray.exit)
+      s.momentum = s.momentum - x.ray.along
+    }
+  }
+
+  rule /S.v "Transport" (x: Source{moves}) => x.move
+}

@@ -1,0 +1,17 @@
+b 0.001 mass 4000 p0 80 coin hold off: β 0.0200 → 0.0200, dp/dt -7.872e-5, over b·β -3.937
+b 0.001 mass 4000 p0 80 coin hold on: β 0.0200 → 0.0156, dp/dt -5.868e-2, over b·β -2934.809
+b 0.001 mass 4000 p0 80 NO-STEP-SEND hold off: β 0.0200 → 0.0200, dp/dt -3.859e-5, over b·β -1.930
+b 0.001 mass 4000 p0 80 NO-STEP-SEND hold on: β 0.0200 → 0.0156, dp/dt -5.861e-2, over b·β -2931.096
+b 0.001 mass 4000 p0 400 coin hold off: β 0.0995 → 0.0995, dp/dt 5.639e-4, over b·β 5.667
+b 0.001 mass 4000 p0 400 coin hold on: β 0.0995 → 0.1049, dp/dt 7.365e-2, over b·β 740.201
+b 0.001 mass 4000 p0 400 NO-STEP-SEND hold off: β 0.0995 → 0.0996, dp/dt 7.638e-4, over b·β 7.676
+b 0.001 mass 4000 p0 400 NO-STEP-SEND hold on: β 0.0995 → 0.1050, dp/dt 7.388e-2, over b·β 742.446
+b 0.001 mass 4000 p0 2000 coin hold off: β 0.4472 → 0.4473, dp/dt 7.631e-4, over b·β 1.706
+b 0.001 mass 4000 p0 2000 coin hold on: β 0.4472 → 0.4534, dp/dt 1.161e-1, over b·β 259.597
+b 0.001 mass 4000 p0 2000 NO-STEP-SEND hold off: β 0.4472 → 0.4473, dp/dt 1.660e-3, over b·β 3.712
+b 0.001 mass 4000 p0 2000 NO-STEP-SEND hold on: β 0.4472 → 0.4534, dp/dt 1.175e-1, over b·β 262.728
+b 0.01 mass 4000 p0 80 coin hold off: β 0.0200 → 0.0200, dp/dt -6.214e-5, over b·β -0.311
+b 0.01 mass 4000 p0 80 coin hold on: β 0.0200 → 0.0158, dp/dt -5.581e-2, over b·β -279.087
+b 0.01 mass 4000 p0 80 NO-STEP-SEND hold off: β 0.0200 → 0.0200, dp/dt 3.394e-4, over b·β 1.697
+b 0.01 mass 4000 p0 80 NO-STEP-SEND hold on: β 0.0200 → 0.0159, dp/dt -5.486e-2, over b·β -274.338
+b 0.01 mass 4000 p0 400 coin hold off: β 0.0995 → 0.0996, dp/dt 6.627e-4, over b·β 0.666

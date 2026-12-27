@@ -1,0 +1,3 @@
+s7_one_one 10 13s nucleus -66.52 outside -2517.32 links 720
+s7_one_one 20 25s nucleus -1.82 outside -147.37 links 720
+s7_one_one done; W 49 edits 1 nucleus points 400 electron points 120 of 120

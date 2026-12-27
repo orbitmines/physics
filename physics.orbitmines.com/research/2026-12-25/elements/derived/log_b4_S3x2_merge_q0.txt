@@ -1,0 +1,5 @@
+b4_S3x2_merge_q0 10 42s nucleus 244.23 outside 0.00 links 1440
+b4_S3x2_merge_q0 20 72s nucleus 131.05 outside 0.00 links 1440
+b4_S3x2_merge_q0 30 104s nucleus 73.47 outside 0.00 links 1440
+b4_S3x2_merge_q0 40 139s nucleus 41.85 outside 0.00 links 1440
+b4_S3x2_merge_q0 done; W 61 edits 5066 nucleus points 120 electron points 120 of 120

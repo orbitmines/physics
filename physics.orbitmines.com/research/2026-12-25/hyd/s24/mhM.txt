@@ -1,0 +1,20 @@
+rays /c merges (extra at J, at L; placed onto J, onto L) per tick undefined
+start J+ 151 L+ 47 L- 46
+tick +1 after /M.1  J+ rays  158.4 field  158.5 | J- 0.1 0.1 | L+ 40.4 40.3 | L- 47.3 47.2 | J+ bounced 150.5 148.7
+   field /c: J+ before 158.5 merge extra + at nucleus 0.00 of it on joined 0.00
+tick +1 after /c    J+ rays  151.4 field  149.7 | J- 0.2 0.1 | L+ 38.9 38.7 | L- 40.9 40.7 | J+ bounced 0.0 0.0
+tick +1 after /M.2  J+ rays  158.0 field  154.4 | J- 0.6 0.1 | L+ 43.1 43.6 | L- 50.9 50.2 | J+ bounced 0.0 0.0
+tick +1 after /S.1  J+ rays  158.0 field  154.4 | J- 0.6 0.1 | L+ 43.1 43.6 | L- 50.9 50.2 | J+ bounced 0.0 0.0
+tick +1 after /S.v  J+ rays  158.0 field  154.4 | J- 0.6 0.1 | L+ 43.1 43.6 | L- 50.9 50.2 | J+ bounced 0.0 0.0
+tick +2 after /M.1  J+ rays  157.6 field  154.4 | J- 0.3 0.0 | L+ 42.4 42.2 | L- 49.6 48.7 | J+ bounced 150.0 144.8
+   field /c: J+ before 154.4 merge extra + at nucleus 0.00 of it on joined 0.00
+tick +2 after /c    J+ rays  151.5 field  146.2 | J- 0.3 0.0 | L+ 38.9 38.6 | L- 40.9 38.7 | J+ bounced 0.0 0.0
+tick +2 after /M.2  J+ rays  157.1 field  151.3 | J- 0.3 0.1 | L+ 44.8 44.5 | L- 53.4 49.7 | J+ bounced 0.0 0.0
+tick +2 after /S.1  J+ rays  157.1 field  151.3 | J- 0.3 0.1 | L+ 44.8 44.5 | L- 53.4 49.7 | J+ bounced 0.0 0.0
+tick +2 after /S.v  J+ rays  157.1 field  151.3 | J- 0.3 0.1 | L+ 44.8 44.5 | L- 53.4 49.7 | J+ bounced 0.0 0.0
+tick +3 after /M.1  J+ rays  156.9 field  151.3 | J- 0.2 0.0 | L+ 43.3 43.0 | L- 52.3 48.0 | J+ bounced 150.0 141.6
+   field /c: J+ before 151.3 merge extra + at nucleus 0.00 of it on joined 0.00
+tick +3 after /c    J+ rays  151.2 field  143.1 | J- 0.1 0.0 | L+ 41.1 43.3 | L- 41.9 43.7 | J+ bounced 0.0 0.0
+tick +3 after /M.2  J+ rays  156.0 field  148.8 | J- 0.1 0.1 | L+ 46.8 49.0 | L- 51.4 55.0 | J+ bounced 0.0 0.0
+tick +3 after /S.1  J+ rays  156.0 field  148.8 | J- 0.1 0.1 | L+ 46.8 49.0 | L- 51.4 55.0 | J+ bounced 0.0 0.0
+tick +3 after /S.v  J+ rays  156.0 field  148.8 | J- 0.1 0.1 | L+ 46.8 49.0 | L- 51.4 55.0 | J+ bounced 0.0 0.0

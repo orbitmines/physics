@@ -1,0 +1,7 @@
+b1_plain_bounce_q0_Z10 10 10s nucleus 16.65 outside -100.96 links 720
+b1_plain_bounce_q0_Z10 20 25s nucleus 3.03 outside 4.77 links 720
+b1_plain_bounce_q0_Z10 30 38s nucleus 0.68 outside 1.10 links 720
+b1_plain_bounce_q0_Z10 40 48s nucleus 0.16 outside 0.26 links 720
+b1_plain_bounce_q0_Z10 50 56s nucleus 0.04 outside 0.06 links 720
+b1_plain_bounce_q0_Z10 60 66s nucleus 0.01 outside 0.02 links 720
+b1_plain_bounce_q0_Z10 done; W 49 edits 1 nucleus points 10 electron points 13 of 120

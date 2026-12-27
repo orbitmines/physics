@@ -1,0 +1,23 @@
+basecut 10 26s nucleus net 155.87 jw 192.0 twin jw 43.9 outside 29.49
+basecut 20 47s nucleus net 131.68 jw 192.0 twin jw 62.6 outside 13.02
+basecut 30 67s nucleus net 84.06 jw 151.3 twin jw 66.1 outside -33.28
+basecut t 31 parted 1 links; left 95
+basecut t 33 parted 1 links; left 94
+basecut t 35 parted 2 links; left 92
+basecut t 38 parted 4 links; left 88
+basecut t 39 parted 1 links; left 87
+basecut t 40 parted 1 links; left 86
+basecut 40 87s nucleus net -18.31 jw 29.6 twin jw 44.5 outside -10.06
+basecut t 41 parted 2 links; left 84
+basecut t 42 parted 2 links; left 82
+basecut t 43 parted 2 links; left 80
+basecut t 44 parted 3 links; left 77
+basecut t 45 parted 1 links; left 76
+basecut 50 105s nucleus net -4.25 jw 19.6 twin jw 21.5 outside -33.05
+basecut t 52 parted 3 links; left 73
+basecut t 53 parted 1 links; left 72
+basecut t 54 parted 1 links; left 71
+basecut t 57 parted 1 links; left 70
+basecut t 58 parted 3 links; left 67
+basecut 60 121s nucleus net -1.66 jw 15.0 twin jw 15.6 outside -12.79
+basecut done; W 56 edits 233 shell points 84

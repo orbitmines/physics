@@ -1,0 +1,89 @@
+--- a/orbitmines.com/src/routes/Physics.tsx
++++ b/orbitmines.com/src/routes/Physics.tsx
+@@ -102,8 +102,9 @@
+  *
+  * WHY IT IS A BOOK. What was one article is three things that are read
+  * separately and that fail separately. Gravity comes out of the lattice with
+- * its scale unfitted; magnetism comes out of the same integral once the signs
+- * are kept, and owes one coupling; the electric half is not started. Those are
++ * its scale unfitted; magnetism does not come out yet (with the signs kept the
++ * force is even in each charge, so like and unlike pull alike); the electric
++ * half is not started. Those are
+  * three different kinds of statement about three different amounts of
+  * evidence, and running them together as one paper made the weakest of them
+  * borrow the credibility of the strongest.
+@@ -112,9 +113,10 @@
+  * at its head what it has actually earned. `references.tsx` carries the same
+  * three as `NOTES_ON_PHYSICS.NOTES`, so a note is citable on its own.
+  *
+- * AND THE ORDER IS NOT A NARRATIVE CHOICE. `tests/nopolarity` measures it:
+- * with the polarity taken out, every gravitational prediction here is
+- * identical to every digit quoted. So Gravity does not depend on Magnetism,
++ * AND THE ORDER IS NOT A NARRATIVE CHOICE. G has no polarity at all: G^XOR and
++ * G^XOR+XOR are G's rules with a polarity (and a charge) on every ray
++ * (physics.orbitmines.com gen/derive.ts), and every gravitational theorem
++ * here is G's. So Gravity does not depend on Magnetism,
+  * Magnetism does depend on the emission Gravity is built out of, and the
+  * electric half depends on a model of matter neither of them has. The arcs are
+  * in dependency order because the model is.
+@@ -284,7 +286,7 @@
+ 
+         <BR/>
+ 
+-        <span style={{width: '100%', textAlign: 'left'}}>(1) An empty vacuum is out of phase with the emitted rays by a source. <span className="bp5-text-muted">On a tick, the vacuum is either creating (G/2) all its points. Or then the next tick annihilating (G/1) all of them. Rays sent out by a source, fall in between that dynamics. Which allows them to propagate instead of directly annihilating with the vacuum at the first tick.</span></span>
++        <span style={{width: '100%', textAlign: 'left'}}>(1) An empty vacuum is out of phase with the emitted rays by a source. <span className="bp5-text-muted">On a tick, the vacuum is either creating (G/2) all its points. Or then the next tick annihilating (G/1) all of them. Rays sent out by a source, fall in between that dynamics. Which allows them to propagate instead of directly annihilating with the vacuum at the first tick. [TODO] That beat is what a vacuum started all lit does (dynamics.attractor). From any other start the rules as they run now settle to a steady vacuum, ρ<Sub>∞</Sub> = 0.198 lit, that doesn't swing: annihilation and creation each take and make about a fifth of the rays every tick, at once. There what a source changes is how many rays there are, made up within ℓ = 0.75 steps (count.screened), and the heading it sends, which goes on (heading.kept).</span></span>
+         <BR/>
+ 
+         <span style={{width: '100%', textAlign: 'left'}}>(2) Rays occupying spatial points, prevent them from handing back annihilated (G/1) space back to the vacuum. <span className="bp5-text-muted">As creation (G/2) defines, rays present on a point prevent it from firing the creation rule. The creation rule would be what slowly returns the annihilated space to the vacuum if there wasn't a ray present. This interaction ensures the space stays annihilated, which causes rays to refract (this refraction is necessary to achieve a spherical gravitational pull in a discrete setting).</span></span>
+@@ -406,11 +408,11 @@
+ 
+           <Para>[TODO] <span className="bp5-text-muted">Here <V><Bar>m</Bar></V> is the mass from before: what crosses the shells far out, (1 − <V>ρ</V>)<V>κ</V> of the rays a body sends a tick. And <V><Bar>G</Bar></V> comes out of the rules as a number in ticks; what that is in our units depends on what a tick is, which the rules don't say.</span></Para>
+ 
+-          <Para>[TODO] And there's the equivalence principle, for free. What a body pulls with, and what keeps it from being pushed, are both the rays it sends. The share of them that does the pulling, (1 − <V>ρ</V>) and <V>κ</V>, isn't the body's but the vacuum's, so it's the same for every body. A feather and a hammer fall together to a few percent, not because it was postulated, it was never put in; what is left is that the source's outflow also pushes on a body's points, which sending nothing still have (about 0.004/b of the fall):</Para>
++          <Para>[TODO] And there's the equivalence principle, for dim bodies. What a body pulls with, and what keeps it from being pushed, are both the rays it sends. The share of them that does the pulling, (1 − <V>ρ</V>) and <V>κ</V>, is the vacuum's as long as the body is dim, so it's the same for every dim body, and a feather and a hammer fall together to a few percent; what is left is that the source's outflow also pushes on a body's points, which sending nothing still have (about 0.004/b of the fall). Not for a bright one: its own rays keep creation from lighting the lines round it, and at brightness 0.4 it pulls with 1.34 times what it resists with (and a body of many points moves it ±20% more at brightness 0.1 to 1). So the rules as written give the equivalence principle only up to brightness 0.02:</Para>
+ 
+           <Eq theory="G" theorem="gravity.equivalence"/>
+ 
+-          <Para>[TODO] That only holds while they're dim. A bright body's own rays get in the way of the rays coming in from the other, so it pulls less than Newton says the brighter it gets:</Para>
++          <Para>[TODO] And a bright body's own rays get in the way of the rays coming in from the other, so it pulls less than Newton says the brighter it gets:</Para>
+ 
+           <Eq theory="G" theorem="gravity.shadowing"/>
+ 
+@@ -539,12 +541,12 @@
+               ['measured', 'a ball\'s mass', 'A dim ball\'s mass is its points\' (0.066-0.074 a point, from 1 to 343 points). A bright one\'s inside counts about half: 3.4 a point against 4.3 for its shell.'],
+               ['measured', 'the ways', 'ρ∞ depends on the number of ways only, not on the dimension. The gap between the rays and the field shrinks as the ways grow (0.08 at 2, 0.04 at 6, 0.01 at 12, 0.0003 at 24).'],
+               ['open', 'beams', 'A beam sent one way fills the box\'s cross-section within about 12 steps, and on the field its flux falls off along it, about as e<Sup>−d/18</Sup>, even after 400 ticks of settling. On the rays it\'s too noisy to say yet. That bears on whether light goes straight.'],
+-              ['open', 'Hubble tension', 'H grows with the matter where it\'s measured (a0.measured), so a denser neighbourhood reads a higher H. Ours is measured to be less dense than average, so the sign is the wrong way round for the tension.'],
+-              ['proved', 'em.steer', 'The vacuum\'s polarity noise turns every charge on almost every pass (98% on the rays, 97% on the field), so charges diffuse rather than coast.'],
++              ['open', 'Hubble tension', 'Nothing yet: with matter in it each point grows faster, but as a share of the space there the extra fades as 1/t (a0.measured), so the rules give no local H that a denser neighbourhood would read higher.'],
++              ['proved', 'em.steer', 'The vacuum\'s polarity noise turns every charge on almost every pass (97% on the rays and on the field), so charges diffuse rather than coast.'],
+               ['proved', 'em.keep', 'Refraction keeps a share of where the polarity heads: 0.88, 0.44 and 0.31 at ρ = 0.05, 0.2 and 0.4, derived from one point\'s trades.'],
+-              ['proved', 'em.cloud', 'A nucleus\'s polarity in the vacuum is a screened field, e^(−R/ℓ)/R, with ℓ ≈ 8.7 steps (XOR) and 4.2 (XOR+XOR). The levels agree within 10%.'],
++              ['proved', 'em.cloud', 'A nucleus\'s polarity in the vacuum falls off within a few places, as e^(−R/ℓ)/R^k with k and ℓ both fitted: k ≈ 0.4, ℓ ≈ 3.6 places (XOR) and k ≈ 1.2, ℓ ≈ 4.6 (XOR+XOR), in a box of 36. The form isn\'t pinned: with k held at 1, ℓ is 5.8 and 3.9, and in a box of 20 it was 10.5 and 3.8. The levels agree within 8%.'],
+               ['proved', 'em.pass', 'Every XOR and XOR+XOR rule agrees between the levels for one pass. The steered /c is 1.9% off, which is the shared-B correlation.'],
+-              ['measured', 'electron cloud', 'On the rays a free charge opposite to a held nucleus spends 5-7 times longer within 3 steps of it than a random wanderer would, and an alike one 0.7 times.'],
++              ['measured', 'electron cloud', 'On the rays a free one-point body by a held nucleus spends 2 to 3.3 times longer within 3 places of it than a point drawn at random would (8 runs of 1500 ticks, hydrogen.electron), whatever its signs: alike in both 3.3 ± 0.7, opposite in both 2.4 ± 0.7. The signs make no difference the runs can tell (gen/electron.ts).'],
+               ['open', 'held self-push', 'The S hold multiplies the self-push 12-30 times, and at rest it makes something of the field\'s rounding (3.6·10⁻⁵ a tick).'],
+             ] as [string, string, string][]).map(([status, what, claim], i) => <div key={i} style={{ display: 'flex', gap: '0.8em', padding: '0.15em 0' }}>
+               <span style={{ minWidth: '1.8em', color: FAINT }}>{i + 1}.</span>
+@@ -574,7 +576,7 @@
+ 
+           <Eq theory="G" theorem="gravity.phase"/>
+ 
+-          <Para>[TODO] That's the first of the three facts about why there is gravity, the vacuum out of phase with what a source sends, but read off two bodies instead of one: the pull is in the beat.</Para>
++          <Para>[TODO] That's like the first of the three facts about why there is gravity, but the beat here is the two bodies' own sending: the settled vacuum doesn't beat (dynamics.attractor), only one started all lit does.</Para>
+ 
+           <Para>[TODO] Then let one source switch on and off at a slower period <V>P</V>. On average its pull follows it, half on, half the pull. But the swing doesn't arrive. A wave going at c would give back at least the swing, and more the faster it goes: that part is what radiates. Here it's the other way round. The swing is lost, the more the further and the faster, within about a quarter of a period's steps:</Para>
+ 
+@@ -642,9 +644,9 @@
+ 
+           <Eq theory="G" theorem="em.cloud"/>
+ 
+-          <Para>[TODO] <span className="bp5-text-muted">So as the rules stand, a polarity's field has a range, ℓ ≈ 9 steps with polarity only and 4 with charge too. A field with a range is what a photon with mass would give. Whether ℓ goes to infinity as the vacuum gets emptier, or stays a few steps, is the next thing to measure.</span></Para>
++          <Para>[TODO] <span className="bp5-text-muted">So as the rules stand, a polarity's field has a range of a few places (an axis step; a diagonal one is √2), though how far depends on the form it's fitted with and on the box: ℓ from 3.6 to 5.8 with polarity only, 3.9 to 4.6 with charge too, in a box of 36. A field with a range is what a photon with mass would give. Whether ℓ goes to infinity as the vacuum gets emptier, or stays a few steps, is the next thing to measure.</span></Para>
+ 
+-          <Para>[TODO] And an electron: a body of one point, free, next to the nucleus. The vacuum's folds knock a body that small about every tick, so it wanders. Over 8 runs of 1500 ticks, if it differs from the nucleus in polarity, it spends 3.5 to 4.3 times as long within two steps of the nucleus as wandering alone would give. Its charge changes the mean pull by under 1%, so a charge of its own makes no difference the field can see. But beyond three steps it's everywhere alike. So it sticks to the nucleus's edge. It doesn't make a cloud with a radius of its own.</Para>
++          <Para>[TODO] And an electron: a body of one point, free, next to the nucleus. The vacuum's folds knock a body that small about every tick, so it wanders. Over 8 runs of 1500 ticks (hydrogen.electron) it spends 2 to 3.3 times as long within three places of the nucleus as a point drawn at random would, and 6 to 11 times within two, whatever its signs: alike in both it sticks the most (3.3 ± 0.7 within three), opposite in both 2.4 ± 0.7, and the four cases are within their errors of each other. So neither its polarity nor its charge makes a difference the runs can tell. Beyond six places it's everywhere alike. So it sticks to the nucleus's edge. It doesn't make a cloud with a radius of its own.</Para>
+ 
+           <Para>[TODO] <span className="bp5-text-muted">That's not hydrogen yet. An orbital needs a pull that reaches further than the body is knocked about, and here both are a few steps. The pictures of an s, p or d cloud in the editor are the vacuum's charge round a nucleus sending its signs that way: the shape is what the nucleus sends, cut off by the screening, not something the rules choose. Hydrogen from the rules is still open.</span></Para>
+ 

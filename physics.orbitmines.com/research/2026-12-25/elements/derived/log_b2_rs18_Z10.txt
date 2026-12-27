@@ -1,0 +1,5 @@
+b2_rs18_Z10 10 9s nucleus 55.70 outside -157.71 links 720
+b2_rs18_Z10 20 18s nucleus 52.59 outside -0.49 links 720
+b2_rs18_Z10 30 25s nucleus 51.69 outside 0.02 links 720
+b2_rs18_Z10 40 31s nucleus 51.51 outside 0.00 links 720
+b2_rs18_Z10 done; W 60 edits 2185 nucleus points 10 electron points 13 of 24

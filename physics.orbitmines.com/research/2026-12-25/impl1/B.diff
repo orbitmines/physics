@@ -1,0 +1,70 @@
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -51,7 +51,7 @@
+   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
+   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
+   for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
+-  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'landing2', 'body_next', 'body_next_new']) out[x] = point
++  for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'dens0', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'landing2', 'body_next', 'body_next_new']) out[x] = point
+   // `next_way`: the way a body steps along this tick, as /S.1 reads it (`spare`); `against`, `swing`: the body a step is onto and the way it
+   // was, where it steps round it instead (contact, Kernel.ts move); `turn_p`: what the two hand each other for it; `fold_p`: the folds' push,
+   // weighted by how the body goes (FOLD_W), in 1/4096 of a step until it is a whole one.
+@@ -69,6 +69,7 @@
+ export class Unknown extends Error {}
+ /** Words some language keeps for itself, so no ray can have something of that name. */
+ const KEPT = 'int float long short char double void static struct enum union const let var fn def class from import in is not and or if elif else for while loop return break continue switch case default match mut ref self Self super type use where impl trait mod pub move async await yield lambda pass None True False true false new this delete typeof function export with raise try except finally global assert del as do goto register signed unsigned volatile sizeof typedef extern auto bool array atomic ptr vec2 vec3 vec4 f32 i32 u32 target final get set'.split(' ')
++const ALLWAYS = ((globalThis as any).process?.env?.CREATE ?? '') === 'all'
+ const NAMES = new Set([...KEPT, 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
+ 
+ type Thing =
+@@ -285,8 +286,8 @@
+           if (this.readings.grows === 'yes') {
+             const way = this.fresh(); this.out.push(`${way} := -1`)
+             this.loop(x.n, (_, r) => { const q = this.hold(`across[${r}]`); this.when(`${way} < 0 & ${q} >= 0`, () => { const m = this.point(q); this.when(`there[${m}] != 1`, () => this.out.push(`${way} = ${m}`)) }) })
+-            this.out.push(`if ${way} >= 0 {\nthere[${way}] = 2\n} else {\ndensity[${x.n}] = density[${x.n}] + 1\n}`)
+-          } else this.out.push(`density[${x.n}] = density[${x.n}] + 1`)
++            this.out.push(`if ${way} >= 0 {\nthere[${way}] = 2\n} else {\ndensity[${x.n}] = density[${x.n}] + ${ALLWAYS ? `dens0[${x.n}]` : '1'}\n}`)
++          } else this.out.push(`density[${x.n}] = density[${x.n}] + ${ALLWAYS ? `dens0[${x.n}]` : '1'}`)
+         })
+         this.out.push(`if ${back} >= 0 {\nreturning[${back}] = 1\n} else {\n${body}\n}`, `made[${x.n}] = made[${x.n}] + 1`, `made_at[${x.n}] = tick + 1`)
+         return
+@@ -316,7 +317,7 @@
+   /** A point of space on the other side of a way: made where there is none yet (2: it stands when the pass is over, so nothing in the pass sees it), one more where there is. */
+   private room(m: string) { this.makes = true; this.out.push(`if there[${m}] != 1 {\nthere[${m}] = 2\n} else {\n${this.grown(m)}\n}`) }
+   /** One more point of space at m: held by whatever holds m as well, all the way up (`density` counts all a point holds). */
+-  private grown(m: string) { const k = this.fresh(); return `grew_n[${m}] = grew_n[${m}] + 1\n${k} := ${m}\nArray.range(64).for(i => {\nif ${k} >= 0 {\ndensity[${k}] = density[${k}] + 1\n${k} = into[${k}]\n}\n})` }
++  private grown(m: string) { const k = this.fresh(), g = this.fresh(); return `grew_n[${m}] = grew_n[${m}] + 1\n${g} := ${ALLWAYS ? `dens0[${m}]` : '1'}\n${k} := ${m}\nArray.range(64).for(i => {\nif ${k} >= 0 {\ndensity[${k}] = density[${k}] + ${g}\n${k} = into[${k}]\n}\n})` }
+   land(r: string, to: string) {
+     this.makes = true; this.touched.lands = true
+     this.when(`${to} >= 0`, () => {
+@@ -1060,7 +1061,7 @@
+     // so neither the list of bodies nor the order of the ways decides it (nothing is written twice, every machine gives the
+     // same), and a body steps only where it has all its landings.
+     // the room made this tick is read; the next tick counts anew
+-    K(`${name}_room`, 'points', 'grew_n[n] = 0'),
++    K(`${name}_room`, 'points', 'grew_n[n] = 0\ndens0[n] = density[n]'),
+     K(`${name}_claim`, 'points', `best := 0
+ top := -1
+ Array.range(W).for(e => {
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -184,7 +184,7 @@
+         // Room made behind a point is made at the point there: it is gathered from the ways that lead to it.
+         // A fold moves a point's space into the point that holds it, so space is not lost by folding (World: `density` of the holder);
+         // only what meets is counted as lost.
+-        kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more\nfresh[n] = more\nlost[n] = lost[n] + gone` })
++        kernels.push({ name: `${name}_space`, over: 'points', rule: t.rule, text: `more := real(0)\ngone := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nmore = more + much[r]\ngone = gone + aim[r] / 2\no := across[r]\nif o >= 0 {\nmore = more + grew[opposite[o]]\n}\n})\nspace[n] = space[n] + more${((globalThis as any).process?.env?.CREATE ?? '') === 'all' ? ' * space[n]' : ''}\nfresh[n] = more\nlost[n] = lost[n] + gone` })
+         if (readings.carried === 'is pushed' || readings.carried === 'is pushed by what it sends') {
+           // A body whose point is folded stays whole and is handed the way to where its point sank (Kernel.ts swallow, G/S.v
+           // `sinks`). An edge from a body's point to a point not the body's folds at the rate the meeting table gives, and which
+--- a/physics.orbitmines.com/physics/World.ts
++++ b/physics.orbitmines.com/physics/World.ts
+@@ -163,7 +163,7 @@
+ 
+   private begin() {
+     const { P, W, WAYS, at, D } = this.space, { of } = this, { theory, sources, start } = this.setup, flat = D < 3
+-    of.into.fill(-1); of.source.fill(-1); of.density.fill(1); of.gate.fill(1)
++    of.into.fill(-1); of.source.fill(-1); of.density.fill(1); of.dens0.fill(1); of.gate.fill(1)
+     const there = this.setup.space.there?.trim() ? selected(this.space, { where: this.setup.space.there }) : undefined
+     for (let n = 0; n < P; n++) of.there[n] = this.space.holes?.[n] ? 0 : there ? there[n] : 1
+     const least = (f: string) => Math.min(...theory.fields.find(x => x.name === f)!.values), most = (f: string) => Math.max(...theory.fields.find(x => x.name === f)!.values)

@@ -1,0 +1,32 @@
+== /t on, R0
+  level  4 odd :  553.6 +-  4.7   range 531-571
+  level  9 even:  664.1 +-  8.1   range 619-685
+  level 16 odd :  536.0 +-  9.7   range 499-574
+  level 25 even:  598.9 +-  7.4   range 557-623
+  level 36 odd :  548.4 +-  5.4   range 528-572
+  modes: even/closed 631.5 (n 16)  odd/open 546.0 (n 24)  diff +85.5 +- 10.8 = 7.9 sigma
+  random E0:  565.4
+  random E1:  600.6
+  random E2:  584.2
+  random E3:  581.3
+  random O0:  528.0
+  random O1:  558.5
+  random O2:  572.0
+  random O3:  535.9
+  random sets: even/closed 582.9 (n 32)  odd/open 548.6 (n 32)  diff +34.3 +- 6.2 = 5.5 sigma
+== /t on, R1
+  level  4 odd :  553.6 +-  4.7   range 531-571
+  level  9 even:  664.1 +-  8.1   range 619-685
+  level 16 odd :  536.0 +-  9.7   range 499-574
+  level 25 even:  598.9 +-  7.4   range 557-623
+  level 36 odd :  548.4 +-  5.4   range 528-572
+  modes: even/closed 631.5 (n 16)  odd/open 546.0 (n 24)  diff +85.5 +- 10.8 = 7.9 sigma
+  random E0:  565.4
+  random E1:  600.6
+  random E2:  584.2
+  random E3:  581.3
+  random O0:  528.0
+  random O1:  558.5
+  random O2:  572.0
+  random O3:  535.9
+  random sets: even/closed 582.9 (n 32)  odd/open 548.6 (n 32)  diff +34.3 +- 6.2 = 5.5 sigma

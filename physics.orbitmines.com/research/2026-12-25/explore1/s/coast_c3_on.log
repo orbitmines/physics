@@ -1,0 +1,10 @@
+c3 hold on q 0.1 b 0 weighs 0.0000: dp/dt x 0.000e+0 (y 0.0e+0) a_self = /weighs NaN
+c3 hold on q 0.1 b .005 weighs 0.1211: dp/dt x -6.005e-5 (y -5.5e-14) a_self = /weighs -4.959e-4
+c3 hold on q 0.1 b .02 weighs 0.4805: dp/dt x -2.288e-4 (y -3.8e-11) a_self = /weighs -4.763e-4
+c3 hold on q 0.1 b .08 weighs 1.9219: dp/dt x -7.270e-4 (y -1.8e-10) a_self = /weighs -3.783e-4
+c3 hold on q 0.1 b .25 weighs 6.0000: dp/dt x -4.710e-5 (y 2.3e-10) a_self = /weighs -7.850e-6
+c3 hold on q 0.5 b 0 weighs 0.0000: dp/dt x 0.000e+0 (y 0.0e+0) a_self = /weighs NaN
+c3 hold on q 0.5 b .005 weighs 0.1211: dp/dt x -2.986e-5 (y 4.0e-12) a_self = /weighs -2.466e-4
+c3 hold on q 0.5 b .02 weighs 0.4805: dp/dt x -7.078e-5 (y 5.2e-12) a_self = /weighs -1.473e-4
+c3 hold on q 0.5 b .08 weighs 1.9219: dp/dt x 5.891e-4 (y 2.8e-10) a_self = /weighs 3.065e-4
+c3 hold on q 0.5 b .25 weighs 6.0000: dp/dt x 4.045e-3 (y -2.8e-10) a_self = /weighs 6.741e-4

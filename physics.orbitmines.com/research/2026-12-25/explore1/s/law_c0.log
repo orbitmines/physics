@@ -1,0 +1,8 @@
+c0 hold off R 2: a 1.5867e-3  a R^2 6.347e-3  sqrt(|a| .0156) 4.975e-3
+c0 hold off R 3: a -2.4350e-4  a R^2 -2.192e-3  sqrt(|a| .0156) 1.949e-3
+c0 hold off R 4: a 1.8923e-5  a R^2 3.028e-4  sqrt(|a| .0156) 5.433e-4
+c0 hold off R 6: a -3.0276e-6  a R^2 -1.090e-4  sqrt(|a| .0156) 2.173e-4
+c0 hold off R 8: a -2.0077e-6  a R^2 -1.285e-4  sqrt(|a| .0156) 1.770e-4
+c0 hold off R 10: a -1.1036e-6  a R^2 -1.104e-4  sqrt(|a| .0156) 1.312e-4
+c0 hold off R 12: a -4.6840e-7  a R^2 -6.745e-5  sqrt(|a| .0156) 8.548e-5
+c0 hold off R 14: a -3.7456e-9  a R^2 -7.341e-7  sqrt(|a| .0156) 7.644e-6

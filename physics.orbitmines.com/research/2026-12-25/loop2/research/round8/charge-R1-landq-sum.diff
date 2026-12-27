@@ -1,0 +1,333 @@
+diff --git a/physics.orbitmines.com/physics/ElectroDynamics.ts b/physics.orbitmines.com/physics/ElectroDynamics.ts
+index 507bf348..b4862a6d 100644
+--- a/physics.orbitmines.com/physics/ElectroDynamics.ts
++++ b/physics.orbitmines.com/physics/ElectroDynamics.ts
+@@ -6,6 +6,7 @@
+  */
+ import { World, AS_WRITTEN, type Setup } from './World.ts'
+ import { Field } from './Field.ts'
++import { landOf } from './Kernel.ts'
+ import { equation } from './Reading.ts'
+ import { read, type Theory } from '../ray/Program.ts'
+ import type { Found, Step } from './Derivation.ts'
+@@ -64,12 +65,16 @@ export function sharedField(theory: Theory, rho = .25, K = 60000): Shared {
+       if (along > best || (along === best && over > side)) { best = along; side = over; to = e; ties = 1 } else if (along === best && over === side && Math.floor(coin() * ++ties) === 0) to = e } return to }
+   const sample = () => Array.from({ length: W }, () => { if (coin() >= rho) return null; const p = coin() < .5 ? 1 : -1, u = coin(); return { p, q: u < .25 ? -1 : u < .75 ? 0 : 1 } })
+   const Bof = (cfg: ReturnType<typeof sample>, d: number) => { const B = [0, 0, 0]; for (let e = 0; e < W; e++) { const x = cfg[e]; if (e !== d && x) { const u = U(e); for (let i = 0; i < 3; i++) B[i] += x.p * u[i] } } return B }
++  // what a landing loses of n rays come onto one way: merge keeps one; the landing that keeps charge (Kernel.ts landOf, LANDQ) keeps
++  // the fewest that carry what came, m ≥ |Σp|, |Σq|, as odd or even as Σp
++  const keeps = landOf(theory) !== 'merge' && theory.carried.includes('polarity') && theory.carried.includes('charge')
++  const lose = (n: number, p: number, q: number) => { if (!keeps) return Math.max(0, n - 1); let m = Math.max(Math.abs(p), Math.abs(q)); if ((m - Math.abs(p)) % 2) m++; return n - m }
+   let a = 0, b = 0, lit = 0
+-  for (let k = 0; k < K; k++) { const cfg = sample(), oa = new Array(W).fill(0), ob = new Array(W).fill(0)
++  for (let k = 0; k < K; k++) { const cfg = sample(), oa = new Array(W).fill(0), ob = new Array(W).fill(0), pa = new Array(W).fill(0), pb = new Array(W).fill(0), qa = new Array(W).fill(0), qb = new Array(W).fill(0)
+     for (let d = 0; d < W; d++) { const x = cfg[d]; if (!x) continue; lit++
+       const go = (B: number[]) => !x.q ? d : Math.floor(coin() * 256) < Math.floor(Math.hypot(...B)) ? target(d, x.q, B) : d
+-      oa[go(Bof(cfg, d))]++; ob[go(Bof(sample(), d))]++ }
+-    for (let e = 0; e < W; e++) { a += Math.max(0, oa[e] - 1); b += Math.max(0, ob[e] - 1) } }
++      const ea = go(Bof(cfg, d)), eb = go(Bof(sample(), d)); oa[ea]++; pa[ea] += x.p; qa[ea] += x.q; ob[eb]++; pb[eb] += x.p; qb[eb] += x.q }
++    for (let e = 0; e < W; e++) { if (oa[e]) a += lose(oa[e], pa[e], qa[e]); if (ob[e]) b += lose(ob[e], pb[e], qb[e]) } }
+   return { rho, shared: a / lit, own: b / lit }
+ }
+ 
+diff --git a/physics.orbitmines.com/physics/Field.ts b/physics.orbitmines.com/physics/Field.ts
+index 045ddc86..ae45ca4d 100644
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -3,8 +3,8 @@
+ // same sources, standing on the same points, moved by the same rule.
+ //
+ // Every place gathers what comes to it, so no two threads write to one number, and the card can run it as it runs the rest.
+-import { equation, kinds, tables, type Table } from './Reading.ts'
+-import { HOLD, MASS, HELD_MOST, PAIRED, type Kernel } from './Kernel.ts'
++import { equation, kinds, tables, SUM, type Table } from './Reading.ts'
++import { HOLD, MASS, HELD_MOST, PAIRED, landOf, type Kernel } from './Kernel.ts'
+ import { World, tradesOf, type Layout, type Setup } from './World.ts'
+ import { hold } from './Calm.ts'
+ import { read } from '../ray/Program.ts'
+@@ -69,6 +69,8 @@ export class Field {
+     this.world = world; this.setup = world.setup
+     const { theory, readings } = world.setup, s = world.space, { kinds: every, tables: ts } = tables(theory, readings), { P, W } = s, K = every.length
+     if (readings.holds !== 'one') throw new Error('The field is read for ways that hold one ray')
++    // The landing (Kernel.ts landOf): what a landing puts aside is placed on the dark ways of its point, as the rays' darkc does
++    const LAND0 = landOf(theory), LAND = LAND0 === 'darkc' ? 'dark' : LAND0
+     // Whole sub-cycles are read where alike rays meeting turn back (a meeting, and a move that sends turned-back rays behind) and
+     // the rays carry a polarity; on a space with none, nothing below changes.
+     const turnsBack = ts.some(t => t.does === 'meet') && ts.some(t => t.does === 'move' && t.back.some(Boolean)) && every.some(k => (k.polarity ?? 0) !== 0)
+@@ -239,7 +241,7 @@ export class Field {
+     // kinds (the charged first), then stp and stm, written just before it is read in the same pass.
+     const slotOf = [...every.keys()].sort((a, b) => +!(every[a].charge ?? 0) - +!(every[b].charge ?? 0)), PK = Math.ceil((K + 2) / 8) * 8, TW = 2 * WT
+     const pk = (r: string, i: number | 'p' | 'm') => `pack[${r} * ${PK} + ${i === 'p' ? K : i === 'm' ? K + 1 : slotOf.indexOf(i)}]`
+-    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ...(this.subs.length ? PAIRS.map((k): [string, number] => [`pair_${k}`, P * W]) : []), ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(HB ? H!.draws.flatMap((_, j): [string, number][] => [[`hg${j}`, P * W], [`hs${j}`, P]]) : []), ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
++    const lists: [string, number][] = [...every.flatMap((_, i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['held', P * W], ...(LAND !== 'merge' ? every.map((_, i): [string, number] => [`ls${i}`, P * W]) : []), ...(this.subs.length ? PAIRS.map((k): [string, number] => [`pair_${k}`, P * W]) : []), ['grew', P * W], ['aim', P * W], ['much', P * W], ['full', P], ['space', P], ['lost', P], ['dark', P], ['turn', P], ['wdark', P], ['bx', P], ['by', P], ['bz', P], ['tap_weight', s.weight?.length ?? 1], ['push', 3 * Math.max(1, world.S)], ['store', 3 * Math.max(1, world.S)], ['fresh', P], ['pushp', 3 * P], ['pushg', P], ['win', P], ['away', P], ['face', P * W], ['taken', P * W], ['pc', P * 8], ['pr', P * 8], ['gain', P * W], ['fd', P * 4], ...(HB ? H!.draws.flatMap((_, j): [string, number][] => [[`hg${j}`, P * W], [`hs${j}`, P]]) : []), ...(ts.some(t => t.does === 'around') ? [['lsum', P * W]] as [string, number][] : []), ...(noisy || s.spread > 1 || ts.some(t => t.does === 'trade') ? [['pack', P * W * PK]] as [string, number][] : []), ...(noisy ? [['tow', P * W * 2 * WT], ['stp', P * W], ['stm', P * W]] as [string, number][] : [])]
+     // Each list starts where a binding of the card may (256 bytes), so a card can hold them in more than one (Device.ts).
+     // `pushl` is what a body's push owes past what its 32-bit `push` holds (owe, below): the two are the push.
+     lists.push(['pushl', 3 * Math.max(1, world.S)])
+@@ -407,6 +409,9 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
+         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `none := dark[quotient(r, W)]\n${K1.map(i => t.lit[i + 1] ? `f${i}[r] = f${i}[r] + ${num(t.lit[i + 1])} * none` : '').filter(Boolean).join('\n')}\nheld[r] = held[r] * (1 - none)` })
+       }
+       if (t.does === 'trade' && trades) {
++        // each kind's count is handed back over the ways as the solve lit them (Σv, not N), so it is kept exactly though the solve is a
++        // few steps short of N (round 6: /t lost 647 lit and 137 charge in 20 ticks where the rays lose none). env TRADEX=0: as before
++        const TRADEX = ((globalThis as any).process?.env?.TRADEX ?? '1') !== '0'
+         // The trades keep how many rays a point has (N) and where they head (P), and every one of them is tried each tick in an order
+         // that is no one's: they shuffle a point's rays over every way of holding N rays one a way with heading P alike. A way then
+         // holds a ray as many ways do with one there at all - ρ_d = 1 / (1 + e^(a + b·o_d)), a and b such that the ρ add up to N and
+@@ -439,8 +444,9 @@ ${Array.from({ length: STEPS }, () => `Array.range(1).for(it => {\n${step}\n})`)
+ if cold == 1 {
+ ${Array.from({ length: COLD }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
+ }
++vs_ := real(0)
+ Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
+-${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}` : `f0[r] = v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / N)`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
++${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}\nvs_ = vs_ + v` : `f0[r] = v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / ${TRADEX ? 'max(real(0.000001), vs_)' : 'N'})`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
+       }
+       if (t.does === 'around') {
+         // A point lights the rays a step on along every line dark at it, all of them or none where one of those is lit already: it does,
+@@ -543,19 +549,41 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
+         // Where meeting nothing leaves an arrival as it is (`both` with nought), the ways that are never steered onto this one add
+         // nothing and are passed over: only the few `steer_from` lists are gone through, in the same order.
+         const still = rest.every(j => [0, ...rest.map(i => i + 1)].every(a => Math.abs(t.both[a][0][j + 1] - (a === j + 1 ? 1 : 0)) < 1e-12))
++        // WHERE THE LANDING READS ONLY SUMS (Reading.ts bySum: it keeps the fewest rays that carry what came): every arrival is added
++        // into a chance over (Σpolarity, Σcharge), however many come, and what is left and put aside is read off that at the end.
++        const sum = !!t.bySum && LAND !== 'merge' && (globalThis as any).process?.env?.LANDSUM !== '0', SU = SUM, cl = (x: number) => Math.max(-SU, Math.min(SU, x)), sv = (a: number, b: number) => `S${a + SU}_${b + SU}`
++        let convN = 0
++        const conv = (p: (j: number) => string, none: string) => { const c = convN++, tg = new Map<string, string[]>()
++          for (let a = -SU; a <= SU; a++) for (let b = -SU; b <= SU; b++) { const add = (k: string, t2: string) => { if (!tg.has(k)) tg.set(k, []); tg.get(k)!.push(t2) }
++            add(sv(a, b), `${none} * ${sv(a, b)}`)
++            for (const j of rest) add(sv(cl(a + (every[j].polarity ?? 0)), cl(b + (every[j].charge ?? 0))), `${p(j)} * ${sv(a, b)}`) }
++          const keys = [...tg.keys()]
++          return `${keys.map(k => `${k}c${c} := ${tg.get(k)!.join(' + ')}`).join('\n')}\n${keys.map(k => `${k} = ${k}c${c}`).join('\n')}\n` }
++        const sumInit = sum ? [...Array(2 * SU + 1).keys()].flatMap(a => [...Array(2 * SU + 1).keys()].map(b => `S${a}_${b} := real(${a === SU && b === SU ? 1 : 0})`)).join('\n') + '\n' : ''
+         const folded = !noisy || !bends ? '' : (() => { const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]
+           const head = still ? `Array.range(${FROM}).for(k2 => {\ne := steer_from[(${XS ? 'steer_of[q]' : 'd'} * ${FROM} + k2) * 2]\nif e >= 0 {\ny := m * W + e\ntw_ := y * ${TW} + steer_from[(${XS ? 'steer_of[q]' : 'd'} * ${FROM} + k2) * 2 + 1]`
+             : `Array.range(W).for(e => {\ny := m * W + e\nsl_ := steer_into[${XS ? 'steer_of[y]' : 'e'} * W + d]\nif e != d {\ntw_ := y * ${TW} + max(sl_, 0)`
+           const tow = (i: number) => `tow[tw_${charge(i) > 0 ? '' : ` + ${WT}`}]${still ? '' : ' * real(sl_ >= 0 ? 1 : 0)'}`
+-          return `${head}\n${rest.map(j => `c${j} := ${from(false, j).filter(i => charge(i)).map(i => `part * ${pk('y', i)} * ${tow(i)}`).join(' + ') || 'real(0)'}`).join('\n')}\nc_ := max(real(0), 1 - (${rest.map(j => `c${j}`).join(' + ')}))\nw_ := max(real(0), 1 - (${rest.map(j => `w${j}`).join(' + ')}))\n${rest.map(j => `n${j} := ${terms(side('w').flatMap(([a, x]) => side('c').map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n')}\n${rest.map(j => `w${j} = n${j}`).join('\n')}\n}\n})` })()
++          return `${head}\n${rest.map(j => `c${j} := ${from(false, j).filter(i => charge(i)).map(i => `part * ${pk('y', i)} * ${tow(i)}`).join(' + ') || 'real(0)'}`).join('\n')}\nc_ := max(real(0), 1 - (${rest.map(j => `c${j}`).join(' + ')}))\n${sum ? `${conv(j => `c${j}`, 'c_')}}\n})` : `w_ := max(real(0), 1 - (${rest.map(j => `w${j}`).join(' + ')}))\n${rest.map(j => `n${j} := ${terms(side('w').flatMap(([a, x]) => side('c').map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n')}\n${LAND !== 'merge' && t.placed ? rest.map(j => `ls${j}[r] = ls${j}[r] + ${terms(side('w').flatMap(([a, x]) => side('c').map(([b, y]): [number, string] => [t.placed![+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n') + '\n' : ''}${rest.map(j => `w${j} = n${j}`).join('\n')}\n}\n})`}` })()
+         const gathered = rest.map(j => [...from(false, j).map(i => charge(i) ? (noisy ? `u${j} = u${j} + part * ${pk('q', i)} * (1 - ${pk('q', charge(i) > 0 ? 'p' : 'm')})` : `if ${aims(charge(i), 'q')} {\nu${j} = u${j} + part * f${i}[q]\n} else {\nu${j} = u${j} + part * f${i}[q] * (1 - much[q])\n}\nArray.range(W).for(e => {\ny := m * W + e\nif ${aims(charge(i), 'y')} & e != d {\nw${j} = w${j} + part * f${i}[y] * much[y]\n}\n})`) : `u${j} = u${j} + part * ${noisy ? pk('q', i) : `f${i}[q]`}`), ...from(true, j).map(i => noisy ? `v${j} = v${j} + part * ${pk('o_', i)}` : `v${j} = v${j} + part * f${i}[opposite[q]]`)].join('\n')).filter(Boolean).join('\n')
+         let left = 'u', joined = ''
+-        for (const [n, g] of groups.slice(1).entries()) {
++        if (sum) {
++          // the straight, the turned back, and (off the noise) what was steered: each an arrival added into the sums
++          for (const g of groups) if (g !== 'w' || !(noisy && bends)) joined += `${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${g}_ := max(real(0), 1 - (${rest.map(j => `${g}${j}`).join(' + ')}) / ${g}all)\n` + conv(j => `${g}${j} / ${g}all`, `${g}_`)
++          const at = (tab: number[][][], j: number) => terms([...Array(2 * SU + 1).keys()].flatMap(a => [...Array(2 * SU + 1).keys()].map((b): [number, string] => [tab[a][b][j + 1], `S${a}_${b}`])))
++          joined += rest.map(j => `ls${j}[r] = ls${j}[r] + ${at(t.putSum!, j)}`).join('\n') + '\n' + rest.map(j => `ms${j} := ${at(t.bySum!, j)}`).join('\n') + '\n'; left = 'ms'
++        }
++        if (!sum) for (const [n, g] of groups.slice(1).entries()) {
+           joined += `${left}_ := max(real(0), 1 - (${rest.map(j => `${left}${j}`).join(' + ')}))\n${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${rest.map(j => `${g}${j} = ${g}${j} / ${g}all`).join('\n')}\n${g}_ := 1 - (${rest.map(j => `${g}${j}`).join(' + ')})\n`
+           const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]
++          if (LAND !== 'merge' && t.placed) joined += rest.map(j => `ls${j}[r] = ls${j}[r] + ${terms(side(left).flatMap(([a, x]) => side(g).map(([b, y]): [number, string] => [t.placed![+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n') + '\n'
+           joined += rest.map(j => `m${n}${j} := ${terms(side(left).flatMap(([a, x]) => side(g).map(([b, y]): [number, string] => [t.both[+a][+b][j + 1], `${x} * ${y}`])))}`).join('\n') + '\n'; left = `m${n}`
+         }
+-        kernels.push({ name: `${name}_step`, over: 'rays', rule: t.rule, text: `${groups.flatMap(g => rest.map(j => `${g}${j} := real(0)`)).join('\n')}\nb := opposite[r]\n${T === 1 ? 'Array.range(1).for(k => {\nq := across[b]\npart := real(1)' : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}\nif q >= 0 {\nm := quotient(max(q, 0), W)\nd := q - m * W\n${noisy ? 'o_ := opposite[q]\n' : ''}${gathered}\n${folded}\n}\n})\n${joined}${K1.map(j => `g${j}[r] = ${rest.includes(j) ? `${left}${j}` : 'real(0)'}`).join('\n')}` })
++        kernels.push({ name: `${name}_step`, over: 'rays', rule: t.rule, text: `${LAND !== 'merge' && t.placed ? K1.map(j => `ls${j}[r] = real(0)\n`).join('') : ''}${groups.flatMap(g => rest.map(j => `${g}${j} := real(0)`)).join('\n')}\n${sumInit}b := opposite[r]\n${T === 1 ? 'Array.range(1).for(k => {\nq := across[b]\npart := real(1)' : `Array.range(${T}).for(k => {\nq := tap[b * ${T} + k]\npart := tap_weight[(b - quotient(b, W) * W) * ${T} + k]`}\nif q >= 0 {\nm := quotient(max(q, 0), W)\nd := q - m * W\n${noisy ? 'o_ := opposite[q]\n' : ''}${gathered}\n${folded}\n}\n})\n${joined}${K1.map(j => `g${j}[r] = ${rest.includes(j) ? `${left}${j}` : 'real(0)'}`).join('\n')}` })
++        if (LAND === 'dark' && t.placed) { // what the landings put aside goes onto the point's dark ways, each as dark as it is, as far as they hold it
++          const G = (x: string) => `(${K1.map(i => `g${i}[${x}]`).join(' + ')})`
++          kernels.push({ name: `${name}_land`, over: 'points', rule: t.rule, text: `R := real(0)\nA := real(0)\n${K1.map(i => `L${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\nif across[r] >= 0 {\nR = R + max(real(0), 1 - ${G('r')})\n}\n${K1.map(i => `L${i} = L${i} + ls${i}[r]`).join('\n')}\n})\n${K1.map(i => `A = A + L${i}`).join('\n')}\nif A > 0 & R > 0 {\nk := A > R ? 1 / A : 1 / R\nArray.range(W).for(d => {\nr := n * W + d\nif across[r] >= 0 {\nroom := max(real(0), 1 - ${G('r')})\n${K1.map(i => `g${i}[r] = g${i}[r] + k * room * L${i}`).join('\n')}\n}\n})\n}` })
++        }
+         if (readings.meets === 'on a point too') {
+           // Two rays that land on one point from opposite sides meet there (Kernel.ts, `meets`): each arrival stays only where the
+           // opposite one does not come, and what met is counted as lost, as across an edge (half a meeting at each of its two rays).
+diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
+index c54909a5..55f080d3 100644
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -45,7 +45,8 @@ export function lists(theory: Theory): Record<string, Shape> {
+   if (/"keeps"/.test(says)) Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
+   // the trades a point's ways allow (\`trade\`), four ways each, written once when the world is made (World.ts tradesOf)
+   if (/"trade"/.test(says)) out.trade_of = ray
+-  Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray })
++  Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray, x_n: ray })
++  for (const f of theory.carried) out[`x_${f}`] = ray
+   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
+   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
+   for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
+@@ -64,9 +65,17 @@ export const fixed = (theory: Theory) => ({ ...FIXED, ...Object.fromEntries(theo
+ /** What the vacuum makes in opposite pairs, where the rays carry it: a polarity (G^XOR). A charge is open (Electro readings). */
+ export const PAIRED: { fields: string[] } = { fields: ['polarity'] }
+ export class Unknown extends Error {}
++/**
++ * The landing (`x.settle`): what is left where two rays come onto one way. Where rays carry a polarity and a charge (G^XOR+XOR) the
++ * ray a merge would drop is put on a dark way of its point instead (darkc), and two of opposite polarity whose charges don't cancel
++ * go on as one ray left, the other placed, with the charge between them (LANDQ; the user 2026-12-26: "R1 + LANDQ"). Elsewhere two
++ * alike merge into one, as before. (env LAND = merge | bounce | wait | darkc | dark, LANDQ = 0 | 1: probes)
++ */
++export const landOf = (theory: Theory): string => (globalThis as any).process?.env?.LAND ?? (theory.carried.includes('polarity') && theory.carried.includes('charge') ? 'darkc' : 'merge')
++const landsCharge = (theory: Theory) => ((globalThis as any).process?.env?.LANDQ ?? '1') !== '0' && landOf(theory) !== 'merge' && theory.carried.includes('polarity') && theory.carried.includes('charge')
+ /** Words some language keeps for itself, so no ray can have something of that name. */
+ const KEPT = 'int float long short char double void static struct enum union const let var fn def class from import in is not and or if elif else for while loop return break continue switch case default match mut ref self Self super type use where impl trait mod pub move async await yield lambda pass None True False true false new this delete typeof function export with raise try except finally global assert del as do goto register signed unsigned volatile sizeof typedef extern auto bool array atomic ptr vec2 vec3 vec4 f32 i32 u32 target final get set'.split(' ')
+-const NAMES = new Set([...KEPT, 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
++const NAMES = new Set([...KEPT, 'x_n', 'x_polarity', 'x_charge', 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
+ 
+ type Thing =
+   | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean, then?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean, then?: boolean }
+@@ -252,13 +261,21 @@ class Lowering {
+       })
+       if (name === 'settle') {
+         this.out.push(`active[${r}] = ${this.readings.holds === 'many' && !this.theory.carried.length ? `arriving[${r}]` : this.readings.holds === 'xor' ? `arriving[${r}] % 2` : `min(arriving[${r}], 1)`}`)
++        const LAND = landOf(this.theory), lq = landsCharge(this.theory)
++        // two opposite polarities onto one way whose charges don't cancel go on - one stays, the other is placed (darkc) - with the charge between them
++        if (lq) this.out.push(`an_ := arriving[${r}]`, `ap_ := arriving_polarity[${r}]`, `aq_ := arriving_charge[${r}]`)
+         for (const f of this.theory.fields) {
+           const least = Math.min(...f.values), most = Math.max(...f.values)
+           if (!this.theory.carried.includes(f.name)) { this.out.push(`${f.name}[${r}] = 0`); continue }
+-          this.out.push(`${f.name}[${r}] = active[${r}] > 0 ? max(${least}, min(${most}, arriving_${f.name}[${r}])) : 0`, `arriving_${f.name}[${r}] = 0`)
++          this.out.push(`${f.name}[${r}] = active[${r}] > 0 ? max(${least}, min(${most}, arriving_${f.name}[${r}])) : 0`, ...(LAND !== 'merge' ? [`x_${f.name}[${r}] = active[${r}] > 0 ? arriving_${f.name}[${r}] - ${f.name}[${r}] : 0`] : []), `arriving_${f.name}[${r}] = 0`)
+           // Two of opposite sign onto one way are neither: they are gone.
+           if (!f.values.includes(0)) this.out.push(`if ${f.name}[${r}] == 0 {\nactive[${r}] = 0\n}`)
+         }
++        if (LAND !== 'merge' && this.theory.carried.includes('polarity')) this.out.push(`x_n[${r}] = x_polarity[${r}] > 0 ? x_polarity[${r}] : 0 - x_polarity[${r}]`)
++        // A landing keeps the fewest rays that carry what came onto the way, its polarity and its charge: m ≥ |Σpolarity|, |Σcharge|,
++        // as many as Σpolarity is odd or even (two alike are two, + and − with charges that cancel are none, + and − whose charges don't
++        // are two). One stays on the way, the others are put on its point's dark ways (darkc, below).
++        if (lq) this.out.push(`if an_ >= 2 {\npa_ := ap_ > 0 ? ap_ : 0 - ap_\nqa_ := aq_ > 0 ? aq_ : 0 - aq_\nm_ := pa_ > qa_ ? pa_ : qa_\nif (m_ - pa_) % 2 != 0 {\nm_ = m_ + 1\n}\nif m_ == 0 {\nactive[${r}] = 0\npolarity[${r}] = 0\ncharge[${r}] = 0\nx_polarity[${r}] = 0\nx_charge[${r}] = 0\nx_n[${r}] = 0\n} else {\nactive[${r}] = 1\npolarity[${r}] = ap_ > 0 ? 1 : (ap_ < 0 ? -1 : (rnd(4091, ${r}) % 2 == 0 ? 1 : -1))\ncs_ := aq_ > 0 ? 1 : (aq_ < 0 ? -1 : 0)\ncharge[${r}] = qa_ == m_ ? cs_ : (rnd(4092, ${r}) % 2 == 0 ? cs_ : 0)\nx_polarity[${r}] = ap_ - polarity[${r}]\nx_charge[${r}] = aq_ - charge[${r}]\nx_n[${r}] = m_ - 1\n}\n}`)
+         this.out.push(`arriving[${r}] = 0`); return
+       }
+       if (name === 'hand') {
+@@ -600,6 +617,17 @@ came[n * W + d] = 0
+   // own says when (`x.settle`, the older G/4), it lands at the end of the pass that handed it.
+   if (l.handed && !theory.rules.some(r => JSON.stringify(r.body).includes('"settle"'))) {
+     const m = new Lowering(theory, readings, i + 1, 'r'); m.act({ is: 'ray', r: 'r' }, 'settle', []); out.push(K(`${name}_land`, 'rays', m.out.join('\n')))
++    const LAND = landOf(theory)
++    if (LAND !== 'merge' && theory.carried.includes('polarity')) { // the landing: the alike ray the merge would drop is put where the reading says, if that way is dark
++      const put = (o: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[r] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
++      const putd = (o: string, t: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[${t}] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
++      if (LAND === 'bounce') out.push(K(`${name}_xland`, 'rays', `o := opposite[r]\nif x_n[o] > 0 & active[r] == 0 & across[r] >= 0 {\nactive[r] = 1\n${put('o')}\n}`))
++      if (LAND === 'wait') out.push(K(`${name}_xland`, 'rays', `x := across[r]\nif x >= 0 {\no := opposite[x]\nif x_n[o] > 0 & active[r] == 0 {\nactive[r] = 1\n${put('o')}\n}\n}`))
++      if (LAND === 'darkc' && landsCharge(theory)) out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\npr_ := x_polarity[o]\nqr_ := x_charge[o]\nleft_ := x_n[o]\nArray.range(W).for(j => {\nif left_ > 0 {\nk := 0\nto := -1\nArray.range(W).for(e => {\nt := n * W + e\nif active[t] == 0 & across[t] >= 0 {\nk = k + 1\nif rnd(4093 + j, o * W + e) % k == 0 {\nto = t\n}\n}\n})\nif to >= 0 {\nactive[to] = 1\npolarity[to] = pr_ < 0 ? -1 : 1\ncharge[to] = qr_ > 0 ? 1 : (qr_ < 0 ? -1 : 0)\npr_ = pr_ - polarity[to]\nqr_ = qr_ - charge[to]\n}\nleft_ = left_ - 1\n}\n})\n}\n})`))
++      else if (LAND === 'darkc') out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\nk := 0\nto := -1\nArray.range(W).for(e => {\nt := n * W + e\nif active[t] == 0 & across[t] >= 0 {\nk = k + 1\nif rnd(4093, o * W + e) % k == 0 {\nto = t\n}\n}\n})\nif to >= 0 {\nactive[to] = 1\n${putd('o', 'to')}\n}\n}\n})`))
++      if (LAND === 'dark') out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\nplaced := 0\nArray.range(W).for(e => {\nt := n * W + e\nif placed == 0 & active[t] == 0 & across[t] >= 0 {\nactive[t] = 1\n${putd('o', 't')}\nplaced = 1\n}\n})\n}\n})`))
++      out.push(K(`${name}_xclear`, 'rays', `x_n[r] = 0\n${theory.carried.map(f => `x_${f}[r] = 0`).join('\n')}`))
++    }
+   }
+   return out
+ }
+diff --git a/physics.orbitmines.com/physics/Reading.ts b/physics.orbitmines.com/physics/Reading.ts
+index fa0ad0e5..6105269d 100644
+--- a/physics.orbitmines.com/physics/Reading.ts
++++ b/physics.orbitmines.com/physics/Reading.ts
+@@ -6,7 +6,7 @@
+ // THE ONE THING ASSUMED, and said wherever a field is shown: that a way being lit says nothing about the way beside it
+ // (`P(a and b) = P(a) P(b)`). Rays that have met are correlated, so the two levels drift apart; how far is measured, not hidden.
+ import { World, AS_WRITTEN, type Setup } from './World.ts'
+-import { COIN, FLIP, type Readings } from './Kernel.ts'
++import { COIN, FLIP, landOf, type Readings } from './Kernel.ts'
+ import { walk, line, type Node, type Rule, type Theory } from '../ray/Program.ts'
+ 
+ /** What stands on a way: one value for each of the theory's fields. */
+@@ -38,7 +38,7 @@ function all(m: number, run: (draw: (m?: number) => number) => void) {
+     if (!path.length) return; path[path.length - 1]++
+   }
+ }
+-type Patch = { world: World, put: (r: number, k: Kind | null) => void, got: (r: number) => Kind | null, clear: () => void, each: (rule: number, m: number, set: () => void, see: (share: number) => void) => void, /** Whose draws are gone through: the one match that is looked at. */ mine: (i: number) => boolean }
++type Patch = { world: World, put: (r: number, k: Kind | null) => void, got: (r: number) => Kind | null, clear: () => void, each: (rule: number, m: number, set: () => void, see: (share: number) => void) => void, /** As each, with what runs given (a landing): every draw it makes gone through. */ eachRun: (m: number, set: () => void, run: () => void, see: (share: number) => void) => void, /** Whose draws are gone through: the one match that is looked at. */ mine: (i: number) => boolean }
+ function patch(setup: Setup): Patch {
+   let draw: (m?: number) => number = () => 0; const { theory } = setup
+   // Only the draws of the match looked at are gone through; the coin of a fold decides who takes whom, which no single match does.
+@@ -46,7 +46,8 @@ function patch(setup: Setup): Patch {
+   const put = (r: number, k: Kind | null) => { world.of.active[r] = k ? 1 : 0; for (const f of theory.fields) world.of[f.name][r] = k?.[f.name] ?? 0 }
+   const got = (r: number) => world.of.active[r] ? Object.fromEntries(theory.fields.map(f => [f.name, world.of[f.name][r]])) : null
+   const clear = () => world.load(start)
+-  const p: Patch = { world, put, got, clear, mine: () => true, each: (rule, m, set, see) => all(m, d => { let share = 1; draw = (own = m) => { share /= own; return d(own) }; clear(); set(); world.only(rule); see(share) }) }
++  const p: Patch = { world, put, got, clear, mine: () => true, each: (rule, m, set, see) => all(m, d => { let share = 1; draw = (own = m) => { share /= own; return d(own) }; clear(); set(); world.only(rule); see(share) }),
++    eachRun: (m, set, run, see) => all(m, d => { let share = 1; draw = (own = m) => { share /= own; return d(own) }; clear(); set(); run(); see(share) }) }
+   return p
+ }
+ const same = (a: Kind | null, b: Kind | null) => a === b || (!!a && !!b && Object.keys(a).every(k => a[k] === b[k]))
+@@ -56,7 +57,9 @@ export class NoField extends Error {}
+ export type Meeting = { does: 'meet', rule: number, /** after[a][b]: what stands on a's way, so often. 0 is dark. */ after: number[][][], fold: number[][], /** Room made behind a, where that way is dark and where it is lit; and at its own point. */ behind: [number, number][][], own: number[][], beyond: number[][] }
+ export type Making = { does: 'make', rule: number, lit: number[], grows: number, /** A point a source stands on makes too. */ sources: boolean, /** Only where nothing stood when the tick began as well (`was`). */ then: boolean }
+ export type Sending = { does: 'send', rule: number, /** it lights its own ray, not the one a step on */ own?: boolean, /** by[chosen][before]: what stands there after. */ by: { chosen: Kind, after: number[][], /** kick[before]: how often it is pushed back by a send there (G/S.1's recoil), on the mean. */ kick: number[] }[] }
+-export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][] }
++/** How far the sums a landing reads are told apart (Reading.ts bySum); beyond, they are read as this. */
++export const SUM = +((globalThis as any).process?.env?.LANDSUMN ?? 4)
++export type Moving = { does: 'move', rule: number, back: boolean[], turns: boolean, keeps: boolean, steered: boolean, settle: number, /** both[a][b]: what is left where two come onto one way. */ both: number[][][], /** placed[a][b]: what of the two the landing puts on a dark way of the point instead (LAND, scratch), so often; 0 none. */ placed?: number[][][], /** by what came, summed (a landing that keeps the fewest rays that carry it, Kernel.ts landOf): bySum[Σpolarity + SUM][Σcharge + SUM] what stays, putSum how many of each kind it puts on the point's dark ways, so often. */ bySum?: number[][][], putSum?: number[][][] }
+ export type Carrying = { does: 'carry', rule: number }
+ /** Two lit ways for two dark ones with the same sum (Kernel.ts `trade`). */
+ export type Trading = { does: 'trade', rule: number }
+@@ -169,9 +172,29 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
+       const lands = settle < 0, land = () => lands ? p.world.kernels.find(k => k.kernel.name === `rule${i}_land`)!.run() : p.world.only(settle)
+       const p = patch(small(theory, readings, {})), { of: l, space: s } = p.world, r = s.index('0,0,0') * 2 + (s.unit[0] > 0 ? 0 : 1), on = s.opposite[s.across[r]], back = s.opposite[s.across[s.opposite[r]]], went: boolean[] = [false]
+       for (let k = 0; k < K; k++) p.each(i, 2, () => p.put(r, every[k]), () => { const at = lands ? l.active : l.arriving; if (at[on]) went[k + 1] = false; else if (at[back]) went[k + 1] = true; else throw new NoField(`${rule.id} ${rule.name} lands neither ahead nor behind`) })
+-      const both: number[][][] = []
+-      for (let x = 0; x <= K; x++) { both.push([]); for (let y = 0; y <= K; y++) { const row = zero(K + 1); p.clear(); for (const k of [x, y]) if (k) { l.arriving[r]++; for (const f of theory.carried) l[`arriving_${f}`][r] += every[k - 1][f] } land(); row[of(p.got(r))] = 1; both[x].push(row) } }
+-      out.push({ does: 'move', both, rule: i, back: went, turns: words.includes('turns'), keeps: words.includes('keeps'), steered: words.includes('steered'), settle }); return
++      const both: number[][][] = [], placed: number[][][] = [], X = !!l.x_n
++      // every draw the landing makes is gone through (a coin of LANDQ's), each so often; what it puts aside (x_, LAND) is read too
++      for (let x = 0; x <= K; x++) { both.push([]); placed.push([]); for (let y = 0; y <= K; y++) { const row = zero(K + 1), put = zero(K + 1)
++        p.eachRun(2, () => { for (const k of [x, y]) if (k) { l.arriving[r]++; for (const f of theory.carried) l[`arriving_${f}`][r] += every[k - 1][f] } }, land, share => { row[of(p.got(r))] += share
++          if (X) put[l.x_n[r] > 0 ? of(Object.fromEntries(theory.fields.map(f => [f.name, theory.carried.includes(f.name) ? l[`x_${f.name}`][r] : 0]))) : 0] += share })
++        both[x].push(row); placed[x].push(put) } }
++      // Where the landing keeps charge (LANDQ) it reads only the sums of what came - how many, their polarity, their charge - so
++      // however many come at once, what is left and what is put aside is a table over the two sums (|Σ| up to SUM): bySum[p][q].
++      // What it puts aside (x_n rays carrying x_polarity, x_charge) goes onto the point's dark ways one by one, each ±1 toward what is
++      // left of the polarity and the charge, as the landing's `_xland` does.
++      let bySum: number[][][] | undefined, putSum: number[][][] | undefined
++      if (X && theory.carried.includes('polarity') && theory.carried.includes('charge') && landOf(theory) !== 'merge') {
++        bySum = []; putSum = []
++        for (let a = -SUM; a <= SUM; a++) { const rows: number[][] = [], puts: number[][] = []
++          for (let b = -SUM; b <= SUM; b++) { const row = zero(K + 1), put = zero(K + 1)
++            p.eachRun(2, () => { l.arriving[r] = 4 * SUM; l.arriving_polarity[r] = a; l.arriving_charge[r] = b }, land, share => {
++              row[of(p.got(r))] += share
++              let left = l.x_n[r], pr = l.x_polarity[r], qr = l.x_charge[r]
++              while (left-- > 0) { const pol = pr < 0 ? -1 : 1, ch = qr > 0 ? 1 : qr < 0 ? -1 : 0; pr -= pol; qr -= ch; put[of(Object.fromEntries(theory.fields.map(f => [f.name, f.name === 'polarity' ? pol : f.name === 'charge' ? ch : 0])))] += share } })
++            rows.push(row); puts.push(put) }
++          bySum.push(rows); putSum.push(puts) }
++      }
++      out.push({ does: 'move', both, ...(X ? { placed } : {}), ...(bySum ? { bySum, putSum } : {}), rule: i, back: went, turns: words.includes('turns'), keeps: words.includes('keeps'), steered: words.includes('steered'), settle }); return
+     }
+     throw new NoField(`${rule.id} ${rule.name} is none of what a field can follow: meeting, making, sending, moving, arriving`)
+   })
+diff --git a/physics.orbitmines.com/physics/theories/XOR+XOR.ray b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+index 38503074..a91b7b44 100644
+--- a/physics.orbitmines.com/physics/theories/XOR+XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+@@ -20,11 +20,18 @@ G_XOR_XOR: Theory = class {
+       b.bounced = 1
+       a.leaving.grow
+     } else {
+-      a.deactivate
+-      b.deactivate
+-      a.behind.leaving.grow if !(a.behind.active)
+-      b.behind.leaving.grow if !(b.behind.active)
+-      a.vertex.fold(b.vertex)
++      /* opposite polarities annihilate only where their charges cancel; where they don't, they turn back as alike ones do (R1: the user 2026-12-26, "R1 + LANDQ") */
++      if a.charge + b.charge == 0 {
++        a.deactivate
++        b.deactivate
++        a.behind.leaving.grow if !(a.behind.active)
++        b.behind.leaving.grow if !(b.behind.active)
++        a.vertex.fold(b.vertex)
++      } else {
++        a.bounced = 1
++        b.bounced = 1
++        a.leaving.grow
++      }
+     }
+   }
+ 
+diff --git a/physics.orbitmines.com/test/field.test.ts b/physics.orbitmines.com/test/field.test.ts
+index ce72e8fb..54db399d 100644
+--- a/physics.orbitmines.com/test/field.test.ts
++++ b/physics.orbitmines.com/test/field.test.ts
+@@ -230,3 +230,19 @@ test('a whole sub-cycle holds in the vacuum, and electrons break it, on the rays
+     else assert.ok(rays < 5 && field < 5 && rays > .5 && field > .5, `with electrons: ${rays} on the rays, ${field.toFixed(2)} on the field`)
+   }
+ })
++
++// R1 + LANDQ (the user 2026-12-26): opposite polarities whose charges don't cancel turn back instead of meeting, and a landing keeps
++// the fewest rays that carry what came (one stays, the rest go to the point's dark ways), so no rule makes or takes charge or polarity
++test('charge and polarity are kept by every rule of G^XOR+XOR, on the rays exactly and on the field', () => {
++  const s = setup('XOR+XOR', { space: { geometry: 'EVEN24', size: [8, 8, 8], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' } })
++  const w = new World(s); let h = 7919; const rnd = () => { h = (h * 1103515245 + 12345) & 0x7fffffff; return h / 0x7fffffff }
++  for (let r = 0; r < w.of.active.length; r++) if (w.of.active[r]) { w.of.polarity[r] = rnd() < .5 ? 1 : -1; const u = rnd(); w.of.charge[r] = u < .5 ? 1 : u < .7 ? 0 : -1 }
++  // the field is given the same start, kind by kind (a Field reads a world's lit ways, not their charges)
++  const f = new Field(w) as any; for (const x of f.species) f.of[x.name].fill(0)
++  for (let r = 0; r < w.of.active.length; r++) if (w.of.active[r]) { const i = f.species.findIndex((x: any) => (x.kind.polarity ?? 0) === w.of.polarity[r] && (x.kind.charge ?? 0) === w.of.charge[r] && !x.kind.bounced); if (i >= 0) f.of[f.species[i].name][r] = 1 }
++  const q = (x: World) => { let c = 0, p = 0; for (let r = 0; r < x.of.active.length; r++) if (x.of.active[r]) { c += x.of.charge[r]; p += x.of.polarity[r] } return [c, p] }
++  const fq = () => { let c = 0; f.species.forEach((sp: any) => { const a = f.of[sp.name]; let t = 0; for (let r = 0; r < a.length; r++) t += a[r]; c += t * (sp.kind.charge ?? 0) }); return c }
++  const [c0, p0] = q(w), F0 = fq(); w.run(20); f.run(20); const [c1, p1] = q(w)
++  assert.equal(c1, c0, 'charge on the rays'); assert.equal(p1, p0, 'polarity on the rays')
++  assert(Math.abs(fq() / F0 - 1) < .01, `charge on the field ${F0} → ${fq()}`)
++})

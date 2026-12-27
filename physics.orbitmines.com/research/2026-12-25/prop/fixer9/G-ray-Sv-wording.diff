@@ -1,0 +1,10 @@
+--- a/physics.orbitmines.com/physics/theories/G.ray	2026-12-25 09:47:43.777095966 +0100
++++ b/physics.orbitmines.com/physics/theories/G.ray	2026-12-25 09:47:43.833095213 +0100
+@@ -32,6 +32,6 @@
+     }
+   }
+ 
+-  /* a body is pushed toward what would swallow its points, and goes a step once it has earned one */
++  /* a body is pushed toward what would swallow its points: where a point of it and one not its own meet and fold, half the fold is its point sinking that way, and it is pushed by that half along it; it is pushed back by what it sends (/S.1). It holds what it meets (spec/answers.md 2026-12-23, "Shouldnt need a new rule, should be apart of the S rules right?"): of the folds' push alone, not of its own recoil, it keeps all but a 256th of what it held and takes in what it meets, so h, a 256th of what it holds, is the mean push it meets; on top of that push it is handed ν h, ν = √(1/4 + a0 m / |h|) − 1/2 (no more than ν = 698), a0 read off the vacuum it meets (at the points next to its own, the share of creation they leave times the room made there, a third of it) and m what it weighs: every way of every point of it, as often as it lights it a tick, unless it is given a mass. It goes a step once it has earned one: p/√(m² + p²) of a step a tick, a step being a ray's (G/c), whole; where another body would land on a point of its step one of the two has it by a draw and the other waits, holding no more than a step's worth, and a tick it waits it stands (it sends on all of it) */
+   rule /S.v "Transport" (x: Source{moves}) => x.move
+ }

@@ -1,0 +1,126 @@
+diff -ru a/gen/orbitals.ts b/gen/orbitals.ts
+--- a/physics.orbitmines.com/gen/orbitals.ts	2026-12-25 04:11:32.094140015 +0100
++++ b/physics.orbitmines.com/gen/orbitals.ts	2026-12-25 04:12:05.104759052 +0100
+@@ -8,7 +8,10 @@
+  * Y_lm, shell by shell: G(r, τ). It adds up (twice the sending gives 1.86 times the field, the same shape), so a period's sending S
+  * strobed at its end is F(r) = Σ_τ G(r, τ) S(-τ mod P). S is solved so that F, against the field of a nucleus sending every tick
+  * (E = Σ_τ G, the rules' own fall-off), is R_nl - nodes where R_nl has them - and is sent as |S| how often and sign(S) which sign.
+- * Nothing about hydrogen is put into the rules: the form is the nucleus's sending, and where its signs end up is the rules' doing.
++ * Nothing about hydrogen is put into the rules, but R_nl is put in as the target S is solved for, each state at its own radius
++ * (INNER/first node, or PEAK/2n): no one Bohr radius. And the field keeps only ~5 numbers of a period's sending, so any target that
++ * smooth fits about as well (atom().nulls): the fit says what the field can carry, not that it carries hydrogen. What adds is
++ * computed, not exact: twice the sending gives 1.86 times the field, and opposite signs annihilate where S turns.
+  */
+ import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+ import { join } from 'node:path'
+@@ -36,16 +39,17 @@
+ 
+ export type Sending = { n: number, l: number, m: number, P: number, scale: number, box: number, ways: number, fine: number, S: number[], fall: number[], reach: number, want: number[], got: number[], err: number, /** two tones, by lag */ T: number[], errT: number,
+   /** the nodes the two tones give */ gotT: number[], /** the singular values of how the field takes a period's sending (rows: radii, columns: the P ticks), each against the largest */ modes: number[] }
+-export function design(n: number, l: number, m: number, P = PERIOD): Sending {
++/** `target`: fit that instead of R_nl, over the same radii (a null test); `at`: read the state at this scale instead of its own. */
++export function design(n: number, l: number, m: number, P = PERIOD, target?: (r: number) => number, at?: number): Sending {
+   const big = n === 4 && l === 0 && existsSync(join(dir, 'R_00big.json')), file = join(dir, `R_${l}${m}${big ? 'big' : ''}.json`), d = JSON.parse(readFileSync(file, 'utf8')), { NB, RM } = d.bin
+   const taus = Object.keys(d.rows).map(Number).filter(t => t > 40 && t <= 40 + 60).map(t => t - 40), G = taus.map(t => d.rows[String(40 + t)] as number[])
+   const r = [...Array(NB).keys()].map(i => (i + .5) / NB * RM), E = r.map((_, i) => G.reduce((s, g) => s + g[i], 0))
+-  const ns = nodes(n, l), scale = ns.length ? INNER / ns[0] : PEAK / (2 * n), rmax = Math.min(RM * .95, fades(n, l) * scale)
++  const ns = nodes(n, l), scale = at ?? (ns.length ? INNER / ns[0] : PEAK / (2 * n)), rmax = Math.min(RM * .95, fades(n, l) * scale)
+   // from where the rules' own fall-off keeps one sign: close in, a pattern the ways resolve only roughly (l = 3) can turn over
+   let from = NUCLEUS + .2; for (let i = 1; i < NB && r[i] < rmax; i++) if (E[i - 1] !== 0 && E[i] !== 0 && Math.sign(E[i]) !== Math.sign(E[i - 1])) from = Math.max(from, r[i] + .3)
+   const use = r.map((x, i) => x > from && x < rmax && Math.abs(E[i]) > 0)
+   const A = r.map(() => new Array(P).fill(0)); taus.forEach((t, k) => { for (let i = 0; i < NB; i++) A[i][((-t % P) + P) % P] += G[k][i] })
+-  const rows = r.map((_, i) => i).filter(i => use[i]), Aw = rows.map(i => A[i].map(v => v / Math.abs(E[i]))), bw0 = rows.map(i => R(n, l, r[i] / scale)), bm = Math.max(...bw0.map(Math.abs)), bw = bw0.map(v => v / bm)
++  const rows = r.map((_, i) => i).filter(i => use[i]), Aw = rows.map(i => A[i].map(v => v / Math.abs(E[i]))), bw0 = rows.map(i => target ? target(r[i]) : R(n, l, r[i] / scale)), bm = Math.max(...bw0.map(Math.abs)), bw = bw0.map(v => v / bm)
+   const AtA = [...Array(P).keys()].map(a => [...Array(P).keys()].map(b => Aw.reduce((s, row) => s + row[a] * row[b], 0))), tr = AtA.reduce((s, row, i) => s + row[i], 0)
+   const Atb = [...Array(P).keys()].map(a => Aw.reduce((s, row, k) => s + row[a] * bw[k], 0)), S0 = solve(AtA.map((row, i) => row.map((v, j) => v + (i === j ? 1e-3 * tr / P : 0))), Atb)
+   const most = Math.max(...S0.map(Math.abs)), S = S0.map(v => v / most), fit = Aw.map(row => row.reduce((s, v, j) => s + v * S[j], 0))
+@@ -84,6 +88,13 @@
+   return { l, m, k, decay: +(-1 / a.b).toPrecision(3), half: +(Math.PI / Math.abs(p.b)).toPrecision(3), offAmp: +a.off.toPrecision(2), offArg: +p.off.toPrecision(2) }
+ }
+ const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2 }
++/** Targets that are not hydrogen, and how close their nodes stand: a smooth one fits as well as R_nl does (atom.tones). */
++const NULLS: [string, number[], (r: number) => number][] = [
++  ['one node at 4', [4], r => (r - 4) * Math.exp(-r / 2.5)], ['nodes at 2.5 and 5.5', [2.5, 5.5], r => (r - 2.5) * (r - 5.5) * Math.exp(-r / 3)],
++  ['nodes at 3, 6 and 8.5', [3, 6, 8.5], r => (r - 3) * (r - 6) * (r - 8.5) * Math.exp(-r / 3)], ['sin(πr/3.3) e^(-r/5)', [3.3, 6.6, 9.9], r => Math.sin(Math.PI * r / 3.3) * Math.exp(-r / 5)],
++  ['1/r²', [], r => 1 / (r * r)], ['r e^(-r/8)', [], r => r * Math.exp(-r / 8)], ['a bump at 5', [], r => Math.exp(-(((r - 5) / 1.5) ** 2))],
++  ['cos(πr/2.4) e^(-r/6)', [1.2, 3.6, 6, 8.4], r => Math.cos(Math.PI * r / 2.4) * Math.exp(-r / 6)],
++]
+ /** Everything the theorem atom.tones rests on (physics/Atom.ts), off the rules' measured response alone: per state the free and
+  * the two-tone fit and the field's singular values, per tone its wave, and the two forms again on other periods. */
+ export function atom(): import('../physics/Atom.ts').Atom {
+@@ -95,7 +106,11 @@
+   const lms = [...new Set(have.map(([, l, m]) => `${l},${m}`))].map(x => x.split(',').map(Number))
+   const tones = lms.flatMap(([l, m]) => [1, 2].map(k => wave(l, m, k)))
+   const periods = [16, 20, 24, 30].map(P => { const o = have.map(([n, l, m]) => design(n, l, m, P)); return { P, free: median(o.map(s => s.err)), two: median(o.map(s => s.errT)), freeMost: Math.max(...o.map(s => s.err)), twoMost: Math.max(...o.map(s => s.errT)) } })
+-  return { P: PERIOD, space: { ways: d.space?.ways ?? 24, fine: d.space?.fine ?? 3, N: d.space?.N ?? 59 }, from: [1.5, 7], states, tones, periods }
++  // The same fitter on targets that are not hydrogen, over the 4s and 4p radii: what fits as well is what the field can carry.
++  const nulls = NULLS.flatMap(([name, nodesAt, t]) => ([[4, 0, 0], [4, 1, 0]] as const).filter(([, l, m]) => existsSync(join(dir, `R_${l}${m}.json`))).map(([n, l, m]) => { const s = design(n, l, m, PERIOD, t); return { name, nodes: nodesAt, l, free: s.err, two: s.errT } }))
++  // and every state read at one Bohr radius, a0 = 2 scale / n
++  const common = [.5, .7, .9, 1.2].map(a0 => { const o = have.map(([n, l, m]) => design(n, l, m, PERIOD, undefined, n * a0 / 2)); return { a0, two: median(o.map(s => s.errT)), twoMost: Math.max(...o.map(s => s.errT)) } })
++  return { P: PERIOD, space: { ways: d.space?.ways ?? 24, fine: d.space?.fine ?? 3, N: d.space?.N ?? 59 }, from: [1.5, 7], states: states.map((s, i) => ({ ...s, a0: +(2 * out[i].scale / s.n).toFixed(3) })), tones, periods, nulls, common }
+ }
+ 
+ if (import.meta.url === `file://${process.argv[1]}`) {
+diff -ru a/physics/Atom.ts b/physics/Atom.ts
+--- a/physics.orbitmines.com/physics/Atom.ts	2026-12-25 04:11:32.093140026 +0100
++++ b/physics.orbitmines.com/physics/Atom.ts	2026-12-25 04:13:15.208945068 +0100
+@@ -3,18 +3,22 @@
+  * period of P ticks with a sending S(τ) over it; the rest is G^XOR+XOR's rules on the field. S is solved (gen/orbitals.ts) off the
+  * rules' own measured response to one tick's sending (gen/orbitals/R_*.json, measured on the card) so that the strobed field,
+  * against the rules' own fall-off, is R_nl. This theorem says what shape every such S is, and why: the numbers are all worked
+- * out from that response by gen/orbitals.ts (atom()) and kept in derivations/G.json as `atom`; nothing here is put in.
++ * out from that response by gen/orbitals.ts (atom()) and kept in derivations/G.json as `atom`. What is put in is R_nl, as the
++ * target, each state at its own radius; the theorem says so, and how well targets that are not hydrogen fit (`nulls`).
+  */
+ import type { Found, Step } from './Derivation.ts'
+ import { stepOf, theoryOf } from './ElectroDynamics.ts'
+ 
+-export type AtomState = { name: string, n: number, l: number, m: number, /** the strobed field off R_nl: the free P-tick solve, and held to two tones */ free: number, two: number,
++export type AtomState = { name: string, n: number, l: number, m: number, /** the Bohr radius the state was read at, 2 scale / n, in steps */ a0?: number, /** the strobed field off R_nl: the free P-tick solve, and held to two tones */ free: number, two: number,
+   /** hydrogen's nodes, scaled; where the free solve and the two tones turn sign */ want: number[], got: number[], gotT: number[], /** singular values of S → strobed field, against the largest */ modes: number[],
+   /** the two tones by lag: S = c0 + a1 cos ω(τ - t1) + a2 cos 2ω(τ - t2) */ c0: number, a1: number, t1: number, a2: number, t2: number }
+ export type AtomTone = { l: number, m: number, k: number, decay: number, half: number, offAmp: number, offArg: number }
+ export type Atom = { P: number, space: { ways: number, fine: number, N: number }, /** the radii the tones' waves are read over */ from: number[], states: AtomState[], tones: AtomTone[],
+-  /** the free and the two-tone fit again on other periods: median and worst over the states */ periods: { P: number, free: number, two: number, freeMost: number, twoMost: number }[] }
++  /** the free and the two-tone fit again on other periods: median and worst over the states */ periods: { P: number, free: number, two: number, freeMost: number, twoMost: number }[],
++  /** the same fitter on targets that are not hydrogen (gen/orbitals.ts NULLS), on the l = 0 and l = 1 responses */ nulls?: { name: string, nodes: number[], l: number, free: number, two: number }[],
++  /** every state read at one Bohr radius */ common?: { a0: number, two: number, twoMost: number }[] }
+ 
++const INNER_SAID = 1.8, PEAK_SAID = 3 // gen/orbitals.ts INNER, PEAK
+ const f = (x: number, d = 3) => Number(x.toPrecision(d)).toString()
+ const R = String.raw
+ const median = (v: number[]) => { const s = [...v].sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2 }
+@@ -40,18 +44,22 @@
+   const stable = a.periods.every(p => p.two - p.free < .03)
+   const extra = S.filter(s => s.gotT.length > s.got.length)
+   const spacing = (s: AtomState) => s.got.length > 1 ? s.got[1] - s.got[0] : undefined
++  // the null test: of the targets that are not hydrogen, those that fit no worse than the worst state does
++  const nulls = a.nulls ?? [], asGood = nulls.filter(x => x.two <= twoMost), tooFine = nulls.filter(x => x.two > twoMost)
++  const closest = (x: { nodes: number[] }): number => x.nodes.length > 1 ? Math.min(...x.nodes.slice(1).map((v, i) => v - x.nodes[i])) : Infinity
++  const a0s = S.map(s => s.a0).filter((v): v is number => v !== undefined), common = a.common ?? []
+   const LINE = R`S\paren{\tau} = c_{0} + a_{1}\cos\omega\paren{\tau - t_{1}} + a_{2}\cos 2\omega\paren{\tau - t_{2}}, \quad \omega = \frac{2\pi}{P}`
+   return [{
+     id: 'atom.tones', about: R`S\paren{\tau}`, rules: ids, notes: [], stands: twoMost - freeMost < .05 && two - free < .03,
+     asks: 'A hydrogen state is a nucleus sending |Y_lm| with the sign of Y_lm over a period, and the rules carry it out. What does the nucleus have to send over its period, and is it one kind of thing for every state?',
+     line: LINE,
+     beneath: [R`\text{off } R_{nl}: \quad ${f(two)} \aside{two tones, 5 numbers}, \quad ${f(free)} \aside{free, ${P} numbers} \aside{median of ${S.length} states}`, R`${f(twoMost)} \aside{two tones}, \quad ${f(freeMost)} \aside{free} \aside{worst}`],
+-    says: `one family for every state: the period's fundamental and its octave, ${S.length} states held to five numbers each fit R_nl about as well as the free ${P} do (median ${f(free)} to ${f(two)}, worst ${f(freeMost)} to ${f(twoMost)}). The field cannot tell more apart: each next number of the sending it keeps about ${f(median(rs), 2)} as strongly, so beyond five it keeps under ${f(worst5 * 100, 2)}% of what it takes; and each tone leaves the nucleus as one damped wave rolling out (the fundamental fades over ${span(k1.map(t => t.decay))} steps with half a wavelength ${span(k1.map(t => t.half))}, the octave over ${span(k2.map(t => t.decay))} with ${span(k2.map(t => t.half))}). The radial nodes are where those crests stand when the field is read: with no node the fundamental crests ${f(Math.min(...nodeless.map(early)), 2)} to ${f(Math.max(...nodeless.map(early)), 2)} of a period early; with nodes it crests at the reading (${atStrobe.map(s => s.name).join(', ')} within ${f(Math.max(...atStrobe.map(s => Math.abs(before(s)))), 2)} ticks)${offStrobe.length ? `, but for ${offStrobe.map(s => s.name).join(', ')}, where the octave all but carries it` : ''}`,
++    says: `${nulls.length ? `the field's bandwidth, not hydrogen: ${asGood.length} of ${nulls.length} targets that are not hydrogen fit as well as the worst state does (two tones ≤ ${f(twoMost)}) - the ones that don't are ${[...new Set(tooFine.map(x => x.name))].join(', ')}, each changing faster than the field resolves (the closest nodes ${f(Math.min(...tooFine.map(closest).filter(Number.isFinite)), 2)} apart) - so the fit says what the field can carry, not that it carries R_nl. ${a0s.length ? `Each state is read at its own radius (a Bohr radius of ${f(Math.min(...a0s), 2)} to ${f(Math.max(...a0s), 2)} steps, the first node put at ${INNER_SAID} or the peak at ${PEAK_SAID}), so the atom does not grow as n²${common.length ? `; at one radius for all it fits as well (${common.map(c => `a0 ${c.a0}: ${f(c.two)}`).join(', ')}), which the radii fitted cannot tell apart` : ''}. ` : ''}What the sending is: ` : ''}one family for every state: the period's fundamental and its octave, ${S.length} states held to five numbers each fit R_nl about as well as the free ${P} do (median ${f(free)} to ${f(two)}, worst ${f(freeMost)} to ${f(twoMost)}). The field cannot tell more apart: each next number of the sending it keeps about ${f(median(rs), 2)} as strongly, so beyond five it keeps under ${f(worst5 * 100, 2)}% of what it takes; and each tone leaves the nucleus as one damped wave rolling out (the fundamental fades over ${span(k1.map(t => t.decay))} steps with half a wavelength ${span(k1.map(t => t.half))}, the octave over ${span(k2.map(t => t.decay))} with ${span(k2.map(t => t.half))}). The radial nodes are where those crests stand when the field is read: with no node the fundamental crests ${f(Math.min(...nodeless.map(early)), 2)} to ${f(Math.max(...nodeless.map(early)), 2)} of a period early; with nodes it crests at the reading (${atStrobe.map(s => s.name).join(', ')} within ${f(Math.max(...atStrobe.map(s => Math.abs(before(s)))), 2)} ticks)${offStrobe.length ? `, but for ${offStrobe.map(s => s.name).join(', ')}, where the octave all but carries it` : ''}`,
+     steps: [
+       ...rule('/S.1', 'the nucleus sends out of each way |Y_lm| of the time with the sign of Y_lm, on the period as S(τ) says: how often |S|, which sign sign(S)'),
+       ...rule('/t', 'every lit way is traded each tick: the field takes what the nucleus sends a step or two and then spreads and screens it'),
+       { kind: 'computed', because: 'measured, the rules\' response', eq: R`G\paren{r, \tau}, \quad E\paren{r} = \sum_{\tau}G\paren{r, \tau}`, says: `the nucleus sends once and the field's polarity is read every tick after, on Y_lm, shell by shell (${a.space.ways} ways, fine ${a.space.fine}, ${a.space.N} a side); E is the rules' own fall-off round a nucleus sending every tick`, work: [], notes: [] },
+-      { kind: 'exact', because: 'what adds', eq: R`F\paren{r} = \sum_{\tau}G\paren{r, \tau}\,S\paren{-\tau \text{ mod } P}`, says: 'a period\'s sending strobed at its end: the field adds up what each tick sent', work: [], notes: [] },
++      { kind: 'computed', because: 'what adds, to about 7%', eq: R`F\paren{r} \approx \sum_{\tau}G\paren{r, \tau}\,S\paren{-\tau \text{ mod } P}`, says: 'a period\'s sending strobed at its end: the field adds up what each tick sent, as far as it is linear - twice the sending gives 1.86 times the field, and opposite signs annihilate (/1), most where S turns sign, which is where the nodes are made', work: [], notes: [] },
+       { kind: 'computed', because: 'how many numbers the field keeps', eq: R`\sigma_{k+1}/\sigma_{k} \approx ${f(median(rs), 2)}, \quad \sum_{k > 5}\sigma_{k}^{2} / \sum_{k}\sigma_{k}^{2} \leq ${f(worst5, 2)}`,
+         says: `the singular values of S → F/E over the radii fitted, against the largest: past the fifth the field all but forgets what was sent`, work: S.map(s => R`${name(s)}: \quad ${s.modes.slice(0, 7).map(v => f(v, 2)).join(', ')}`), notes: [] },
+       { kind: 'computed', because: 'one tone sent', eq: R`H_{k}\paren{r} = \frac{1}{E\paren{r}}\sum_{\tau}G\paren{r, \tau}e^{-2\pi ik\tau/P} \propto e^{-r/\ell_{k}}e^{i\pi r/\lambda_{k}}`,
+@@ -61,6 +69,8 @@
+       { kind: 'computed', because: 'where the nodes come from', eq: R`\text{nodes} = \text{where the crests stand at } \tau = 0`,
+         says: `with no node the fundamental crests ${nodeless.map(s => `${s.name} ${f(early(s), 2)}`).join(', ')} of a period before the reading; with nodes ${noded.map(s => `${s.name} ${f(before(s), 2)}`).join(', ')} ticks before it. The octave is the larger tone (a2 > a1) for ${ledByOctave.map(s => `${s.name} (${f(s.a2 / s.a1, 2)})`).join(', ')}. The spacing of the nodes says which tone leads: ${S.filter(s => spacing(s) !== undefined).map(s => `${s.name} ${f(spacing(s)!)} apart`).join(', ')}, against λ/2 = ${f(tone(0, 1)[0]?.half ?? NaN)} for the fundamental (l = 0) and ${f(tone(1, 2)[0]?.half ?? NaN)} for the octave (l = 1)`,
+         work: S.map(s => R`${name(s)}: \quad \text{nodes } ${s.want.length ? s.want.map(x => f(x)).join(', ') : R`\text{none}`} \aside{hydrogen}, \quad ${s.got.length ? s.got.map(x => f(x)).join(', ') : R`\text{none}`} \aside{free}, \quad ${s.gotT.length ? s.gotT.map(x => f(x)).join(', ') : R`\text{none}`} \aside{two tones}`), notes: extra.length ? [`the two tones turn sign once more than hydrogen does for ${extra.map(s => `${s.name} (at ${s.gotT.filter(x => !s.got.includes(x)).join(', ')})`).join(', ')}`] : [] },
++      ...(a0s.length ? [{ kind: 'computed' as const, because: 'the radius each state is read at', eq: S.map(s => R`${name(s)}: ${s.a0 ?? '?'}`).join(R`, \quad `), says: `R_nl(r/scale) with scale = ${INNER_SAID}/(its first node), or ${PEAK_SAID}/2n without one: a Bohr radius of 2 scale/n steps, chosen state by state - put in, not found`, work: common.map(c => R`a_{0} = ${c.a0} \aside{for all}: \quad ${f(c.two)}, ${f(c.twoMost)} \aside{two tones, median and worst}`), notes: [] }] : []),
++      ...(nulls.length ? [{ kind: 'computed' as const, because: 'targets that are not hydrogen, the same fitter, the 4s and 4p radii', eq: nulls.map(x => R`\text{${x.name}}, l = ${x.l}: ${f(x.two)}`).join(R`, \quad `), says: `two tones, off the target: ${asGood.length} of ${nulls.length} no worse than the worst hydrogen state (${f(twoMost)}). What fails is what changes faster than the field resolves`, work: [], notes: [] }] : []),
+       { kind: 'computed', because: 'other periods', eq: R`P = ${a.periods.map(p => p.P).join(', ')}`,
+         says: stable ? 'on every period tried the two tones fit, on the median, within .03 of the free solve' : 'the two tones fit less well on some periods', work: a.periods.map(p => R`P = ${p.P}: \quad ${f(p.two)}, ${f(p.twoMost)} \aside{two tones, median and worst}, \quad ${f(p.free)}, ${f(p.freeMost)} \aside{free}`), notes: [] },
+     ],

@@ -1,0 +1,4 @@
+b5_spin_q1_nonuc 10 45s nucleus -7.42 outside -181.00 links 720
+b5_spin_q1_nonuc 20 87s nucleus -4.44 outside -0.87 links 720
+b5_spin_q1_nonuc 30 109s nucleus -4.39 outside -0.06 links 720
+b5_spin_q1_nonuc done; W 60 edits 2185 nucleus points 10 electron points 13 of 120

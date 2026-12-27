@@ -1,0 +1,58 @@
+✔ a theory reads back as it was written (27.438038ms)
+✔ a lone ray steps once a tick (23.660176ms)
+✔ G alone beats: every edge meets, every point is made again (103.527156ms)
+✔ on twenty-four ways the trades melt the beat: about a fifth lit, a body in it (8115.311048ms)
+✔ the density is what is held, always (108.418332ms)
+✔ a world is taken over where it was left (155.53614ms)
+✖ two bodies after one point: a draw has it, not the list, and they never share a point (1099.868833ms)
+▶ every language gives the same world
+  ✔ G in js (1703.185971ms)
+  ✔ G in ts (1683.771257ms)
+  ✔ G in py (1664.077877ms)
+  ✔ G in c (1674.181502ms)
+  ✔ G in cpp (1634.659683ms)
+  ✔ G in rs (4622.739456ms)
+  ✔ XOR in js (1320.822183ms)
+  ✔ XOR in ts (1293.286151ms)
+  ✔ XOR in py (2670.832032ms)
+  ✔ XOR in c (1741.601514ms)
+  ✔ XOR in cpp (2010.082059ms)
+  ✔ XOR in rs (4897.142858ms)
+  ✔ XOR+XOR in js (648.541045ms)
+  ✔ XOR+XOR in ts (1035.31808ms)
+  ✔ XOR+XOR in py (2823.335361ms)
+  ✔ XOR+XOR in c (1797.84181ms)
+  ✔ XOR+XOR in cpp (1981.037084ms)
+  ✔ XOR+XOR in rs (4903.780854ms)
+✔ every language gives the same world (6421.614501ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 25
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16363.438256
+
+✖ failing tests:
+
+test at test/world.test.ts:43:1
+✖ two bodies after one point: a draw has it, not the list, and they never share a point (1099.868833ms)
+  AssertionError [ERR_ASSERTION]: seed 1
+  
+  '2,-1,0' !== '2,0,-1'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-1000/s/682900924797/scratchpad/impl1-wt/physics.orbitmines.com/test/world.test.ts:53:59)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '2,-1,0',
+    expected: '2,0,-1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

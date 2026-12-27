@@ -1,0 +1,345 @@
+diff --git a/physics.orbitmines.com/gen/site.ts b/physics.orbitmines.com/gen/site.ts
+index 056dd7ba..8fc2dbed 100644
+--- a/physics.orbitmines.com/gen/site.ts
++++ b/physics.orbitmines.com/gen/site.ts
+@@ -2,7 +2,8 @@
+  * What the article (orbitmines.com/physics) loads from @orbitmines/physics, beside the runs: the notation its lines are set in
+  * (gen/notation/: the old package's Notation, kept as it was so every line renders 1-1), the theorems as a registry it looks up
+  * (theorems.ts, from physics/Derivation.ts on derivations/<theory>.json), and the films (films/<id>/, made by gen/visuals.mjs).
+- * Theorems the article still cites that the editor doesn't derive yet are the old setup's (gen/notation/old.json), marked so.
++ * Theorems the article still cites that the editor doesn't derive yet are the old setup's (gen/notation/old.json): marked so, and
++ * never standing, since they were derived on rules G no longer has.
+  */
+ import { existsSync, readFileSync, readdirSync } from 'node:fs'
+ import { join } from 'node:path'
+@@ -14,12 +15,25 @@ type Proved = Record<string, unknown> & { theorem: string, steps: unknown[], cit
+ 
+ /** A theorem as the article's registry has it. */
+ const proved = (theory: string, x: Found): Proved => ({
+-  theorem: x.id, theory, asks: x.asks, about: x.about ?? '', concluded: x.line ?? null, also: null, leads: x.says, then: null, space: null, standing: x.stands, missing: [],
++  theorem: x.id, theory, asks: x.asks, about: x.about ?? '', concluded: x.line ?? null, also: null, leads: x.says, then: null, space: null, standing: x.stands && !x.fails, missing: x.fails ? [x.fails] : [],
+   cites: x.steps.flatMap(s => s.derive ? [s.derive] : []), beneath: x.beneath ?? [],
+   steps: x.steps.map(s => ({ kind: s.kind === 'theorem' ? 'theorem' : 'rule', via: s.because, line: s.eq ?? s.says, working: s.work, because: [s.eq ? s.says : '', ...s.notes].filter(Boolean).join(' '), films: [] })),
+   standingFor: (x.standing ?? []).map(t => ({ name: t.name, is: t.is, because: t.because })), parts: (x.parts ?? []).map(t => ({ part: t.part, is: t.is, because: t.because })),
+ })
+ 
++const OLD = 'derived on the old G (BCC8, ARRIVAL /4, CREATION on a neutral point, the old TRANSPORT, emission gated on not moving), not on these rules'
++/** Old theorems the current rules contradict, and the run that shows it. */
++const AGAINST: Record<string, string> = {
++  'gravity.sign': 'on these rules the force is not always toward a source: it pushes apart within ~2 steps (force.short), and a dark body is pushed away (about .004 of b)',
++  'rotation.flat': 'its a0 = σFρ²ω(2 − 2ρ)/(D(2n_f + 1)) is the old closure; a0 here is a0.empty / a0.measured',
++  'gravity.coincidence': 'its a0 = vH_Λ, 1/(1 + DEG) of cH_Λ, is read off ρ∞ on BCC8; a0 here is a0.empty / a0.measured',
++  'gravity.schwarzschild': 'these rules hold the clock as A and the ruler as A too (B = A, γ = −1): not B = 1/A',
++  'gravity.einstein': 'these rules give B = A, not B = 1/A: light is not bent toward a mass by 2 r_s/b',
++  'gravity.shadow': 'rests on B = 1/A, which these rules do not give (B = A)',
++  'gravity.bending': 'on these rules light diffuses and turns away from a mass, not toward it',
++  'gravity.doppler': 'the Doppler shift the old runs read was the box (fixes 2), and emission is no longer gated on not moving',
++}
++
+ export function site(put: (path: string, text: string) => void, d: string) {
+   const registry: Record<string, Record<string, Proved>> = {}
+   for (const f of readdirSync(join(here, 'derivations')).filter(f => f.endsWith('.json'))) {
+@@ -27,8 +41,15 @@ export function site(put: (path: string, text: string) => void, d: string) {
+     const n = JSON.parse(readFileSync(join(here, 'derivations', f), 'utf8')) as Numbers
+     registry[name] = Object.fromEntries(theorems(read.theory(readFileSync(ray, 'utf8')), n).map(x => [x.id, proved(name, x)]))
+   }
++  // The old setup's theorems were derived on rules G no longer has (BCC8's eight exits, ARRIVAL /4, CREATION on a neutral point,
++  // the old TRANSPORT and the emission gated on not moving): none stands on the current rules, whatever it said then. They are
++  // kept for the story (spec/answers.md 2026-12-23: "only if it makes sense to keep them story-wise"), never as standing. Those
++  // the current rules contradict say so, with the run that does.
+   const old = JSON.parse(readFileSync(join(here, 'gen/notation/old.json'), 'utf8')) as Record<string, Proved>
+-  for (const [id, x] of Object.entries(old)) if (!registry.G?.[id]) (registry.G ??= {})[id] = { ...x, about: `the old setup's, not derived again by the editor yet${x.about ? ` - ${x.about}` : ''}`, old: true }
++  for (const [id, x] of Object.entries(old)) if (!registry.G?.[id]) (registry.G ??= {})[id] = {
++    ...x, standing: false, missing: [OLD, ...(AGAINST[id] ? [AGAINST[id]] : [])], old: true,
++    about: `the old setup's, derived on rules G no longer has${AGAINST[id] ? ', and the current rules contradict it' : ''}${x.about ? ` - ${x.about}` : ''}`,
++  }
+   const head = readFileSync(join(here, 'gen/notation/head.txt'), 'utf8')
+   put(`${d}/theorems.ts`, `${head}export const PROVED: Registry = ${JSON.stringify(registry)};\n${readFileSync(join(here, 'gen/notation/tail.txt'), 'utf8')}`)
+   put(`${d}/notation.ts`, readFileSync(join(here, 'gen/notation/notation.ts'), 'utf8'))
+diff --git a/physics.orbitmines.com/gen/written.ts b/physics.orbitmines.com/gen/written.ts
+index 7fa6fa3d..ad329169 100644
+--- a/physics.orbitmines.com/gen/written.ts
++++ b/physics.orbitmines.com/gen/written.ts
+@@ -1,4 +1,4 @@
+ // The theorems as a page of text: what each asks, what follows, and every step it rests on.
+ import type { Found } from '../physics/Derivation.ts'
+ export const written = (theory: string, fs: Found[]) => [`# What follows from ${theory}`, '', 'Generated by `npm run derive` from the rules in `physics/theories/' + theory + '.ray` (physics/Derivation.ts). A step is a **rule** (read off it), **exact** (counted on every ray), **computed** (the field derived from the rules, solved), or a **theorem** above.', '',
+-  ...fs.flatMap(x => [`## ${x.id}${x.stands ? '' : ' (does not stand)'}`, '', `*${x.asks}*`, '', ...(x.line ? ['```', x.line, ...(x.beneath ?? []), '```', ''] : []), `**${x.says}**`, '', ...x.steps.map((s, i) => `${i + 1}. **${s.kind}** · ${s.because}: ${s.eq ? `\`${s.eq}\`${s.says ? ` - ${s.says}` : ''}` : s.says.replace(/\n/g, '; ')}${s.work.length ? `  \n   \`${s.work.join('`; `')}\`` : ''}${s.notes.length ? `  \n   ${s.notes.join(' ')}` : ''}`), ...(x.notes.length ? ['', ...x.notes] : []), ''])].join('\n')
++  ...fs.flatMap(x => [`## ${x.id}${x.stands ? '' : ' (does not stand)'}`, '', ...(x.fails ? [`> **fails:** ${x.fails}`, ''] : []), `*${x.asks}*`, '', ...(x.line ? ['```', x.line, ...(x.beneath ?? []), '```', ''] : []), `**${x.says}**`, '', ...x.steps.map((s, i) => `${i + 1}. **${s.kind}** · ${s.because}: ${s.eq ? `\`${s.eq}\`${s.says ? ` - ${s.says}` : ''}` : s.says.replace(/\n/g, '; ')}${s.work.length ? `  \n   \`${s.work.join('`; `')}\`` : ''}${s.notes.length ? `  \n   ${s.notes.join(' ')}` : ''}`), ...(x.notes.length ? ['', ...x.notes] : []), ''])].join('\n')
+diff --git a/physics.orbitmines.com/physics/Derivation.ts b/physics.orbitmines.com/physics/Derivation.ts
+index a223385d..468a108e 100644
+--- a/physics.orbitmines.com/physics/Derivation.ts
++++ b/physics.orbitmines.com/physics/Derivation.ts
+@@ -22,7 +22,12 @@ import type { Theory } from '../ray/Program.ts'
+ /** A step: what it rests on (`because`), the equation it comes to (`eq`, in the article's notation), why in words (`says`), the working. */
+ export type Step = { kind: 'rule' | 'exact' | 'computed' | 'theorem' | 'reading', because: string, eq?: string, says: string, work: string[], notes: string[], derive?: string }
+ /** A theorem: what it `asks`, what it `says` in words, and the same as a `line` in the article's notation (\\frac, _{ }, \\aside, …). */
+-export type Found = { id: string, about?: string, asks: string, says: string, line?: string, beneath?: string[], stands: boolean, rules: string[], steps: Step[], notes: string[], standing?: { name: string, is: string, because: string }[], parts?: { part: string, is: string, because: string }[] }
++/**
++ * `stands`: the law the line says holds, as the runs have it. A theorem whose runs confirm that something the world needs does
++ * NOT hold (a body left alone keeps its momentum, a swing is sent on as a wave, the rays agree with the field) stands false, and
++ * says why in `fails` - so a confirmed failure is never read as a confirmed law.
++ */
++export type Found = { id: string, about?: string, asks: string, says: string, line?: string, beneath?: string[], stands: boolean, fails?: string, rules: string[], steps: Step[], notes: string[], standing?: { name: string, is: string, because: string }[], parts?: { part: string, is: string, because: string }[] }
+ 
+ // ---- The runs every number comes from ----
+ const EVEN = (N: number): Setup['space'] => ({ geometry: 'EVEN24', size: [N, N, N], ends: ['closed', 'closed', 'closed'] })
+@@ -592,14 +597,14 @@ function dynamicsOf(n: Numbers, lv: Levels, ruleStep: (id: string, why: string,
+   const Sm = st.rho ** 2, Sp = F(st.rho) - st.rho * (1 - st.rho), cm = st.lost - Sm, cp = st.made - Sp, dF = (F(rf + 1e-6) - F(rf - 1e-6)) / 2e-6, pred = (cm - cp) / (dF - 1), meas = st.rho - rf
+   out.push({
+     id: 'dynamics.correlation', about: R`\rho_{rays} - \rho_{\infty}`, asks: 'Then the rays settle: where, and why not exactly where the field does?', rules: ids, stands: Math.abs(pred / meas - 1) < .1, notes: [],
+-    line: R`\rho_{rays} - \rho_{\infty} = \frac{c^{-} - c^{+}}{F'\paren{\rho_{\infty}} - 1}`, beneath: [R`${f(pred, 3)} \aside{said}, \quad ${f(meas, 3)} \aside{counted}`],
+-    says: `the rays settle ${f(meas, 2)} above the field's ρ∞, and that is what their correlations say, to ${f(Math.abs(pred / meas - 1) * 100, 1)}%`,
++    line: R`\rho_{rays} - \rho_{\infty} = \frac{c^{-} - c^{+}}{F'\paren{\rho_{\infty}} - 1} \aside{an identity: c^{\pm} are the rays' own counts less the field's}`, beneath: [R`${f(pred, 3)} \aside{from} c^{\pm}, \quad ${f(meas, 3)}${st.err ? R` \pm ${f(st.err, 1)}` : ''} \aside{counted${st.seeds ? `, ${st.seeds} seeds` : ''}}`],
++    says: `the rays settle ${f(meas, 2)}${st.err ? ` ± ${f(st.err, 1)}` : ''} above the field's ρ∞. Written as correlations it balances to ${f(Math.abs(pred / meas - 1) * 100, 1)}%, but that is book-keeping, not a prediction: c⁺ and c⁻ are read off the same rays, as what they light and take less what the field says at their own ρ, so once the rays are settled the two sides are equal by how c± are made; what the ${f(Math.abs(pred / meas - 1) * 100, 1)}% tests is only that F is straight over ${f(Math.abs(meas), 1)}. Why the ways are correlated, and by how much, is not derived here`,
+     steps: [
+       { kind: 'theorem', because: 'vacuum.occupancy', eq: R`\rho' = F\paren{\rho} = \rho_{1} + \paren{1 - \rho_{1}}^{4}\paren{1 - L\paren{1 - L}}^{\frac{DEG}{2} - 1}`, says: 'the field settles where F(ρ) = ρ', work: [R`\rho_{\infty} = ${f(rf, 6)}`], notes: [], derive: 'vacuum.occupancy' },
+       { kind: 'exact', because: '/1, on the rays', eq: R`S^{-}_{rays} = \langle n_{a}n_{\bar{a}}\rangle`, says: 'what annihilation takes a tick is every edge with both its ways lit, no more and no less: counted, the two are the same number', work: [R`${f(st.lost, 6)} \aside{taken a way}, \quad ${f(st.both, 6)} \aside{both lit}`], notes: [] },
+       { kind: 'computed', because: 'against the field\'s product, at the rays\' own ρ', eq: R`c^{-} = \langle n_{a}n_{\bar{a}}\rangle - \rho^{2} = ${f(cm, 3)}`, says: cm > 0 ? 'ways facing each other are lit together a little more often than each alone says' : 'ways facing each other are lit together a little less often than each alone says', work: [R`\rho_{rays} = ${f(st.rho, 6)}, \quad \rho^{2} = ${f(Sm, 6)}`], notes: [] },
+       { kind: 'computed', because: '/2, the same way', eq: R`c^{+} = S^{+}_{rays} - S^{+}\paren{\rho} = ${f(cp, 3)}`, says: 'what creation lights on the rays, less what the field says it lights at that ρ', work: [R`${f(st.made, 6)} \aside{lit}, \quad ${f(Sp, 6)} \aside{said}`], notes: [] },
+-      { kind: 'computed', because: 'settled on the rays', eq: R`0 = S^{+} + c^{+} - S^{-} - c^{-} \Rightarrow F\paren{\rho_{rays}} - \rho_{rays} = c^{-} - c^{+}`, says: 'what is lit pays for what is taken, correlations and all', work: [], notes: [] },
++      { kind: 'exact', because: 'settled on the rays, by how c± are made', eq: R`0 = S^{+} + c^{+} - S^{-} - c^{-} \Rightarrow F\paren{\rho_{rays}} - \rho_{rays} = c^{-} - c^{+}`, says: 'what is lit pays for what is taken: true of any settled count once c± are defined as the counts less the field\'s products, whatever the rules - an identity', work: [], notes: [] },
+       { kind: 'computed', because: 'to first order round ρ∞', eq: R`\paren{F' - 1}\paren{\rho_{rays} - \rho_{\infty}} = c^{-} - c^{+}`, says: 'so the drift is the correlations over how hard the field pulls back to ρ∞', work: [R`F'\paren{\rho_{\infty}} = ${f(dF, 4)}`, R`\frac{${f(cm, 3)} - ${f(cp, 3)}}{${f(dF, 4)} - 1} = ${f(pred, 3)} \aside{said}, \quad \rho_{rays} - \rho_{\infty} = ${f(meas, 3)} \aside{counted}`], notes: [] },
+     ],
+   })
+@@ -616,10 +621,13 @@ function dynamicsOf(n: Numbers, lv: Levels, ruleStep: (id: string, why: string,
+   const ro = lv.out, fa = n.alone.find(a => a.bright === ro?.bright && a.N === ro?.N)
+   if (ro && fa) {
+     const rows = ro.R.map((r, k) => ({ r, rays: ro.outflow[k], err: ro.err[k], field: fa.outflow[fa.R.indexOf(r)] })).filter(x => x.field !== undefined), within = rows.every(x => Math.abs(x.rays - x.field) < 3 * x.err)
++    // agreeing within a scatter as large as the field itself says nothing: and all on one side, it is not agreement
++    const loose = rows.some(x => x.err > .3 * Math.abs(x.field)), side = rows.every(x => x.rays > x.field) || rows.every(x => x.rays < x.field), ratios = rows.map(x => x.rays / x.field)
+     out.push({
+-      id: 'dynamics.outflow', about: R`\Phi\paren{\bar{R}}`, asks: 'Does what a held body sends cross the shells round it on the rays as on the field?', rules: ids, stands: within, notes: [],
++      id: 'dynamics.outflow', about: R`\Phi\paren{\bar{R}}`, asks: 'Does what a held body sends cross the shells round it on the rays as on the field?', rules: ids, stands: within && !loose, notes: [],
++      fails: !within ? 'the rays and the field cross the shells differently, beyond the rays\' scatter' : loose ? `the rays' scatter (up to ${f(Math.max(...rows.map(x => x.err / Math.abs(x.field))) * 100, 2)}% of the field) is as large as what is checked${side ? `, and the rays lie ${rows[0].rays > rows[0].field ? 'above' : 'below'} the field at every radius (${f(Math.min(...ratios), 2)} to ${f(Math.max(...ratios), 2)} times)` : ''}: this run cannot tell whether they agree` : undefined,
+       line: R`\Phi_{rays}\paren{\bar{R}} = \Phi_{field}\paren{\bar{R}} \aside{to the rays' scatter}`,
+-      says: within ? `within the rays' scatter, which is large: the vacuum's own crossings are ${f(Math.max(...rows.map(x => x.err / x.field)) * 100, 2)}% of the body's at most` : 'not within the rays\' scatter',
++      says: within && !loose ? `within the rays' scatter: the vacuum's own crossings are ${f(Math.max(...rows.map(x => x.err / x.field)) * 100, 2)}% of the body's at most` : within ? `can't tell: within the rays' scatter only because it is up to ${f(Math.max(...rows.map(x => x.err / Math.abs(x.field))) * 100, 2)}% of the field${side ? `, with the rays ${f(Math.min(...ratios), 2)} to ${f(Math.max(...ratios), 2)} times the field at every radius` : ''}` : 'not within the rays\' scatter',
+       steps: [
+         { kind: 'theorem', because: 'outflow.kept', eq: R`\Phi\paren{\bar{R}} = \sum_{\text{out}}\rho - \sum_{\text{in}}\rho`, says: 'on the field', work: [], notes: [], derive: 'outflow.kept' },
+         { kind: 'exact', because: 'on the rays', eq: R`\Phi_{rays} = \langle\#\text{out} - \#\text{in}\rangle_{ticks, seeds}`, says: `every lit way in a cube that steps out of it, less every one that steps in: ${ro.N}³ wrapped, bright ${ro.bright}, 6 seeds of 120 ticks`, work: rows.map(x => R`\bar{R} = ${x.r}: ${f(x.rays, 3)} \pm ${f(x.err, 2)} \aside{rays}, \quad ${f(x.field, 3)} \aside{field}`), notes: [] },
+@@ -630,6 +638,7 @@ function dynamicsOf(n: Numbers, lv: Levels, ruleStep: (id: string, why: string,
+   const kept = ids.every(id => (n.headings[id]?.most ?? 0) === 0)
+   out.push({
+     id: 'dynamics.equivalent', about: R`n, \rho`, asks: 'Are the rays and the field one dynamics?', rules: ids, stands: all && kept, notes: [],
++    fails: all && kept ? undefined : `${[...out.filter(x => !x.stands).map(x => x.id), ...(kept ? [] : ['heading.kept'])].join(', ')} does not stand, so the levels are not shown to be one`,
+     line: R`\langle n\rangle = \rho + O\paren{C}`,
+     says: all && kept ? 'yes: rule by rule the field is the mean of the rays, and what they differ by is their correlations, counted' : `not yet: ${out.filter(x => !x.stands).map(x => x.id).join(', ')} ${out.some(x => !x.stands) ? 'does not stand' : ''}`.trim(),
+     steps: [
+@@ -645,9 +654,9 @@ function dynamicsOf(n: Numbers, lv: Levels, ruleStep: (id: string, why: string,
+ /** As the theorems panel reads them (interface/Theorems.tsx). */
+ /** A rule as a theorem cites it: the first word of its name, in capitals (interface/Theorems.tsx, `cited`). */
+ const citedIn = (t: Theory, id: string) => (t.rules.find(r => r.id === id)?.name ?? id).split(/\s+/)[0].toUpperCase()
+-export const listed = (fs: Found[], t: Theory) => fs.map(x => ({ id: x.id, asks: x.asks, rules: x.rules.map(r => citedIn(t, r)), answers: [{ theory: t.name, says: x.says, stands: x.stands, missing: 0, steps: x.steps.length }] }))
++export const listed = (fs: Found[], t: Theory) => fs.map(x => ({ id: x.id, asks: x.asks, rules: x.rules.map(r => citedIn(t, r)), answers: [{ theory: t.name, says: x.says, stands: x.stands, missing: x.fails ? 1 : 0, steps: x.steps.length }] }))
+ export function derivationOf(fs: Found[], id: string, theory: string) {
+   const x = fs.find(y => y.id === id); if (!x) throw new Error(`No theorem ${id}`)
+   const panel = (y: Found) => ({ title: y.id, claim: undefined, says: [y.says, ...y.notes], src: [], steps: y.steps.map(s => ({ kind: s.kind, because: s.because, html: undefined, work: [s.says, ...s.work], notes: s.notes, derive: s.derive })) })
+-  return { id, asks: x.asks, panels: Object.fromEntries(fs.map(y => [y.id, panel(y)])), theories: [{ theory, results: [{ concluded: x.says, stands: x.stands, missing: [], root: x.id, steps: [] }] }] }
++  return { id, asks: x.asks, panels: Object.fromEntries(fs.map(y => [y.id, panel(y)])), theories: [{ theory, results: [{ concluded: x.says, stands: x.stands, missing: x.fails ? [x.fails] : [], root: x.id, steps: [] }] }] }
+ }
+diff --git a/physics.orbitmines.com/physics/Dynamics.ts b/physics.orbitmines.com/physics/Dynamics.ts
+index 4f0df012..23eabd3e 100644
+--- a/physics.orbitmines.com/physics/Dynamics.ts
++++ b/physics.orbitmines.com/physics/Dynamics.ts
+@@ -57,9 +57,14 @@ export function onePass(theory: Theory, seeds = 48, N = 12): Pass[] {
+  * RUN: the vacuum settled on the rays, counted at every tick's start and over every pass: ρ, how often two ways facing each other
+  * over an edge are both lit, what /1 takes and /2 lights - beside what the field's products say at the rays' own ρ.
+  */
+-export type Settled = { N: number, ticks: number, rho: number, both: number, lost: number, made: number }
+-export function settled(theory: Theory, N = 12, ticks = 200): Settled {
+-  const w = new World({ theory, space: EVEN(N), sources: [], events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '.02' } })
++export type Settled = { N: number, ticks: number, rho: number, both: number, lost: number, made: number, /** over seeds, each seed's mean over its ticks (they are lit ~2 ticks together, so ticks are not each a draw) */ seeds?: number, err?: number }
++/** The vacuum settled on the rays, over `seeds` worlds: each counted on its own, and the means and the spread of the seeds' own means. */
++export function settled(theory: Theory, N = 12, ticks = 200, seeds = 4): Settled {
++  const per = Array.from({ length: seeds }, (_, i) => settledOne(theory, N, ticks, i + 1)), m = (k: 'rho' | 'both' | 'lost' | 'made') => per.reduce((a, x) => a + x[k], 0) / per.length
++  return { N, ticks, rho: m('rho'), both: m('both'), lost: m('lost'), made: m('made'), seeds, err: stat(per.map(x => x.rho)).e }
++}
++function settledOne(theory: Theory, N: number, ticks: number, seed: number): Settled {
++  const w = new World({ theory, space: EVEN(N), sources: [], events: [], readings: AS_WRITTEN, seed, start: { lit: '.02' } })
+   const L = w.of.active.length, s = w.space, ids = theory.rules.map(r => r.id), i1 = ids.indexOf('/1'), i2 = ids.indexOf('/2')
+   w.run(80); let rho = 0, lost = 0, made = 0, both = 0
+   for (let t = 0; t < ticks; t++) for (let i = 0; i < ids.length; i++) {
+@@ -130,7 +135,9 @@ export function raysOutflow(theory: Theory, N = 16, bright = '.4', seeds = 6, fr
+  */
+ const lay = (seed: number) => { let h = seed * 2654435761 >>> 0; return () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+ const xOf = (s: World['space'], n: number) => Math.round(s.at[n * 3] / s.step * Math.SQRT2)
+-const startRays = (w: World, chance: (x: number, ux: number) => number, seed: number) => { const s = w.space, c = lay(seed); for (let r = 0; r < w.of.active.length; r++) { const n = Math.floor(r / s.W), d = r % s.W; w.of.active[r] = c() < chance(xOf(s, n), s.unit[d * 3] / 256) ? 1 : 0 } }
++/** A second, unrelated draw to lay a start by: what a run settles to must not be the start's draw (xorshift32). */
++const xorshift = (seed: number) => { let x = (seed * 2246822519 >>> 0) || 1; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296 } }
++const startRays = (w: World, chance: (x: number, ux: number) => number, seed: number, draw: (seed: number) => () => number = lay) => { const s = w.space, c = draw(seed); for (let r = 0; r < w.of.active.length; r++) { const n = Math.floor(r / s.W), d = r % s.W; w.of.active[r] = c() < chance(xOf(s, n), s.unit[d * 3] / 256) ? 1 : 0 } }
+ const startField = (f: Field, chance: (x: number, ux: number) => number) => { const s = f.world.space; for (let r = 0; r < f.of.f0.length; r++) { const n = Math.floor(r / s.W), d = r % s.W; f.of.f0[r] = chance(xOf(s, n), s.unit[d * 3] / 256) } }
+ /** The lit share, its swing along x at wave number k (cos 2πkx/N), and the heading along x, a way. */
+ const moments = (s: World['space'], a: ArrayLike<number>, k: number) => { let n = 0, c = 0, p = 0; const N = s.setup.size[0]
+@@ -143,7 +150,7 @@ export type Start = { from: number, field: number, rays: number, err: number }
+ export function attractor(theory: Theory): Start[] {
+   return [.02, .1, .35, .5, .7, .9, 1].map(from => {
+     const f = new Field(bare(theory, 4)); startField(f, () => from); f.run(40); const field = f.count() / f.of.f0.length
+-    const per = [1, 2, 3].map(seed => { const w = bare(theory, 12, seed); startRays(w, () => from, seed * 7); w.run(40); let r = 0; for (let t = 0; t < 40; t++) { w.run(1); r += w.count('active') / w.of.active.length / 40 } return r })
++    const per = [1, 2, 3, 4, 5, 6, 7, 8].map(seed => { const w = bare(theory, 12, seed); startRays(w, () => from, seed * 7, seed % 2 ? lay : xorshift); w.run(40); let r = 0; for (let t = 0; t < 40; t++) { w.run(1); r += w.count('active') / w.of.active.length / 40 } return r })
+     const { m, e } = stat(per); return { from, field, rays: m, err: e }
+   })
+ }
+diff --git a/physics.orbitmines.com/physics/Survey.ts b/physics.orbitmines.com/physics/Survey.ts
+index 2c2534c2..163ac898 100644
+--- a/physics.orbitmines.com/physics/Survey.ts
++++ b/physics.orbitmines.com/physics/Survey.ts
+@@ -70,10 +70,12 @@ export function shield(theory: Theory, N: number, cb: string, at: number[]): Shi
+ }
+ 
+ /** RUN: A and B R apart, each sending every other tick: on the same ticks ('in') or on the others ('out'), or always ('on'). */
+-export type Phase = { survey: 'phase', R: number, which: 'on' | 'in' | 'out', mixed: number }
++export type Phase = { survey: 'phase', R: number, which: 'on' | 'in' | 'out' | 'rate', mixed: number }
+ export function phase(theory: Theory, R: number, which: Phase['which']): Phase {
+-  const xa = -Math.floor(R / 2), xb = xa + R, wa = which === 'on' ? undefined : 't % 2 < 1', wb = which === 'on' ? undefined : which === 'in' ? 't % 2 < 1' : 't % 2 >= 1'
+-  return { survey: 'phase', R, which, mixed: mixedOn(theory, 20, { name: 'A', at: [`${xa},0,0`], bright: DIM, when: wa }, { name: 'B', at: [`${xb},0,0`], bright: DIM, when: wb }) }
++  const xa = -Math.floor(R / 2), xb = xa + R, wa = which === 'on' || which === 'rate' ? undefined : 't % 2 < 1', wb = which === 'on' || which === 'rate' ? undefined : which === 'in' ? 't % 2 < 1' : 't % 2 >= 1'
++  // 'rate': as often, but on no clock: each sends half as often every tick (its mass is how often it sends, spec/answers.md)
++  const bright = which === 'rate' ? String(Number(DIM) / 2) : DIM
++  return { survey: 'phase', R, which, mixed: mixedOn(theory, 20, { name: 'A', at: [`${xa},0,0`], bright, when: wa }, { name: 'B', at: [`${xb},0,0`], bright, when: wb }) }
+ }
+ 
+ /**
+@@ -100,17 +102,19 @@ export function pulse(theory: Theory, N: number, R: number, P: number): Pulse {
+  * along its way, from its 10th tick on. `own`: only movement, emission, transport and annihilation, from a dark start - so all it
+  * meets is its own rays; `all`: every rule, in the settled vacuum. On the field (sent) or on the rays (seeds).
+  */
+-export type Coast = { survey: 'coast', level: 'field' | 'rays', N: number, b: string, q: number, rules: 'own' | 'all', gain: number, err: number }
+-export function coast(theory: Theory, level: Coast['level'], N: number, b: string, q: number, rules: Coast['rules'], T = 30, seeds = 1): Coast {
++export type Coast = { survey: 'coast', level: 'field' | 'rays', N: number, b: string, q: number, rules: 'own' | 'all', gain: number, err: number, T?: number, open?: boolean }
++/** RUN: a lone body going at p/m = q: what it gains a tick along its way, over T ticks after 10. `open`: space has open ends, so nothing it sends comes back round the box. */
++export function coast(theory: Theory, level: Coast['level'], N: number, b: string, q: number, rules: Coast['rules'], T = 30, seeds = 1, open = false): Coast {
+   const M = 2000, th = rules === 'all' ? theory : { ...theory, rules: theory.rules.filter(r => ['/c', '/S.1', '/S.v', '/1'].includes(r.id)) }
+-  const mk = (seed: number) => new World({ theory: th, space: EVEN(N), sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: b, moves: true, mass: M, momentum: [Math.round(q * M), 0, 0] }], events: [], readings: AS_WRITTEN, seed, start: { lit: rules === 'all' ? '.197869' : '0' } })
+-  if (level === 'field') { const w = mk(1), f = new Field(w, true), p = () => w.of.momentum[0] + f.of.push[0]; f.run(10); const a = p(); f.run(T); return { survey: 'coast', level, N, b, q, rules, gain: (p() - a) / T, err: 0 } }
++  const space = open ? { ...EVEN(N), ends: ['open', 'open', 'open'] as Setup['space']['ends'] } : EVEN(N)
++  const mk = (seed: number) => new World({ theory: th, space, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: b, moves: true, mass: M, momentum: [Math.round(q * M), 0, 0] }], events: [], readings: AS_WRITTEN, seed, start: { lit: rules === 'all' ? '.197869' : '0' } })
++  if (level === 'field') { const w = mk(1), f = new Field(w, true), p = () => w.of.momentum[0] + f.of.push[0]; f.run(10); const a = p(); f.run(T); return { survey: 'coast', level, N, b, q, rules, gain: (p() - a) / T, err: 0, T, open } }
+   const per = Array.from({ length: seeds }, (_, i) => { const w = mk((i + 1) * 977); w.run(10); const a = w.of.momentum[0]; w.run(T); return (w.of.momentum[0] - a) / T })
+   const m = per.reduce((x, y) => x + y, 0) / per.length, e = Math.sqrt(per.reduce((x, y) => x + (y - m) ** 2, 0) / Math.max(1, per.length - 1) / per.length)
+-  return { survey: 'coast', level, N, b, q, rules, gain: m, err: e }
++  return { survey: 'coast', level, N, b, q, rules, gain: m, err: e, T, open }
+ }
+ 
+-export type SurveyRun = { coast: [Coast['level'], number, string, number, Coast['rules'], number?, number?] } | { shape: [number, string, number] } | { shield: [number, string, number[]] } | { phase: [number, Phase['which']] } | { pulse: [number, number, number] }
++export type SurveyRun = { coast: [Coast['level'], number, string, number, Coast['rules'], number?, number?, boolean?] } | { shape: [number, string, number] } | { shield: [number, string, number[]] } | { phase: [number, Phase['which']] } | { pulse: [number, number, number] }
+ export type Surveyed = Shape | Shield | Phase | Pulse | Coast
+ /** Every survey run, each independent of the others (`npm run derive` runs them beside the rest). */
+ export const SURVEY: SurveyRun[] = [
+@@ -118,8 +122,12 @@ export const SURVEY: SurveyRun[] = [
+   ...[4, 6, 8].flatMap(d => [{ shape: [20, 'line', d] as [number, string, number] }, { shape: [20, 'sheet', d] as [number, string, number] }]),
+   { shape: [20, 'shell', 2] }, { shape: [20, 'shell', 3] }, { shape: [20, 'shell', 8] }, { shape: [20, 'shell', 9] },
+   { shield: [24, '', [0, 0, 0]] }, ...['0', '.04', '.1', '.25', '1'].map(cb => ({ shield: [24, cb, [0, 0, 0]] as [number, string, number[]] })), { shield: [24, '1', [0, 4, 0]] }, { shield: [24, '1', [4, 4, 0]] },
+-  ...[4, 5, 6, 7].flatMap(R => (['on', 'in', 'out'] as const).map(which => ({ phase: [R, which] as [number, Phase['which']] }))),
++  ...[4, 5, 6, 7].flatMap(R => (['on', 'in', 'out', 'rate'] as const).map(which => ({ phase: [R, which] as [number, Phase['which']] }))),
+   ...[.25, .5, 1, 2, -.5].map(q => ({ coast: ['field', 32, '.25', q, 'all'] as [Coast['level'], number, string, number, Coast['rules']] })), { coast: ['field', 20, '.25', .5, 'all'] },
++  // slow, over long enough for a body at β = .05 to make ten steps (30 ticks is under two, and reads the steps, not the push)
++  ...[.05, .1].map(q => ({ coast: ['field', 20, '.25', q, 'all', 200] as [Coast['level'], number, string, number, Coast['rules'], number] })),
++  // its own rays only, in open space: nothing it sends comes back round a box to meet what it sends
++  { coast: ['field', 40, '1', .5, 'own', 30, 1, true] }, { coast: ['rays', 40, '1', .5, 'own', 30, 8, true] },
+   ...([['field', 16, '1', .5, 'own'], ['rays', 16, '1', .5, 'own', 2000, 8], ['rays', 16, '1', -.5, 'own', 2000, 8], ['field', 16, '1', .5, 'all'], ['rays', 16, '1', .5, 'all', 1000, 8]] as [Coast['level'], number, string, number, Coast['rules'], number?, number?][]).map(coast => ({ coast })),
+   ...[8, 16, 32, 64].map(P => ({ pulse: [28, 6, P] as [number, number, number] })), ...[16, 32, 64].map(P => ({ pulse: [28, 10, P] as [number, number, number] })),
+ ]
+@@ -185,19 +193,22 @@ export function surveyTheorems(sv: Surveyed[], ids: string[], ruleStep: (id: str
+ 
+   const Rs = [...new Set(phases.map(x => x.R))].sort((a, b) => a - b)
+   if (Rs.length) {
+-    const rows = Rs.map(r => { const at = (w: Phase['which']) => phases.find(x => x.R === r && x.which === w)?.mixed ?? NaN, on = at('on'); return { R: r, in: at('in') / on, out: at('out') / on } })
+-    const want = (x: typeof rows[number]) => (x.R - 1) % 2 === 0 ? 'in' : 'out', ok = rows.every(x => x[want(x)] > .3 && Math.abs(x[want(x) === 'in' ? 'out' : 'in']) < .2), sum = rows.map(x => x.in + x.out)
++    const rows = Rs.map(r => { const at = (w: Phase['which']) => phases.find(x => x.R === r && x.which === w)?.mixed ?? NaN, on = at('on'); return { R: r, in: at('in') / on, out: at('out') / on, rate: at('rate') / on } })
++    const want = (x: typeof rows[number]) => (x.R - 1) % 2 === 0 ? 'in' : 'out', ok = rows.every(x => x[want(x)] > .3 && Math.abs(x[want(x) === 'in' ? 'out' : 'in']) < .2), sum = rows.map(x => x.in + x.out), rated = rows.filter(x => Number.isFinite(x.rate)), rs = rated.map(x => x.rate)
++    const rateSpread = rs.length ? (Math.max(...rs) - Math.min(...rs)) / (rs.reduce((a, b) => a + b, 0) / rs.length) : NaN
+     out.push({
+       id: 'gravity.phase', about: R`F_{AB}`, asks: 'Two bodies sending every other tick: does it matter whether they send on the same ticks?', rules: ids, stands: ok, notes: [],
+       line: R`F_{AB} \ne 0 \aside{only when} t_{B} - t_{A} = \bar{R} - 1 \aside{give or take two}`,
+-      beneath: [R`F_{in} + F_{out} = \frac{1}{2}F_{on}`],
+-      says: ok ? 'yes: they pull only when B sends R − 1 ticks after A, give or take two: the rays A sent meet the ones B sends that tick, on B\'s edge. Bodies sending on the same ticks pull at odd distances, on opposite ticks at even ones' : 'not as the meeting says',
++      beneath: [R`F_{in} + F_{out} = ${sum.map(x => f(x, 3)).join(', ')}\,F_{on}`, ...(rs.length ? [R`F_{rate} = ${rs.map(x => f(x, 3)).join(', ')}\,F_{on} \aside{each half as bright, every tick}`] : [])],
++      says: (ok ? 'yes, for bodies on a clock: they pull only when B sends R − 1 ticks after A, give or take two: the rays A sent meet the ones B sends that tick, on B\'s edge. Bodies sending on the same ticks pull at odd distances, on opposite ticks at even ones' : 'not as the meeting says')
++        + (rs.length ? `. Bodies that send as often on no clock - as /S.1 sends, by a draw each tick - pull alike at every distance: ${rs.map(x => f(x, 3)).join(', ')} of F_on at R = ${rated.map(x => x.R).join(', ')} (within ${f(rateSpread * 100, 2)}%), the mean of the two clocked ones. The phase is the clocks\', not gravity\'s` : ''),
+       steps: [
+         ruleStep('/c', 'a ray goes a step a tick: what A sends at s is on the last edge before B at s + R − 1'),
+         ruleStep('/1', 'it is taken there only by a ray facing it on that edge in that pass: one B sent out that tick'),
+         { kind: 'computed', because: 'so', eq: R`F_{AB} \propto \sum_{s}b_{A}\paren{s}\,b_{B}\paren{s + \bar{R} - 1}`, says: 'the mixed part of the pull is where the two sendings coincide', work: [], notes: [] },
+         { kind: 'computed', because: 'every other tick each, box of 20, both at .04', eq: rows.map(x => R`\bar{R} = ${x.R}: ${f(x.in, 3)} \aside{same ticks}, \quad ${f(x.out, 3)} \aside{opposite}`).join(R`; \quad `), says: 'over the pull of the two sending every tick', work: [R`F_{in} + F_{out} = ${sum.map(x => f(x, 3)).join(', ')} \aside{of} F_{on}`], notes: [] },
+-        { kind: 'computed', because: 'and summed', eq: R`F_{in} + F_{out} = \frac{1}{2}F_{on}`, says: 'each of A\'s ticks meets B on half of B\'s: half of what sending always meets. This is fact (1) of the rules, the vacuum out of phase with what a source sends, read off a pair: the pull is in the beat', work: [], notes: [] },
++        { kind: 'computed', because: 'and summed', eq: R`F_{in} + F_{out} = ${sum.map(x => f(x, 3)).join(', ')}\,F_{on} \approx \frac{1}{2}F_{on}`, says: `each of A\'s ticks meets B on half of B\'s: half of what sending always meets, and ${f((sum.reduce((a, b) => a + b, 0) / sum.length - .5) * 200, 2)}% more, because the pull is not quite b_A b_B: at half the brightness it is ${rs.length ? f(rs.reduce((a, b) => a + b, 0) / rs.length * 4, 3) : '?'} of a quarter, not one. This is fact (1) of the rules, the vacuum out of phase with what a source sends, read off a pair: the pull is in the beat`, work: [], notes: [] },
++        ...(rs.length ? [{ kind: 'computed' as const, because: 'each sending half as bright, every tick', eq: rated.map(x => R`\bar{R} = ${x.R}: ${f(x.rate, 3)}`).join(R`, \quad `), says: 'what /S.1 does when a body sends as often but on no clock: the sum over s of b_A(s) b_B(s + R − 1) is then the two rates times each other at every lag, so neither the phase nor R − 1 being odd or even is left', work: [], notes: [] }] : []),
+       ],
+     })
+   }
+@@ -208,7 +219,8 @@ export function surveyTheorems(sv: Surveyed[], ids: string[], ruleStep: (id: str
+     const below = pulses.every(x => x.swing < 1), falls = common.every(P => Ps.every((r, i) => i === 0 || at(r, P)!.swing < at(Ps[i - 1], P)!.swing)), mean = pulses.every(x => Math.abs(x.mean - 1) < .05)
+     const depth = common.map(P => { const a = at(Ps[0], P)!, b = at(Ps.at(-1)!, P)!; return { P, l: (Ps.at(-1)! - Ps[0]) / Math.log(a.swing / b.swing) } })
+     out.push({
+-      id: 'gravity.waves', about: R`\delta F\paren{\omega}`, asks: 'A source whose sending swings, on and off: does its pull swing with it far away, as a wave would?', rules: ids, stands: below && falls && mean, notes: [],
++      id: 'gravity.waves', about: R`\delta F\paren{\omega}`, asks: 'A source whose sending swings, on and off: does its pull swing with it far away, as a wave would?', rules: ids, stands: false, notes: [],
++      fails: below && falls ? `no swing of a source is sent on as a wave: a swing of period P is lost within about P/4 steps, so nothing the rules send keeps a phase over more than a quarter of a wavelength (no gravitational waves, and no light that keeps its heading: dynamics.wave)` : 'the runs show neither a wave nor its loss',
+       line: R`\frac{|\delta F\paren{\omega, \bar{R}}|}{F\paren{\bar{R}}} = |\hat{g}\paren{\omega, \bar{R}}| < 1, \quad \propto e^{-\bar{R}/\ell\paren{P}}`,
+       beneath: [depth.map(x => R`\ell\paren{${x.P}} = ${f(x.l, 2)}`).join(R`, \quad `)],
+       says: below && falls ? `no: on average it pulls as it sends, but what swings is lost on the way, the more the further and the faster: a swing of period P keeps only within about ${f(Math.min(...depth.map(x => x.l / x.P)), 2)} to ${f(Math.max(...depth.map(x => x.l / x.P)), 2)} of P steps. Nothing a source does in time is sent on as a wave; only its mean is` : 'it swings with it',
+@@ -226,23 +238,32 @@ export function surveyTheorems(sv: Surveyed[], ids: string[], ruleStep: (id: str
+     const scan = coasts.filter(x => x.level === 'field' && x.rules === 'all' && x.N === 32).sort((a, b) => a.q - b.q), beta = (q: number) => q / Math.sqrt(1 + q * q)
+     const pos = scan.filter(x => x.q > 0), flip = pos.findIndex(x => x.gain < 0), mirror = scan.find(x => x.q === -.5), half = scan.find(x => x.q === .5)
+     const at = (level: Coast['level'], rules: Coast['rules'], q: number) => coasts.find(x => x.level === level && x.rules === rules && x.q === q && x.N === 16)
+-    const small = coasts.find(x => x.level === 'field' && x.rules === 'all' && x.N === 20 && x.q === .5), ro = at('rays', 'own', .5), rn = at('rays', 'own', -.5), fo = at('field', 'own', .5), ra = at('rays', 'all', .5), fa = at('field', 'all', .5)
++    const small = coasts.find(x => x.level === 'field' && x.rules === 'all' && x.N === 20 && x.q === .5 && (x.T ?? 30) === 30), ro = at('rays', 'own', .5), rn = at('rays', 'own', -.5), fo = at('field', 'own', .5), ra = at('rays', 'all', .5), fa = at('field', 'all', .5)
++    const open = (level: Coast['level']) => coasts.find(x => x.level === level && x.rules === 'own' && x.open), oo = open('field'), oro = open('rays')
++    const slow = coasts.filter(x => x.level === 'field' && x.rules === 'all' && (x.T ?? 30) >= 200).sort((a, b) => a.q - b.q), kappa = slow.length ? slow.reduce((a, x) => a + x.gain / beta(x.q), 0) / slow.length : NaN
++    // with its own rays only and nothing to come back, nothing meets what it sends: the push its own rays gave in a wrapped box is the box's
++    const openKept = !!oo && !!oro && Math.abs(oo.gain) < 1e-6 && Math.abs(oro.gain) <= 3 * oro.err + 1e-9
+     const own = !!ro && !!rn && !!fo && ro.gain > 5 * ro.err && rn.gain < -5 * rn.err && fo.gain > 0
++    const pushed = !!mirror && !!half && pos.length > 0 && pos[0].gain > 0 && (!slow.length || slow.every(x => x.gain > 0))
+     const anti = !!mirror && !!half && Math.abs(mirror.gain + half.gain) <= 1e-6 * Math.abs(half.gain) + 1e-9
+     const allSays = ra && fa ? (Math.abs(ra.gain) > 3 * ra.err ? (Math.sign(ra.gain) === Math.sign(fa.gain) ? `and in the settled vacuum too: ${f(ra.gain, 3)} ± ${f(ra.err, 1)} on the rays, ${f(fa.gain, 3)} on the field` : `but in the settled vacuum the rays go the other way: ${f(ra.gain, 3)} ± ${f(ra.err, 1)} against the field's ${f(fa.gain, 3)}`) : `in the settled vacuum the rays can't tell yet: ${f(ra.gain, 3)} ± ${f(ra.err, 1)} against the field's ${f(fa.gain, 3)}`) : ''
+     const stands = own && anti && pos.length > 0 && pos[0].gain > 0
+     out.push({
+-      id: 'dynamics.selfpush', about: R`\frac{dp}{dt}`, asks: 'A body going, held by nothing and with nothing else there: does it keep its momentum?', rules: ids, stands, notes: [],
++      id: 'dynamics.selfpush', about: R`\frac{dp}{dt}`, asks: 'A body going, held by nothing and with nothing else there: does it keep its momentum?', rules: ids, stands: false, notes: [],
++      fails: pushed && anti ? `Newton's first law fails in the settled vacuum: a lone body going is pushed along its way${Number.isFinite(kappa) ? ` (dp/dt ≈ ${f(kappa, 2)} β a tick while slow, on the field)` : ''} up to β*, so the vacuum at rest is a frame of its own and no body keeps its speed${openKept ? '. Its own rays alone push it by nothing: that part was the wrapped box' : ''}` : 'the runs do not show a push either way',
+       line: R`\frac{dp}{dt} = h\paren{\beta}\,\hat{v}, \quad h > 0 \aside{for} \beta < \beta_{*}, \quad h < 0 \aside{above}`,
+       beneath: flip > 0 ? [R`${f(beta(pos[flip - 1].q), 2)} < \beta_{*} < ${f(beta(pos[flip].q), 2)}`] : [],
+-      says: stands ? `no: it pushes itself along the way it goes, on the rays (${f(ro!.gain, 3)} ± ${f(ro!.err, 1)} a tick, the other way when it goes the other way) as on the field (${f(fo!.gain, 3)}), ${allSays}; faster than β* it pushes itself back, so a body left alone is driven to β*` : 'it is not pushed along on both levels',
++      says: (pushed ? `no: in the settled vacuum it is pushed along the way it goes${Number.isFinite(kappa) ? `, ${f(kappa, 2)} β a tick while slow` : ''}, ${allSays.replace(/^and in the settled vacuum too: /, 'every rule on, in a box of 16: ').replace(/^and /, '')}; faster than β* it is pushed back, so a body left alone is driven to β*` : 'it is not pushed along in the vacuum')
++        + (openKept ? `. With its own rays only, in open space, it keeps its momentum exactly on both levels (${f(oo!.gain, 2)} on the field, ${f(oro!.gain, 2)} ± ${f(oro!.err, 1)} on the rays): the push its own rays gave in a wrapped box of 16 (${stands ? `${f(ro!.gain, 3)} ± ${f(ro!.err, 1)} rays, ${f(fo!.gain, 3)} field` : 'there'}) is its rays come round the box to meet it` : ''),
+       steps: [
+         { kind: 'theorem', because: 'heading.kept', eq: R`\frac{d}{dt}\paren{\sum_{rays}\hat{d} + \sum_{bodies}p} = 0`, says: 'what the body gains, the rays round it lose: nothing is made, it is traded', work: [], notes: [], derive: 'heading.kept' },
+         ruleStep('/S.1', 'what it sends it sends every way alike, and is pushed back by each: with only movement, emission and transport on, it gains nothing at any speed'),
+-        ruleStep('/1', 'a body is pushed toward the folds its rays take part in. Going, it sends a step a tick while it goes β of one: its rays bunch up ahead and thin out behind (the Doppler shift, gravity.metric), so more of them meet ahead'),
+-        { kind: 'computed', because: 'its own rays only, from a dark start, box of 16, brightness 1, β = 0.447', eq: R`${ro ? R`${f(ro.gain, 3)} \pm ${f(ro.err, 1)} \aside{rays}` : ''}, \quad ${rn ? R`${f(rn.gain, 3)} \pm ${f(rn.err, 1)} \aside{rays, going the other way}` : ''}, \quad ${fo ? R`${f(fo.gain, 3)} \aside{field}` : ''}`, says: 'a tick, along its way: the rays, 8 seeds of 2000 ticks, push it along as the field does, by less', work: ra && fa ? [R`${f(ra.gain, 3)} \pm ${f(ra.err, 1)} \aside{rays,} ${f(fa.gain, 3)} \aside{field, every rule on, in the settled vacuum}`] : [], notes: [] },
++        ruleStep('/1', 'a body is pushed toward the folds its rays take part in. Going through the vacuum, it meets more of the vacuum\'s rays ahead than behind, so more of its rays are folded ahead: it is pushed the way it goes. Its own rays bunching up ahead do not do it: in open space, with nothing else there, nothing comes back to meet them'),
++        ...(oo && oro ? [{ kind: 'computed' as const, because: 'its own rays only, from a dark start, open space of 40, brightness 1, β = 0.447, 30 ticks', eq: R`${f(oo.gain, 2)} \aside{field}, \quad ${f(oro.gain, 2)} \pm ${f(oro.err, 1)} \aside{rays, 8 seeds}`, says: 'a tick, along its way: nothing it sends comes back, so nothing is folded and nothing pushes it', work: [], notes: [] }] : []),
++        { kind: 'computed', because: 'its own rays only, from a dark start, a wrapped box of 16, brightness 1, β = 0.447', eq: R`${ro ? R`${f(ro.gain, 3)} \pm ${f(ro.err, 1)} \aside{rays}` : ''}, \quad ${rn ? R`${f(rn.gain, 3)} \pm ${f(rn.err, 1)} \aside{rays, going the other way}` : ''}, \quad ${fo ? R`${f(fo.gain, 3)} \aside{field}` : ''}`, says: 'a tick, along its way: what it sent comes round the box and meets what it sends, the rays (8 seeds of 2000 ticks) as the field, by less - the box\'s doing, not the rules\'', work: ra && fa ? [R`${f(ra.gain, 3)} \pm ${f(ra.err, 1)} \aside{rays,} ${f(fa.gain, 3)} \aside{field, every rule on, in the settled vacuum}`] : [], notes: [] },
+         { kind: 'computed', because: 'every rule on, the settled vacuum, box of 32, brightness .25, on the field', eq: scan.map(x => R`\beta = ${f(beta(x.q), 2)}: ${f(x.gain, 2)}`).join(R`, \quad `), says: small ? `in a box of 20 it is ${f(small.gain, 4)} against ${f(half!.gain, 4)}: not its own rays come round the box. It goes the other way at the other speed to the last digit` : 'it goes the other way at the other speed to the last digit', work: [], notes: [] },
+-        { kind: 'computed', because: 'so', eq: R`\frac{dp}{dt}\paren{\beta} = -\frac{dp}{dt}\paren{-\beta}, \quad \frac{dp}{dt}\paren{\beta_{*}} = 0`, says: 'a body at rest stays at rest, but one going is driven toward β*, from below and from above: there is a speed the rules prefer, and it is not nought. Newton\'s first law holds only at rest', work: [], notes: [] },
++        ...(slow.length ? [{ kind: 'computed' as const, because: 'slow, every rule on, box of 20, brightness .25, over 200 ticks', eq: slow.map(x => R`\beta = ${f(beta(x.q), 2)}: ${f(x.gain, 2)}`).join(R`, \quad `), says: `over 30 ticks a body at β = .05 makes under two steps, and what is read is its steps, not the push; over 200 the push goes as β: ${f(kappa, 2)} β a tick`, work: [], notes: [] }] : []),
++        { kind: 'computed', because: 'so', eq: R`\frac{dp}{dt}\paren{\beta} = -\frac{dp}{dt}\paren{-\beta}, \quad \frac{dp}{dt}\paren{\beta_{*}} = 0`, says: 'a body at rest stays at rest, but one going is driven toward β*, from below and from above: there is a speed the rules prefer, and it is not nought. Newton\'s first law holds only at rest. No reading the rules leave open takes it away: what is folded, where rays meet, what a body keeps, and a body\'s sending cut way by way by what of its step goes along (1 − β·d̂) each leave it, or turn it into a drag', work: [], notes: [] },
+       ],
+     })
+   }
+@@ -262,7 +283,7 @@ export function surveyDynamics(lv: Levels, rhoInf: number, ids: string[]): Found
+       says: ok ? `yes: from a fiftieth lit to nine tenths, the field comes to ρ∞ = ${f(rhoInf, 6)} and the rays to their own ${f(settled, 4)} within a few ticks; all dark stays dark, and all lit stays all lit - every way meets, every point is remade` : 'not from every start',
+       steps: [
+         { kind: 'theorem', because: 'vacuum.occupancy', eq: R`\rho' = F\paren{\rho}, \quad F\paren{\rho_{\infty}} = \rho_{\infty}`, says: '', work: [], notes: [], derive: 'vacuum.occupancy' },
+-        { kind: 'computed', because: 'every start, even; the field after 40 ticks, the rays over ticks 40 to 80 (3 seeds, box 12)', eq: inner.map(x => R`${x.from}: ${f(x.field, 5)}, \quad ${f(x.rays, 4)} \pm ${f(x.err, 1)}`).join(R`; \quad `), says: 'one fixed point between nought and one, and every start falls into it', work: [], notes: [] },
++        { kind: 'computed', because: 'every start, even; the field after 40 ticks, the rays over ticks 40 to 80 (8 seeds, box 12, half the starts laid by another draw; the error is the spread of the seeds\' own means, so it holds what neither seed nor start is)', eq: inner.map(x => R`${x.from}: ${f(x.field, 5)}, \quad ${f(x.rays, 4)} \pm ${f(x.err, 1)}`).join(R`; \quad `), says: 'one fixed point between nought and one, and every start falls into it', work: [], notes: [] },
+         { kind: 'exact', because: 'all lit', eq: R`\rho = 1 \Rightarrow S^{-} = 1, \quad L_{d} = 1 \Rightarrow S^{+} = 1`, says: 'every edge has both its ways lit, so every ray meets (G/1); then every line is dark, so every point lights them all again (G/2): the beat, on both levels' + (full ? ` (${f(full.field, 6)}, ${f(full.rays, 6)})` : ''), work: [], notes: [] },
+         { kind: 'exact', because: 'all dark', eq: R`\rho = 0 \Rightarrow \Pi = \prod_{d}\paren{1 - L_{d}\paren{1 - T_{d}}} - \prod_{d}\paren{1 - L_{d}} = 0`, says: 'creation needs a line dark and its neighbours dark with none blocking: with everything dark every line blocks every other the same way, and nothing is ever made', work: [], notes: [] },
+       ],
+diff --git a/physics.orbitmines.com/test/derivation.test.ts b/physics.orbitmines.com/test/derivation.test.ts
+index 57dfa283..1cc7409e 100644
+--- a/physics.orbitmines.com/test/derivation.test.ts
++++ b/physics.orbitmines.com/test/derivation.test.ts
+@@ -15,10 +15,10 @@ test('every rule keeps the total heading, to the last ray', () => {
+   assert.ok(h['/1'].rays < 0 && h['/2'].rays > 0)
+ })
+ test('the box\'s images are Newton\'s in a wrapped box', () => { assert.ok(Math.abs(images(6, 20) - .8501) < .002); assert.ok(Math.abs(images(8, 20) - .5964) < .002) })
+-test('every theorem of G stands, and every step that opens one opens one that is there', () => {
++test('every theorem of G stands or says why it fails, and every step that opens one opens one that is there', () => {
+   const fs = theorems(G, kept), ids = fs.map(f => f.id)
+   for (const id of ['vacuum.equation', 'vacuum.occupancy', 'heading.kept', 'count.screened', 'outflow.kept', 'force.short', 'gravity.newton', 'gravity.shadowing', 'rotation.curve']) assert.ok(ids.includes(id), id)
+-  for (const f of fs) { assert.ok(f.stands, `${f.id}: ${f.says}`); for (const s of f.steps) if (s.derive) assert.ok(ids.includes(s.derive), `${f.id} opens ${s.derive}`) }
++  for (const f of fs) { assert.ok(f.stands || !!f.fails, `${f.id}: ${f.says}`); assert.ok(!(f.stands && f.fails), `${f.id} stands and fails`); for (const s of f.steps) if (s.derive) assert.ok(ids.includes(s.derive), `${f.id} opens ${s.derive}`) }
+   const l = listed(fs, G); assert.ok(l.find(x => x.id === 'gravity.newton')!.rules.includes('ANNIHILATION'))
+   const d = derivationOf(fs, 'gravity.newton', 'G'); assert.ok(d.panels['outflow.kept'].steps.length > 0)
+ })

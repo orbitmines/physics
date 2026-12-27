@@ -1,0 +1,10 @@
+AP1 plain pull 1:-1 src
+AP1n plain pull 1:-1 nosrc
+AP2 plain pull 1:1 src
+AP2n plain pull 1:1 nosrc
+AM1 plain main 1:-1 src
+AM2 plain main 1:1 src
+AS1 all pull 1:-1 nsrc
+AS2 all pull 1:1 nsrc
+AS0 all pull 1:-1 addw
+AS00 none pull 1:-1 addw

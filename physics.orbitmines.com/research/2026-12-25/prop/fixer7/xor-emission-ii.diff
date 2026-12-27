@@ -1,0 +1,28 @@
+--- a/physics.orbitmines.com/physics/theories/XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR.ray
+@@ -35,11 +35,11 @@
+   /* a point lights the rays a step on along every line dark at it, both ways, as an opposite pair - and is handed back a point */
+   rule /M.2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
+ 
+-  /* a body sends on what it stands of its step, at the polarity it gives that way, and is pushed back by what it sends */
++  /* a body sends on what it stands of its step, at the polarity it gives that way, onto the ways that are dark, and is pushed back by what it sends */
+   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+     s := x.vertex.source
+     out := x.ray
+-    if out != None {
++    if out != None & !(out.active) {
+       out.activate
+       out.polarity = s.choose("polarity")(x.ray.exit)
+       s.momentum = s.momentum - x.ray.along
+--- a/physics.orbitmines.com/physics/theories/XOR+XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+@@ -38,7 +38,8 @@
+   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+     s := x.vertex.source
+     out := x.ray
+-    if out != None {
++    /* only onto a way that is dark */
++    if out != None & !(out.active) {
+       out.activate
+       out.polarity = s.choose("polarity")(x.ray.exit)
+       out.charge = s.choose("charge")(x.ray.exit)

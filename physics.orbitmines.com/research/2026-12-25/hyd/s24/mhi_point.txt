@@ -1,0 +1,8 @@
+rays /c merges (extra at J, at L; placed onto J, onto L) per tick {"0":[6.0625,0.375,0.3125,6.0625]}
+start J+ 140 L+ 28 L- 39
+tick +1 after /M.1  J+ rays  149.8 field  150.1 | J- 0.3 0.2 | L+ 45.9 41.5 | L- 44.6 44.9
+   field /c: J+ before 150.1 merge extra + at nucleus 6.99 of it on joined 6.93
+tick +1 after /c    J+ rays  123.7 field  124.2 | J- 1.3 0.5 | L+ 42.3 41.8 | L- 39.1 38.0
+tick +1 after /M.2  J+ rays  127.5 field  127.7 | J- 1.3 0.6 | L+ 48.3 47.1 | L- 48.1 46.7
+tick +1 after /S.1  J+ rays  127.5 field  127.7 | J- 1.3 0.6 | L+ 48.3 47.1 | L- 48.1 46.7
+tick +1 after /S.v  J+ rays  127.5 field  127.7 | J- 1.3 0.6 | L+ 48.3 47.1 | L- 48.1 46.7

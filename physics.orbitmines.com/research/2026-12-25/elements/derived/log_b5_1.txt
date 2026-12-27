@@ -1,0 +1,4 @@
+b5_spin_qm1_Z10 10 40s nucleus 91.52 outside -152.82 links 720
+b5_spin_qm1_Z10 20 73s nucleus 79.39 outside 0.75 links 720
+b5_spin_qm1_Z10 30 100s nucleus 77.66 outside 0.18 links 720
+b5_spin_qm1_Z10 done; W 60 edits 2185 nucleus points 10 electron points 13 of 120

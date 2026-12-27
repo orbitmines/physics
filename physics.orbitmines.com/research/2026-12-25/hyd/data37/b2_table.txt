@@ -1,0 +1,13 @@
+closed space at R from a b .05 source, minus the no-source twin: heading on closed ways (hx), on lattice ways (hl), content; mean of t150-200
+  24-cell R  6: d heading closed -0.0488, lattice +0.0081, per closed content -7.15e-04 (content 68.3, its change +0.393); x R^2 -2.57e-02
+  24-cell R  8: d heading closed -0.0185, lattice +0.0109, per closed content -2.72e-04 (content 68.3, its change +0.109); x R^2 -1.74e-02
+  24-cell R 12: d heading closed -0.0058, lattice +0.0117, per closed content -8.44e-05 (content 68.3, its change +0.019); x R^2 -1.22e-02
+  24-cell R 16: d heading closed -0.0007, lattice -0.3978, per closed content -8.84e-06 (content 73.8, its change -0.000); x R^2 -2.26e-03
+  600-cell R  6: d heading closed +0.0712, lattice -0.0153, per closed content +1.49e-04 (content 479.4, its change +0.258); x R^2 +5.35e-03
+  600-cell R  8: d heading closed +0.0273, lattice +0.0071, per closed content +5.69e-05 (content 479.4, its change +0.041); x R^2 +3.64e-03
+  600-cell R 12: d heading closed +0.0054, lattice +0.0217, per closed content +1.13e-05 (content 479.4, its change +0.000); x R^2 +1.63e-03
+  600-cell R 16: d heading closed +0.0025, lattice -0.9783, per closed content +5.44e-06 (content 462.5, its change -0.001); x R^2 +1.39e-03
+  label body b .01 at R 6: pull (t150-200) -4.350e-07 per tick (+ apart); x R^2 -1.57e-05
+  label body b .01 at R 8: pull (t150-200) -4.916e-07 per tick (+ apart); x R^2 -3.15e-05
+  label body b .01 at R 12: pull (t150-200) -1.666e-07 per tick (+ apart); x R^2 -2.40e-05
+  label body b .01 at R 16: pull (t150-200) +0.000e+00 per tick (+ apart); x R^2 +0.00e+00

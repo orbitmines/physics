@@ -1,0 +1,16 @@
+diff --git a/node_modules b/node_modules
+new file mode 120000
+index 00000000..7b803399
+--- /dev/null
++++ b/node_modules
+@@ -0,0 +1 @@
++/home/fadi/Desktop/orbitmines/physics.orbitmines.com/node_modules
+\ No newline at end of file
+diff --git a/physics.orbitmines.com/node_modules b/physics.orbitmines.com/node_modules
+new file mode 120000
+index 00000000..ab4f8370
+--- /dev/null
++++ b/physics.orbitmines.com/node_modules
+@@ -0,0 +1 @@
++/home/fadi/Desktop/orbitmines/physics.orbitmines.com/physics.orbitmines.com/node_modules
+\ No newline at end of file

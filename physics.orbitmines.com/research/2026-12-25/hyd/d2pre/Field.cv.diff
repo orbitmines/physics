@@ -1,0 +1,10 @@
+462,463c462,463
+<         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.was ? -1 : t.rule, text: `lsum[r] = ${L('r')}` })
+<         const still = t.was ? ` * max(real(0), 1 - ${L('r')}) * max(real(0), 1 - ${L('b')})` : ''
+---
+>         kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.was && ((globalThis as any).process?.env?.CV ?? 'own') !== 'nowown' ? -1 : t.rule, text: `lsum[r] = ${L('r')}` })
+>         const still = t.was && ((globalThis as any).process?.env?.CV ?? 'own') !== 'nowown' ? ` * max(real(0), 1 - ${L('r')}) * max(real(0), 1 - ${L('b')})` : ''
+474c474
+< Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})${still}\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\n${t.was ? 'gain[r] = gain[r] + p\ngain[b] = gain[b] + p' : 'if q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}'}\n}\n})${HB ? `\n${hset()}` : ''}`.replace('made_at_[n]', 'wdark[n]') })
+---
+> Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})${still}\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\n${t.was && ((globalThis as any).process?.env?.CV ?? 'own') !== 'wasstep' ? 'gain[r] = gain[r] + p\ngain[b] = gain[b] + p' : 'if q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}'}\n}\n})${HB ? `\n${hset()}` : ''}`.replace('made_at_[n]', 'wdark[n]') })

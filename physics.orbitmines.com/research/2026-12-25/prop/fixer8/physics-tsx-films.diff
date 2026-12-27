@@ -1,0 +1,20 @@
+--- a/orbitmines.com/src/routes/Physics.tsx
++++ b/orbitmines.com/src/routes/Physics.tsx
+@@ -421,7 +421,7 @@
+             <Col xs={12} md={9} lg={7}><Film id="solar.inner"/></Col>
+           </Row>
+ 
+-          <Para>[TODO] <span className="bp5-text-muted">All of these run on the rules themselves, the films in a cube where the rays and the field agree. The inner solar system is still drawn on the plane, it's too wide for a cube for now.</span></Para>
++          <Para>[TODO] <span className="bp5-text-muted">These films are not yet the current rules. gravity.rain, gravity.rest, gravity.pass, gravity.pull, gravity.shadow and solar.inner are the old setup's, kept as they were made on 12-23 (0326f378); run on the rules of 0e7395ee, the two bodies in gravity.pull moved with the open box's walls, not with each other, and Mercury in solar.inner went round nothing. No run of the current rules yet puts one body round another.</span></Para>
+         </Section>
+         <Section head="General relativity">
+           <Para>[TODO] Then there's general relativity. It comes from the same place as the mass/velocity tradeoff: a source moves or it emits, every tick (G/S.1). And a body is rays turning, each one still going a step a tick. So whatever part of that step goes into moving somewhere isn't left for standing where it is, and only standing does it send. Its clock, how often it does anything at all, runs slow the faster it goes.</Para>
+@@ -510,6 +510,8 @@
+             <Col xs={12} md={8} lg={6}><Film id="video.milkyway"/></Col>
+             <Col xs={12} md={8} lg={6}><Film id="video.andromeda"/></Col>
+           </Row>
++
++          <Para>[TODO] <span className="bp5-text-muted">The galaxy films and the two videos move their stars on the law worked out on 12-24 (5dd02e00), with a₀ read as .054 c H₀; the rules as they stand now give a₀ only in steps a tick² and leave a₀/c H₀ open (a0.empty), so these are a reading of the law, not the rules run.</span></Para>
+           <Row center="xs">
+             <Col xs={12}><WideFilm id="video.collision"/></Col>
+           </Row>

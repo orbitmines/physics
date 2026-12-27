@@ -1,0 +1,16 @@
+Sexcut 10 115s nucleus net 155.72 jw 192.0 twin jw 43.9 outside 27.00
+Sexcut 20 199s nucleus net 131.14 jw 192.0 twin jw 62.6 outside 7.66
+Sexcut 30 293s nucleus net 87.51 jw 155.2 twin jw 66.1 outside -33.18
+Sexcut t 31 parted 1 links; left 95
+Sexcut t 38 parted 3 links; left 92
+Sexcut 40 379s nucleus net -28.17 jw 35.3 twin jw 59.0 outside -5.73
+Sexcut t 42 parted 1 links; left 91
+Sexcut t 43 parted 3 links; left 88
+Sexcut 50 470s nucleus net -8.27 jw 40.8 twin jw 46.3 outside -26.17
+Sexcut t 52 parted 2 links; left 86
+Sexcut t 54 parted 1 links; left 85
+Sexcut t 57 parted 1 links; left 84
+Sexcut t 58 parted 2 links; left 82
+Sexcut t 59 parted 1 links; left 81
+Sexcut 60 555s nucleus net -1.65 jw 30.7 twin jw 31.6 outside -6.14
+Sexcut done; W 56 edits 233 shell points 84

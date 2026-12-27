@@ -1,0 +1,14 @@
+all rays t 1 rho 0.19854 V/pt 1.7951 dV/pt 0.7951 H=dV/V/D 0.2650
+all rays t 2 rho 0.20023 V/pt 3.6325 dV/pt 1.8374 H=dV/V/D 0.3412
+all rays t 3 rho 0.20182 V/pt 7.4080 dV/pt 3.7755 H=dV/V/D 0.3465
+all rays t 4 rho 0.19464 V/pt 15.417 dV/pt 8.0093 H=dV/V/D 0.3604
+all rays t 5 rho 0.19560 V/pt 32.315 dV/pt 16.8976 H=dV/V/D 0.3653
+all rays t 6 rho 0.19864 V/pt 69.392 dV/pt 37.0775 H=dV/V/D 0.3825
+all rays t 8 rho 0.20091 V/pt 297.73 dV/pt 144.2373 H=dV/V/D 0.3132
+all rays t 10 rho 0.19488 V/pt 1353.1 dV/pt 692.9965 H=dV/V/D 0.3500
+all rays t 12 rho 0.20067 V/pt 5480.3 dV/pt 2864.2147 H=dV/V/D 0.3649
+all rays t 14 rho 0.20583 V/pt 26416 dV/pt 14114.8594 H=dV/V/D 0.3825
+all rays t 16 rho 0.20158 V/pt 1.3116e+5 dV/pt 72943.2645 H=dV/V/D 0.4176
+all rays t 18 rho 0.19874 V/pt 6.8769e+5 dV/pt 392459.3895 H=dV/V/D 0.4431
+all rays t 20 rho 0.20505 V/pt 2.0714e+6 dV/pt 881485.3866 H=dV/V/D 0.2469
+all rays t 22 rho 0.19907 V/pt 7.1681e+6 dV/pt 2658393.2228 H=dV/V/D 0.1965

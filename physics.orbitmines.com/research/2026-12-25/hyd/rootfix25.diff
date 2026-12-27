@@ -1,0 +1,12 @@
+--- nf/Field.main.pre25.ts	2026-12-26 06:20:21.246617778 +0100
++++ ../hyd-main/physics.orbitmines.com/physics/Field.ts	2026-12-26 06:20:21.293617192 +0100
+@@ -506,6 +506,9 @@
+     }
+     const carry = ts.find(t => t.does === 'carry'), of = world.lowered, js = new JavaScript(); js.reals = new Set(Object.keys(this.layout))
+     if (s.tap) this.extra.tap = s.tap
++    // `root` is the whole part of a square root (Ray, for the world's whole-number kernels, which the field runs too). The field's
++    // own kernels are real, where it would floor to nought below 1 without a word: refuse it there, and say what to write.
++    for (const k of kernels) if (/(^|[^\w.])root\(/.test(k.text)) throw new Error(`${k.name}: \`root\` is the whole part of a square root, for whole numbers; on the field's reals write \`sqrt\``)
+     const made = kernels.map(k => { try { return { rule: k.rule, kernel: { name: k.name, over: k.over, body: read.program(k.text) } as Kernel } } catch (e) { throw new Error(`${k.name}: ${(e as Error).message}\n${k.text}`) } })
+     const order = [...of.begin.map(kernel => ({ rule: -1, kernel })), ...made, ...(carry ? of.passes[carry.rule].kernels.map(kernel => ({ rule: carry.rule, kernel })) : [])].sort((a, b) => a.rule - b.rule)
+     const names = [...Object.keys(world.of), ...Object.keys(this.of), ...Object.keys(this.extra)].filter((n, i, all) => all.indexOf(n) === i)
