@@ -2964,3 +2964,70 @@ So Γ = νk² with ν ≈ 0.15 (half-step² a tick). There is no transverse bran
 **Not run:** the fall near a b .05 source. The ring does not live long enough for a fall to mean anything.
 
 **Verdict: Fail, by the critic's own criterion.** The circulation is gone in a few ticks at every size. G's vacuum is a fluid with ν ≈ 0.15, too viscous for any coherent heading structure (Re about 7). The bound on shares keeps Re from growing, and the lifetime does not grow with R0, so a pattern body made of the vacuum's own heading is excluded on the field. V2 (light deflection) decides the rest of the pattern route.
+
+## 40. V2: light deflection by heading. On G a beam bends away from a dim source; past an intact closed space under XOR+XOR it bends toward it (scratch, 2026-12-27)
+
+Critic round 9's V2 asks which way a beam bends when it passes a source: toward it, as in GR (2r_s/b), or away. It is read on the field by heading flux, after the audit. No new rule; scratch only. Scripts and data are in hyd/v2/:
+- v2.mjs (wrapped box);
+- v2o.mjs (open box, plane flux);
+- v2c.mjs (beam tracker);
+- v2b.mjs (closed space);
+- the *.json files and c_intact6.log.
+
+**Setup on G.**
+- G.ray, EVEN24, Field(w, true), seed 1, lit .197869, 60 ticks of settling.
+- A dim source (b .05) is held at (0, b, 0).
+- The beam is a disc of 9 points (radius 1.5) at x = X0. Its 2 forward (+x) ways are lit to 1 for 6 ticks.
+- Every reading is the difference from a twin without the beam.
+
+**First read: wrapped box (L 44), H summed over the box.**
+- **First pass.** H_y is away from the source: about −2.7e-4 (b 6), −2.4e-4 (b 8) and −1.7e-4 (b 12) at t40, out of H_x = 67.2.
+- **After t44.** A steady push away of about 2.7e-5 a tick follows, the same at every b. That is the beam's spread meeting its own and the source's images in the wrapped box, so this read is superseded by the next.
+
+**Audit check: the beam on the field, G, L 32, no source.** Tracked tick by tick:
+- The radius goes 1.16 → 2.3 (t10) → 3.4 (t20) → 4.2 (t30). That is √t spreading, as the audit says. Σheading is kept at 67.2.
+- The forward motion is not at c. The centroid of the x-heading moves about 0.4 a tick at first and then slows (3.8 over t6–16, 1.7 over t20–30). On the field the beam keeps its heading and stays narrow, but its heading moves forward diffusively.
+
+**Second read: open box (L 56), heading flux through the plane x = +15.**
+- The beam starts at X0 = −18. Only ways with u_x > 0 are counted at the plane. Runs go to t110, against a no-source run with the same seed.
+- By t110 only about 3% of the heading has crossed, and the flux is still rising.
+- The read is the y centroid of what crosses, minus the no-source run. The z centroid, which should be zero by symmetry, is the floor.
+
+| b | dy (t110) | dz floor | dy (t80) | dz (t80) | fewer arriving (dfx/fx) |
+|---|---|---|---|---|---|
+| 6 | −0.0038 | −0.0004 | −0.0038 | +0.0002 | −4.3e-4 |
+| 8 | −0.0037 | −0.0002 | −0.0031 | +0.0000 | −2.7e-4 |
+| 12 | −0.0019 | −0.0002 | −0.0012 | +0.0009 | −1.0e-4 |
+
+- **Sign.** Away from the source at every b, 4–20× the floor.
+- **b law.** Not resolved: 1 : ~.9 : .5 against 1/b's 1 : .75 : .5.
+- **Transverse flux.** fy is not above fz, so the transverse flux itself is not resolved.
+- **Arrivals.** A nearer source also lets less heading arrive by t110: a delay or an absorption, scaling roughly as 1/b².
+
+**Verdict on G: away (the sign stands, as the coordinator ruled).** This is the opposite of GR and agrees with metric-from-rules and with G's push (§37: under G, closed spaces push too).
+
+**V2b: an intact closed space under XOR+XOR.**
+- The nucleus is built as e2f.mjs builds it: the 600-cell joined onto the 120 points nearest the origin, its closed ways lit + at tick 1.
+- Wrapped box L 28 (12 species, about 1.5 GB, slow). The beam disc is at x = −10, y = −6, lit on species f8 (polarity +, no charge). Settling 40 ticks. Twin difference as before. Only lattice ways are read.
+
+| t | H_x | H_y (toward = +) | H_z |
+|---|---|---|---|
+| 4 | 61.2 | +0.19 | −1e-4 |
+| 8 | 59.5 | +0.80 | −6e-4 |
+| 16 | 42.2 | +1.63 | +.004 |
+| 20 | 35.8 | +1.67 | +.006 |
+| 56 | 8.6 | +1.31 | +.013 |
+
+- H_y is toward the nucleus and about 300× H_z. It builds by t16, up to 2.7% of the injected heading (an angle of about .03 at the beam's peak), then slowly falls.
+- Under XOR+XOR the beam's own H_x is absorbed, with an e-fold of about 27 ticks. G kept it.
+- **Caveats:**
+  - H_y starts rising at t4, while the beam is still at x ≈ −9.5, about 11 from the nucleus. A slope in the medium round the nucleus could produce that as well as a bend.
+  - The field cannot tell the beam's heading from heading it hands to the medium round the nucleus.
+  - The no-nucleus twin (c_none6) is still running. By symmetry it should give H_y ≈ 0.
+  - The box is wrapped. The nucleus's nearest image is 22 from the beam.
+- This agrees with E2 (§37): under XOR+XOR, hand-back makes a closed space attract.
+
+**Verdict.**
+- On G, every source bends heading away.
+- Under XOR+XOR an intact closed space turns heading toward itself, at a size far larger than G's push.
+- That is the first sign that something made of rays could fall toward a closed space. Pattern bodies can still only fall toward closed spaces with hand-back, not toward ordinary sources.
