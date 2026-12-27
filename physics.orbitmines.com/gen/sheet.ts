@@ -50,7 +50,7 @@ try {
     parts.push({ input: Buffer.from(shot.result.data, 'base64'), top: Math.round(y * DPR * k), left: 0 })
   }
   mkdirSync(dirname(to), { recursive: true })
-  await sharp({ create: { width: W, height: H, channels: 3, background: '#07070b' }, limitInputPixels: false }).composite(parts).jpeg({ quality: 84 }).toFile(to)
+  await sharp({ create: { width: W, height: H, channels: 3, background: '#07070b' }, limitInputPixels: false }).composite(parts).jpeg({ quality: 70, chromaSubsampling: '4:2:0' }).toFile(to)
   await cmd('Target.closeTarget', { targetId })
   console.log(to, `${W}x${H}`); end(0)
 } catch (e) { console.error((e as Error).message); end(1) }
