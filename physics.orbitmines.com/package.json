@@ -14,7 +14,8 @@
     "test": "node --test 'test/*.test.ts'",
     "test:gpu": "deno run -A --unstable-webgpu test/gpu.ts",
     "gen": "node gen/languages.ts && node gen/packages.ts",
-    "derive": "node gen/derive.ts"
+    "derive": "node gen/derive.ts",
+    "report": "node gen/report.ts"
   },
   "dependencies": {
     "esbuild": "^0.25.0",

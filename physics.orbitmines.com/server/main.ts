@@ -9,7 +9,8 @@ import { Socket } from './Socket.ts'
 import './Repo.ts'
 import { HERE } from '../ray/Access.ts'
 import type { Value } from '../ray/Graph.ts'
-const thms = await import('./Theorems.ts'), lawsOf = await import('./Laws.ts')
+const thms = await import('./Theorems.ts'), lawsOf = await import('./Laws.ts'), reportOf = await import('./Report.ts')
+lawsOf.landed.push(() => reportOf.written()); reportOf.keep()
 const { openPage } = await import('./Browser.ts')
 const { meant } = await import('./Describing.ts')
 const { callerOf, connect, described, everyone, room, roomOf, store, tickets } = await import('./Hub.ts'), { answer } = await import('./Mcp.ts'), models = await import('./Models.ts'), { measured } = await import('./work.ts'), languages = await import('./Languages.ts'), projects = await import('./Projects.ts'), kept_ = await import('./Theories.ts')
@@ -51,6 +52,8 @@ const asks: Asks = {
   theorems: () => thms.theorems(),
   /** What physics needs against what each theory gives (session/Laws.ts), measured in the background; with this session's rules beside. */
   laws: ({ stored }) => lawsOf.laws(lawsOf.rulesHere(stored)),
+  /** The whole theory as markdown, for a session to start from (server/Report.ts): what is on disk in DATA/REPORT.md, as current. */
+  report: () => reportOf.report(),
   law_world: ({ stored }, { id, theory }) => lawsOf.lawWorld(String(id), String(theory), lawsOf.rulesHere(stored)),
   /** One theorem's derivation, step by step: anyone may read what follows from the theory. */
   derivation: (_, { id }) => thms.derivation(String(id)),
