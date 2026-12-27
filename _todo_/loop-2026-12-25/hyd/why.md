@@ -3179,3 +3179,37 @@ Files are in hyd/d2pre/:
 - **Thinning:** fewer arrive (−1.0e-3 and −6.6e-4 of the total).
 - **b 12 and 16 were stopped:** with the pulse wider than b, they can't test the range either.
 - **Corrected verdict:** with the source settled, the signs stand. A dim G source is a fast region that turns heading away from itself. Its range and b law can't be measured on the field, because the field's pulses are wider than b. A narrow probe at c needs the rays: round 10's L1.
+
+## 44. B10: the parity ordering with /t "on" (scratch, 2026-12-27). **Corrected below: in any space with joins, /t has no trades, so this was not a /t-on test**
+
+Critic round 11's B10 asks whether §41's parity ordering was an artefact of running with /t off. Rerun of §41, with /t on (rule kept) and everything else unchanged:
+- refraction/ed engine (hyd-M2 plus a TREAD switch), read-only;
+- box 24, S3 nucleus, CUT off, NUCW closed, 80 ticks;
+- seeds 201–208, 8 for every set: the modes, and the random closed and open sets (now 8 seeds each).
+
+Files are in hyd/b10/: run.sh, an.py, an.out and rsnap_B10_*.json.
+
+| level n² | parity | late jw, /t on (mean ± se) | range | /t off (§41) |
+|---|---|---|---|---|
+| 4 | odd | 553.6 ± 4.7 | 531–571 | 538.6 |
+| 9 | even | 664.1 ± 8.1 | 619–685 | 642.7 |
+| 16 | odd | 536.0 ± 9.7 | 499–574 | 531.1 |
+| 25 | even | 598.9 ± 7.4 | 557–623 | 605.8 |
+| 36 | odd | 548.4 ± 5.4 | 528–572 | 538.1 |
+
+- **Modes, even against odd: +85.5 ± 10.8 (7.9σ).** With /t off it was +88 ± 8.
+- **Random antipodally closed sets against sets with no antipodal pair: +34.3 ± 6.2 (5.5σ).** With /t off it was +33 ± 11.
+- **Verdict: the ordering belongs to the nucleus, not to /t being off.** It keeps its size, and its split into antipodal closure (about 40%) plus the modes' smooth patterns.
+
+**R1 could not be tested.** The refraction engine's TREAD switch has no effect on XOR+XOR nucleus runs. Seed 201, L1, /t on, 20 ticks gives jw 609 under R0, R1 and R5 alike, against 574 with /t off. The B10 R1 table is identical to R0 to every digit. In G runs TREAD does act: in the L1 smoke test, R5 cut /t deaths from 175 to 21. So XOR+XOR's /t probably lowers through a path the switch doesn't cover (not confirmed; the engine was not touched).
+
+**44, correction: /t is inert in every joined space, so B10 did not test /t.**
+- **The cause.** `World.ts` `tradesOf()` begins `if (space.extra) return []`. A space with joins has extra ways (`extra` true), so /t is lowered with no trades at all, everywhere in that world, the plain lattice round the nucleus included.
+- **How it was found.** A debug print in my own engine copy (hyd-TR) shows "lowering /t … trades 1" (NT = max(1, 0)) in rsnap's nucleus world, against 2211 in the plain ways-48 world built beside it.
+- **Why the switch looked inert.** R0, R1 and R5 give the same hash, because there is nothing for /t to trade. The /t-on against /t-off difference (jw 609 against 574) comes only from the rule passes being renumbered, which changes the pass-salted coins.
+- **What this voids:**
+  - B10's "/t on" label;
+  - any claim that /t acts in a nucleus run. That includes rsnap's nucleus runs, J1, E2 with a nucleus, and the T5 closed spaces with joins: in all of them the lattice round the closed space has had no refraction.
+- **What it doesn't change.** §41's parity result stands as a property of the nucleus with /t effectively off. The +85 against +88 agreement is two different coin streams of the same dynamics.
+- **To test it properly** would need `tradesOf` to give a joined space's lattice ways their trades. That is an engine change for the refraction agent or main to decide, not done here.
+- **The refraction engine's patch** (tread-Kernel.diff and tread-Field.diff, applied to hyd-TR) works: in plain spaces, R0 and R1 differ for G and XOR+XOR on both lattices.

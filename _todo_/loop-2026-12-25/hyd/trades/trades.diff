@@ -1,0 +1,90 @@
+--- a/physics/Kernel.ts	2026-12-27 14:41:16.346668426 +0100
++++ b/physics/Kernel.ts	2026-12-27 14:41:16.345668444 +0100
+@@ -519,20 +519,20 @@
+ 
+ export type Lowered = { passes: Pass[], begin: Kernel[] }
+ /** `extra`: points have ways of their own beside the lattice's. `flat`: space has two dimensions or fewer. `dims`: how many it has (the hold's share of room for a length, Kernel.ts holding). */
+-export function lower(theory: Theory, readings: Readings, { extra = false, flat = false, dims = 3, when = [] as string[], begins = [] as string[], trades = [] as number[][] } = {}): Lowered {
++export function lower(theory: Theory, readings: Readings, { extra = false, flat = false, dims = 3, when = [] as string[], begins = [] as string[], trades = [] as number[][], lattice = 0 } = {}): Lowered {
+   for (const f of theory.fields) if (!/^[a-z]\w*$/.test(f.name) || NAMES.has(f.name) || /^(v\d|arriving_|put_|wrote_|choose_)/.test(f.name)) throw new Unknown(`A ray's "${f.name}" is taken already`)
+   for (const c of theory.carried) if (!theory.fields.some(f => f.name === c)) throw new Unknown(`"${c}" is carried, but \`Boundary += { }\` does not say what it is`)
+   const K = (name: string, over: Kernel['over'], text: string) => kernel(name, over, text, extra, flat)
+   const was = { read: false }
+   const passes = theory.rules.map((rule, i): Pass => {
+-    try { return { rule, kernels: rulePass(theory, readings, rule, i, K, was, trades, dims) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
++    try { return { rule, kernels: rulePass(theory, readings, rule, i, K, was, trades, dims, lattice) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
+   })
+   // `begins`: what a source does at the start of each tick besides, as a kernel's text (a scripted source's plan: World.ts).
+   const begin = [...(was.read ? [K('remembered', 'rays', 'was[r] = active[r]')] : []), K('begin', 'sources', ['on[s] = 1', ...when.map((w, s) => w ? `if s == ${s} {\non[s] = ${w} ? 1 : 0\n}` : ''), ...begins.map((b, s) => b ? `if s == ${s} {\n${b}\n}` : '')].filter(Boolean).join('\n'))]
+   return { passes, begin }
+ }
+ 
+-function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: (name: string, over: Kernel['over'], text: string) => Kernel, was = { read: false }, trades: number[][] = [], dims = 3): Kernel[] {
++function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: (name: string, over: Kernel['over'], text: string) => Kernel, was = { read: false }, trades: number[][] = [], dims = 3, lattice = 0): Kernel[] {
+   const out: Kernel[] = [], name = `rule${i}`
+   const at = { Edge: 'r', Ray: 'r', Boundary: 'r', Vertex: 'n', Source: 's', World: 's' }[rule.over]
+   if (!at || rule.over === 'World') throw new Unknown(`A rule is about each Edge, Ray, Boundary, Vertex or Source, not ${rule.over}`)
+@@ -557,7 +557,7 @@
+     const TR = (globalThis as any).process?.env?.TREAD ?? 'R0', ONE = TR === 'R1' || TR === 'R4' ? 1 : 0, ONCE = TR === 'R2', HEAD = TR === 'R3' || TR === 'R4' ? 1 : 0, FIRST = TR === 'R5' ? 1 : 0
+     const okF = ONCE ? ' & gave[a] == 0 & gave[b] == 0' : '', okB = ONCE ? ' & gave[e] == 0 & gave[f] == 0' : '', mkF = ONCE ? 'gave[e] = 1\ngave[f] = 1\n' : '', mkB = ONCE ? 'gave[a] = 1\ngave[b] = 1\n' : ''
+     const clear = ONCE ? `Array.range(W).for(d => {\ngave[n * W + d] = 0\n})\n` : ''
+-    out.push(K(name, 'points', `if there[n] == 1 {\noff := rnd(${(i + 1) * 16 + 12}, n) % ${NT}\npick := rnd(${(i + 1) * 16 + 13}, n) % ${strides.length * 2}\nst := ${strides[0]}\n${strides.map((v, j) => `if pick % ${strides.length} == ${j} {\nst = ${v}\n}`).join('\n')}\ndone := 0\nArray.range(${trades.length}).for(j => {\nk := (j * st + off) % ${NT}\nif pick >= ${strides.length} {\nk = ${NT} - 1 - k\n}\nif rnd(${(i + 1) * 16 + 11}, n * ${NT} + k) % 2 == 0 & ${ONE} * done == 0 & ${FIRST} * j == 0 {\na := n * W + trade_of[k * 4]\nb := n * W + trade_of[k * 4 + 1]\ne := n * W + trade_of[k * 4 + 2]\nf := n * W + trade_of[k * 4 + 3]\nhd := ${HEAD} == 0 | opposite[a] == b ? 1 : 0\nif hd == 1 & active[a] > 0 & active[b] > 0 & active[e] == 0 & active[f] == 0${okF} {\nactive[a] = 0\nactive[b] = 0\nactive[e] = 1\nactive[f] = 1\ndone = 1\n${mkF}${carry('a', 'b', 'e', 'f')}} else {\nif hd == 1 & active[a] == 0 & active[b] == 0 & active[e] > 0 & active[f] > 0${okB} {\nactive[a] = 1\nactive[b] = 1\nactive[e] = 0\nactive[f] = 0\ndone = 1\n${mkB}${carry('e', 'f', 'a', 'b')}}\n}\n}\n})\n${clear}}`))
++    out.push(K(name, 'points', `if there[n] == 1 {\noff := rnd(${(i + 1) * 16 + 12}, n) % ${NT}\npick := rnd(${(i + 1) * 16 + 13}, n) % ${strides.length * 2}\nst := ${strides[0]}\n${strides.map((v, j) => `if pick % ${strides.length} == ${j} {\nst = ${v}\n}`).join('\n')}\ndone := 0\n${lattice ? `own := 0\nArray.range(W - ${lattice}).for(q => {\nif across[n * W + ${lattice} + q] >= 0 {\nown = 1\n}\n})\n` : ''}Array.range(${trades.length}).for(j => {\nk := (j * st + off) % ${NT}\nif pick >= ${strides.length} {\nk = ${NT} - 1 - k\n}\nif rnd(${(i + 1) * 16 + 11}, n * ${NT} + k) % 2 == 0 & ${ONE} * done == 0 & ${FIRST} * j == 0 {\na := n * W + trade_of[k * 4]\nb := n * W + trade_of[k * 4 + 1]\ne := n * W + trade_of[k * 4 + 2]\nf := n * W + trade_of[k * 4 + 3]\nhd := ${HEAD} == 0 | opposite[a] == b ? 1 : 0\n${lattice ? 'if own == 1 & (across[a] < 0 | across[b] < 0 | across[e] < 0 | across[f] < 0) {\nhd = 0\n}\n' : ''}if hd == 1 & active[a] > 0 & active[b] > 0 & active[e] == 0 & active[f] == 0${okF} {\nactive[a] = 0\nactive[b] = 0\nactive[e] = 1\nactive[f] = 1\ndone = 1\n${mkF}${carry('a', 'b', 'e', 'f')}} else {\nif hd == 1 & active[a] == 0 & active[b] == 0 & active[e] > 0 & active[f] > 0${okB} {\nactive[a] = 1\nactive[b] = 1\nactive[e] = 0\nactive[f] = 0\ndone = 1\n${mkB}${carry('e', 'f', 'a', 'b')}}\n}\n}\n})\n${clear}}`))
+   }
+   else if (l.around) {
+     // Where the rays carry a polarity, the two rays a line lights carry opposite ones - which is which on an even coin, a coin to
+--- a/physics/Field.ts	2026-12-27 14:36:08.351590564 +0100
++++ b/physics/Field.ts	2026-12-27 14:36:08.389589774 +0100
+@@ -269,7 +269,7 @@
+     // keeps, Σ o_after·o_before / Σ o_before²; and of what it does not keep, 1/N is its own share of the point's heading, which no
+     // trade takes from the point. keep_N = λ_N + (1 − λ_N)/N, written once for the lattice.
+     // On a space with joins or parts (`extra`: a point's ways are its own) the rays trade nothing (World.ts tradesOf), so neither does the field.
+-    const trades = !s.extra && ts.some(t => t.does === 'trade'), mixes = trades && K1.length > 1
++    const trades = (!s.extra || s.WAYS > 0) && ts.some(t => t.does === 'trade'), mixes = trades && K1.length > 1
+     if (mixes) this.extra.trade_keep = keeps(s)
+     // Φ and φ, as a kernel counts them (Zelen and Severo, to 1e-7): written into a variable, `out`
+     const pdf = (z: string) => `(0.3989422804 * exp(0 - (${z}) * (${z}) / 2))`
+@@ -711,12 +711,13 @@
+ 
+ /** λ_N + (1 − λ_N)/N for N = 0..W: what a ray keeps of its heading through one pass of the trades at a point of N rays (see Field). */
+ const KEEPS = new Map<string, Float32Array>()
+-function keeps(s: { W: number, offset: Int32Array, extra: boolean }): Float32Array {
+-  const id = `${s.W}:${Array.from(s.offset).join(',')}`, had = KEEPS.get(id); if (had) return had
+-  const W = s.W, T = tradesOf(s), NT = T.length, gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a, o = (d: number, i: number) => s.offset[d * 3 + i]
++function keeps(s: { W: number, WAYS?: number, offset: Int32Array, extra: boolean }): Float32Array {
++  // scratch (hyd/trades): on a space with joins, λ_N over the lattice's own ways (point 0's offsets are the lattice's), sized for all W
++  const WL = s.extra ? s.WAYS! : s.W, id = `${s.W}:${WL}:${Array.from(s.offset.subarray(0, WL * 3)).join(',')}`, had = KEEPS.get(id); if (had) return had
++  const W = WL, T = tradesOf(s), NT = T.length, gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a, o = (d: number, i: number) => s.offset[d * 3 + i]
+   const strides = Array.from({ length: NT }, (_, k) => k + 1).filter(k => gcd(k, NT) === 1).filter((_, i, all) => i % Math.max(1, Math.floor(all.length / 8)) === 0).slice(0, 8)
+   let h = 0x2545f491; const coin = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296 }
+-  const out = new Float32Array(W + 1).fill(1), at = new Int32Array(W), from = new Int32Array(W), all = Array.from({ length: W }, (_, d) => d)
++  const out = new Float32Array(s.W + 1).fill(1), at = new Int32Array(W), from = new Int32Array(W), all = Array.from({ length: W }, (_, d) => d)
+   for (let N = 2; N < W - 1 && NT; N++) { let up = 0, down = 0
+     for (let k = 0; k < 4000; k++) {
+       for (let i = W - 1; i > 0; i--) { const j = Math.floor(coin() * (i + 1)); [all[i], all[j]] = [all[j], all[i]] }
+--- a/physics/World.ts	2026-12-27 14:36:08.346590668 +0100
++++ b/physics/World.ts	2026-12-27 14:36:08.386589836 +0100
+@@ -107,7 +107,7 @@
+       if (!s.plan?.length) return this.timed(s); const sign = (d: number) => d < this.space.WAYS ? Math.sign(this.space.unit[d * 3]) : 0, all = 2147483647
+       void all; return [`Array.range(W).for(d => {\ngate[s * W + d] = 0\n})`, ...s.plan.map((p, t) => { const on = [...Array(W).keys()].filter(d => (sign(d) > 0 && p.includes('+')) || (sign(d) < 0 && p.includes('-'))); return on.length ? `if tick == ${t} {\n${on.map(d => `gate[s * W + ${d}] = 1`).join('\n')}\n}` : '' })].filter(Boolean).join('\n')
+     })
+-    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, dims: D, when, begins, trades: tradesOf(this.space) })
++    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, dims: D, when, begins, trades: tradesOf(this.space), lattice: extra ? this.space.WAYS : 0 })
+ 
+     let at = 0; const each = { ray: P * W, point: P, source: this.S, 'source way': this.S * W }
+     for (const [name, shape] of Object.entries(lists(theory))) { const length = each[shape.over] * shape.each; this.layout[name] = { at, length }; at += length }
+@@ -284,9 +284,11 @@
+ export { AS_WRITTEN }
+ 
+ /** Every trade of two ways for two others with the same sum, a point's ways being the space's own (Kernel.ts `trade`). */
+-export function tradesOf(space: { W: number, offset: Int32Array, extra: boolean }): number[][] {
+-  if (space.extra) return []
+-  const W = space.W, o = (d: number) => [0, 1, 2].map(i => space.offset[d * 3 + i]), out: number[][] = []
++export function tradesOf(space: { W: number, WAYS?: number, offset: Int32Array, extra: boolean }): number[][] {
++  // scratch (hyd/trades): on a space with joins or parts, the lattice's own ways trade as on the plain lattice (their offsets are
++  // the same at every point); a join way has no geometric sum and is in no trade. Which point may use a trade is Kernel.ts's.
++  if (space.extra && !space.WAYS) return []
++  const W = space.extra ? space.WAYS! : space.W, o = (d: number) => [0, 1, 2].map(i => space.offset[d * 3 + i]), out: number[][] = []
+   for (let a = 0; a < W; a++) for (let b = a + 1; b < W; b++) for (let e = a + 1; e < W; e++) for (let f = e + 1; f < W; f++)
+     if (e !== b && f !== b && [0, 1, 2].every(i => o(a)[i] + o(b)[i] === o(e)[i] + o(f)[i])) out.push([a, b, e, f])
+   return out
