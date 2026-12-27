@@ -1,0 +1,9 @@
+Kop48 clouds-op48 base
+Klk48 clouds-like48 base
+KopQ48 clouds-op48 PROTO_B=charge
+KlkQ48 clouds-like48 PROTO_B=charge
+KopA clouds-op PROTO_PAIR=away
+KlkA clouds-like PROTO_PAIR=away
+G1A gauss1 PROTO_PAIR=away
+G0A gauss0 PROTO_PAIR=away
+G1Q gauss1 PROTO_B=charge

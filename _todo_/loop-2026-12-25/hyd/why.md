@@ -2557,3 +2557,76 @@ The adjacency spectrum of the nucleus's graph (graphs.json S3: 120 points, 720 l
 - EL-3/EL-4 (IE-proxy peaks, gap sizes);
 - B3 (emission spectrum);
 - G1 (Bell on two mouths).
+
+## 33 `pulled` on the field, and the two gaps permuted (charge as a source; growth near +)
+
+### 33.1 The field form of `pulled` (scratch, hyd-A31 Field.ts / Reading.ts / ElectroDynamics.ts)
+**What changes against main's steering over the noise.** Steering round B depends only on B across the ray. q·B also depends on B along it, so:
+- **Every point gets rows of its own** (`PULL` forces Field.ts's exact path, the one main uses for points with ways of their own). Each ray is steered over its B's Gauss–Hermite nodes, not off the lattice's angle table.
+- **Each node along the ray is a choice of its own.** On main the 3 nodes along only weigh the chance to turn, min(1, |B|). Under `pulled` they move the choice too, so the node loop runs over (5 across) × (5 across) × (5 along). That is GH5 along: the GH3 along fell outside the shared-B ratio by 3.7σ.
+- **c = qs·(lx, ly, lz)**, the node's whole B, in place of qs·(v × B).
+- **The ways a row can reach** are swept over the whole sphere of B (360 × 61 directions), not only the circle round the ray.
+- **The shared-B sample** (sharedField, the correlation em.pass allows) uses c = q B when /c reads `pulled`.
+- Main's theory on the same engine is unchanged: em.pass /c gives rays −4.059e-3 against field −3.087e-3, the same as main.
+
+**em.pass, /c, EVEN24 box 12, 24 seeds (js/empass.mjs, js/shared.mjs):**
+
+| | ΔN rays | ΔN field | rays/field | shared-B ratio (allowed) | J_x | Σp, Σq on the field |
+|---|---|---|---|---|---|---|
+| main (steered) | −4.059e-3 ±6.6e-5 | −3.087e-3 | 1.315 | 1.268 | 0.2σ | −3.3e-8, 0 |
+| `pulled`, GH3 along | −2.922e-3 ±8.3e-5 | −3.098e-3 | 0.943 | 0.842 | 1.6σ | — |
+| **`pulled`, GH5 along** | −2.922e-3 ±8.3e-5 | **−3.265e-3** | **0.895** | **0.842** (within 3σ: ±0.076) | **0.7σ** | **−2.5e-7, −5.7e-8** |
+
+- Under `pulled` the rays lose 16% *less* than independent B's would. All the rays at a point are pulled the same way and split less on landing: the opposite of steering round B, where they lose 27% more.
+- **It passes em.pass's /c test except on one count.** The field's Σ polarity drifts by −2.5e-7 per way per pass, against a theorem cut of 1e-7. This is float rounding over the 250 nodes: main's 50 nodes leave −3.3e-8. It needs a sum taken in pairs, or a cut relative to N. Nothing else is off by 3σ.
+
+### 33.2 The gaps permuted (scratch switches in hyd-A31 Kernel.ts, on top of `pulled`; adopted nowhere)
+All on the rays. Box 41 (±10), seed 61, cut off. Every switch was checked first (js/inert31.mjs, wrapped box 17 with a + body sending):
+
+| switch (reading) | uncharged world vs main | charge in a wrapped box, t10–40 |
+|---|---|---|
+| none (`pulled` only) | identical (3d6d267c1a9f) | −4016 throughout |
+| **Q**: B counts charge, Σ charge × heading | identical | −4016 |
+| **B**: B counts both, Σ (polarity + charge) × heading | identical | −4016 |
+| **P**: a created pair's + half is the one heading along the *charges* beside the two points it lights | identical | −4016 |
+| **A** ("away"): the half lit where less charge is takes the charge's sign, so the half alike a charge heads away from it | identical | −4016 |
+| **polar**: a created pair's + half heads along the *polarities* beside, − against (vacuum polarisation) | **differs** (154b6477c0f4), being a vacuum rule | −4016 |
+
+**(a) Charge as a source.** Three tests.
+
+1. **Gauss: a sealed charged nucleus.** The 600-cell nucleus is lit on its closed ways only (`NUCW=closed`), charge +1 against charge 0. Read is the polarity flux per shell over t60–99 and t140–179.
+
+   | reading | flux, charged − uncharged, r 1–10 |
+   |---|---|
+   | none, Q | **0 to the bit** |
+   | P, A | −34 to +27, noise; no sign |
+
+   **No reading shows a sealed charge.** Under none and Q, the charge is not read anywhere outside the nucleus's points. Under P and A it is read only at creation beside the nucleus, which is rare and gives no flux.
+2. **Coulomb between two clouds.** A + cloud at x = −5 and a − cloud at x = +5 (radius 2.5, every 4th way, polarity +), against two + clouds. Read is the charge centroids (`QCEN`):
+   - none, B, P, A: the separation goes 10 → 7.4–8.1 (t40) → 1.9–2.8 (t160), and the like pair's ⟨|x|⟩ is 5.6–5.9. These are the same within the noise, and the same as two clouds that only diffuse and leak at the faces.
+   - **No force between charged clouds** in any of the four.
+   - **Q makes charge ballistic.** With B counting only charge, an uncharged vacuum no longer turns a charged ray, so it goes straight. Its charge leaves the box in 20–40 ticks (970 → 0, like or unlike, dilute or dense). Under `pulled` and as written, the vacuum's polarity noise is what makes charge diffuse.
+3. **Why none of the four can work.** B reads only the rays at the ray's own point. A cloud of charge is therefore felt only by what overlaps it, unless something carries its sign *in flight* away from it, as the + sender's stream does (31.3). P and A make that happen only where a creation line ends at a charged point, which is too rare to carry a field. The one reading that would do it is that **a charge sends**, which no rule says:
+
+   > *proposed wording, not built:* "a point holding a charged ray lights its dark ways at that charge's sign, as a body sends (/S.1)".
+
+   That is a new emission, and it makes rays from nothing (the ledger of points − rays), so it is not a re-reading.
+   - A closer re-reading, untested this round: hand-back's rays take charge, + on the closed side and − on the lattice. Charge is then exact, a broken nucleus pours − charge and keeps +, and the exposed charge is what leaves. This is the user's earlier "Probably give them charge also? permute". On the old engine (§19) it steered the rays off the nucleus within one or two electrons. It should be rerun on the package with `pulled`.
+
+**(b) Growth near +** (QM-4, js/fk32.mjs with a `SEED`, py/fk33.py). Box 41, + sender (27 points, b .1, charge 1), t100–200. Fits of Δg = A/r + C over r 2–6:
+
+| reading | seed 61 | 7 | 13 |
+|---|---|---|---|
+| none (`pulled`) | — | A = +0.0001 | — |
+| **polar** (vacuum polarisation) | +0.0068 | +0.0001 | +0.0027 |
+
+- The polar lean gives A = +0.003 ± 0.002, which is not significant. Over r 2–9 every run, the plain one included, gives A ≈ +0.007: that is the box's end (Δg falls towards the faces), not a well. C ≈ −0.008 to −0.012 throughout, a loss everywhere.
+- **Why growth is shut by the rules' conservation.** Creation makes + and − in pairs, and fold removes them in pairs. So near + the − rays can gain on the + only by dying less, never by being born more. They die less only where the + that meet them don't cancel them (R1's charged sender), and that was measured in §32.1 (A ≈ 0). Charge, the electron's own count, is exact, so it can have no growth term at all.
+- **So Feynman–Kac's 1/n² is not open to the rules as they stand.** A drift-held cloud (31.3) has no Coulomb tail (31.4). The levels question then needs something other than either: e.g. Nelson's stochastic mechanics, in which a *conserved* density gets quantised by a forward/backward-drift law (Nelson 1966, Phys. Rev. 150, 1079). That needs the rays' mean acceleration to equal the force, and is a different measurement.
+
+### 33.3 Proposed wordings for the user
+1. **`pulled`** (31.2), with its field form built (33.1). It holds em.pass's /c test, except for the field's Σp rounding (2.5e-7 against a 1e-7 cut).
+2. **Charge sends** (new, not built): "a point holding a charged ray lights its dark ways at that charge's sign, as a body sends". This is the only reading found that gives charges a field at a distance, and so Gauss and Coulomb between charges. It costs the points − rays ledger.
+3. **Hand-back carries charge** (re-reading, to rerun): "the rays hand-back lights carry charge, + on the closed side and − on the lattice". Charge is exact, and the nucleus exposes what it pours out.
+
+Nothing above gives 1/n². The rules' conservation of pairs and of charge closes the growth route; it is open only to a reading that breaks one of them.

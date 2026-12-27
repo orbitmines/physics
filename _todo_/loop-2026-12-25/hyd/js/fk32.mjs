@@ -11,7 +11,7 @@ const theory = off.length ? { ...th0, rules: th0.rules.filter(r => !off.includes
 const [tag, N, until, from, bright, charge] = process.argv.slice(2)
 const space = { geometry: 'ways', ways: 48, fine: 2, dimension: 3, size: [+N, +N, +N], ends: ['open', 'open', 'open'] }
 const sources = +bright > 0 ? [{ name: 'sender', points: { where: 'x * x + y * y + z * z < .8' }, bright, polarity: '1', charge }] : []
-const w = new World({ theory, space, events: [], readings: { ...AS_WRITTEN, carried: 'goes along' }, seed: 61, start: { lit: '.2' }, sources })
+const w = new World({ theory, space, events: [], readings: { ...AS_WRITTEN, carried: 'goes along' }, seed: +(process.env.SEED ?? 61), start: { lit: '.2' }, sources })
 const s = w.space, W = s.W, P = s.P, act = w.of.active, pol = w.of.polarity
 let srcPts = 0; if (sources.length) { for (let p = 0; p < P; p++) if (s.at[p*3]**2 + s.at[p*3+1]**2 + s.at[p*3+2]**2 < .8) srcPts++ }
 console.error('matched points: sender', srcPts, 'box span', s.at.reduce((m, v) => Math.max(m, v), -1e9).toFixed(2), 'rules', theory.rules.map(r => r.id).join(' '))

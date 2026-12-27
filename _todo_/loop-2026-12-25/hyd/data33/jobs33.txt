@@ -1,0 +1,14 @@
+Kop0 clouds-op base
+Klk0 clouds-like base
+KopQ clouds-op PROTO_B=charge
+KlkQ clouds-like PROTO_B=charge
+KopB clouds-op PROTO_B=both
+KlkB clouds-like PROTO_B=both
+KopP clouds-op PROTO_PAIR=charge
+KlkP clouds-like PROTO_PAIR=charge
+G1b gauss1 base
+G0b gauss0 base
+G1P gauss1 PROTO_PAIR=charge
+G0P gauss0 PROTO_PAIR=charge
+Fpol fk PROTO_PAIR=polar
+Fpoln fkn PROTO_PAIR=polar
