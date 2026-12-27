@@ -2801,3 +2801,69 @@ The theory is hyd/hb33.ray. It is main's XOR+XOR with /c `x.pulled.steps`, plus 
 - Only the uniform mode is a state that lasts. There is no lifetime ladder over n, so the dynamics gives neither the degeneracy test (EL-1) nor an order to set against Madelung (EL-2). Kendall τ is undefined.
 - One possible hint, within about 2× seed noise: the levels even under x → −x (9, 25) settle a little higher (≈ 620–670) than the odd ones (4, 16, 36, ≈ 510–580).
 - **EL-2 negative on the rays.** The twin + pole runs were not needed: on a single 600-cell no mode but the uniform one survives to be ordered.
+
+**36.4 B5 on the twin 600-cell + pole shape** (py/b5.py, pole δ .3).
+- **(a) Moseley fails by construction.**
+  - The shape has no Z in it. Z only says how many levels are filled, and a one-body spectrum doesn't change as it fills.
+  - The K-α analogue (2p → 1s, −10.659 against −12.926) is a fixed 2.27. The 1s–2s gap is the twin link's 2.0.
+  - The only way the shape could take Z without a new rule is for the nucleus's content to scale every link (H_Z = Z·H). That gives gaps ∝ Z (2.0·Z), not (Z − 1)²: gap/(Z − 1)² runs 1.5 → 0.07 over Z 3 → 30.
+  - (Z − σ)² needs an interaction, inner levels that are screened, and a 1/r well. The shape has none of these; §32 found no growth well on the rays either.
+  - **So the shape only counts, as the critic's fail case says.**
+- **(b) Hund cannot be posed on this twin without breaking the counting result.**
+  - In the 88/108 result the twin's two sheets are different shells: N = 2k + 1 + sheet, 2.0 apart. That is what doubles the period lengths (2, 8, 8, 18, 18, 32, 32). Spin is a separate factor 2, put in by hand.
+  - So the twin cannot also be spin.
+  - Read as spin anyway, a sheet-localised p orbital costs the mean of its two sheet combinations, and filling one sheet costs 1 more per ray than the eigen-filling: p² +2.0, p³ +3.0, p⁴ +4.0. **That is anti-Hund.**
+  - Hund's rule comes from exchange: like spins avoid each other, so they cost less repulsion. A one-body shape has no repulsion to save. One-ray-per-way exclusion would be the place for it, but only once electrons interact, and on the rays nothing binds yet.
+  - **The d⁵/d¹⁰ preferences (Cr, Cu) do not follow.**
+- **B5 negative.** Both Moseley and Hund need interacting electrons in a well, and neither the shape nor the rays have one.
+
+## 37. E2 = B2(a) on the field: a closed space attracts a test body under XOR+XOR, and pushes it away under G only; B2(b), B2(c) (2026-12-27)
+
+All runs here are on the field. The reading is newton.ts's: the held body's w.of.momentum + f.of.push (+ pushl), F64, in 10-tick windows; positive = pushed apart. Main hyd-M2 (a3342437, which contains 977485cb's hand-back field), EVEN24 closed box, the 600-cell joined on the 120 points nearest the middle.
+- Every run matched: ball 120, 1736 edits, 144 sub-cycles (XOR+XOR), body exactly at the R asked.
+- The ball reaches r ≈ 3.9, so R 3 and 3.5 fall inside it and are refused. R 5 is one step off its surface.
+- Files: js/e2f.mjs, py/e2f.py, s24/E2F_*, E2G_*, GA_*.
+
+**37.1 XOR+XOR, test body b .01 (polarity +).**
+
+| what | L 24, R 5 | L 24, R 7 | L 32, R 5 | L 32, R 10 |
+|---|---|---|---|---|
+| intact nucleus (closed + 1440) | −0.00705 | −0.00155 | −0.00989 (still rising at t140) | −0.001279 (settled) |
+| broken nucleus (closed + ≈ 653) | +0.0084 (still rising) | −0.0012 (drifting) | – | – |
+| ordinary source on the same 120 points, b .01 | +0.00145 | +1.4e-5 | – | – |
+| same, b .05 | +0.00242 | +0.00017 | – | – |
+| body alone | 1e-9 | – | – | – |
+
+- **An intact closed space attracts a test body, on the field.** Ordinary 120-point sources at the same places push the body away: the near-field dark push, falling 14–100× from R 5 to 7.
+- Strength: −0.0070/1440 ≈ −4.9e-6 a tick per closed-way + at R 5 (L 24); −8.9e-7 at R 10 (L 32).
+- **Falloff is steeper than 1/R².** L 32 gives R 5 → 10 a ratio of 7.7, a slope of about −2.95. L 24 gives R 5 → 7 a ratio of 4.5, a slope of about −4.5, box-limited. R 5 is in the near field and was still rising, so the slope is uncertain, but it is not −2 on these points.
+- Whether this pull is gravity or the polarity force (the nucleus pours − outward, and the body is +) is being tested with a − body (37.4).
+
+**37.2 G only (B2(a) as the critic posed it):** the same closed space under G.ray. G has no hand-back, so only the first lighting of the closed ways holds them. L 32, body b .01, t170–200:
+
+| | R 6 | R 8 | R 12 |
+|---|---|---|---|
+| lit closed space | +0.0024 (falling at t200) | +0.0006 | +0.0002 |
+| unlit closed space | +0.0047 | +0.0024 | −0.0004 |
+| nothing | 2e-10 | 2e-10 | – |
+
+- **Under G alone a closed space pushes a test body away,** steeply (R 6 → 12: 12×, a slope of about −3.6). Its pull in 37.1 is therefore not G's.
+
+**37.3 B2(b) and B2(c), G only: do closed spaces fall?** Setup:
+- the 24-cell or the 600-cell centred at (R,0,0), lit on its closed ways, against a held source b .05 at the middle, minus the no-source twin;
+- L 32, t150–200;
+- read: the heading on the closed ways (by the lattice offset each join spans) and on the points' lattice ways (py/b2.py, s24/b2_table.txt).
+
+| | R 6 | R 8 | R 12 |
+|---|---|---|---|
+| 24-cell, Δ heading on closed ways per closed content | −7.2e-4 | −2.7e-4 | −8.4e-5 |
+| 600-cell, the same | +1.5e-4 | +5.7e-5 | +1.1e-5 |
+| label body b .01, pull | −4.4e-7 | −4.9e-7 | −1.7e-7 |
+
+- R 16 sits at L/2 in a wrapped box, where the images cancel; its lattice heading jumps (−0.4, −1.0). It is discarded.
+- **The two closed spaces disagree in sign.** The 24-cell's heading points toward the source, the 600-cell's away. Neither falls as R⁻²: ×R² runs −.026 → −.012 and +.005 → +.002.
+- So B2(c) (WEP) fails at once, and B2(b) has no consistent sign. The label body itself is attracted, the dim-limit pull of 10.x.
+- **What the proxy can and cannot say.** A closed space is fixed topology. No rule moves a join, so it cannot fall the way a body does.
+  - The heading proxy mostly reads which way the source's rays leave through the joins, and that depends on how each polytope sits on the lattice.
+  - For a closed space to fall it would need its joins to be carried by its heading: a new rule, like /S.v for bodies.
+- **The critic's fail case holds in a stronger form.** Under G, closed spaces neither fall consistently nor attract: they push. The attraction in 37.1 lives in XOR+XOR.

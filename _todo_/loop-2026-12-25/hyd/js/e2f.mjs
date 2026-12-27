@@ -27,7 +27,7 @@ if (joined) { const W0 = s0.W
   for (const [a, b] of G.E) edits.push({ do: 'join', from: s0.key(assign[a]), to: s0.key(assign[b]) }) }
 const ballKeys = ball.map(n => s0.key(n))
 const events = [...edits.map(edit => ({ tick: 0, edit })), ...(kind === 'intact' ? [{ tick: 1, edit: { do: 'light', points: { at: ballKeys }, polarity: 1, charge: 0, ways: `i >= ${s0.W}` } }] : [])]
-const sources = [...(kind === 'src' ? [{ name: 'A', points: { at: ballKeys }, bright: bs }] : []), { name: 'B', points: { at: [bKey] }, bright: bB }]
+const sources = [...(kind === 'src' ? [{ name: 'A', points: { at: ballKeys }, bright: bs }] : []), { name: 'B', points: { at: [bKey] }, bright: bB, ...(process.env.BPOL ? { polarity: process.env.BPOL } : {}) }]
 const w = new World({ theory, space, events, readings: AS_WRITTEN, seed: 1, start: { lit: process.env.LIT ?? '.2' }, sources })
 const s = w.space
 if (joined) { const W = s.W, WAYS = s.WAYS
