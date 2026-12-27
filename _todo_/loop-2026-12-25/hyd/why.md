@@ -2417,3 +2417,143 @@ What is missing comes in this order, each step needing the one before:
 - rev30.ray (reversed hand-back, scratch only);
 - py/enc30.py (enclosed polarity and charge, and the fluxes, against twins);
 - logs in s24/ (C*, RV*, NMm, S*).
+
+## 31 Hydrogen on the charge package (main f8ef4153 + a3342437), and the attraction prototype
+
+The coordinator: charge is now kept on both levels (R1, "opposite charges annihilate only where they cancel", and the general landing). Rerun §30.2–30.3 on it with the cut out (the user, 2026-12-27: "Leave cut out"). Then prototype the user's approved reading ("Prototype it"), adopting nothing.
+
+Setup as in §30: box 52 (±12.5), rays, seed 61, to t240, read over t10–29 / 50–69 / 100–119 / 220–239 (w0–w3). Every run printed matched points: nucleus 120, shell 144, box span 12.50. Scratch clone hyd-M2 (main a3342437); scripts s24/one31.sh and s24/jobs31.txt; py/an31.py. Twins now have the **same hits** with no nucleus or no source.
+
+### 31.1 Rerun on main: charge stays, nothing binds
+**Charge is kept.** The box's charge falls only through its open end: −25 800 (w0) → −20 100 → −14 800 → −9 500 (w3) for four charged regions with no nucleus (MCmm0), and alike with a nucleus. On the old engine it was 0 by t100. Inside a wrapped box it is exact to the unit (31.3).
+
+| run (hits) | closed-way + t10 → t120 | pol flux vs same-hit twin, r 1–12 | charge within r 6, w1 / w3: run vs twin |
+|---|---|---|---|
+| MBN (−, charge +) | 1436 → 524 | −54 to +84 (noise) | 956 / 327 vs 1041 / 384 |
+| MCmm (−, charge −) | 1436 → 474 | −29 to +74 (noise) | −870 / −283 vs −1043 / −384 |
+| MCpm (+, charge −) | 1436 → 1078 | −30 to +67 (noise) | −800 / −279 vs −1076 / −389 |
+| MRVa (reversed hand-back, no hits) | 1434 → 1400 | −51 to +34 | — |
+| MRVp (reversed, −, charge +) | 1434 → 510 | −28 to +100 | 1033 / 334 vs 1041 / 384 |
+| MRVm (− nucleus, reversed, +, charge −) | −1436 → −476 | −32 to +92 | −988 / −345 vs −1076 / −389 |
+| MNMm (− nucleus, as written, +, charge −) | −1438 → −404 | −24 to +77 | −1037 / −311 vs −1076 / −389 |
+| MS1a (sending +, b .2; +, charge −) | 1438 → 1070 | **+420 to +520 flat** (vs MCpm) | −801 / −287 vs −800 / −279 (MCpm) |
+| MS2a (sending +; +, charge +) | 1438 → 1224 | +320 to +440 flat | — |
+
+What changed from §30:
+1. **The broken nucleus no longer pours a sign out.** §30's −55 a shell is gone: every broken nucleus is now inside the ±50 noise against its same-hit twin. Two things in §30 had made it: the twin then had different hits, and charge was lost on landing. With R1 the hits' charged rays persist, so the twin has to carry the same hits.
+2. **The reversed hand-back no longer turns the nucleus over** (MRVa keeps 1400). Its − rays have no charge, so they meet the charged + of the closed ways without cancelling and turn back, as R1 says.
+3. **Still nothing binds.**
+   - A nucleus holds *less* charge within r 6 than the empty twin (−283 against −384).
+   - A sending nucleus, with its Coulomb-form +450 flux a shell, leaves the charge exactly where it would be without the source: −287 against −279 at w3, with the same drift v_r = qflux/q at every r.
+   - Steering as written is a turn round B, and it averages to nothing over the radial field.
+
+### 31.2 The attraction prototype (the user: "Prototype it"; adopted nowhere)
+**The reading.** /c's steered step, `x.steered.steps`, turns a charged ray with chance |B| onto the way most along its own with c = q d̂ × B on its side, where B = Σ polarity × way over the lit rays beside it. That is a turn *round* B.
+
+The prototype keeps everything, chance and choice, except **c = q B**. B is the polarity-weighted sum of the headings beside the ray, so it points the way + rays are going and the opposite way to − rays. For a − charge, c = −B points back to where the + rays come from. For a + charge, c points along them, away from where they come from.
+- So an unlike charge is drawn towards a + sender, and a like one is pushed away.
+- It does so by being turned at most one way a tick onto the way most along its own on that side: steered, not turned round (the user's point on reflection).
+- The prototype's word in the scratch engine is `x.pulled.steps`, against `x.steered.steps` (hyd-A31: Kernel.ts `steered(r, pull)`, and Reading.ts counts `pulled` as steering; theory pull31.ray).
+
+**Proposed Ray wording for the user to approve.** The spelling is new, so it must be confirmed and recorded in implementation/README.md before any .ray file uses it:
+```
+/* straight on, back if it turned, or the next way towards where the polarities beside it come from if they are unlike its charge, and away if alike */
+rule /c "Movement, steered" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.pulled.steps)
+```
+with `pulled` = "its own way, or, with chance |B|, the next one most along it on the side of q·B, B = Σ polarity × way of the rays beside it".
+
+**What it keeps** (js/inert31.mjs, wrapped box 17, ways 48, a + body sending at b .3, seed 5):
+- **Uncharged worlds are the same to the bit** as main (state hash 3d6d267c1a9f on both after 40 ticks). So the settled vacuum, news at 1 a tick, and G's 1/R² for uncharged bodies are untouched: the rule only reads `charge ≠ 0`.
+- **Charge is exact:** −4016 at t10, 20, 30 and 40 on both, with a charged region in the wrapped box. Steering moves charge; it never makes or ends it.
+- **The field form is not built.** Field.ts tables the steering over the angle of B *round* d̂, which is all that d̂ × B depends on. q B also depends on B's part along d̂, so the table needs a second angle, and the exact Gauss–Hermite nodes need `c = qs·B`. Until that is done, em.pass would fail on /c, so the prototype is rays only.
+
+### 31.3 The Coulomb force on the rays, and a held cloud
+**Plain lattice, box 52.** A + sender on the 120 central points (b .2, charge 0), against the same run with no sender. Charged rays are lit at t4 on every 8th way of every point with 2 < r < 12, all of one charge (polarity +, so they don't fold with the sender's rays).
+
+| ln(ρ_q / ρ_q,twin) × r, at t220–239 | r 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| − charge (AP1) | 1.17 | 2.13 | **2.42** | **2.43** | **2.42** | 2.27 | 2.13 | 1.99 | 1.51 | 1.02 |
+| + charge (AP2) | −3.14 | −3.43 | **−3.46** | **−3.54** | −3.29 | −2.94 | −2.77 | −2.52 | −2.05 | −1.62 |
+
+- **Boltzmann in a 1/r potential.** ln ρ − ln ρ₀ is flat ×r, at +2.4 (unlike) and −3.4 (like) over r 2–6. So the charge density is ρ₀ e^{ℓ/r}, with a Bjerrum length ℓ ≈ 2.4 (unlike) and 3.4 (like) coordinate units, about 5–7 lattice steps, at b .2.
+  - That is the profile of a 1/r potential, i.e. a **1/r² force, with the right sign for both charges**, from the rays alone.
+  - It falls below 1/r beyond r 8 because the box's open end grounds it, as in §29.
+  - Steering as written (31.1) gives no profile at all.
+- **The − cloud is held while the rest drains.**
+  - Charge within r 6, run against twin: −53 051 / −45 620 (w1), −34 505 / −24 642 (w2), −14 020 / −7 949 (w3).
+  - From w1 to w3 the twin's core loses ×5.7, while the excess over it goes −7 431 → −9 863 → −6 071.
+  - So the core outlives the bulk. The excess leaks out slowly, like evaporation over a Coulomb barrier. The density at r 1 is 3.2× the twin's.
+  - Like charges are cleared from the core: 0.018 a point at r 1 against 0.42.
+- **On the nucleus (S3, intact, sending + at b .2; four − regions at R 3.6).**
+  - AS1 against the same nucleus not sending (AS0): ln ratio × r = +1.5 to +1.9 at r 1–4 at the plateau (w2, w3). Charge within r 6 is −544 against −395 (−529 with no nucleus).
+  - The intact nucleus's own points hold no charge, so the gain is in the lattice round it. It is smaller than on the plain lattice because the hits carry about 40× less charge.
+  - A + region is cleared from it (AS2: 0.008 at r 1 against 0.023).
+
+### 31.4 Levels and lines with the prototype: none, and why
+- The held cloud is a **classical atmosphere**, ρ ∝ e^{ℓ/r}. Its spectrum is continuous.
+- Writing the rays' drift-diffusion as a Schrödinger operator (ψ = ρ e^{U/2}, U = −ℓ/r) gives the potential D(|∇U|²/4 − ∇²U/2) = Dℓ²/(4r⁴) plus a point at the origin. There is **no 1/r tail**, so no Rydberg series, whatever the strength. A force (drift) can hold a cloud, but it cannot give 1/n².
+- 1/n² needs §7's route: a 1/r term in the − rays' **growth rate** (births − deaths), not their drift. That is the Feynman–Kac test (QM-4), §32.1.
+- Lines need discrete cloud states, so none yet. **No film**, because binding is of the classical kind only.
+- One caution: the AM runs (steering as written, with a sender) were read against the prototype's no-sender twin, which is not a fair pair, so they are not quoted. On the S3 nucleus, steering as written was compared with its own twin in 31.1.
+
+### 31.5 Where hydrogen stands after §31
+| | steering as written (main) | attraction prototype (scratch) |
+|---|---|---|
+| charge kept | yes, exact; leaves only by the open end | yes, exact (same bit for uncharged worlds) |
+| broken nucleus pours a sign | no (the §30 outflow was a twin and landing effect) | — |
+| force from a + sender | none on charge | **1/r potential, ρ ∝ e^{ℓ/r}, right sign for both charges** (ℓ ≈ 2.4 / 3.4) |
+| − held round the nucleus | no (less than empty space) | **yes, classically**: the core outlives the bulk, ×1.8 at the plateau |
+| 1/n² levels, lines | no | no: a drift-held cloud has a continuous spectrum (31.4) |
+| field form | yes (em.pass) | **not built** (needs B's angle along d̂ in Field.ts's table) |
+
+Files:
+- hyd-A31 (prototype engine), pull31.ray, rev31.ray;
+- js/inert31.mjs, s24/oneA.sh and jobsA.txt, py/an31.py;
+- logs and rsnap_M*.json / rsnap_A*.json.
+
+## 32 The critic's hydrogen and element items (loop2/critic-round6.md, the hydrogen-agent list)
+
+### 32.1 QM-4: the Feynman–Kac growth rate of − round a steady + sender
+**Setup.** js/fk32.mjs, py/fk32.py: box 52, plain lattice, a + sender on the 27 points with r < .9 at b .1, t100–220, against the same box with no sender.
+- Per shell, rule by rule: − rays born by /M.2 (creation), and − rays ended by /M.1 (meeting).
+- Each is counted per point as the net change over that one pass, so movement is not counted. Both are taken per − ray per tick.
+- Δg(r) = (births − deaths) − twin's, fitted to A/r + C over r 2–12.
+
+| sender | Δg(r), r 1 … 12 (×10⁻³) | A | C |
+|---|---|---|---|
+| charge 1 (main) | −9.6, −3.0, −3.1, −3.0, −3.5, −3.1, −4.3, −4.5, −2.9, −3.9, −4.7, −1.2 | +0.0012 | −0.0036 |
+| charge 0 (main) | −20.4, −5.0, −1.6, +0.5, −1.0, −0.5, −0.4, +0.7, +0.8, +0.8, +1.6, +1.2 | **−0.0135** | +0.0023 |
+| charge 1 (prototype) | −10.7, −3.6, −3.9, −3.8, −4.4, −3.7, −4.6, −3.6, −1.9, −3.3, −4.4, −1.1 | −0.0023 | −0.0030 |
+
+- **No well.**
+  - An uncharged sender gives A < 0. Its + rays fold the vacuum's − near it, so deaths rise as 1/r. This is mass action, as the critic predicted.
+  - A charged sender's rays don't cancel the uncharged − (R1), so near it the − rays are not killed more. But its charged rays roam the whole box and raise deaths everywhere. That gives C < 0 with A ≈ 0, within the shell-to-shell scatter of about ±0.002.
+  - Births fall near either sender (0.052 against 0.056 at r 1), because its rays leave fewer points dark on every line.
+- **So Rydberg's 1/n² does not follow from the rules in this way.** The 1/r enters the − rays' drift (31.3, prototype) but not their growth, and only a 1/r growth gives 1/n². What would give A > 0: − rays *born* more often near + (creation near a + keeping its − half), or killed less often. Neither is read from the rules as they stand.
+
+### 32.2 C1: Gauss on exposed charge, read from the rule
+- B, which steers (both as written and in the prototype), is Σ **polarity** × heading. Charge does not enter it, so **charge is never a source of field**. Only polarity in flight is, i.e. what is sent.
+- The intact nucleus's 1440 charged closed-way rays give no polarity flux outside (31.1: MBA against MBA0, inside the noise). The sender of 31.3 has charge 0, yet a flux ∝ its brightness.
+- So Gauss holds for **sent polarity**, as a conserved flat flux (31.3: +450 a shell at b .2, +80–110 at b .05). It holds for **no** count of charge, exposed or sealed.
+- Two charged clouds with no net polarity in flight feel nothing from each other. Coulomb's law between charges therefore needs charge to *send* polarity, which no rule says. That is the gap behind "a nucleus is + and an electron −".
+
+### 32.3 EL-1 / QM-5: the 600-cell's own levels
+The adjacency spectrum of the nucleus's graph (graphs.json S3: 120 points, 720 links, degree 12), with each level's parity under the antipode (the trace of the antipodal map on the eigenspace, divided by the multiplicity):
+
+| eigenvalue | 12 | 9.708 | 6.472 | 3 | 0 | −2 | −2.472 | −3 | −3.708 |
+|---|---|---|---|---|---|---|---|---|---|
+| multiplicity | 1 | 4 | 9 | 16 | 25 | 36 | 9 | 16 | 4 |
+| antipodal parity | + | − | + | − | + | − | + | + | − |
+
+- **Fock's n² for n = 1–6 is in the space**, and the even-n levels are antipodally odd, i.e. spinorial: 2I's even-dimensional irreducible representations. This is confirmed exactly.
+- **A doublet appears, but not for every n.** The multiplicities 4, 9 and 16 occur twice, as Galois-conjugate pairs (φ ↔ −1/φ: 9.708/−3.708, 6.472/−2.472, 3/−3), which are 2I's irreps 2/2′, 3/3′ and 4/4′. So n = 2, 3, 4 carry **2n² = 8, 18, 32**, the shell capacities of periods 2–3, 4–5 and 6–7, while n = 1 carries 1, not 2, and n = 5 and 6 carry n² once.
+  - This is a structural fact of the space, not a dynamics, and **not a derivation of the factor 2**. It fails for n = 1 (helium's 2).
+  - It also says nothing about which level fills first. Whether the rules treat a Galois pair alike, and so give the doublet a meaning, is untested. The test is each level's decay by flux on the nucleus.
+
+### 32.4 Not done this round (queued)
+- E2: the intact nucleus's pull on a test body against b and the loop count;
+- QM-5's antipodally glued twin;
+- EL-2 (Madelung τ on the twin with the pole);
+- EL-3/EL-4 (IE-proxy peaks, gap sizes);
+- B3 (emission spectrum);
+- G1 (Bell on two mouths).
