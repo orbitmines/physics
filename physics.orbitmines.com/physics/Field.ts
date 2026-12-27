@@ -4,11 +4,12 @@
 //
 // Every place gathers what comes to it, so no two threads write to one number, and the card can run it as it runs the rest.
 import { equation, kinds, tables, SUM, type Table } from './Reading.ts'
-import { HOLD, MASS, HELD_MOST, PAIRED, landOf, type Kernel } from './Kernel.ts'
+import { HOLD, MASS, HELD_MOST, PAIRED, landOf, program, type Kernel } from './Kernel.ts'
 import { World, tradesOf, type Layout, type Setup } from './World.ts'
 import { hold } from './Calm.ts'
 import { read } from '../ray/Program.ts'
-import { JavaScript, COUNTING } from '../languages/JavaScript.ts'
+import { COUNTING } from '../languages/JavaScript.ts'
+import { Fast, HELPERS, make, shared, sharedOf, threads } from './Threads.ts'
 import { formula, place } from './Formula.ts'
 import { selected, structural, space, type Edit } from './Space.ts'
 
@@ -103,7 +104,7 @@ export class Field {
     const GH5 = [[0, 0.5333333333], [1.3556261800, 0.2220759220], [-1.3556261800, 0.2220759220], [2.8569700139, 0.0112574113], [-2.8569700139, 0.0112574113]], GH3 = [[0, 0.6666666667], [1.7320508076, 0.1666666667], [-1.7320508076, 0.1666666667]]
     const STEER = 36
     if (noisy && !XS) {
-      const W3 = s.W, to = new Int32Array(W3 * STEER * 2), basis = new Float32Array(W3 * 6), cs = new Float32Array(STEER * 2), u = (d: number) => [0, 1, 2].map(i => s.unit[d * 3 + i] / 256.0001), tied: number[][] = Array.from({ length: W3 * STEER * 2 }, () => [])
+      const W3 = s.W, to = new Int32Array(W3 * STEER * 2), basis = new Float32Array(W3 * 6), cs = new Float32Array(STEER * 2), U = Array.from({ length: W3 }, (_, d) => [0, 1, 2].map(i => s.unit[d * 3 + i] / 256.0001)), u = (d: number) => U[d], tied: number[][] = Array.from({ length: W3 * STEER * 2 }, () => [])
       for (let k = 0; k < STEER; k++) { cs[k * 2] = Math.cos(2 * Math.PI * (k + .5) / STEER); cs[k * 2 + 1] = Math.sin(2 * Math.PI * (k + .5) / STEER) }
       for (let d = 0; d < W3; d++) {
         const v = u(d), a = Math.abs(v[0]) < .9 ? [1, 0, 0] : [0, 1, 0], cr = (x: number[], y: number[]) => [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]
@@ -246,7 +247,9 @@ export class Field {
     // `pushl` is what a body's push owes past what its 32-bit `push` holds (owe, below): the two are the push.
     lists.push(['pushl', 3 * Math.max(1, world.S)])
     let at = 0; for (const [n, length] of lists) { at = Math.ceil(at / 64) * 64; this.layout[n] = { at, length }; at += length }
-    this.reals = new Float32Array(Math.ceil(at / 64) * 64); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
+    // on every thread where the world is (Threads.ts)
+    const many = typeof SharedArrayBuffer !== "undefined" && world.state.buffer instanceof SharedArrayBuffer ? threads() : 1
+    this.reals = many > 1 ? sharedOf(Float32Array, Math.ceil(at / 64) * 64) : new Float32Array(Math.ceil(at / 64) * 64); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
     if (s.weight) this.of.tap_weight.set(s.weight)
 
     const kernels: { name: string, over: Kernel['over'], text: string, rule: number }[] = [], K1 = [...every.keys()], T = s.spread, flat = s.D < 3
@@ -297,7 +300,7 @@ if nt > 0 & nt <= 4 {\nArray.range(4).for(kk => {\nke := kk == 0 ? k0 : (kk == 1
     const noise = (sign: (f: string, of: string) => string) => `n := quotient(r, W)\nd := r - n * W\ndr := ${XS ? 'steer_of[r]' : 'd'}
 vx := ${unit('r', 'd', 0)}\nvy := ${unit('r', 'd', 1)}\nvz := ${unit('r', 'd', 2)}
 mx := real(0)\nmy := real(0)\nmz := real(0)\nspread := real(0)\npx := real(0)
-Array.range(W).for(e => {\nif e != d {\nw := n * W + e\nm := ${sign('polarity', 'f').replace(/\[r\]/g, '[w]')}\no := ${K1.map(i => `f${i}[w]`).join(' + ')}\nex := ${unit('w', 'e', 0)}\ney := ${unit('w', 'e', 1)}\nez := ${unit('w', 'e', 2)}
+Array.range(W).for(e => {\nif e != d {\nw := n * W + e\nm := nm_[w]\no := no_[w]\nex := ${unit('w', 'e', 0)}\ney := ${unit('w', 'e', 1)}\nez := ${unit('w', 'e', 2)}
 mx = mx + m * ex\nmy = my + m * ey\nmz = mz + m * ez\nvv := max(real(0), o - m * m)\nspread = spread + vv\nal := ex * vx + ey * vy + ez * vz\npx = px + vv * (1 - al * al)\n}\n})
 ${XS && XW0 >= 0 ? `sp_ := real(0)\nsm_ := real(0)\nif dr > ${XW0} {\n${exact()}\n} else {\n` : ''}sg := sqrt(max(real(0.000001), spread / 3))\nmu := sqrt(mx * mx + my * my + mz * mz)\na := mu / sg
 turn := real(0)\nsx := real(0)\ncdf := real(0)\nzz_ := real(0)\nza_ := real(0)\ntt_ := real(0)\npp_ := real(0)\nza := real(0)\nzb := real(0)\nzc := real(0)\nzd := real(0)
@@ -548,7 +551,8 @@ ${K1.map(i => `g${i}[r] = f${i}[r] * (1 - out) + in${i} * max(real(0), 1 - ${F('
         const sign = (f: string, of: string) => `(${K1.filter(i => every[i][f]).map(i => `${every[i][f] < 0 ? '0 - ' : ''}${of}${i}[r]`).join(' + ') || 'real(0)'})`.replace(/\+ 0 - /g, '- ')
         if (t.steered) kernels.push({ name: `${name}_field`, over: 'points', rule: t.rule, text: `x := real(0)\ny := real(0)\nz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\np := ${sign('polarity', 'f')}\n${flat ? 'z = z + p' : `x = x + p * ${unit('r', 'd', 0)}\ny = y + p * ${unit('r', 'd', 1)}\nz = z + p * ${unit('r', 'd', 2)}`}\n})\nbx[n] = x\nby[n] = y\nbz[n] = z` },
           // Where each way is steered to by a + charge, and how often; a − charge goes where the opposite field would send it.
-          ...(noisy ? [{ name: `${name}_noise`, over: 'rays' as const, rule: t.rule, text: noise(sign) }] : []),
+          // each ray's mean polarity and how likely it is lit, once (`_mo`, kept as the reals they are worked out in), read by every ray beside it
+          ...(noisy ? [{ name: `${name}_mo`, over: 'rays' as const, rule: t.rule, text: `nm_[r] = ${sign('polarity', 'f')}\nno_[r] = ${K1.map(i => `f${i}[r]`).join(' + ')}` }, { name: `${name}_noise`, over: 'rays' as const, rule: t.rule, text: noise(sign) }] : []),
           ...(noisy ? [] : [1, -1]).map(q => ({ name: `${name}_aim${q > 0 ? 'p' : 'm'}`, over: 'rays' as const, rule: t.rule, text: `n := quotient(r, W)\nd := r - n * W\nvx := ${unit('r', 'd', 0)}\nvy := ${unit('r', 'd', 1)}\nvz := ${unit('r', 'd', 2)}\nown := ${sign('polarity', 'f')}
 hx := bx[n]${flat ? '' : ' - own * vx'}\nhy := by[n]${flat ? '' : ' - own * vy'}\nhz := bz[n] - own${flat ? '' : ' * vz'}\nsize := sqrt(hx * hx + hy * hy + hz * hz)
 cx := ${q > 0 ? '' : '0 - '}(vy * hz - vz * hy)\ncy := ${q > 0 ? '' : '0 - '}(vz * hx - vx * hz)\ncz := ${q > 0 ? '' : '0 - '}(vx * hy - vy * hx)\nbest := real(-9)\nside := real(0)\nto := d
@@ -593,7 +597,8 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
           // the straight, the turned back, and (off the noise) what was steered: each an arrival added into the sums
           for (const g of groups) if (g !== 'w' || !(noisy && bends)) joined += `${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${g}_ := max(real(0), 1 - (${rest.map(j => `${g}${j}`).join(' + ')}) / ${g}all)\n` + conv(j => `${g}${j} / ${g}all`, `${g}_`)
           const at = (key: string, k: number, acc: string) => `Array.range(a1_ - a0_ + 1).for(ia_ => {\nArray.range(b1_ - b0_ + 1).for(ib_ => {\ncw_ := (a0_ + ia_) * ${NS} + b0_ + ib_\n${acc} = ${acc} + ${name}_${key}[${k * NC} + cw_] * S_[cw_]\n})\n})\n`
-          joined += rest.map((j, k) => `lp${j}_ := ls${j}[r]\n${at('putsum', k, `lp${j}_`)}ls${j}[r] = lp${j}_`).join('\n') + '\n' + rest.map((j, k) => `ms${j} := real(0)\n${at('bysum', k, `ms${j}`)}`).join('') ; left = 'ms'
+          // every sum read in one pass over the cells: each is added to in the same order as in a pass of its own, so the same numbers
+          void at; joined += `${rest.map(j => `lp${j}_ := ls${j}[r]\nms${j} := real(0)`).join('\n')}\nArray.range(a1_ - a0_ + 1).for(ia_ => {\nArray.range(b1_ - b0_ + 1).for(ib_ => {\ncw_ := (a0_ + ia_) * ${NS} + b0_ + ib_\nsc_ := S_[cw_]\n${rest.map((j, k) => `lp${j}_ = lp${j}_ + ${name}_putsum[${k * NC} + cw_] * sc_\nms${j} = ms${j} + ${name}_bysum[${k * NC} + cw_] * sc_`).join('\n')}\n})\n})\n${rest.map(j => `ls${j}[r] = lp${j}_`).join('\n')}\n`; left = 'ms'
         }
         if (!sum) for (const [n, g] of groups.slice(1).entries()) {
           joined += `${left}_ := max(real(0), 1 - (${rest.map(j => `${left}${j}`).join(' + ')}))\n${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${rest.map(j => `${g}${j} = ${g}${j} / ${g}all`).join('\n')}\n${g}_ := 1 - (${rest.map(j => `${g}${j}`).join(' + ')})\n`
@@ -615,19 +620,22 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
         copy(name, t.rule)
       }
     }
-    const carry = ts.find(t => t.does === 'carry'), of = world.lowered, js = new JavaScript(); js.reals = new Set(Object.keys(this.layout))
+    if (kernels.some(k => k.name.endsWith('_mo'))) { this.extra.nm_ = new Float64Array(P * W); this.extra.no_ = new Float64Array(P * W) }
+    const carry = ts.find(t => t.does === 'carry'), of = world.lowered, js = new Fast(); js.reals = new Set([...Object.keys(this.layout), ...Object.keys(this.extra).filter(n => !(this.extra[n] instanceof Int32Array))])
     if (s.tap) this.extra.tap = s.tap
     // `root` is the whole part of a square root (Ray, for the world's whole-number kernels, which the field runs too). The field's
     // own kernels are real, where it would floor to nought below 1 without a word: refuse it there, and say what to write.
     for (const k of kernels) if (/(^|[^\w.])root\(/.test(k.text)) throw new Error(`${k.name}: \`root\` is the whole part of a square root, for whole numbers; on the field's reals write \`sqrt\``)
-    const made = kernels.map(k => { try { return { rule: k.rule, kernel: { name: k.name, over: k.over, body: read.program(k.text) } as Kernel } } catch (e) { throw new Error(`${k.name}: ${(e as Error).message}\n${k.text}`) } })
+    const made = kernels.map(k => { try { return { rule: k.rule, kernel: { name: k.name, over: k.over, body: program(k.text) } as Kernel } } catch (e) { throw new Error(`${k.name}: ${(e as Error).message}\n${k.text}`) } })
     const order = [...of.begin.map(kernel => ({ rule: -1, kernel })), ...made, ...(carry ? of.passes[carry.rule].kernels.map(kernel => ({ rule: carry.rule, kernel })) : [])].sort((a, b) => a.rule - b.rule)
-    const names = [...Object.keys(world.of), ...Object.keys(this.of), ...Object.keys(this.extra)].filter((n, i, all) => all.indexOf(n) === i)
+    if (many > 1) for (const [n, x] of Object.entries(this.extra)) this.extra[n] = shared(x)
+    const names = [...Object.keys(world.of), ...Object.keys(this.of), ...Object.keys(this.extra)].filter((n, i, all) => all.indexOf(n) === i), every_ = { ...world.of, ...this.of, ...this.extra }
+    js.threaded = many > 1; js.ints = new Set(names.filter(n => every_[n] instanceof Int32Array))
     const code = `'use strict'; const P = ${P}, W = ${W}, S = ${world.S}, WAYS = ${s.WAYS}, FINE = ${s.fine ?? 1}, seed = ${world.setup.seed | 0}; let tick = 0
 ${names.map(n => `const ${n} = lists.${n}`).join('\n')}
 function sqrt(x) { return Math.sqrt(x) }\n${COUNTING('').replace(/function root\(.*\n?/, 'function root(x) { return Math.floor(Math.sqrt(x)) }\n')}
-${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t }, runs: [${order.map(x => x.kernel.name).join(', ')}] }`
-    const run = new Function('lists', code)({ ...world.of, ...this.of, ...this.extra }) as { set: (t: number) => void, runs: (() => void)[] }
+${HELPERS}\n${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t }, runs: [${order.map(x => x.kernel.name).join(', ')}] }`
+    const run = make(this, code, every_, order.map(x => x.kernel), { P, W, S: world.S }, many)
     this.setTick = run.set; this.kernels = order.map((x, i) => ({ ...x, run: run.runs[i] })); this.begin(); void K
     if (world.twin && s.calm) { this.twin = new Field(world.twin, sent); this.perPoint = Object.entries(this.layout).filter(([n, l]) => n !== 'push' && n !== 'pushl' && n !== 'store' && n !== 'tap_weight' && l.length % P === 0).map(([n, l]) => [l.at, this.twin!.layout[n].at, l.length / P]); this.calm() }
   }
@@ -733,19 +741,21 @@ const KEEPS = new Map<string, Float32Array>()
 function keeps(s: { W: number, WAYS?: number, offset: Int32Array, extra: boolean }): Float32Array {
   // on a space with joins, λ_N over the lattice's own ways (point 0's offsets are the lattice's), sized for all W
   const WL = s.extra ? s.WAYS! : s.W, id = `${s.W}:${WL}:${Array.from(s.offset.subarray(0, WL * 3)).join(',')}`, had = KEEPS.get(id); if (had) return had
-  const W = WL, T = tradesOf(s), NT = T.length, gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a, o = (d: number, i: number) => s.offset[d * 3 + i]
-  const strides = Array.from({ length: NT }, (_, k) => k + 1).filter(k => gcd(k, NT) === 1).filter((_, i, all) => i % Math.max(1, Math.floor(all.length / 8)) === 0).slice(0, 8)
-  let h = 0x2545f491; const coin = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296 }
-  const out = new Float32Array(s.W + 1).fill(1), at = new Int32Array(W), from = new Int32Array(W), all = Array.from({ length: W }, (_, d) => d)
+  const W = WL, T = tradesOf(s), NT = T.length, TF = Int32Array.from(T.flat()), gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a, O = Int32Array.from(s.offset.subarray(0, W * 3))
+  const strides = Array.from({ length: NT }, (_, k) => k + 1).filter(k => gcd(k, NT) === 1).filter((_, i, all) => i % Math.max(1, Math.floor(all.length / 8)) === 0).slice(0, 8), SN = strides.length, ST = Int32Array.from(strides)
+  // the coin is xorshift32 on h (h ^= h << 13; h ^= h >>> 17; h ^= h << 5), read as (h >>> 0) / 2^32: written out where it is drawn
+  let h = 0x2545f491
+  const out = new Float32Array(s.W + 1).fill(1), at = new Int32Array(W), from = new Int32Array(W), all = Int32Array.from({ length: W }, (_, d) => d)
   for (let N = 2; N < W - 1 && NT; N++) { let up = 0, down = 0
     for (let k = 0; k < 4000; k++) {
-      for (let i = W - 1; i > 0; i--) { const j = Math.floor(coin() * (i + 1)); [all[i], all[j]] = [all[j], all[i]] }
+      for (let i = W - 1; i > 0; i--) { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; const j = Math.floor((h >>> 0) / 4294967296 * (i + 1)), x = all[i]; all[i] = all[j]; all[j] = x }
       at.fill(-1); for (let i = 0; i < N; i++) { at[all[i]] = i; from[i] = all[i] }
-      const off = Math.floor(coin() * NT), pick = Math.floor(coin() * strides.length * 2), st = strides[pick % strides.length]
-      for (let j = 0; j < NT; j++) { let q = (j * st + off) % NT; if (pick >= strides.length) q = NT - 1 - q; if (coin() < .5) continue; const [a, b, e, f] = T[q]
+      h ^= h << 13; h ^= h >>> 17; h ^= h << 5; const off = Math.floor((h >>> 0) / 4294967296 * NT)
+      h ^= h << 13; h ^= h >>> 17; h ^= h << 5; const pick = Math.floor((h >>> 0) / 4294967296 * SN * 2), st = ST[pick % SN], back = pick >= SN
+      for (let j = 0, at_ = off % NT; j < NT; j++, at_ = at_ + st >= NT ? at_ + st - NT : at_ + st) { const q = back ? NT - 1 - at_ : at_; h ^= h << 13; h ^= h >>> 17; h ^= h << 5; if (h >= 0) continue; const a = TF[q * 4], b = TF[q * 4 + 1], e = TF[q * 4 + 2], f = TF[q * 4 + 3]
         if (at[a] >= 0 && at[b] >= 0 && at[e] < 0 && at[f] < 0) { at[e] = at[a]; at[f] = at[b]; at[a] = at[b] = -1 } else if (at[a] < 0 && at[b] < 0 && at[e] >= 0 && at[f] >= 0) { at[a] = at[e]; at[b] = at[f]; at[e] = at[f] = -1 } }
-      for (let d = 0; d < W; d++) if (at[d] >= 0) for (let i = 0; i < 3; i++) up += o(d, i) * o(from[at[d]], i)
-      for (let i = 0; i < N; i++) for (let x = 0; x < 3; x++) down += o(from[i], x) ** 2 }
+      for (let d = 0; d < W; d++) if (at[d] >= 0) for (let i = 0; i < 3; i++) up += O[d * 3 + i] * O[from[at[d]] * 3 + i]
+      for (let i = 0; i < N; i++) for (let x = 0; x < 3; x++) down += O[from[i] * 3 + x] ** 2 }
     const l = down ? up / down : 1; out[N] = l + (1 - l) / N }
   KEEPS.set(id, out); return out
 }

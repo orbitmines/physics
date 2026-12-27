@@ -5,7 +5,8 @@ import { formula, place, counting } from './Formula.ts'
 import { empty, hold } from './Calm.ts'
 import { space, selected, nearest, structural, type Edit, type Selection, type Space, type SpaceSetup } from './Space.ts'
 import { AS_WRITTEN, fixed, lists, lower, MASS, type Kernel, type Lowered, type Readings } from './Kernel.ts'
-import { JavaScript, COUNTING } from '../languages/JavaScript.ts'
+import { COUNTING } from '../languages/JavaScript.ts'
+import { Fast, HELPERS, LEAST, make, sharedOf, threads } from './Threads.ts'
 import type { Run } from '../languages/Language.ts'
 import { write, type Theory } from '../ray/Program.ts'
 
@@ -111,22 +112,25 @@ export class World {
     })
     this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, dims: D, when, begins, trades: tradesOf(this.space), lattice: extra ? this.space.WAYS : 0, follow: !!setup.follow })
 
+    // Large enough, and its draws its own: on every thread there is (Threads.ts), its lists on memory they all see.
+    const many = draws || P * W < LEAST ? 1 : threads(), ints = (n: number) => many > 1 ? sharedOf(Int32Array, n) : new Int32Array(n)
     let at = 0; const each = { ray: P * W, point: P, source: this.S, 'source way': this.S * W }
     for (const [name, shape] of Object.entries(lists(theory, { follow: !!setup.follow }))) { const length = each[shape.over] * shape.each; this.layout[name] = { at, length }; at += length }
-    this.state = new Int32Array(at)
+    this.state = ints(at)
     at = 0; const sizes = { ray: P * W, way: (extra ? P * W : W) * 3, source: this.S, 'source way': this.S * W }
     for (const [name, over] of Object.entries(fixed(theory))) { this.fixedLayout[name] = { at, length: sizes[over] }; at += sizes[over] }
-    this.fixed = new Int32Array(at)
+    this.fixed = ints(at)
     for (const [name, l] of Object.entries(this.layout)) this.of[name] = this.state.subarray(l.at, l.at + l.length)
     for (const [name, l] of Object.entries(this.fixedLayout)) this.of[name] = this.fixed.subarray(l.at, l.at + l.length)
     if (this.of.trade_of) this.of.trade_of.set(tradesOf(this.space).flat().slice(0, this.of.trade_of.length)); this.of.across.set(this.space.across); this.of.opposite.set(this.space.opposite); this.of.unit.set(this.space.unit); this.of.offset.set(this.space.offset)
 
-    const js = new JavaScript(), all: { kernel: Kernel, rule: number }[] = [...this.lowered.begin.map(kernel => ({ kernel, rule: -1 })), ...this.lowered.passes.flatMap((p, rule) => p.kernels.map(kernel => ({ kernel, rule })))]
-    const names = Object.keys(this.of), code = `'use strict'; const P = ${P}, W = ${W}, S = ${this.S}, WAYS = ${this.space.WAYS}, FINE = ${this.space.fine ?? 1}, seed = ${setup.seed | 0}; let tick = 0
-${names.map(n => `const ${n} = lists.${n}`).join('\n')}\n${draws ? COUNTING('').replace(/function rnd\(.*/, 'const rnd = draws') : COUNTING('')}\n${all.map(x => js.kernel(x.kernel)).join('\n')}
+    const js = new Fast(), all: { kernel: Kernel, rule: number }[] = [...this.lowered.begin.map(kernel => ({ kernel, rule: -1 })), ...this.lowered.passes.flatMap((p, rule) => p.kernels.map(kernel => ({ kernel, rule })))]
+    const names = Object.keys(this.of); js.keyed = !draws; js.threaded = many > 1; js.ints = new Set(names)
+    const code = `'use strict'; const P = ${P}, W = ${W}, S = ${this.S}, WAYS = ${this.space.WAYS}, FINE = ${this.space.fine ?? 1}, seed = ${setup.seed | 0}; let tick = 0
+${names.map(n => `const ${n} = lists.${n}`).join('\n')}\n${draws ? COUNTING('').replace(/function rnd\(.*/, 'const rnd = draws') : COUNTING('')}\n${HELPERS}\n${all.map(x => js.kernel(x.kernel)).join('\n')}
 return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', ')}] }`
-    const made = new Function('lists', 'draws', code)(this.of, draws) as { set: (t: number) => void, rnd: (k: number, i: number) => number, runs: (() => void)[] }
-    this.setTick = made.set; this.rnd = made.rnd; this.kernels = all.map((x, i) => ({ ...x, run: made.runs[i] }))
+    const made = make(this, code, this.of, all.map(x => x.kernel), { P, W, S: this.S }, many, draws)
+    this.setTick = made.set; this.rnd = made.rnd!; this.kernels = all.map((x, i) => ({ ...x, run: made.runs[i] }))
     this.begin()
     if (this.space.calm) { this.twin = new World(empty(this.setup), draws); this.perPoint = Object.entries(lists(theory, { follow: !!setup.follow })).filter(([, sh]) => sh.over === 'ray' || sh.over === 'point').map(([n, sh]) => [this.layout[n].at, this.twin!.layout[n].at, (sh.over === 'ray' ? W : 1) * sh.each]); this.calm() }
   }
@@ -290,8 +294,12 @@ export function tradesOf(space: { W: number, WAYS?: number, offset: Int32Array, 
   // On a space with joins or parts the lattice's own ways trade as on the plain lattice (their offsets are the same at every point); a
   // join way has no sum to keep and is in no trade. Which point may make a trade is Kernel.ts's (`lattice`).
   if (space.extra && !space.WAYS) return []
-  const W = space.extra ? space.WAYS! : space.W, o = (d: number) => [0, 1, 2].map(i => space.offset[d * 3 + i]), out: number[][] = []
+  const W = space.extra ? space.WAYS! : space.W, O = space.offset, id = `${W}:${Array.from(O.subarray(0, W * 3)).join(',')}`, had = TRADES.get(id)
+  if (had) return had.map(t => t.slice())
+  const out: number[][] = []
   for (let a = 0; a < W; a++) for (let b = a + 1; b < W; b++) for (let e = a + 1; e < W; e++) for (let f = e + 1; f < W; f++)
-    if (e !== b && f !== b && [0, 1, 2].every(i => o(a)[i] + o(b)[i] === o(e)[i] + o(f)[i])) out.push([a, b, e, f])
-  return out
+    if (e !== b && f !== b && O[a * 3] + O[b * 3] === O[e * 3] + O[f * 3] && O[a * 3 + 1] + O[b * 3 + 1] === O[e * 3 + 1] + O[f * 3 + 1] && O[a * 3 + 2] + O[b * 3 + 2] === O[e * 3 + 2] + O[f * 3 + 2]) out.push([a, b, e, f])
+  TRADES.set(id, out.map(t => t.slice())); return out
 }
+/** The trades of a lattice's ways, by its ways' offsets: the same for every world on it. */
+const TRADES = new Map<string, number[][]>()

@@ -3,6 +3,7 @@
 // depends on - the law's test, the theory's rules, the readings, and the engine's source - so nothing is measured twice, and when a
 // rule changes only what reads that theory is measured again.
 import { spawn } from 'node:child_process'
+import { availableParallelism, loadavg } from 'node:os'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -13,16 +14,17 @@ import type { Stored } from './Store.ts'
 import { DERIVED, RUN_PICTURE, THEOREM_PICTURE, LAWS, AREAS, THEORY_NAMES, asked, lacks, lawOf, ofLaw, setups, type Verdict } from '../session/Laws.ts'
 import { config, log } from './config.ts'
 import * as thms from './Theorems.ts'
+import { fingerprintKept, fingerprintLater, sources } from '../physics/Fingerprint.ts'
 
 const folder = join(config.data, 'laws'), here = config.here
-/** The engine as source: everything a measurement runs through. A change to any of it measures everything again. Laws.ts is not in
- * it (a law added must not measure every other again): each key holds its test's version and setups, and a judge changed raises the version. */
+/** What the engine does (physics/Fingerprint.ts): a fixed set of small worlds run on it, hashed, with session/Measure.ts's source. A
+ * change that only makes it faster measures nothing again; one that changes what a world does measures everything again. Laws.ts
+ * is not in it (a law added must not measure every other again): each key holds its test's version and setups, and a judge changed
+ * raises the version. Worked out beside the server once for each state of the engine's sources (about a minute): till then nothing
+ * is measured. */
 // LAWS_ENGINE: a copy server reading another's cache keys it by that one's engine (its sources may differ by what is not committed)
-const engine = process.env.LAWS_ENGINE || (() => {
-  const h = createHash('sha256'), walk = (d: string) => { for (const f of readdirSync(join(here, d), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) { const p = join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.(ts|ray)$/.test(f.name)) h.update(p).update(readFileSync(join(here, p))) } }
-  for (const d of ['physics', 'ray', 'languages']) walk(d); for (const f of ['session/Measure.ts']) h.update(f).update(readFileSync(join(here, f)))
-  return h.digest('hex').slice(0, 16)
-})()
+let engine = process.env.LAWS_ENGINE || fingerprintKept() || ''
+const ready: Promise<void> = engine ? Promise.resolve() : fingerprintLater().then(e => { engine = e; log(`laws: the engine's fingerprint is ${e}`) }, e => { engine = sources(); log(`laws: ${(e as Error).message}; keyed by the engine's sources instead`) })
 const named = Object.fromEntries(THEORY_NAMES.map(n => [n, write.theory(read.theory(THEORIES[n]))]))
 const keyOf = (id: string, text: string) => { const l = lawOf(id)!; return createHash('sha256').update(JSON.stringify([id, l.test!.version, text, setups(l, text).map(s => ({ ...s, theory: undefined })), engine])).digest('hex').slice(0, 20) }
 type Kept = Verdict & { at: number, seconds: number }
@@ -30,32 +32,41 @@ const cache = new Map<string, Kept>()
 const kept = (k: string): Kept | undefined => { if (cache.has(k)) return cache.get(k); const f = join(folder, `${k}.json`); if (!existsSync(f)) return; try { const v = JSON.parse(readFileSync(f, 'utf8')) as Kept; cache.set(k, v); return v } catch { return } }
 
 type Job = { key: string, id: string, text: string, name: string }
-const queue: Job[] = []; let running: Job | null = null
+const queue: Job[] = [], running: (Job & { card: boolean })[] = []
+/** The cores nothing else is using now: the machine's, less its load. */
+const free = () => Math.max(0, availableParallelism() - loadavg()[0])
+/** How many measure at once: half the free cores, 1 to 4, read again before each starts. Each runs on its own, so what it finds
+ * does not depend on how many run beside it (the engine's threads and the card give the same worlds, test/engine.test.ts). */
+const most = () => Math.max(1, Math.min(4, Math.floor(free() / 2)))
 /** Told when a result lands (the report is written again). */
 export const landed: (() => void)[] = []
 /** LAWS_RUN=0: read the cache, measure nothing (a second server on the same DATA, such as a copy to check the page on). */
 const runs = process.env.LAWS_RUN !== '0'
 /** LAWS_ONLY=id,id: measure only these (a copy server checking a few laws' pictures). */
 const only = process.env.LAWS_ONLY ? new Set(process.env.LAWS_ONLY.split(',')) : null
-function want(id: string, text: string, name: string, first = false) { const key = keyOf(id, text); if (!runs || only && !only.has(id) || kept(key) || running?.key === key || queue.some(j => j.key === key)) return key; (first ? queue.unshift : queue.push).call(queue, { key, id, text, name }); setTimeout(next, 0); return key }
+function want(id: string, text: string, name: string, first = false) { const key = keyOf(id, text); if (!engine || !runs || only && !only.has(id) || kept(key) || running.some(j => j.key === key) || queue.some(j => j.key === key)) return key; (first ? queue.unshift : queue.push).call(queue, { key, id, text, name }); setTimeout(next, 0); return key }
 function next() {
   // a job whose test has moved on (its version, its setups, the engine) since it was queued is dropped: only the current one runs
   while (queue.length && queue[0].key !== keyOf(queue[0].id, queue[0].text)) queue.shift()
-  if (running || !queue.length) return; const job = running = queue.shift()!, started = Date.now()
-  // nice 19: the page and everything else on the machine come first
+  if (running.length >= most() || !queue.length) return
+  // one at a time holds the graphics card (one browser for the server); the others run on the processor, with the free cores shared
+  const card = !running.some(j => j.card), job = { ...queue.shift()!, card }, started = Date.now(), threads = Math.max(1, Math.floor(free() / most())); running.push(job)
+  if (queue.length) setTimeout(next, 2000)
+  // nice 10: the page comes first, but these before research runs (nice 19)
   // and it dies with the server: a restart (--watch) must not leave a measurement running beside the next one
   const watch = 'node "$@" & w=$!; while kill -0 "$S" 2>/dev/null && kill -0 $w 2>/dev/null; do sleep 2; done; kill $w 2>/dev/null; wait $w'
-  const c = spawn('nice', ['-n', '19', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
-  let out = ''; c.stdout.on('data', d => { out += d })
+  const c = spawn('nice', ['-n', '10', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? {} : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
+  // the engine says where each run of it went (physics/Card.ts made, PHYSICS_LOG): into the server's log
+  let out = ''; c.stdout.on('data', d => { out += d; for (const l of String(d).split('\n')) if (l.startsWith('engine: ')) log(`laws ${job.id} on ${job.name}: ${l.slice(8)}`) })
   const done = (v: Verdict) => { const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000) }; // what did not measure (stopped, failed, or a worker that read other sources than this server keyed) is kept for this run only, and tried again by the next
-    if (!/^(no measurement yet|the measurement (stopped|failed))/.test(v.says)) { mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)) } cache.set(job.key, k); running = null; for (const f of landed) f(); setTimeout(next, 2000) }
+    if (!/^(no measurement yet|the measurement (stopped|failed))/.test(v.says)) { mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)) } cache.set(job.key, k); running.splice(running.indexOf(job), 1); for (const f of landed) f(); setTimeout(next, 2000) }
   const t = setTimeout(() => c.kill('SIGKILL'), (lawOf(job.id)?.test?.minutes ?? 30) * 60_000)
   c.on('exit', code => { clearTimeout(t); try { done(JSON.parse(out.trim().split('\n').at(-1)!) as Verdict) } catch { done({ state: 'unknown', says: `the measurement stopped (${code ?? 'killed'})`, checks: [] }) } })
   c.on('error', e => { log(`laws: ${e.message}`) })
 }
 // Every named theory's laws, from a minute after the server starts.
 // most important first (research/catalogue.md's priority), each on every theory that has what it needs
-if (runs) setTimeout(() => { for (const l of [...LAWS].sort((a, b) => (a.priority ?? 3) - (b.priority ?? 3))) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) want(l.id, named[n], n) }, 60_000).unref?.()
+if (runs) setTimeout(() => void ready.then(() => { for (const l of [...LAWS].sort((a, b) => (a.priority ?? 3) - (b.priority ?? 3))) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) want(l.id, named[n], n) }), 60_000).unref?.()
 
 type Row = { state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, /** false: the theory has not what the law needs */ applies?: false
   /** what the derive's theorem of this law answers for this theory; `alt`: the other source, where the two say other things */
@@ -65,7 +76,7 @@ function rowOf(id: string, text: string, name: string, measure: boolean): Row {
   if (l.test) {
     const key = measure && !l.test.held ? want(id, text, name) : keyOf(id, text), v = kept(key)
     if (v) return { state: v.state, says: v.says, value: v.value, checks: v.checks, from: 'run', status: 'cached', at: v.at, ...(known ? { research: known.research, ...(known.state !== v.state ? { alt: { from: 'research', state: known.state, says: known.says } } : {}) } : {}) }
-    const status = running?.key === key ? 'running' : queue.some(j => j.key === key) ? 'queued' : undefined
+    const status = running.some(j => j.key === key) ? 'running' : queue.some(j => j.key === key) ? 'queued' : undefined
     if (l.test.held) return known ? { ...known, says: `${known.says} · its test is held: ${l.test.held}`, from: 'research' } : { state: 'unknown', says: `its test is held: ${l.test.held}`, from: 'none' }
     if (known) return { ...known, from: 'research', status }
     return { state: 'unknown', says: 'not yet measured', from: 'none', status }
@@ -90,7 +101,7 @@ export function laws(text?: string) {
   const thmsOf = Object.fromEntries(THEORY_NAMES.map(n => [n, new Map(thms.theoremsOf(n, process.env.LAWS_DERIVE === '1').map(x => [x.id, x]))]))
   const deriveOf = (id: string, n: string): Row['derive'] => { for (const d of DERIVED.filter(x => x.law === id)) { const x = thmsOf[n].get(d.theorem); if (x) return { theorem: d.theorem, state: d.reads(x.stands, x.says), says: x.says } } return undefined }
   return {
-    areas: AREAS, theories: THEORY_NAMES, here: t ? mine ?? 'these rules' : undefined, engine, running: running?.id, queued: queue.length,
+    areas: AREAS, theories: THEORY_NAMES, here: t ? mine ?? 'these rules' : undefined, engine, running: running.map(j => j.id).join(', ') || undefined, queued: queue.length,
     laws: [...LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: ofLaw(l), needs: l.needs ?? [], tested: !!l.test, drawn: !l.test && !!drawnOn(l.id), picture: l.picture, configurable: !!l.configurable, priority: l.priority,
       by: Object.fromEntries(THEORY_NAMES.map(n => [n, asked(l, n) ? withDerive(rowOf(l.id, named[n], n, false), deriveOf(l.id, n)) : { state: 'not measurable', says: `doesn't apply: no ${lacks(l, n).join(' or ')} in ${n}`, from: 'none', applies: false } as Row])), ...(said(l.theorem) ? { theorem: said(l.theorem) } : {}),
       ...(t && !mine ? { mine: rowOf(l.id, t, 'these rules', true) } : {}) })),
