@@ -5,7 +5,8 @@
 import { useEffect, useState } from 'react'
 import type { Link } from './Link.ts'
 import type { Measured } from '../session/Measure.ts'
-import { lawOf, type Overlay } from '../session/Laws.ts'
+// types only: session/Laws.ts reads the theories off disk, which the page cannot bundle
+import type { Overlay } from '../session/Laws.ts'
 
 /** Which point of a law's picture is under the pointer, in the graph or on the world: one for both. */
 const listeners = new Set<(i: number | null) => void>(); let hovered: number | null = null
@@ -245,10 +246,10 @@ function Ladder({ known }: { known?: string }) {
 }
 
 /** The companion of the law on the stage: its diagram where it has one, else the graph of what was measured on it. */
-export function LawCompanion({ link, type, law }: { link: Link, type?: string, law?: string }) {
+export function LawCompanion({ link, type, law, said }: { link: Link, type?: string, law?: string, /** the law on the stage, as the list marked it: what research says of it */ said?: { id?: string, research?: string } }) {
   const n = useNumbers(link), kept = lawKept(link), known = (kept && kept.law === law ? kept.says : undefined)
-  const research = law ? Object.entries(lawOf(law)?.known ?? {}).map(([t, k]) => `${t}: ${k.state}, ${k.says} (${k.research})`).join('; ') : ''
+  const research = law && said?.id === law ? said.research ?? '' : ''
   const d = type === 'rotation' ? (n && <RotationCurve n={n} />) : type === 'lens' ? (n && <Lens n={n} known={research} />) : type === 'cone' ? <LightCone /> : type === 'ladder' ? <Ladder known={research ? `Research: ${research}.` : undefined} /> : null
   if (!d) return <LawGraph link={link} />
-  return <div className="law-graph-box">{kept?.law === law && kept?.state && <p className={`law-verdict ${kept.state.replace(' ', '-')}`}><b>{kept.theory ? `${kept.theory}: ` : ''}{kept.state}</b> {known}</p>}{d}{research && type !== 'lens' && type !== 'ladder' && <p className="law-why">Research: {research}.</p>}</div>
+  return <div className="law-graph-box">{kept?.law === law && kept?.state && <p className={`law-verdict ${kept.state.replace(' ', '-')}`}><b>{kept.theory ? `${kept.theory}: ` : ''}{kept.state}</b> {known}</p>}{d}{type === 'lens' && <LawGraph link={link} />}{research && type !== 'lens' && type !== 'ladder' && <p className="law-why">Research: {research}.</p>}</div>
 }

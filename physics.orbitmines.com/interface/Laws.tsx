@@ -11,6 +11,7 @@ import { key, theoryOf, usePreset, useTheory, type Preset } from '../session/Ses
 import { PRESETS } from '../session/Presets.ts'
 import { SAYS_CHECK, type Check, type Measured } from '../session/Measure.ts'
 import type { Link } from './Link.ts'
+import { fileUrl, references, researchFiles } from '../session/References.ts'
 
 type Row = { state: string, says: string, value?: number, checks?: Check[], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, applies?: false, derive?: { theorem: string, state: string, says: string }, alt?: { from: string, state: string, says: string } }
 type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, /** no test, but drawn on the derive's run its theorem was found on */ drawn?: boolean, picture: { shows: string, preset?: string, test?: true, then?: string[], companion?: { kind: 'graph' | 'diagram' | 'none', type?: string, why: string }, expect: { kind: string, line: string }, measure?: string }, configurable: boolean, derivation?: string, theorem?: { id: string, stands: boolean, says: string }, by: Record<string, Row>, mine?: Row }
@@ -57,19 +58,25 @@ export function LawsList({ link, openTheorem }: { link: Link, openTheorem?: (id:
   // the order is fixed once a list is open (and its theory chosen): results streaming in change a ring, never move a row, so what
   // is under the pointer stays there; it is sorted again when the list is opened again
   const order = useRef<{ here?: string, at: Map<string, number> }>({ at: new Map() })
+  // the law open on the stage stays open in the list and in view (a law clicked elsewhere, as on the stage, opens here too)
+  const onStage = (link.graph.at(`${link.id}/law`).one?.value as { id?: string } | undefined)?.id, rows = useRef(new Map<string, HTMLDivElement>()), followed = useRef<string | undefined>(undefined)
+  useEffect(() => { if (onStage && onStage !== followed.current) { followed.current = onStage; setOpen(onStage) } }, [onStage])
+  useEffect(() => { if (open) rows.current.get(open)?.scrollIntoView({ block: 'nearest' }) }, [open, !!l])
   if (!l) return <p className="note">Reading what physics needs<i className="dots" /></p>
   const cols = [...l.theories, ...(l.here === 'these rules' ? ['these rules'] : [])], here = l.here ?? 'G'
   // A law clicked: its picture in the world - a world written to show it, or its test's world with what was measured drawn on it.
   // The right panel stays hidden unless the test has settings worth changing there.
+  // what research says of a law, theory by theory: for the companion's note
+  const researchOf = (law: LawRow) => Object.entries(law.by).filter(([, r]) => r.research).map(([t, r]) => `${t}: ${WORD[r.state] ?? r.state}, ${r.says} (${r.research})`).join('; ')
   const show = async (law: LawRow, theory: string) => {
-    setBad('')
+    setBad(''); setOpen(law.id)
     if (law.derivation) return openTheorem?.(law.derivation)
     const mine = theoryOf(link.graph, link.id, true)
     const rules = (p: Preset) => [...usePreset(link.graph, link.id, p), ...(theory === 'these rules' ? useTheory(link.graph, link.id, mine) : [])]
     try {
       // a picture of more than one world: clicked again, the next of them
       const ids = law.picture.preset ? [law.picture.preset, ...(law.picture.then ?? [])] : [], was = link.graph.at(`${link.id}/law`).one?.value as { id?: string, shown?: number } | undefined, n = was?.id === law.id && ids.length > 1 ? ((was.shown ?? 0) + 1) % ids.length : 0
-      const pre = ids.length ? PRESETS.find(p => p.id === ids[n]) : undefined, mark = (name: string, companion: string = law.picture.companion?.kind ?? 'none', ctype: string | undefined = law.picture.companion?.type) => link.graph.set(`${link.id}/law`, { id: law.id, name, right: law.configurable, shown: n, companion, ...(ctype ? { ctype } : {}) } as unknown as Value)
+      const pre = ids.length ? PRESETS.find(p => p.id === ids[n]) : undefined, mark = (name: string, companion: string = law.picture.companion?.kind ?? 'none', ctype: string | undefined = law.picture.companion?.type) => link.graph.set(`${link.id}/law`, { id: law.id, name, right: law.configurable, shown: n, companion, ...(ctype ? { ctype } : {}), research: researchOf(law) } as unknown as Value)
       // it plays at once: a picture paused at its first tick shows nothing of the effect
       if (pre) { const p = { ...pre, clock: { ...pre.clock, playing: true }, ...(theory === 'these rules' ? {} : { theory }) }; return link.done(`put ${law.name} on the stage, under ${theory}`, ...rules(p), mark(p.name)) }
       if (!(law.picture.test && law.tested) && !law.drawn) return link.tell(`Its picture is not built yet: ${law.picture.shows}`)
@@ -98,15 +105,28 @@ export function LawsList({ link, openTheorem }: { link: Link, openTheorem?: (id:
     {bad && <p className="bad">{bad}</p>}
     <div className="law-row laws-head" style={{ gridTemplateColumns: `1fr repeat(${cols.length}, 48px) 22px` }}><span />{cols.map(c => <b key={c} className={c === here ? 'here' : ''}>{c}</b>)}<span /></div>
     {l.areas.map(area => { const xs = sorted(l.laws.filter(x => x.area === area)); return !xs.length ? null : <section key={area}><h3>{area}</h3>
-      {xs.map(x => <div key={x.id} className={`law-row${open === x.id ? ' open' : ''}`} style={{ gridTemplateColumns: `1fr repeat(${cols.length}, 48px) 22px` }}>
+      {xs.map(x => <div key={x.id} ref={e => { if (e) rows.current.set(x.id, e); else rows.current.delete(x.id) }} className={`law-row${open === x.id ? ' open' : ''}${onStage === x.id ? ' staged' : ''}`} style={{ gridTemplateColumns: `1fr repeat(${cols.length}, 48px) 22px` }}>
         <button type="button" className="law-name" onClick={() => void show(x, rowFor(x, here) ? here : Object.keys(x.by).find(t => rowFor(x, t)) ?? here)} title={`Click: its picture, under ${here}\n${x.physics}\n${x.ref}\nIts picture: ${x.picture.shows}${x.picture.preset || x.picture.test ? '' : ' (not built yet)'}`}><span>{x.name}</span>{x.tested && <i className="tested" title="measured on the rules, in the background" />}</button>
         {cols.map(c => { const r = c === 'these rules' ? x.mine : x.by[c], off = r?.applies === false; return <button type="button" key={c} className={`law-cell${c === here ? ' here' : ''}${off ? ' off' : ''}${r?.alt ? ' split' : ''}${calOf(r)}`} disabled={!r || off} title={off ? r!.says : tip(x, c, r)} onClick={() => void show(x, c)}>{r && !off ? <Ring state={r.state} from={r.from} status={r.status} /> : <span className="na" />}</button> })}
         <button type="button" className={`law-more-toggle${open === x.id ? ' on' : ''}`} title={open === x.id ? 'Less' : 'What physics says, and what each theory gives'} aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}>›</button>
-        {open === x.id && <div className="law-more"><p>{x.physics} <small>{x.ref}</small></p>
+        {open === x.id && <div className="law-more"><p>{x.physics}</p>
+          <p className="law-refs">{references(x.ref).map(r => <a key={r.text} href={r.url} target="_blank" rel="noreferrer" title={r.doi ? `${r.text}: the paper (${r.url})` : `${r.text}: no DOI kept, so a Scholar search`}>{r.text}{r.doi ? '' : ' ↗'}</a>)}</p>
           {x.theorem && <div className="law-under"><b>derive</b><Ring state={x.theorem.stands ? 'holds' : 'fails'} /><span>{x.theorem.stands ? 'stands' : 'does not stand'} under G: <code>{x.theorem.says || 'no law follows'}</code><small><button type="button" className="link" onClick={() => openTheorem?.(x.theorem!.id)}>{x.theorem.id}, its derivation</button></small></span></div>}
           {cols.map(c => { const r = c === 'these rules' ? x.mine : x.by[c]; return r && <div key={c} className="law-under"><b>{c}</b><Ring state={r.state} from={r.from} status={r.status} /><span>{WORD[r.state] ?? r.state}: {r.says}
             {r.checks?.length ? <span className="law-checks">{r.checks.map((k, i) => <span key={i} title={`${SAYS_CHECK[k.name]}: ${k.says}`}><Ring state={k.ok === true ? 'holds' : k.ok === false ? 'fails' : 'unknown'} size={11} /></span>)}</span> : null}
-            {r.from === 'derive' ? <small>derived by the prover: {x.ref}</small> : r.from === 'research' ? <small>from research, not yet rerun here: {r.research}</small> : r.from === 'run' ? <small>measured here{r.research ? `; research: ${r.research}` : ''}</small> : r.status ? <small>{r.status}</small> : null}</span></div> })}</div>}
+            {r.from === 'derive' ? <small>derived by the prover: {x.ref}</small> : r.from === 'research' ? <small>from research, not yet rerun here: <Pointer to={r.research} /></small> : r.from === 'run' ? <small>measured here{r.status && r.status !== 'cached' ? ` (${r.status})` : ''}{r.research ? <>; research: <Pointer to={r.research} /></> : ''}</small> : r.status ? <small>{r.status}</small> : null}
+            {r.from === 'run' && <Calibrations checks={r.checks} />}</span></div> })}</div>}
       </div>)}</section> })}
   </div>
+}
+/** A research pointer, each file it names a link to the file (memory notes are the assistant's own: said, not linked). */
+function Pointer({ to }: { to?: string }) {
+  if (!to) return null
+  return <>{researchFiles(to).map((f, i) => <span key={i}>{i ? '; ' : ''}{f.path ? <a href={fileUrl(f.path)} target="_blank" rel="noreferrer" title={`${f.path}, as pushed`}>{f.text}</a> : f.text}</span>)}</>
+}
+/** A measured verdict's calibrations: each known answer, read right, wrong, or not yet. */
+function Calibrations({ checks }: { checks?: Check[] }) {
+  const cs = (checks ?? []).filter(c => c.name === 'calibrated')
+  if (!cs.length) return <span className="law-cals none">uncalibrated: no known-answer case</span>
+  return <span className="law-cals">{cs.map((c, i) => <span key={i} className={c.ok === true ? 'ok' : c.ok === false ? 'bad' : 'wait'}>{c.ok === true ? '✓' : c.ok === false ? '✗' : '…'} {c.says}</span>)}</span>
 }

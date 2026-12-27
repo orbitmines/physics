@@ -386,3 +386,10 @@ aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%;
 .law-graph text.small { font-size: 7px; fill: #9aa0b4 }
 .law-chip { position: absolute; left: calc(var(--room-l, 0px) + 12px); bottom: 96px; max-width: 420px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; font-size: 11.5px; pointer-events: auto } .law-why { margin: 8px 0 0; font-size: 11px; color: #8a8fa3 }
 .law-cell.cal-ok::before, .law-cell.cal-bad::before, .law-cell.cal-none::before { content: ''; position: absolute; left: 4px; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; } .law-cell { position: relative } .law-cell.cal-ok::before { background: #5fe39a } .law-cell.cal-none::before { border: 1px solid #8a8fa3 } .law-cell.cal-bad::before { background: linear-gradient(45deg, transparent 40%, #ff6b6b 40%, #ff6b6b 60%, transparent 60%), linear-gradient(-45deg, transparent 40%, #ff6b6b 40%, #ff6b6b 60%, transparent 60%) }
+/* a law expanded: its references as links, each research pointer to its note, its calibrations */
+.law-more .law-refs { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0 6px }
+.law-more a { color: #8fc7ff; text-decoration: none; border-bottom: 1px dotted rgba(143,199,255,.5) }
+.law-more a:hover { color: #c4e1ff; border-bottom-style: solid }
+.law-more .law-cals { display: flex; flex-direction: column; gap: 2px; margin-top: 3px; font-size: 11px; color: #9aa0b4 }
+.law-more .law-cals .ok { color: #5fe39a } .law-more .law-cals .bad { color: #ff6b6b } .law-more .law-cals.none { font-style: italic }
+.law-row.staged > .law-name { color: #fff; box-shadow: inset 2px 0 0 #ffb02a }
