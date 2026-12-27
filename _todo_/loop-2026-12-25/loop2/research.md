@@ -2216,7 +2216,7 @@ The faults, in order of weight:
 - **Why none can exist (sketch).** Between trades every ray goes straight on at c, and rays on different ways move apart linearly. A bounded pattern has to re-meet at the same points again and again. Each trade is on its own coin, and in an order drawn anew at every point each tick (Kernel.ts), so a fixed sequence of trades recurs with probability below one each period. Its lifetime is finite even in the dark, and it is not a law of the rules.
 - So the checkerboard test (trades per period against √(1−v²)) has no subject in G as written.
 - **T4 then has no pattern to put in the vacuum.** In the settled vacuum the only ray-made objects are single rays, and those are the vacuum. As the critic's §3 expects: **if G has bodies made of rays, they are topological** (T5), not dynamical patterns.
-- ways-48 (box 17): run started, smaller (350 sets, 32 ticks).
+- **ways-48 (box 17, 350 sets, 32 ticks):** the same. 7 recurrences, all controls, each at its own way's hop length: four at v .866 (the √3/2 hop, i.e. c on that way, not slow; my v < 1 cut flagged them), the rest at 1 and 1.118. No other set recurs. Σ heading is kept in all 350. Fewer annihilate here (left after 32 ticks: 7.6 of 8).
 
 ### 10.32 T5a: a driven closed space (`r8/t5/t5.mjs`, `an2.py`, `an3.py`; XOR+XOR with own-ways creation (clk/own.ray), rays, ways 48 fine 2, box 61×33×33 open; the intact 600-cell nucleus (hyd §29's build, lit + at t 20, 1440 closed ways lit throughout))
 **Harness (scratch, not a rule).**
@@ -2274,3 +2274,21 @@ The faults, in order of weight:
 - So, at R 8–12, |pull| < 2.7 a tick at R 8 (2σ), < 0.6% of A's sending. That is far above the label-body scale of gravity (8.75e-9 a tick per mass at R 6), so T5b **can't** show whether closed spaces fall by 1/R² or by the same per mass. What it does show is that a closed space doesn't take the other's 1/r² heading field as a force at the 1% level. Same as hyd §35.3 (E2) for a held test body.
 - The field can't run it (XOR+XOR's Field on ways 48 runs out of memory at 2.2 GB in a 41×25×25 box).
 - Running: R 8 and 12, seeds 4 and 6; R 16 and 20, one seed.
+
+### 10.34 B3(a): a ring cavity rings at its allowed k, under own-ways (`r8/cav/cav.ts`, `an.py`; G on the rays, EVEN24, settled vacuum ρ .198, box L × 12 × 12 closed, L 8, 12, 16, 24, 512 ticks, 1 seed; res-qo = own-ways creation, res-qa = as written)
+- **No reflecting cavity exists in the engine:** an open end absorbs, and a closed end wraps. So the cavity is a ring of length L, with allowed k_n = 2πn/L.
+- **Read:** the x-heading current (longitudinal) and the y-heading current (transverse) on each k_n, as autocorrelations fitted to e^{−Γt} cos ωt (Q = ω/Γ), checked against the FFT peak.
+- **Own-ways, longitudinal (ω, Q):**
+
+  | L | n 1 | n 2 | n 3 | n 4 |
+  |---|---|---|---|---|
+  | 8 | .64, 1.5 | 1.47, 4.5 | 2.10, 4.0 | 3.00, 5.5 |
+  | 12 | overdamped | .99, 3.0 | 1.45, 6.2 | 1.85, 5.2 |
+  | 16 | .15, 0.7 | .63, 1.7 | 1.16, 3.7 | 1.45, 5.0 |
+  | 24 | overdamped | .18, 0.7 | .61, 1.5 | .96, 2.8 |
+
+- **Pass, but as a sound cavity.** The lines sit at ω_n = c_s k_n with c_s ≈ .93 ± .04, and the frequency depends on k alone: at k = 1.57 it is 1.47, 1.45 and 1.45 for L 8, 12 and 16. At L 12, n 2–4 are resolved (Q 3–6), with ratios 1 : 1.46 : 1.87 against 1 : 1.5 : 2.
+  - A line is resolved only where k ≳ .8, i.e. n ≳ L/8. The lowest modes of a big cavity are overdamped.
+  - So the discrete spectrum is the bulk sound branch of §10.28 sampled at the ring's allowed k. It is linear (ω ∝ n/L), not the 1/n² or n² of a bound quantum system. This is the first standing pattern with resolved lines in the rules, but it is a box of sound.
+- **As written:** slower and broadly damped (Q ≈ 1, ω/k .3–.7), except near the zone edge (k ≥ 2.4: ω/k 1.0, Q 4.5–7.7). So it fails at L ≥ 12.
+- **Transverse current, both readings: no branch.** ω ≈ 0 and overdamped at every k and L. The vacuum carries no shear wave: it is a fluid, not a solid. This is critic round 8's missing T1 line, and it bears on B1: there is no shear rigidity for a dislocation-like front to work against.
