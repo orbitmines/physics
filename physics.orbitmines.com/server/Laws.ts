@@ -10,7 +10,7 @@ import type { Value } from '../ray/Graph.ts'
 import { read, write } from '../ray/Program.ts'
 import { THEORIES, theoryOf } from '../session/Session.ts'
 import type { Stored } from './Store.ts'
-import { LAWS, AREAS, THEORY_NAMES, asked, lacks, lawOf, ofLaw, setups, type Verdict } from '../session/Laws.ts'
+import { DERIVED, LAWS, AREAS, THEORY_NAMES, asked, lacks, lawOf, ofLaw, setups, type Verdict } from '../session/Laws.ts'
 import { config, log } from './config.ts'
 import * as thms from './Theorems.ts'
 
@@ -35,7 +35,9 @@ const queue: Job[] = []; let running: Job | null = null
 export const landed: (() => void)[] = []
 /** LAWS_RUN=0: read the cache, measure nothing (a second server on the same DATA, such as a copy to check the page on). */
 const runs = process.env.LAWS_RUN !== '0'
-function want(id: string, text: string, name: string, first = false) { const key = keyOf(id, text); if (!runs || kept(key) || running?.key === key || queue.some(j => j.key === key)) return key; (first ? queue.unshift : queue.push).call(queue, { key, id, text, name }); setTimeout(next, 0); return key }
+/** LAWS_ONLY=id,id: measure only these (a copy server checking a few laws' pictures). */
+const only = process.env.LAWS_ONLY ? new Set(process.env.LAWS_ONLY.split(',')) : null
+function want(id: string, text: string, name: string, first = false) { const key = keyOf(id, text); if (!runs || only && !only.has(id) || kept(key) || running?.key === key || queue.some(j => j.key === key)) return key; (first ? queue.unshift : queue.push).call(queue, { key, id, text, name }); setTimeout(next, 0); return key }
 function next() {
   // a job whose test has moved on (its version, its setups, the engine) since it was queued is dropped: only the current one runs
   while (queue.length && queue[0].key !== keyOf(queue[0].id, queue[0].text)) queue.shift()
@@ -55,7 +57,9 @@ function next() {
 // most important first (research/catalogue.md's priority), each on every theory that has what it needs
 if (runs) setTimeout(() => { for (const l of [...LAWS].sort((a, b) => (a.priority ?? 3) - (b.priority ?? 3))) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) want(l.id, named[n], n) }, 60_000).unref?.()
 
-type Row = { state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, /** false: the theory has not what the law needs */ applies?: false }
+type Row = { state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, /** false: the theory has not what the law needs */ applies?: false
+  /** what the derive's theorem of this law answers for this theory; `alt`: the other source, where the two say other things */
+  derive?: { theorem: string, state: string, says: string }, alt?: { from: string, state: string, says: string } }
 function rowOf(id: string, text: string, name: string, measure: boolean): Row {
   const l = lawOf(id)!, known = l.known?.[name]
   if (l.test) {
@@ -71,14 +75,23 @@ function rowOf(id: string, text: string, name: string, measure: boolean): Row {
 type Thm = { id: string, asks: string, answers: { theory: string, says: string, stands: boolean }[] }
 /** What the derive says (derivations/G.json, through Theorems.ts): G's theorems, each standing or not. */
 function derived(): Thm[] { try { return thms.theorems() as unknown as Thm[] } catch { return [] } }
+/** A theory's row of a law with what the derive says of it: the background's own run first, then the derive, then research. */
+function withDerive(r: Row, d: Row['derive']): Row {
+  if (!d) return r
+  if (r.from === 'run') return { ...r, derive: d, ...(d.state !== r.state ? { alt: { from: 'derive', state: d.state, says: d.says } } : {}) }
+  return { state: d.state, says: `the derive (${d.theorem}): ${d.says}`, from: 'derive', derive: d, status: r.status, ...(r.from === 'research' ? { research: r.research, ...(r.state !== d.state ? { alt: { from: 'research', state: r.state, says: r.says } } : {}) } : {}) }
+}
 export function laws(text?: string) {
   const t = text ? write.theory(read.theory(text)) : undefined, mine = t ? Object.entries(named).find(([, x]) => x === t)?.[0] : undefined, th = derived()
   const said = (id?: string) => { const x = id ? th.find(y => y.id === id) : undefined, a = x?.answers.find(y => y.theory === 'G') ?? x?.answers[0]; return x && a ? { id: x.id, stands: a.stands, says: a.says } : undefined }
-  const linked = new Set(LAWS.flatMap(l => l.theorem ? [l.theorem] : []))
+  const linked = new Set([...LAWS.flatMap(l => l.theorem ? [l.theorem] : []), ...DERIVED.map(x => x.theorem)])
+  // each theory's theorems, as its derive left them (G's in derivations/, the others' beside the server once derived)
+  const thmsOf = Object.fromEntries(THEORY_NAMES.map(n => [n, new Map(thms.theoremsOf(n, process.env.LAWS_DERIVE === '1').map(x => [x.id, x]))]))
+  const deriveOf = (id: string, n: string): Row['derive'] => { for (const d of DERIVED.filter(x => x.law === id)) { const x = thmsOf[n].get(d.theorem); if (x) return { theorem: d.theorem, state: d.reads(x.stands, x.says), says: x.says } } return undefined }
   return {
     areas: AREAS, theories: THEORY_NAMES, here: t ? mine ?? 'these rules' : undefined, engine, running: running?.id, queued: queue.length,
     laws: [...LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: ofLaw(l), needs: l.needs ?? [], tested: !!l.test, picture: l.picture, configurable: !!l.configurable, priority: l.priority,
-      by: Object.fromEntries(THEORY_NAMES.map(n => [n, asked(l, n) ? rowOf(l.id, named[n], n, false) : { state: 'not measurable', says: `doesn't apply: no ${lacks(l, n).join(' or ')} in ${n}`, from: 'none', applies: false } as Row])), ...(said(l.theorem) ? { theorem: said(l.theorem) } : {}),
+      by: Object.fromEntries(THEORY_NAMES.map(n => [n, asked(l, n) ? withDerive(rowOf(l.id, named[n], n, false), deriveOf(l.id, n)) : { state: 'not measurable', says: `doesn't apply: no ${lacks(l, n).join(' or ')} in ${n}`, from: 'none', applies: false } as Row])), ...(said(l.theorem) ? { theorem: said(l.theorem) } : {}),
       ...(t && !mine ? { mine: rowOf(l.id, t, 'these rules', true) } : {}) })),
     // every theorem of the derive no law links: the theory's own checks, a row each, opened as its derivation
     ...th.filter(x => !linked.has(x.id)).map(x => { const a = x.answers.find(y => y.theory === 'G') ?? x.answers[0]

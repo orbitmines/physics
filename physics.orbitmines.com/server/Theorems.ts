@@ -21,6 +21,27 @@ export const theorems = () => listed(ofG(), G) as unknown as Value
 export const derivation = (id: string) => derivationOf(ofG(), id, 'G') as unknown as Value
 
 const running = new Map<string, number>(); let jobs = 0
+/**
+ * Every named theory's theorems: G's from derivations/G.json, the others' from the derive of their rules kept beside the server
+ * (DATA/proofs, as a session's own rules are). With `go`, a theory not derived yet is derived, niced, one at a time (the derive is
+ * heavy: some hours on a loaded machine); until then it has none.
+ */
+const namedHad = new Map<string, { when: number, found: Found[] }>(); let deriving = ''
+export function theoremsOf(name: string, go = false): { id: string, asks: string, says: string, stands: boolean }[] {
+  if (name === 'G') return (listed(ofG(), G) as unknown as { id: string, asks: string, answers: { theory: string, says: string, stands: boolean }[] }[]).map(x => ({ id: x.id, asks: x.asks, says: x.answers[0]?.says ?? '', stands: !!x.answers[0]?.stands }))
+  const text = THEORIES[name]; if (!text) return []
+  const t = read.theory(text), w = write.theory(t), key = createHash('sha256').update(w).digest('hex').slice(0, 16), at = join(proofs, `${key}.json`)
+  if (!existsSync(at)) {
+    if (go && !deriving) { mkdirSync(proofs, { recursive: true }); const src = join(proofs, `${key}.ray`); writeFileSync(src, w); deriving = name
+      const c = spawn('nice', ['-n', '19', process.execPath, join(config.here, 'gen/derive.ts'), src, at], { stdio: 'ignore' }); c.on('exit', () => { deriving = '' }) }
+    return []
+  }
+  const when = statSync(at).mtimeMs, had = namedHad.get(name)
+  const found = had?.when === when ? had.found : (() => { try { const f = derived(t, JSON.parse(readFileSync(at, 'utf8')) as Numbers); namedHad.set(name, { when, found: f }); return f } catch { return [] } })()
+  return found.map(x => ({ id: x.id, asks: x.asks, says: x.says, stands: !!x.stands }))
+}
+/** Which theory is being derived now, if any. */
+export const derivingNow = () => deriving
 /** What a session's rules come to beside G's; with `go`, derived where they were not. */
 export function proving({ graph, id }: Stored, go = false) {
   const t: Theory = theoryOf(graph, id), mine = new Map(G.rules.map(r => [r.id, write.rule(r)]))
