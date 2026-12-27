@@ -393,3 +393,5 @@ aside.left { overflow-x: hidden } .law { display: inline-block; max-width: 100%;
 .law-more .law-cals { display: flex; flex-direction: column; gap: 2px; margin-top: 3px; font-size: 11px; color: #9aa0b4 }
 .law-more .law-cals .ok { color: #5fe39a } .law-more .law-cals .bad { color: #ff6b6b } .law-more .law-cals.none { font-style: italic }
 .law-row.staged > .law-name { color: #fff; box-shadow: inset 2px 0 0 #ffb02a }
+
+.law-states { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 2px; font-size: 11px } .law-states span { white-space: nowrap }

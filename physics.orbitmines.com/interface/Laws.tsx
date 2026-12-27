@@ -12,8 +12,25 @@ import { PRESETS } from '../session/Presets.ts'
 import { SAYS_CHECK, type Check, type Measured } from '../session/Measure.ts'
 import type { Link } from './Link.ts'
 import { fileUrl, references, researchFiles } from '../session/References.ts'
+import { VIEWS } from '../session/Views.ts'
+import type { LawLook } from './LawLooks.ts'
+import type { FilmLook } from '../session/Looks.ts'
 
 type Row = { state: string, says: string, value?: number, checks?: Check[], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, applies?: false, derive?: { theorem: string, state: string, says: string }, alt?: { from: string, state: string, says: string } }
+/** A law whose world is drawn as its effect (session/Views.ts look): the film look for its painter (interface/LawLooks.ts), with
+ *  the test bodies' places and their measured pull (R²F, its sign from the check) for the inverse square, and the twin without the
+ *  source beside it where the runner keeps one. */
+function lawFilm(id: string, sources: { name?: string, points?: { at?: string[] } }[], overlay: unknown): { film?: FilmLook } {
+  const show = VIEWS[id]?.look; if (!show) return {}
+  const look: LawLook = { kind: 'law', show }
+  if (show === 'pull') {
+    const ov = overlay as { kind?: string, x?: number[], y?: number[], ok?: boolean[] } | undefined, at = (s: typeof sources[number]) => (s.points?.at?.[0] ?? '').split(',').map(Number) as [number, number, number]
+    look.beside = { sources: sources.slice(1) } as LawLook['beside']
+    look.pulls = sources.slice(1).map(s => { const p = at(s), R = Math.hypot(...p), i = ov?.kind === 'loglog' && ov.x ? ov.x.findIndex(x => Math.abs(x - R) < .01) : -1
+      return { at: p, r2f: i >= 0 ? (ov!.ok?.[i] === false ? -1 : 1) * ov!.y![i] * R * R : NaN } })
+  }
+  return { film: look as unknown as FilmLook }
+}
 type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, /** no test, but drawn on the derive's run its theorem was found on */ drawn?: boolean, picture: { shows: string, preset?: string, test?: true, then?: string[], companion?: { kind: 'graph' | 'diagram' | 'none', type?: string, why: string }, expect: { kind: string, line: string }, measure?: string }, configurable: boolean, derivation?: string, theorem?: { id: string, stands: boolean, says: string }, by: Record<string, Row>, mine?: Row }
 type Laws = { areas: string[], theories: string[], here?: string, running?: string, queued: number, laws: LawRow[] }
 
@@ -77,8 +94,8 @@ export function LawsList({ link, openTheorem }: { link: Link, openTheorem?: (id:
     const rules = (p: Preset) => [...usePreset(link.graph, link.id, p), ...(theory === 'these rules' ? useTheory(link.graph, link.id, mine) : [])]
     try {
       // a picture of more than one world: clicked again, the next of them
-      const ids = law.picture.preset ? [law.picture.preset, ...(law.picture.then ?? [])] : [], was = link.graph.at(`${link.id}/law`).one?.value as { id?: string, shown?: number } | undefined, n = was?.id === law.id && ids.length > 1 ? ((was.shown ?? 0) + 1) % ids.length : 0
-      const pre = ids.length ? PRESETS.find(p => p.id === ids[n]) : undefined, mark = (name: string, companion: string = law.picture.companion?.kind ?? 'none', ctype: string | undefined = law.picture.companion?.type) => link.graph.set(`${link.id}/law`, { id: law.id, name, right: law.configurable, shown: n, companion, ...(ctype ? { ctype } : {}), research: researchOf(law) } as unknown as Value)
+      const nearest = !law.picture.preset && !(law.picture.test && law.tested) && !law.drawn ? VIEWS[law.id]?.world : undefined, ids = law.picture.preset ? [law.picture.preset, ...(law.picture.then ?? [])] : nearest ? [nearest] : [], was = link.graph.at(`${link.id}/law`).one?.value as { id?: string, shown?: number } | undefined, n = was?.id === law.id && ids.length > 1 ? ((was.shown ?? 0) + 1) % ids.length : 0
+      const pre = ids.length ? PRESETS.find(p => p.id === ids[n]) : undefined, mark = (name: string, companion: string = law.picture.companion?.kind ?? 'none', ctype: string | undefined = law.picture.companion?.type) => link.graph.set(`${link.id}/law`, { id: law.id, name, right: law.configurable, shown: n, companion: VIEWS[law.id]?.type ? 'diagram' : companion, ...(ctype ? { ctype } : {}), research: researchOf(law), states: Object.fromEntries(Object.entries(law.by).filter(([, r]) => r.applies !== false).map(([t, r]) => [t, r.state])) } as unknown as Value)
       // it plays at once: a picture paused at its first tick shows nothing of the effect
       if (pre) { const p = { ...pre, clock: { ...pre.clock, playing: true }, ...(theory === 'these rules' ? {} : { theory }) }; return link.done(`put ${law.name} on the stage, under ${theory}`, ...rules(p), mark(p.name)) }
       if (!(law.picture.test && law.tested) && !law.drawn) return link.tell(`Its picture is not built yet: ${law.picture.shows}`)
@@ -86,7 +103,7 @@ export function LawsList({ link, openTheorem }: { link: Link, openTheorem?: (id:
       // its world without the rays drawn: a test's box of every ray lit is a white cube that hides the bodies
       // the other theories it is asked of, measured: their points beside this one's in the graph
       const others = w.drawn ? [] : (await Promise.all(Object.keys(law.by).filter(t => t !== theory && rowFor(law, t)).map(async t => { try { const o = await link.ask<{ overlay: unknown, state: string | null }>('law_world', { id: law.id, theory: t }); return o.overlay ? { theory: t, overlay: o.overlay, state: o.state } : null } catch { return null } }))).filter(Boolean)
-      const p: Preset = { id: law.id, group: 'Laws', name: law.name, about: law.picture.expect.line, ...w.world, look: { rays: 'no', ...((w.world.sources ?? []).length && !w.drawn ? { points: 'nothing' as const } : {}), ...w.world.look }, clock: { playing: true }, ...(theory === 'these rules' ? {} : { theory }) }
+      const p: Preset = { id: law.id, group: 'Laws', name: law.name, about: law.picture.expect.line, ...w.world, look: { rays: 'no', ...((w.world.sources ?? []).length && !w.drawn ? { points: 'nothing' as const } : {}), ...w.world.look, ...lawFilm(law.id, w.world.sources ?? [], w.overlay) }, clock: { playing: true }, ...(theory === 'these rules' ? {} : { theory }) }
       const comp = law.picture.companion ?? w.companion
       link.done(`put ${law.name} on the stage, under ${theory}`, ...rules(p), mark(p.name, comp?.kind ?? 'none', comp?.type),
         ...(w.m ? [link.graph.set(`${link.id}/measured/${key()}`, { m: { ...w.m, checks: w.checks ?? w.m.checks }, of: '', name: `${law.name}, under ${theory}`, when: Date.now(), law: law.id, overlay: w.overlay, expect: law.picture.expect, state: w.state, says: w.says, theory, others, companion: comp } as unknown as Value)] : []))

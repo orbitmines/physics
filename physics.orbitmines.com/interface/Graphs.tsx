@@ -7,6 +7,8 @@ import type { Link } from './Link.ts'
 import type { Measured } from '../session/Measure.ts'
 // types only: session/Laws.ts reads the theories off disk, which the page cannot bundle
 import type { Overlay } from '../session/Laws.ts'
+import { VIEWS } from '../session/Views.ts'
+import { LawView } from './Views.tsx'
 
 /** Which point of a law's picture is under the pointer, in the graph or on the world: one for both. */
 const listeners = new Set<(i: number | null) => void>(); let hovered: number | null = null
@@ -23,16 +25,16 @@ export function lawKept(link: Link): Kept | undefined {
   return link.graph.children(`${link.id}/measured`).map(k => link.graph.at(`${link.id}/measured/${k}`).one?.value as unknown as Kept | undefined).filter(x => x?.law && x.overlay).sort((a, b) => b!.when - a!.when)[0]
 }
 
-const W = 320, H = 210, PAD = { l: 46, r: 12, t: 12, b: 30 }
-const GHOST = 'rgba(255,255,255,.4)', LIVE = '#5fe39a', BAD = '#6d8cff'
-const fmt = (x: number) => { const a = Math.abs(x); return a === 0 ? '0' : a >= 1000 || a < .01 ? x.toExponential(0) : +x.toPrecision(2) + '' }
+export const W = 320, H = 210, PAD = { l: 46, r: 12, t: 12, b: 30 }
+export const GHOST = 'rgba(255,255,255,.4)', LIVE = '#5fe39a', BAD = '#6d8cff'
+export const fmt = (x: number) => { const a = Math.abs(x); return a === 0 ? '0' : a >= 1000 || a < .01 ? x.toExponential(0) : +x.toPrecision(2) + '' }
 /** A tick's label: on a linear axis as many decimals as its step needs (0.195, 0.2, 0.205 rather than 0.2 three times). */
 const label = (v: number, ticks: number[], log: boolean) => { if (log || ticks.length < 2) return fmt(v); const step = Math.abs(ticks[1] - ticks[0]), d = Math.max(0, Math.min(6, Math.ceil(-Math.log10(step) - 1e-9))); return Math.abs(v) >= 1e4 || (Math.abs(v) < 1e-4 && v !== 0) ? v.toExponential(1) : v.toFixed(d) }
-const ticksLog = (lo: number, hi: number) => { const out: number[] = []; for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (v >= lo * .999 && v <= hi * 1.001) out.push(v) } return out }
-const ticksLin = (lo: number, hi: number) => { const step = 10 ** Math.floor(Math.log10((hi - lo) / 4 || 1)), k = [1, 2, 5].find(m => (hi - lo) / (m * step) <= 6) ?? 10, s = k * step, out: number[] = []; for (let v = Math.ceil(lo / s) * s; v <= hi + 1e-9; v += s) out.push(+v.toPrecision(6)); return out }
+export const ticksLog = (lo: number, hi: number) => { const out: number[] = []; for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (v >= lo * .999 && v <= hi * 1.001) out.push(v) } return out }
+export const ticksLin = (lo: number, hi: number) => { const step = 10 ** Math.floor(Math.log10((hi - lo) / 4 || 1)), k = [1, 2, 5].find(m => (hi - lo) / (m * step) <= 6) ?? 10, s = k * step, out: number[] = []; for (let v = Math.ceil(lo / s) * s; v <= hi + 1e-9; v += s) out.push(+v.toPrecision(6)); return out }
 
 /** The frame of one graph: axes with their ticks and labels, in a viewBox the panel scales. */
-function Frame({ x, y, xl, yl, children, height = H }: { x: { at: (v: number) => number, ticks: number[], log?: boolean }, y: { at: (v: number) => number, ticks: number[], log?: boolean }, xl: string, yl: string, children: React.ReactNode, height?: number }) {
+export function Frame({ x, y, xl, yl, children, height = H }: { x: { at: (v: number) => number, ticks: number[], log?: boolean }, y: { at: (v: number) => number, ticks: number[], log?: boolean }, xl: string, yl: string, children: React.ReactNode, height?: number }) {
   return <svg className="law-graph" viewBox={`0 0 ${W} ${height}`} width="100%">
     <g className="axes">
       {x.ticks.map(v => <g key={`x${v}`}><line x1={x.at(v)} x2={x.at(v)} y1={height - PAD.b} y2={height - PAD.b + 4} /><text x={x.at(v)} y={height - PAD.b + 14} textAnchor="middle">{label(v, x.ticks, !!x.log)}</text></g>)}
@@ -46,7 +48,7 @@ function Frame({ x, y, xl, yl, children, height = H }: { x: { at: (v: number) =>
 }
 
 /** A point: white with its bar, or (its checks failed) a hollow dashed blue ring with no bar; lit when it is the one hovered. */
-function Point({ cx, cy, lo, hi, ok, on, i, title, small }: { cx: number, cy: number, lo?: number, hi?: number, ok: boolean, on: boolean, i: number, title: string, small?: boolean }) {
+export function Point({ cx, cy, lo, hi, ok, on, i, title, small }: { cx: number, cy: number, lo?: number, hi?: number, ok: boolean, on: boolean, i: number, title: string, small?: boolean }) {
   return <g className={`pt${on ? ' on' : ''}`} onMouseEnter={() => lawHover.set(i)} onMouseLeave={() => lawHover.set(null)}>
     {ok && lo !== undefined && hi !== undefined && <line x1={cx} x2={cx} y1={lo} y2={hi} stroke="#fff" strokeWidth={1} opacity={.7} />}
     <circle cx={cx} cy={cy} r={on ? 5.5 : small ? 1.6 : 3.6} fill={ok ? '#fff' : 'none'} stroke={ok ? '#fff' : BAD} strokeDasharray={ok ? undefined : '2 2'} strokeWidth={ok ? 1 : 1.4} />
@@ -246,9 +248,16 @@ function Ladder({ known }: { known?: string }) {
 }
 
 /** The companion of the law on the stage: its diagram where it has one, else the graph of what was measured on it. */
-export function LawCompanion({ link, type, law, said }: { link: Link, type?: string, law?: string, /** the law on the stage, as the list marked it: what research says of it */ said?: { id?: string, research?: string } }) {
+export function LawCompanion({ link, type, law, said }: { link: Link, type?: string, law?: string, /** the law on the stage, as the list marked it: what research says of it */ said?: { id?: string, research?: string, states?: Record<string, string> } }) {
   const n = useNumbers(link), kept = lawKept(link), known = (kept && kept.law === law ? kept.says : undefined)
   const research = law && said?.id === law ? said.research ?? '' : ''
+  // a view of its own (session/Views.ts): the textbook's picture of the law, its measurement drawn in where it has one
+  const view = law ? VIEWS[law] : undefined
+  if (view && view.type && view.type !== 'lens' && view.type !== 'rotation') {
+    const mine = kept?.law === law ? kept : undefined, states: Record<string, string> = { ...(said && said.id === law ? said.states ?? {} : {}), ...(mine?.theory && mine.state ? { [mine.theory]: mine.state as string } : {}) }
+    return <div className="law-graph-box">{mine?.state && <p className={`law-verdict ${mine.state.replace(' ', '-')}`}><b>{mine.theory ? `${mine.theory}: ` : ''}{mine.state}</b> {mine.says}</p>}<LawView type={view.type} c={{ law: law!, m: mine ? { overlay: mine.overlay, rows: mine.m.rows as Record<string, number>[], state: mine.state } : undefined, n: n ?? {}, states }} /></div>
+  }
+  if (view?.type === 'lens') type = 'lens'
   const d = type === 'rotation' ? (n && <RotationCurve n={n} />) : type === 'lens' ? (n && <Lens n={n} known={research} />) : type === 'cone' ? <LightCone /> : type === 'ladder' ? <Ladder known={research ? `Research: ${research}.` : undefined} /> : null
   if (!d) return <LawGraph link={link} />
   return <div className="law-graph-box">{kept?.law === law && kept?.state && <p className={`law-verdict ${kept.state.replace(' ', '-')}`}><b>{kept.theory ? `${kept.theory}: ` : ''}{kept.state}</b> {known}</p>}{d}{type === 'lens' && <LawGraph link={link} />}{research && type !== 'lens' && type !== 'ladder' && <p className="law-why">Research: {research}.</p>}</div>
