@@ -174,3 +174,11 @@ Critic lesson, for every later round: judge a field by what the rules conserve (
 - **T5b:** no pull between closed spaces at 1%, which can't decide gravity.
 - **T6:** Fatio ratio ≈ 29 (R/6)².
 - **Critic round 8:** critic-round8.md (staggered joins, closed-space gravity on the field, the cavity spectrum, packet spreading, Sorkin I3, Moseley/Hund).
+
+## Update 2026-12-27e (research §10.31, §10.33–36; hyd §36.4–38)
+
+- **Both bodies fail.** The label body falls but self-pushes. The closed space doesn't self-push (under ghost) but loses ~4.3β of its sending at any stagger. It can't fall: no rule moves a join, J1's carry readings tear it or run off at c, and the 24-cell and 600-cell disagree in sign.
+- **Vacuum:** a fluid (sound at .93 c, no shear); a ring rings at its allowed k (linear); packets spread diffusively, independent of width.
+- **E2 (field):** the intact closed space's pull is hand-back's, ~R⁻³ and polarity-blind; under G it pushes.
+- **QM and elements:** CHSH ≤ 2 (signalling hint 1.6σ); Moseley and Hund don't pose; non-uniform modes collapse; Sorkin is rerunning.
+- **Critic round 9:** critic-round9.md, tests V1–V5 (vortex ring, light deflection, bound rays under R1/`pulled`, per-mode power, LB uncovering).

@@ -361,3 +361,22 @@ The second is under test. The first is a /1 wording to propose.
 | T6 Fatio ratio | label under A: thrust per mass 2.6e-7 flat in β, g 8.75e-9, ratio ≈ 29·(R/6)² | the label body is excluded by ~2e11 for 10⁹ orbits |
 
 **Critic reading (round 8, critic-round8.md).** The thrust belongs to the label's coupling (the edge kick), not to the vacuum alone. A closed space that exchanges heading only through its joins, which conserve it, has none. The per-jump cost is lattice friction of a rigid translation (Frenkel's rigid slip against a dislocation's glide). The next test is staggered re-pointing.
+
+## Update 2026-12-27e (research §10.31, §10.33–36; hyd §36.4–38)
+
+| test | result | now |
+|---|---|---|
+| B3(a) ring cavity | lines at ω = c_s·2πn/L (c_s ≈ .93, own-ways), resolved only at k ≳ .8; linear in n/L | measured: a box of sound, not levels |
+| transverse current | no branch, overdamped at every k | the vacuum is a **fluid** |
+| T3 on ways 48 | no slow recurrence | not useful (both spaces) |
+| T5b final | null at 1% | can't decide; closed |
+| B1 staggered front | the cost a jump rises with w (ghost +35% at w = k−1); lost sending ≈ 4.3β | **fails**: built into moving joins, no PN escape (no shear) |
+| B3(b) packet spreading | diffusive, D⊥ ≈ .15, independent of σ₀, no ballistic start; centre at .23–.32 c | **fails** (classical; Kac, not Dirac) |
+| E2 on the field | intact closed space pulls a held body ~R⁻³, polarity-blind, from hand-back; under G it pushes | measured, not gravity |
+| B2(b/c) | 24-cell and 600-cell head opposite ways near a source; no rule moves a join | **fails** (WEP) |
+| B5 Moseley/Hund | can't be posed: no Z in the shape; sheets are shells, not spin (anti-Hund if forced) | the shape counts, doesn't weigh |
+| G1 CHSH | ≤ 2.00 ± .82; far-setting hint 1.6σ | no violation (as Bell's theorem requires); signalling check pending |
+| EL-1/2 modes | every non-uniform mode collapses in 10–20 ticks; parity hint (even modes settle higher) | levels are the space's, not states held |
+| J1 join carry (3 readings × G, XOR+XOR) | local readings tear the mouth; whole-piece runs away at c (rest bias ~100); no coasting, no fall; hand-back pull gone when mobile | **not useful** |
+
+**Critic reading (critic-round9.md).** Neither body's momentum is the heading of its own rays in the ambient space: the label's is a separate ledger, and the closed space's rays circulate with no ambient direction. In the literature (QW/QCA, the Wolfram model, Kelvin's vortex atom, a box of light), a body's momentum is the medium's own motion, and gravity is how rays or connections bend. Next: V1 a vortex ring of heading; V2 light deflection redone; V3 bound rays under R1/`pulled` ⚑; V4 per-mode vacuum power (frame-blindness) ⚑; V5 LB-style uncovering and the signalling check.
