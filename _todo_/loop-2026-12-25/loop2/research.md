@@ -1964,3 +1964,82 @@ The faults, in order of weight:
 - **Own-ways and as written agree** (own-ways' ringing at λ 4–8 leaves no trace in a steady beam's mean). Visibility equals the single-slit sum's to 0.006.
 - **Why it can't be otherwise on the field:** the field holds one non-negative occupancy per way, and a steady beam's excess is close to linear in the source. So two slits add as intensities, with no amplitude to cancel. A fringe would have to come from correlations the field does not carry, i.e. on the rays. A rays run needs ~10³ seeds at these flux levels (5e-3 a row 22 planes out against the vacuum's churn) and was not attempted. Walking droplets taught the same: an aggregate carried by a wave is not enough without phase coherence across both slits (Andersen et al. 2015).
 - **Verdict:** no interference at the field level, as predicted ("unlikely").
+- **(i) Polarity under A** (`r8/coul/onea.ts`; XOR+XOR with the charge package, field, box 32, b .1, B's push read at t 220, NOSTOP; odd part = (like − unlike)/2, + = like pushed apart):
+
+  | | R 8 | R 12 | slope |
+  |---|---|---|---|
+  | c0 | +3.97e-6 | +1.81e-6 | 1.94 |
+  | A | +3.1e-7 | +4.9e-7 | none (grows with R) |
+
+  - Under A the sign is right (like repels; the old "A flips polarity's sign" was the pre-package engine). But the odd part is 13× weaker at R 8 and doesn't fall with R. It is the size of the plateau's remaining drift (2–3e-7 per 10 ticks), so **under A there is no resolvable Coulomb law** at box 32.
+  - The even part (the shared gravity-like push, −5e-4 at R 8, −8e-4 at R 12) is the same under both to 2%.
+- **(ii) Extended-body fall under A**, on the package (`r8/fallA`; G, field, box 28 closed, held bodies b .004 a point beside a b .3 source 8 away, a per point at the plateau):
+
+  | | 1 point | 19 | 81 |
+  |---|---|---|---|
+  | A | 1.54e-6 (1) | .84 | .78 |
+  | c0 | 1.25e-6 (1) | .53 | .28 |
+
+  The same as N6(b) to the digit. The package does not touch G, and the ~20% equivalence-principle deficit under A stands.
+- **The price of A, re-measured:**
+  - it keeps Newton (+7% at R 6);
+  - it cuts the self-push only 4× (still 29× a neighbour's pull);
+  - it improves the equivalence principle from 70% off to 20% off;
+  - it loses Coulomb (13× weaker, no 1/R²).
+  - **A does not decide the first law: neither reading keeps it.**
+
+### 10.18 B4: front speed by direction on ways 48 (`r8/front/front.ts`; G, rays, ways 48 fine 2, box 41 closed (±10), one ray flipped at the centre at t 40; farthest differing point within 12° of the axes, face diagonals and body diagonals, all signs; 1 seed)
+- **Hop lengths** of the ways-48 space are 0.707, 0.866, 1, 1.118 and 1.225 coordinate units.
+
+  | t | as written: all / axis / face / body | own-ways: all / axis / face / body |
+  |---|---|---|
+  | 3 | 4.95 / 3.57 / 3.94 / 4.39 | 3.32 / 2.55 / 2.50 / 2.35 |
+  | 5 | 9.25 / 7.66 / 8.66 / 9.25 | 5.36 / 5.00 / 4.33 / 4.39 |
+  | 8 | 14.5 / (box) / 14.0 / 14.1 | 8.44 / 7.66 / 8.26 / 7.89 |
+
+- **As written, news outruns light:** ~1.9 units a tick, 1.6× the longest hop. Creation reads the neighbours' state now, so news makes two hops a tick.
+- **Under own-ways creation** news goes ~1.0 unit a tick: one hop, the user's "news at exactly 1 step a tick".
+- **Direction:** isotropic to ~10% in both (body diagonal a little ahead as written, the axis a little ahead under own-ways). ways 48 has no strong lattice direction for news. One seed; the single-ray front is noisy at ±0.5.
+
+### 10.19 The drag: none. The vacuum pushes a moving body forward, up to a terminal speed (`r8/drag/`: `sp.ts` sweep, `fb.ts`, `meet.ts`, `qm2/books.ts`)
+- **Audit of §10.15 (the books, `books.ts`; rays, box 16 closed, one point b .1, m 2.4, 30 ticks, pass by pass):**
+  - /S.1 moves the body's momentum by Σ|Δ| 25 units; the rays take up all but 8 (the recoil onto lit ways).
+  - /1's fold kicks give 9 units with nothing booked.
+  - /c, /t, /2 and /S.v keep the total exactly.
+  - So the runaway is mostly conserved recoil of the body's own whole-ray sends: a body whose mass is what it sends a tick emits its mass every tick, and the shot noise gives v ~ √(t/m). 19- and 33-point bodies run away too (as 1/m), and the body's own p agrees with its displacement.
+  - Not an artefact. It is the Q-D unit question with its consequence measured.
+- **The mean force against β on the field** (`sp.ts`, box 24 closed, b .1, hand mass 2000, plateau dp_x/dt in rays a tick; + = along the motion):
+
+  | β | .05 | .1 | .2 | .3 | .45 | .6 | .8 |
+  |---|---|---|---|---|---|---|---|
+  | c0 | 1.25e-3 | 2.11e-3 | 2.73e-3 | 2.86e-3 | 3.33e-3 | 2.37e-3 | 9e-5 |
+  | A | 3.2e-4 | 5.1e-4 | 5.4e-4 | 4.3e-4 | 2.3e-4 | −4.3e-5 | −2.5e-4 |
+
+  - **Negative friction at small β:** F rises from 0 at rest, so rest is unstable.
+  - F crosses 0 at **β\* ≈ .57 under A** and ≈ .8–.85 under c0. That is a stable terminal speed, in whatever direction the body was nudged.
+  - A free field body (`fb.ts`, hand mass 20, from β .05) accelerates steadily, Δβ +.0025 per 40 ticks under c0 and +.0006 under A, as F predicts.
+  - The rays' bodies in §10.15 end at 0.78–0.80 c (b .1, 19 and 33 points) and 0.9–1.0 c (lighter, noisier). That matches c0's β\*, so the runaway is shot-noise heating **plus** this deterministic anti-drag.
+- **The absorption side (Einstein–Hopf), `meet.ts`:** rays, box 24 closed, a heavy body (hand mass 20000) held at β along x, b .01, 16 seeds × 100 ticks.
+
+  | β | rays on its point, head-on / from behind | crossed at a jump, head-on / alongside |
+  |---|---|---|
+  | 0 | 1.241 / 1.250 | – |
+  | .1 | 1.221 / 1.216 | .036 / .041 |
+  | .3 | 1.235 / 1.192 | .122 / .109 |
+  | .6 | 1.222 / 1.215 | .237 / .251 |
+
+  - Every asymmetry is within ±2% (noise ~2%). **A moving body meets the vacuum isotropically: there is no Doppler asymmetry.**
+  - The reason is structural. A body is a label on points; it steps by trading places and meets the rays on its point, which are refreshed every tick whatever its speed. At a jump, the rays it crosses head-on are matched one for one by the rays that go along with it. In the rules' own terms the vacuum looks the same at a point from every frame, so nothing can make Einstein–Hopf's drag.
+  - The rays' mean dp/dt (−.01 to −.02 at β > 0, +.013 at β 0) is within its ~.013 noise.
+- **Literature** (from memory; verify):
+  - Einstein & Hopf, Ann. Phys. 33, 1105 (1910);
+  - Einstein, Phys. Z. 18, 121 (1917): shot noise from emission and absorption balanced by a Doppler drag fixes the bath's spectrum;
+  - Boyer, Phys. Rev. 182, 1374 (1969), and Marshall (1963): a Lorentz-invariant (ω³) zero-point bath gives no drag on a uniformly moving body.
+  - Our vacuum has a rest frame (the lattice and its tick), but the body's meetings don't see it, which acts like Boyer's invariant bath for drag. What it does see is the fold contest's geometry, which pushes forward (§10.14).
+- **Equilibrium:**
+  - With γ < 0 at rest there is no ⟨p²⟩ = D_p/γ balance around rest. Bodies go to β\* instead. ⟨p²⟩ ≈ (γ\*β\* m)² is ∝ m², not ∝ m: no equipartition, no temperature.
+  - So Nelson's ħ_rule = 2mD_x stays undefined: the stationary state is a terminal-speed walk, not an Ornstein–Uhlenbeck rest.
+- **What could still give a drag inside the existing words:**
+  - (a) a reading in which a body meets what crosses its jump. No current reading counts crossings for bodies; 'meets: across an edge' is for rays.
+  - (b) A's own-share push already falls off past β ≈ .3 and turns negative at .57. A reading that keeps A's high-β drag but removes its low-β thrust would need the thrust's cause: the body's own sends ahead are pushed back on it.
+  - Neither exists as written. So there are no wordings to propose yet, only these two candidates for the user.
