@@ -24,7 +24,7 @@ export type Known = { state: State, says: string, research: string }
 export type Ghost = string
 export const BUILT: Ghost[] = ['equal-flux', 'sum-ring', 'even-churn']
 /** What a law's picture draws over its world: what the law expects, and what was measured, in one visual language. */
-export type Overlay = { kind: 'sum', /** the sum, tick by tick */ series: number[], expect: number } | { kind: 'level', /** how much is lit, tick by tick, and its spread over seeds */ series: number[], spread: number, expect: number } | { kind: 'flux', /** whole shells: radius, and what the body sends through each against its twin */ r: number[], flux: number[], /** what the law has every shell carry */ expect: number }
+export type Overlay = { kind: 'track', /** the body's place along x, look by look, and where the ghost (its first speed kept) would be */ t: number[], x: number[], ghost: number[] } | { kind: 'aim', /** per look: the tick, where the source is, where it was when what arrives now left it, and where the test body's pull points (all on the source's line) */ looks: { t: number, present: number, retarded: number, aimed: number }[] } | { kind: 'sum', /** the sum, tick by tick */ series: number[], expect: number } | { kind: 'level', /** how much is lit, tick by tick, and its spread over seeds */ series: number[], spread: number, expect: number } | { kind: 'flux', /** whole shells: radius, and what the body sends through each against its twin */ r: number[], flux: number[], /** what the law has every shell carry */ expect: number }
 export type Verdict = { state: State, says: string, value?: number, checks: Check[], m?: Measured, overlay?: Overlay }
 export type Test = {
   /** The world, as a preset is written (its theory is set to the one tested), and what is asked of it. */
@@ -86,6 +86,74 @@ const kept = (sign: 'polarity' | 'charge'): Test => ({
   },
 })
 /** Inverse square: what a dim body sends, against its twin without it, crosses every whole shell alike. */
+/**
+ * Aberration (Laplace 1805; Carlip 2000; critic-round11 A2; research/harness/aberration.ts, smaller): a source driven along x at a
+ * tenth of a ray's speed (a hand mass so big its own pull and push leave its speed as set), past two held dim test bodies abeam of
+ * x = 0, one along y and one along z. Each ten ticks, each test body's pull (momentum + push, against its twin without the source)
+ * is followed back to the source's line: where it lands is read against where the source is now, and where it was when what
+ * arrives now left it (one step a tick). A pull at the present place is what an orbit needs; one at the retarded place grows orbits.
+ */
+const aberration: Test = {
+  version: 1, world: { space: cube(30, 'open'), start: { lit: '.197869' }, level: 'field',
+    sources: [{ name: 'S', points: { at: ['-10,0,0'] }, bright: '.05', moves: true, mass: 20000, velocity: [.1, 0, 0] }, { name: 'A', points: { at: ['0,6,0'] }, bright: '.01' }, { name: 'B', points: { at: ['0,0,8'] }, bright: '.01' }] },
+  twin: { sources: [{ name: 'A', points: { at: ['0,6,0'] }, bright: '.01' }, { name: 'B', points: { at: ['0,0,8'] }, bright: '.01' }] },
+  ask: { ticks: 140, every: 10, level: 'field', sent: true, track: true }, needs: ['matched'],
+  judge(m, t) {
+    const tr = m.track, tw = t?.track, c = m.step ?? 1; if (!tr || !tw || tr.length < 3) return { state: 'unknown', says: 'no pulls followed' }
+    const xs = (i: number) => tr[i].at[0][0], ts = tr.map(x => x.tick)
+    // where the source was at tick u (between looks, as it went)
+    const was = (u: number) => { if (u <= ts[0]) return xs(0) + (u - ts[0]) * (xs(1) - xs(0)) / (ts[1] - ts[0]); for (let i = 1; i < ts.length; i++) if (u <= ts[i]) return xs(i - 1) + (u - ts[i - 1]) / (ts[i] - ts[i - 1]) * (xs(i) - xs(i - 1)); return xs(ts.length - 1) }
+    const looks: { t: number, present: number, retarded: number, aimed: number }[] = []
+    for (let i = 1; i < tr.length; i++) {
+      // read once what the source sends has had time to settle at the test bodies (~60 ticks at R 6-8: read-pulls-settled)
+      if (tr[i].tick < 60) continue
+      const u = (tr[i].tick + tr[i - 1].tick) / 2, dt = tr[i].tick - tr[i - 1].tick
+      for (const [b, axis] of [[1, 1], [2, 2]] as const) {
+        const F = [0, 1, 2].map(k => (tr[i].pull[b][k] - tr[i - 1].pull[b][k] - (tw[i].pull[b - 1][k] - tw[i - 1].pull[b - 1][k])) / dt), at = tr[i].at[b]
+        if (!(Math.abs(F[axis]) > 1e-12)) continue
+        // the pull's line, followed to the source's line (y = z = 0)
+        const aimed = at[0] - at[axis] * F[0] / F[axis]
+        // retarded: the tick r with |body - S(r)| = c (u - r)
+        let r = u; for (let k = 0; k < 60; k++) r = u - Math.hypot(at[0] - was(r), at[axis]) / c
+        looks.push({ t: u, present: +was(u).toFixed(3), retarded: +was(r).toFixed(3), aimed: +aimed.toFixed(3) })
+      }
+    }
+    if (!looks.length) return { state: 'unknown', says: 'no pull read after the source settled' }
+    const mean = (f: (l: typeof looks[0]) => number) => looks.reduce((a, l) => a + f(l), 0) / looks.length
+    const lag = mean(l => l.present - l.retarded), off = mean(l => l.aimed - l.present), share = off / -lag
+    // share 0: at the present place; 1: at the retarded one; between, in part
+    const state = Math.abs(share) < .25 ? 'holds' : share > .75 ? 'fails' : 'partial'
+    return { state, says: `the pull points ${Math.abs(off).toFixed(2)} ${off < 0 ? 'behind' : 'ahead of'} the source's present place, where the retarded place is ${lag.toFixed(2)} behind (${(share * 100).toFixed(0)}% of the way to it, ${looks.length} looks from tick 60)`, value: share,
+      overlay: { kind: 'aim', looks } }
+  },
+}
+
+/**
+ * The first law (Galileo 1638; Newton 1687): a free dim body let go at a tenth of a ray's speed along x, alone in the settled
+ * vacuum, on the field; its twin is the same body let go at rest (its self-push, read alike). What it keeps of its speed is read
+ * over the second half of the run, against the twin's drift: coasting is the speed kept, at no more drift than at rest.
+ */
+const coasting: Test = {
+  version: 1, world: { space: cube(24, 'open'), start: { lit: '.197869' }, level: 'field', sources: [{ name: 'A', points: { at: ['-6,0,0'] }, bright: '.01', moves: true, mass: 2000, velocity: [.1, 0, 0] }] },
+  twin: { sources: [{ name: 'A', points: { at: ['-6,0,0'] }, bright: '.01', moves: true, mass: 2000 }] },
+  ask: { ticks: 100, every: 10, level: 'field', track: true }, needs: ['matched'],
+  judge(m, t) {
+    const tr = m.track, tw = t?.track, c = m.step ?? 1; if (!tr || !tw || tr.length < 4) return { state: 'unknown', says: 'no track' }
+    const x = tr.map(l => l.at[0][0]), y = tr.map(l => l.at[0].slice(1)), x0 = tw.map(l => l.at[0]), ts = tr.map(l => l.tick)
+    // its speed is a line fitted to the track, over the first half and over the second (a body goes a place at a time, so its first
+    // hop waits a few ticks: one window would read that wait as a speed); a hand mass (2000: its natural one, b·24, rounds its momentum
+    // to nothing at this speed - itself a finding, in the says)
+    const n = tr.length - 1, h = Math.floor(n / 2), fit = (a: number, b: number) => { const T = ts.slice(a, b + 1), X = x.slice(a, b + 1), mt = T.reduce((p, q) => p + q, 0) / T.length, mx = X.reduce((p, q) => p + q, 0) / X.length; let num = 0, den = 0; T.forEach((u, k) => { num += (u - mt) * (X[k] - mx); den += (u - mt) ** 2 }); return den ? num / den : 0 }
+    const v0 = fit(1, h), v = fit(h, n); void c
+    if (!(v0 > 0)) return { state: 'fails', says: `let go at a tenth of c, it did not move over ticks ${ts[1]}-${ts[h]}`, value: 0, overlay: { kind: 'track', t: ts, x, ghost: ts.map(u => x[0] + .1 * (u - ts[0])) } }
+    const rest = Math.hypot(...[0, 1, 2].map(i => x0[n][i] - x0[h][i])) / (ts[n] - ts[h]), side = Math.hypot(y[n][0] - y[0][0], y[n][1] - y[0][1])
+    const kept = v / v0
+    const state = Math.abs(kept - 1) < .05 && rest < .05 * v0 && side < 1 ? 'holds' : Math.abs(kept - 1) < .3 && rest < .3 * v0 ? 'partial' : 'fails'
+    return { state, says: `going ${v0.toFixed(3)} a tick over ticks ${ts[1]}-${ts[h]}, it went ${v.toFixed(3)} a tick over ticks ${ts[h]}-${ts[n]} (${(kept * 100).toFixed(0)}% kept), ${side.toFixed(2)} off its line; at rest it drifted ${rest.toFixed(4)} a tick (hand mass 2000: at its natural mass its momentum rounds to 0 and it does not move)`, value: kept,
+      overlay: { kind: 'track', t: ts, x, ghost: ts.map(u => x[1] + v0 * (u - ts[1])) } }
+  },
+}
+
 const flux = (field: boolean): Test => ({
   // Read late and twice: what a body sends takes ~40/60/140 ticks to settle at R 8/12/20 (read-pulls-settled), so the shells are
   // averaged from tick 120 in two windows, and the reading stands only if the second agrees with the first (settled)
@@ -221,7 +289,7 @@ export const LAWS: Law[] = [
   // gravity, more
   { id: 'gravity.first-law', area: 'conservation', priority: 1, name: 'A free body coasts', physics: 'with no force on it a body keeps its speed and heading', ref: 'Newton 1687 (first law)', theorem: 'dynamics.selfpush',
     known: { G: k('fails', 'a dim body pushes itself, and slow bodies drag: coasting fails as written', 'memory moving-body-as-the-rules, heading-keeping-turn; loop2/research.md R5') },
-    picture: { shows: 'a body let go at a speed, alone in the vacuum, beside its ghost going straight on', expect: { kind: 'coasting-body', line: 'the ghost goes on at the same speed, straight' } } },
+    test: coasting, picture: { shows: 'a body let go at a speed, alone in the vacuum, beside its ghost going straight on', test: true, expect: { kind: 'coasting-body', line: 'the ghost goes on at the same speed, straight' }, measure: 'track' } },
   { id: 'gravity.superposition', area: 'gravity', priority: 1, name: 'Pulls add', physics: 'the pull of many bodies is the sum of each one’s', ref: 'Newton 1687', theorem: 'gravity.superposition',
     known: { G: k('holds', 'superposition holds for what a body sends', 'REPORT-2026-12-26.md §1; derivations/G.md gravity.superposition') },
     picture: { shows: 'two bodies’ arrows of pull at a point, and their sum', expect: { kind: 'adding-arrows', line: 'the pull at a point is the two pulls added' } } },
@@ -303,7 +371,7 @@ export const LAWS: Law[] = [
   { id: 'gravity.kepler', area: 'gravity', name: 'Bound orbits are ellipses, sweep equal areas and have T² ∝ a³', physics: 'bound orbits are ellipses, sweep equal areas and have T² ∝ a³ (Kepler 1609, 1619).', ref: 'Kepler 1609, 1619', of: ['G'], known: { G: k('not measurable', 'not posed. No orbit exists: a dim body is kicked off at its first step, including under reading A with fractional momentum (`loop2/research.md` R3; REPORT §7; round 2 §2.3).', 'research/catalogue.md (gravity.kepler); loop2/research.md, §7, §2.3') }, priority: 3,
     picture: { shows: 'ghost: a closed ellipse with equal-area wedges. Live: the body\'s measured track.', expect: { kind: 'catalogue', line: 'a closed ellipse with equal-area wedges' } } },
   { id: 'gravity.aberration', area: 'gravity', name: 'The pull points at the source\'s present position, not its retarded one', physics: 'the pull points at the source\'s present position, not its retarded one. Laplace\'s bound is c_g > 7×10⁶ c for a retarded Newtonian pull. GR cancels the aberration to O(v²) (Laplace 1805; Carlip 2000).', ref: 'Laplace 1805; Carlip 2000', of: ['G'], known: { G: k('unknown', 'not measured. - The old field\'s pull lagged even behind the light-retarded place, at 2–3.6×, and retarded orbits grow (memory:gravity-critique-audit). - `research/harness/aberration.ts` is being written.', 'research/catalogue.md (gravity.aberration); memory:gravity-critique-audit, research/harness/aberration.ts') }, priority: 1,
-    picture: { shows: 'ghost: the source moving, with a faint mark at its present place and one at its retarded place. Live: the test body\'s pull arrow, pointing at one of them.', expect: { kind: 'catalogue', line: 'the source moving, with a faint mark at its present place and one at its retarded place' } } },
+    test: aberration, picture: { shows: 'ghost: the source moving, with a faint mark at its present place and one at its retarded place. Live: the test body\'s pull arrow, pointing at one of them.', test: true, expect: { kind: 'catalogue', line: 'the source moving, with a faint mark at its present place and one at its retarded place' }, measure: 'aim' } },
   { id: 'gravity.tides', area: 'gravity', name: 'Tidal acceleration is 2GMr/R³, which stretches a body along the…', physics: 'tidal acceleration is 2GMr/R³, which stretches a body along the line to the source (Newton 1687).', ref: 'Newton 1687', of: ['G'], known: { G: k('unknown', 'not measured. It follows from 1/R² where that holds (critic-round11 A9: cheap, low information).', 'research/catalogue.md (gravity.tides)') }, priority: 2,
     picture: { shows: 'ghost: a round body stretched into an ellipse toward the source. Live: the measured pull arrows on its near and far points.', expect: { kind: 'catalogue', line: 'a round body stretched into an ellipse toward the source' } } },
   { id: 'gravity.lensing', area: 'gravity', name: 'Mass lenses the light behind it', physics: 'mass lenses the light behind it: Einstein rings, multiple images, and weak-lensing mass maps (Walsh, Carswell, Weymann 1979; Clowe et al. 2006).', ref: 'Walsh, Carswell, Weymann 1979; Clowe et al. 2006', of: ['G'], known: { G: k('fails', 'fails by implication. It follows gravity.bending, which bends away on G.', 'research/catalogue.md (gravity.lensing)') }, priority: 3,
