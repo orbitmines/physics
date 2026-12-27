@@ -2477,3 +2477,18 @@ The faults, in order of weight:
   - **A whole-mode detector m = a + c gives g²_m(0) ≈ g_ac/2 = 0.65–0.69 (R0) and 0.77–0.82 (R1): sub-Poissonian, antibunched.** Rays count like fermions per way, below 1 per mode. That's the critic's predicted falsification of "light is rays" on photon counting (HBT 1956: chaotic light gives 2).
 - **Neighbouring points (a,b):** 0.91–1.10. **The way one step back, lag 1 (d → a):** 1.56 (R0) and 2.50 (R1). That's propagation, not bunching. Under R1 rays carry on more often.
 - **Measurement audit.** b .4 raises ⟨n⟩ at R 12 by only 2–4% (0.200 → 0.205 under R0, 0.202 → 0.209 under R1). The source's own g² is buried under the vacuum's: its excess coincidences are ~(0.005)², against an error of ±0.002 on ⟨n_a n_c⟩. To measure the source's statistics, tag its rays (L1) or move the detector much closer. The verdict above is about what a passive detector sees, which is mostly the vacuum.
+
+### 10.47 A8 conservation audit, rays, as-written G on the editor's main engine (`r8/r11/cons.ts`, `anc.py`; main at a3342437, G.ray as written (`x.lights_around`), EVEN24 32³ closed (wrapped) box, settled 40 ticks, then 100 ticks read per pass; cases: vacuum, a held source b .05, a heading packet (the +x way lit on every point of a 4-cube); the packet also in an open box. R1 waits for main's readings.)
+- **Exactly kept, pass by pass:**
+  - /c and /t keep N rays.
+  - /1, /c, /t and /2 keep Σheading (hop sum) in the wrapped box.
+  - /t keeps L = Σ r × hop (a trade is at one point).
+  - /1 keeps L in the open box.
+  - /S.1 doesn't keep Σheading (+0.16 a tick on the mean): the recoil goes into the body's momentum, which this audit doesn't count.
+- **Kept on the mean only.** N rays: /1 −3.14e4 a tick, /2 +3.15e4, the tick's net +20 (vacuum), +11 (source) and 0 (packet), against a per-pass sd of ~650.
+- **Not kept.** Space (Σ density of standing points) grows +2.6e4 a tick, ~0.8 a point a tick. /1's growth behind leaving rays is +2.6e4; /2 adds +270. So **points − rays isn't kept** under this reading of "points": it grows with space. The exact law noted earlier (points − rays) must use another count; to be checked against its source before it is quoted.
+- **L in the wrapped box** changes under /1, /c and /2 by ±300–1000 a pass, mean ~0. Those are seam terms: a pair straddling the wrap changes r × u by L·u. In the bulk, /c (r → r + u) and the pair passes (collinear facing pairs) keep L by construction. In the open box /1 is exact, and /c and /2 break only at the absorbing edge (exits, one-sided creations). An interior-only L ledger is still to do. Nothing here points to a cubic-group kick in the bulk.
+- **Energy candidates:**
+  - E₁ = N: kept on the mean (above).
+  - E₂ = Σ 1/(spacing to the next ray on its line): moves by ±3e4 a pass (/1 −3.1e4, /2 +2.1e4, /c +9.8e3, /t +220), but over a tick it nets +0.9 … +9 out of ~5e4. So it is kept on the mean to ~10⁻⁴, not pass by pass.
+  - E₃ = rays + room: constant if room means dark ways (trivially P·W). If room means space, it grows with space.
