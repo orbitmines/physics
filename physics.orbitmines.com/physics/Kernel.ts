@@ -26,16 +26,23 @@ export type Readings = {
   meets: 'across an edge' | 'on a point too'
   /** What a body keeps of what it meets (/S.v holding, g² = g_N g + g_N a0); left out, what it meets. */
   keeps: 'what it meets' | 'nothing'
+  /** Which trades /t makes at a point in a pass, where its matches overlap: every one its order meets (as written), one, or fewer. */
+  trades: Trades
 }
-export const AS_WRITTEN: Readings = { holds: 'one', carried: 'is pushed', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge', keeps: 'what it meets' }
+/** /t's readings (refraction audit, 2026-12-27): every matching trade; one a point a tick; a ray traded at most once a tick; facing pairs
+ * only; one a point and facing; a point tries one trade (the first its order draws); one a point, on a coin of q a point a tick. */
+export type Trades = 'every match' | 'one a point' | 'a ray once' | 'head-on' | 'one a point, head-on' | 'one try a point' | `one a point on a coin of ${string}`
+export const AS_WRITTEN: Readings = { holds: 'one', carried: 'is pushed', lights: 'its points', folds: 'standing points', grows: 'yes', meets: 'across an edge', keeps: 'what it meets', trades: 'every match' }
 export const READINGS: { [K in keyof Readings]: Readings[K][] } = {
   holds: ['one', 'many', 'xor'], carried: ['goes along', 'stays', 'goes along and keeps going', 'is pushed'], lights: ['its points', 'all it holds'],
   folds: ['standing points', 'all it holds'], grows: ['yes', 'no'], meets: ['across an edge', 'on a point too'], keeps: ['what it meets', 'nothing'],
+  trades: ['every match', 'one a point', 'a ray once', 'head-on', 'one a point, head-on', 'one try a point', 'one a point on a coin of .5'],
 }
 
 export type Shape = { over: 'ray' | 'point' | 'source' | 'source way', each: number }
 /** Every list of whole numbers a world of this theory keeps, in order. */
-export function lists(theory: Theory): Record<string, Shape> {
+/** `follow`: a measurement's hook, not a rule: `follow[r]` is where the ray now on r was as /t began (its slot + 1), 0 where /t moved none. */
+export function lists(theory: Theory, { follow = false } = {}): Record<string, Shape> {
   const ray: Shape = { over: 'ray', each: 1 }, point: Shape = { over: 'point', each: 1 }, source: Shape = { over: 'source', each: 1 }
   const out: Record<string, Shape> = { active: ray }
   // Only what the rules ask for: what a ray was as the tick began (`was`), and the trades of the keeping turn (`keeps`).
@@ -45,6 +52,7 @@ export function lists(theory: Theory): Record<string, Shape> {
   if (/"keeps"/.test(says)) Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
   // the trades a point's ways allow (\`trade\`), four ways each, written once when the world is made (World.ts tradesOf)
   if (/"trade"/.test(says)) out.trade_of = ray
+  if (follow) out.follow = ray
   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray, x_n: ray })
   for (const f of theory.carried) out[`x_${f}`] = ray
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
@@ -75,7 +83,7 @@ export const landOf = (theory: Theory): string => (globalThis as any).process?.e
 const landsCharge = (theory: Theory) => ((globalThis as any).process?.env?.LANDQ ?? '1') !== '0' && landOf(theory) !== 'merge' && theory.carried.includes('polarity') && theory.carried.includes('charge')
 /** Words some language keeps for itself, so no ray can have something of that name. */
 const KEPT = 'int float long short char double void static struct enum union const let var fn def class from import in is not and or if elif else for while loop return break continue switch case default match mut ref self Self super type use where impl trait mod pub move async await yield lambda pass None True False true false new this delete typeof function export with raise try except finally global assert del as do goto register signed unsigned volatile sizeof typedef extern auto bool array atomic ptr vec2 vec3 vec4 f32 i32 u32 target final get set'.split(' ')
-const NAMES = new Set([...KEPT, 'x_n', 'x_polarity', 'x_charge', 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
+const NAMES = new Set([...KEPT, 'x_n', 'x_polarity', 'x_charge', 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'follow', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
 
 type Thing =
   | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean, then?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean, then?: boolean }
@@ -519,20 +527,20 @@ const kernel = (name: string, over: Kernel['over'], text: string, extra: boolean
 
 export type Lowered = { passes: Pass[], begin: Kernel[] }
 /** `extra`: points have ways of their own beside the lattice's. `flat`: space has two dimensions or fewer. `dims`: how many it has (the hold's share of room for a length, Kernel.ts holding). */
-export function lower(theory: Theory, readings: Readings, { extra = false, flat = false, dims = 3, when = [] as string[], begins = [] as string[], trades = [] as number[][] } = {}): Lowered {
+export function lower(theory: Theory, readings: Readings, { extra = false, flat = false, dims = 3, when = [] as string[], begins = [] as string[], trades = [] as number[][], lattice = 0, follow = false } = {}): Lowered {
   for (const f of theory.fields) if (!/^[a-z]\w*$/.test(f.name) || NAMES.has(f.name) || /^(v\d|arriving_|put_|wrote_|choose_)/.test(f.name)) throw new Unknown(`A ray's "${f.name}" is taken already`)
   for (const c of theory.carried) if (!theory.fields.some(f => f.name === c)) throw new Unknown(`"${c}" is carried, but \`Boundary += { }\` does not say what it is`)
   const K = (name: string, over: Kernel['over'], text: string) => kernel(name, over, text, extra, flat)
   const was = { read: false }
   const passes = theory.rules.map((rule, i): Pass => {
-    try { return { rule, kernels: rulePass(theory, readings, rule, i, K, was, trades, dims) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
+    try { return { rule, kernels: rulePass(theory, readings, rule, i, K, was, trades, dims, lattice, follow) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
   })
   // `begins`: what a source does at the start of each tick besides, as a kernel's text (a scripted source's plan: World.ts).
   const begin = [...(was.read ? [K('remembered', 'rays', 'was[r] = active[r]')] : []), K('begin', 'sources', ['on[s] = 1', ...when.map((w, s) => w ? `if s == ${s} {\non[s] = ${w} ? 1 : 0\n}` : ''), ...begins.map((b, s) => b ? `if s == ${s} {\n${b}\n}` : '')].filter(Boolean).join('\n'))]
   return { passes, begin }
 }
 
-function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: (name: string, over: Kernel['over'], text: string) => Kernel, was = { read: false }, trades: number[][] = [], dims = 3): Kernel[] {
+function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: (name: string, over: Kernel['over'], text: string) => Kernel, was = { read: false }, trades: number[][] = [], dims = 3, lattice = 0, follow = false): Kernel[] {
   const out: Kernel[] = [], name = `rule${i}`
   const at = { Edge: 'r', Ray: 'r', Boundary: 'r', Vertex: 'n', Source: 's', World: 's' }[rule.over]
   if (!at || rule.over === 'World') throw new Unknown(`A rule is about each Edge, Ray, Boundary, Vertex or Source, not ${rule.over}`)
@@ -552,7 +560,19 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
     // In an order drawn anew at every point every tick - a start, a stride prime to their number, and a direction - so no
     // order is the rule's: one fixed order is not its own mirror image, and a body would push itself.
     const NT = Math.max(1, trades.length), gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a, strides = Array.from({ length: NT }, (_, k) => k + 1).filter(k => gcd(k, NT) === 1).filter((_, i, all) => i % Math.max(1, Math.floor(all.length / 8)) === 0).slice(0, 8)
-    out.push(K(name, 'points', `if there[n] == 1 {\noff := rnd(${(i + 1) * 16 + 12}, n) % ${NT}\npick := rnd(${(i + 1) * 16 + 13}, n) % ${strides.length * 2}\nst := ${strides[0]}\n${strides.map((v, j) => `if pick % ${strides.length} == ${j} {\nst = ${v}\n}`).join('\n')}\nArray.range(${trades.length}).for(j => {\nk := (j * st + off) % ${NT}\nif pick >= ${strides.length} {\nk = ${NT} - 1 - k\n}\nif rnd(${(i + 1) * 16 + 11}, n * ${NT} + k) % 2 == 0 {\na := n * W + trade_of[k * 4]\nb := n * W + trade_of[k * 4 + 1]\ne := n * W + trade_of[k * 4 + 2]\nf := n * W + trade_of[k * 4 + 3]\nif active[a] > 0 & active[b] > 0 & active[e] == 0 & active[f] == 0 {\nactive[a] = 0\nactive[b] = 0\nactive[e] = 1\nactive[f] = 1\n${carry('a', 'b', 'e', 'f')}} else {\nif active[a] == 0 & active[b] == 0 & active[e] > 0 & active[f] > 0 {\nactive[a] = 1\nactive[b] = 1\nactive[e] = 0\nactive[f] = 0\n${carry('e', 'f', 'a', 'b')}}\n}\n}\n})\n}`))
+    // How /t is read (Readings.trades). As written every trade its order meets is made, each on its coin; the others make fewer.
+    // `lattice`: on a space with joins, the lattice's own ways trade as on the plain lattice and a join way is in none; a point that has
+    // join ways makes no trade touching one of its parted lattice ways. `follow`: where each ray a trade moves came from (a measurement).
+    const TR = readings.trades ?? 'every match', coin = /^one a point on a coin of ([\d.]+)$/.exec(TR)
+    const ONE = TR === 'one a point' || TR === 'one a point, head-on' || !!coin, ONCE = TR === 'a ray once', HEAD = TR === 'head-on' || TR === 'one a point, head-on', FIRST = TR === 'one try a point'
+    const go = coin ? `go := rnd(${(i + 1) * 16 + 14}, n) < ${Math.round(Math.max(0, Math.min(1, +coin[1])) * 2147483647)} ? 1 : 0\n` : ''
+    const when = `${ONE ? ' & done == 0' : ''}${FIRST ? ' & j == 0' : ''}${coin ? ' & go == 1' : ''}`
+    const own = lattice ? `own := 0\nArray.range(W - ${lattice}).for(q => {\nif across[n * W + ${lattice} + q] >= 0 {\nown = 1\n}\n})\n` : ''
+    const guard = HEAD || lattice ? `ok_ := ${HEAD ? 'opposite[a] == b ? 1 : 0' : '1'}\n${lattice ? 'if own == 1 & (across[a] < 0 | across[b] < 0 | across[e] < 0 | across[f] < 0) {\nok_ = 0\n}\n' : ''}` : '', ok = HEAD || lattice ? 'ok_ == 1 & ' : ''
+    const okF = ONCE ? ' & gave[a] == 0 & gave[b] == 0' : '', okB = ONCE ? ' & gave[e] == 0 & gave[f] == 0' : '', mkF = ONCE ? 'gave[e] = 1\ngave[f] = 1\n' : '', mkB = ONCE ? 'gave[a] = 1\ngave[b] = 1\n' : ''
+    const did = ONE ? 'done = 1\n' : '', clear = ONCE ? `Array.range(W).for(d => {\ngave[n * W + d] = 0\n})\n` : ''
+    const fresh = follow ? `Array.range(W).for(d => {\nfollow[n * W + d] = 0\n})\n` : '', tagF = follow ? 'ta_ := follow[a]\ntb_ := follow[b]\nfollow[a] = 0\nfollow[b] = 0\nfollow[e] = ta_ > 0 ? ta_ : a + 1\nfollow[f] = tb_ > 0 ? tb_ : b + 1\n' : '', tagB = follow ? 'te_ := follow[e]\ntf_ := follow[f]\nfollow[e] = 0\nfollow[f] = 0\nfollow[a] = te_ > 0 ? te_ : e + 1\nfollow[b] = tf_ > 0 ? tf_ : f + 1\n' : ''
+    out.push(K(name, 'points', `if there[n] == 1 {\n${fresh}off := rnd(${(i + 1) * 16 + 12}, n) % ${NT}\npick := rnd(${(i + 1) * 16 + 13}, n) % ${strides.length * 2}\nst := ${strides[0]}\n${strides.map((v, j) => `if pick % ${strides.length} == ${j} {\nst = ${v}\n}`).join('\n')}\n${ONE ? 'done := 0\n' : ''}${go}${own}Array.range(${trades.length}).for(j => {\nk := (j * st + off) % ${NT}\nif pick >= ${strides.length} {\nk = ${NT} - 1 - k\n}\nif rnd(${(i + 1) * 16 + 11}, n * ${NT} + k) % 2 == 0${when} {\na := n * W + trade_of[k * 4]\nb := n * W + trade_of[k * 4 + 1]\ne := n * W + trade_of[k * 4 + 2]\nf := n * W + trade_of[k * 4 + 3]\n${guard}if ${ok}active[a] > 0 & active[b] > 0 & active[e] == 0 & active[f] == 0${okF} {\nactive[a] = 0\nactive[b] = 0\nactive[e] = 1\nactive[f] = 1\n${did}${mkF}${tagF}${carry('a', 'b', 'e', 'f')}} else {\nif ${ok}active[a] == 0 & active[b] == 0 & active[e] > 0 & active[f] > 0${okB} {\nactive[a] = 1\nactive[b] = 1\nactive[e] = 0\nactive[f] = 0\n${did}${mkB}${tagB}${carry('e', 'f', 'a', 'b')}}\n}\n}\n})\n${clear}}`))
   }
   else if (l.around) {
     // Where the rays carry a polarity, the two rays a line lights carry opposite ones - which is which on an even coin, a coin to

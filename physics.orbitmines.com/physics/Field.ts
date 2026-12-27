@@ -268,8 +268,9 @@ export class Field {
     // trades as Kernel.ts makes them (a start, a stride prime to their number, a direction, a coin each): λ_N is the heading a ray
     // keeps, Σ o_after·o_before / Σ o_before²; and of what it does not keep, 1/N is its own share of the point's heading, which no
     // trade takes from the point. keep_N = λ_N + (1 − λ_N)/N, written once for the lattice.
-    // On a space with joins or parts (`extra`: a point's ways are its own) the rays trade nothing (World.ts tradesOf), so neither does the field.
-    const trades = !s.extra && ts.some(t => t.does === 'trade'), mixes = trades && K1.length > 1
+    // On a space with joins or parts (`extra`: a point's ways are its own) the lattice's own ways trade (World.ts tradesOf); a space
+    // with no lattice ways at all trades nothing, so neither does the field.
+    const trades = (!s.extra || s.WAYS > 0) && ts.some(t => t.does === 'trade'), mixes = trades && K1.length > 1
     if (mixes) this.extra.trade_keep = keeps(s)
     // Φ and φ, as a kernel counts them (Zelen and Severo, to 1e-7): written into a variable, `out`
     const pdf = (z: string) => `(0.3989422804 * exp(0 - (${z}) * (${z}) / 2))`
@@ -419,6 +420,17 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
         // with it (Kernel.ts trade): a way keeps `keep` of its own mix, the rest is the point's (trade_keep, over a ray's point: N − 1
         // others lit as the ways are, at N/W each); what that moves of a kind's count is handed back over the ways as they are lit, so
         // every kind is kept exactly, as every trade keeps it.
+        // On a space with joins a point trades among its lattice ways only (MK), and at a point with join ways only among those not
+        // parted; a join way is in no trade and is left as it is. A point missing any lattice way (mm_ < WAYS) is not solved: its
+        // Newton system can be singular (a few ways left), so on the field such a point does not trade (on the rays its quads still do).
+        const XT = s.extra && s.WAYS > 0, MK = XT ? `(d < ${s.WAYS} & (own_ == 0 | across[n * W + d] >= 0) ? real(1) : real(0))` : '', WN = XT ? String(s.WAYS) : 'W', mk = (x: string) => MK ? `${MK} * ${x}` : x
+        const OWN = XT ? `own_ := 0\nArray.range(W - ${s.WAYS}).for(q => {\nif across[n * W + ${s.WAYS} + q] >= 0 {\nown_ = 1\n}\n})\nmm_ := 0\nArray.range(W).for(d => {\nmm_ = mm_ + ${MK}\n})\n` : ''
+        // How /t is read (Readings.trades): where a pass makes fewer trades, a point's mix moves only a share MU of the way to where every
+        // trade would take it - each share measured on the rays (refraction audit, 2026-12-27); on a coin q, q of the one-a-point share.
+        // Facing pairs only: what is unpaired on a line stays, and the facing pairs spread evenly over the lines that are paired or dark.
+        const TR = readings.trades ?? 'every match', coin = /^one a point on a coin of ([\d.]+)$/.exec(TR)
+        const MUv = coin ? TRADE_SHARE['one a point'] * Math.max(0, Math.min(1, +coin[1])) : TRADE_SHARE[TR] ?? 1, HEADF = TR === 'head-on' || TR === 'one a point, head-on'
+        const relax = (old: string, to: string) => MUv === 1 ? to : `${(1 - MUv).toFixed(6)} * ${old} + ${MUv.toFixed(6)} * ${to}`
         const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`, o = (d: string, i: number) => `real(offset[${d} * 3 + ${i}])`
         // Each point starts from where it ended last tick, so a few of Newton's steps are enough once it has settled.
         // Only the directions the lattice's ways span are solved for: on a plane or a line the rest have no say (and no curvature).
@@ -430,7 +442,7 @@ much[r] = ${table((x, y) => t.own[x][y])} + ${table((x, y) => t.beyond[y][x])}\n
           for (const r of [...IX].reverse()) out += `x${r} := (g${r}${IX.filter(k => k > r).map(k => ` - J${r}${k} * x${k}`).join('')}) / J${r}${r}\n`
           return out + IX.map(i => `${v[i]} = ${v[i]} + max(real(-2), min(real(2), x${i}))`).join('\n') }
         const step = `${IX.flatMap(i => [`g${i} := real(0)`, ...IX.filter(k => k >= i).map(k => `J${i}${k} := real(0)`)]).join('\n')}
-Array.range(W).for(d => {\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nrho := 1 / (1 + exp(u))\nw := rho * (1 - rho)
+Array.range(W).for(d => {\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nrho := ${MK || '1'} / (1 + exp(u))\nw := rho * (1 - rho)
 ${IX.map(i => `g${i} = g${i} + ${basis(i, 'd')} * rho`).join('\n')}\n${IX.flatMap(i => IX.filter(k => k >= i).map(k => `J${i}${k} = J${i}${k} + w * ${basis(i, 'd')} * ${basis(k, 'd')}`)).join('\n')}\n})
 ${['g0 = N - g0', 'g1 = px - g1', 'g2 = py - g2', 'g3 = pz - g3'].filter((_, i) => IX.includes(i)).join('\n')}\n${IX.flatMap(i => IX.filter(k => k > i).map(k => `J${k}${i} := J${i}${k}`)).join('\n')}
 ${IX.flatMap(i => IX.map(k => `J${i}${k} = 0 - J${i}${k}`)).join('\n')}\n${solve()}`
@@ -438,15 +450,16 @@ ${IX.flatMap(i => IX.map(k => `J${i}${k} = 0 - J${i}${k}`)).join('\n')}\n${solve
         // before it is written back.
         const Lp = (x: string) => `(${K1.map(i => pk(x, i)).join(' + ')})`
         kernels.push({ name: `${name}_pack`, over: 'rays', rule: t.rule, text: K1.map(i => `${pk('r', i)} = f${i}[r]`).join('\n') })
-        kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\nN := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
-if N > 0.001 & N < real(W) - 0.001 {\n${K1.length > 1 ? `rho := N / real(W)\npk := real(1)\nArray.range(W - 1).for(k => {\npk = pk * (1 - rho)\n})\nkeep := real(0)\nArray.range(W).for(k => {\nkeep = keep + pk * trade_keep[k + 1]\npk = pk * real(W - 1 - k) / real(k + 1) * rho / (1 - rho)\n})\n` : ''}${K1.map(i => `c${i} := real(0)\nk${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\n${K1.map(i => `c${i} = c${i} + ${pk('r', i)} / N`).join('\n')}\n})\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
+        kernels.push({ name, over: 'points', rule: t.rule, text: `if there[n] == 1 {\n${OWN}N := real(0)\npx := real(0)\npy := real(0)\npz := real(0)\nArray.range(W).for(d => {\nr := n * W + d\nl := ${mk(Lp('r'))}\nN = N + l\npx = px + l * ${o('d', 0)}\npy = py + l * ${o('d', 1)}\npz = pz + l * ${o('d', 2)}\n})
+if N > 0.001 & N < real(${WN}) - 0.001${XT ? ` & mm_ == ${s.WAYS}` : ''} {\n${K1.length > 1 ? `rho := N / real(${WN})\npk := real(1)\nArray.range(${WN} - 1).for(k => {\npk = pk * (1 - rho)\n})\nkeep := real(0)\nArray.range(${WN}).for(k => {\nkeep = keep + pk * trade_keep[k + 1]\npk = pk * real(${WN} - 1 - k) / real(k + 1) * rho / (1 - rho)\n})\n` : ''}${K1.map(i => `c${i} := real(0)\nk${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\n${K1.map(i => `c${i} = c${i} + ${mk(pk('r', i))} / N`).join('\n')}\n})\na := fd[n * 4]\nbx := fd[n * 4 + 1]\nby := fd[n * 4 + 2]\nbz := fd[n * 4 + 3]\ncold := a == 0 & bx == 0 & by == 0 & bz == 0 ? 1 : 0
 ${Array.from({ length: STEPS }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
 if cold == 1 {
 ${Array.from({ length: COLD }, () => `Array.range(1).for(it => {\n${step}\n})`).join('\n')}
 }
 vs_ := real(0)
-Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := 1 / (1 + exp(u))
-${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}\nvs_ = vs_ + v` : `f0[r] = v`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${K1.map(i => `f${i}[r] = max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / ${TRADEX ? 'max(real(0.000001), vs_)' : 'N'})`).join('\n')}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
+Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\nu := min(real(30), max(real(-30), a + bx * ${o('d', 0)} + by * ${o('d', 1)} + bz * ${o('d', 2)}))\nv := ${MK || '1'} / (1 + exp(u))
+${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${pk('r', i)} / l : c${i}) + (1 - keep) * c${i})\nk${i} = k${i} + ${pk('r', i)}`).join('\n')}\nvs_ = vs_ + v` : MK ? `f0[r] = ${MK} > 0 ? ${relax('f0[r]', 'v')} : f0[r]` : `f0[r] = ${relax('f0[r]', 'v')}`}\n})\n${K1.length > 1 ? `Array.range(W).for(d => {\nr := n * W + d\nl := ${Lp('r')}\n${XT ? `if ${MK} > 0 {\n` : ''}${K1.map(i => `f${i}[r] = ${relax(`f${i}[r]`, `max(real(0), ${pk('r', i)} + (c${i} * N - k${i}) * l / ${TRADEX ? 'max(real(0.000001), vs_)' : 'N'})`)}`).join('\n')}${XT ? '\n}' : ''}\n})\n` : ''}fd[n * 4] = a\nfd[n * 4 + 1] = bx\nfd[n * 4 + 2] = by\nfd[n * 4 + 3] = bz\n}\n}` })
+        if (HEADF) kernels[kernels.length - 1].text = `if there[n] == 1 {\npp := real(0)\nee := real(0)\n${K1.map(i => `m${i} := real(0)`).join('\n')}\nArray.range(W).for(d => {\nr := n * W + d\no := opposite[r]\nl := ${Lp('r')}\nlo := ${Lp('o')}\npp = pp + l * lo\nee = ee + (1 - l) * (1 - lo)\n${K1.map(i => `m${i} = m${i} + ${pk('r', i)} * lo`).join('\n')}\n})\nif pp > 0.000000001 {\nkap := pp / (pp + ee)\nArray.range(W).for(d => {\nr := n * W + d\no := opposite[r]\nl := ${Lp('r')}\nlo := ${Lp('o')}\npn := kap * (l * lo + (1 - l) * (1 - lo))\n${K1.map(i => `f${i}[r] = ${relax(`f${i}[r]`, `max(real(0), ${pk('r', i)} * (1 - lo) + pn * m${i} / pp)`)}`).join('\n')}\n})\n}\n}`
       }
       if (t.does === 'around') {
         // A point lights the rays a step on along every line dark at it, all of them or none where one of those is lit already: it does,
@@ -551,15 +564,24 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
         const still = rest.every(j => [0, ...rest.map(i => i + 1)].every(a => Math.abs(t.both[a][0][j + 1] - (a === j + 1 ? 1 : 0)) < 1e-12))
         // WHERE THE LANDING READS ONLY SUMS (Reading.ts bySum: it keeps the fewest rays that carry what came): every arrival is added
         // into a chance over (Σpolarity, Σcharge), however many come, and what is left and put aside is read off that at the end.
-        const sum = !!t.bySum && LAND !== 'merge' && (globalThis as any).process?.env?.LANDSUM !== '0', SU = SUM, cl = (x: number) => Math.max(-SU, Math.min(SU, x)), sv = (a: number, b: number) => `S${a + SU}_${b + SU}`
+        const sum = !!t.bySum && LAND !== 'merge' && (globalThis as any).process?.env?.LANDSUM !== '0', SU = SUM
+        // The chance is a list over the (2·SUM + 1)² cells (S_, a cell a = Σpolarity + SUM, b = Σcharge + SUM at a·NS + b), gone through in
+        // loops, so the code is as long at any SUM, and only over the cells it can have reached (a0_ … a1_, b0_ … b1_; the rest are 0): each
+        // arrival adds, cell by cell in order, what stays (none) and what each kind moves on (to the cell its signs lead to, held at ±SUM)
+        // into a fresh list, Sn_ - the same sums in the same order as one term a cell, so the same numbers.
+        const NS = 2 * SU + 1, NC = NS * NS, dP = [0, ...rest.map(j => every[j].polarity ?? 0)], dQ = [0, ...rest.map(j => every[j].charge ?? 0)]
         let convN = 0
-        const conv = (p: (j: number) => string, none: string) => { const c = convN++, tg = new Map<string, string[]>()
-          for (let a = -SU; a <= SU; a++) for (let b = -SU; b <= SU; b++) { const add = (k: string, t2: string) => { if (!tg.has(k)) tg.set(k, []); tg.get(k)!.push(t2) }
-            add(sv(a, b), `${none} * ${sv(a, b)}`)
-            for (const j of rest) add(sv(cl(a + (every[j].polarity ?? 0)), cl(b + (every[j].charge ?? 0))), `${p(j)} * ${sv(a, b)}`) }
-          const keys = [...tg.keys()]
-          return `${keys.map(k => `${k}c${c} := ${tg.get(k)!.join(' + ')}`).join('\n')}\n${keys.map(k => `${k} = ${k}c${c}`).join('\n')}\n` }
-        const sumInit = sum ? [...Array(2 * SU + 1).keys()].flatMap(a => [...Array(2 * SU + 1).keys()].map(b => `S${a}_${b} := real(${a === SU && b === SU ? 1 : 0})`)).join('\n') + '\n' : ''
+        const conv = (p: (j: number) => string, none: string) => { const c = convN++
+          const grow = `a0_ = max(0, a0_ - ${-Math.min(...dP)})\na1_ = min(${NS - 1}, a1_ + ${Math.max(...dP)})\nb0_ = max(0, b0_ - ${-Math.min(...dQ)})\nb1_ = min(${NS - 1}, b1_ + ${Math.max(...dQ)})`
+          const box = (body: string) => `Array.range(a1_ - a0_ + 1).for(ia${c}_ => {\nArray.range(b1_ - b0_ + 1).for(ib${c}_ => {\ncl${c}_ := (a0_ + ia${c}_) * ${NS} + b0_ + ib${c}_\n${body}\n})\n})\n`
+          return `${box(`s${c}_ := S_[cl${c}_]\nif s${c}_ != 0 {\nSn_[cl${c}_] = Sn_[cl${c}_] + ${none} * s${c}_\n${rest.map(j => `t${c}_${j} := min(${NS - 1}, max(0, a0_ + ia${c}_ + ${every[j].polarity ?? 0})) * ${NS} + min(${NS - 1}, max(0, b0_ + ib${c}_ + ${every[j].charge ?? 0}))\nSn_[t${c}_${j}] = Sn_[t${c}_${j}] + ${p(j)} * s${c}_`).join('\n')}\n}`)}${grow}\n${box(`S_[cl${c}_] = Sn_[cl${c}_]\nSn_[cl${c}_] = real(0)`)}` }
+        const sumInit = sum ? `S_ := Array.filled(${NC}, real(0))\nSn_ := Array.filled(${NC}, real(0))\nS_[${SU * NS + SU}] = real(1)\na0_ := ${SU}\na1_ := ${SU}\nb0_ := ${SU}\nb1_ := ${SU}\n` : ''
+        // what is left and put aside, read off the cells as a sum over them with the table's weights (`${name}_bysum`, `_putsum`: a kind's
+        // NC weights in a row, each as one term of it would have been written: below 1e-6 nothing, within 1e-9 of 1 one)
+        const weigh = (w: number) => Math.abs(w) <= 1e-9 ? 0 : Math.abs(w - 1) < 1e-9 ? 1 : Number.isInteger(w) ? w : w < 1e-6 ? 0 : w
+        if (sum) for (const [key, tab] of [['bysum', t.bySum!], ['putsum', t.putSum!]] as const) {
+          const out = new Float64Array(rest.length * NC); rest.forEach((j, k) => { for (let a = 0; a < NS; a++) for (let b = 0; b < NS; b++) out[k * NC + a * NS + b] = weigh(tab[a][b][j + 1]) })
+          this.extra[`${name}_${key}`] = out }
         const folded = !noisy || !bends ? '' : (() => { const side = (x: string) => [['0', `${x}_`], ...rest.map(j => [String(j + 1), `${x}${j}`])]
           const head = still ? `Array.range(${FROM}).for(k2 => {\ne := steer_from[(${XS ? 'steer_of[q]' : 'd'} * ${FROM} + k2) * 2]\nif e >= 0 {\ny := m * W + e\ntw_ := y * ${TW} + steer_from[(${XS ? 'steer_of[q]' : 'd'} * ${FROM} + k2) * 2 + 1]`
             : `Array.range(W).for(e => {\ny := m * W + e\nsl_ := steer_into[${XS ? 'steer_of[y]' : 'e'} * W + d]\nif e != d {\ntw_ := y * ${TW} + max(sl_, 0)`
@@ -570,8 +592,8 @@ ${q > 0 ? 'aim[r]' : 'grew[r]'} = real(to)\nmuch[r] = min(real(1), size)` })))
         if (sum) {
           // the straight, the turned back, and (off the noise) what was steered: each an arrival added into the sums
           for (const g of groups) if (g !== 'w' || !(noisy && bends)) joined += `${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${g}_ := max(real(0), 1 - (${rest.map(j => `${g}${j}`).join(' + ')}) / ${g}all)\n` + conv(j => `${g}${j} / ${g}all`, `${g}_`)
-          const at = (tab: number[][][], j: number) => terms([...Array(2 * SU + 1).keys()].flatMap(a => [...Array(2 * SU + 1).keys()].map((b): [number, string] => [tab[a][b][j + 1], `S${a}_${b}`])))
-          joined += rest.map(j => `ls${j}[r] = ls${j}[r] + ${at(t.putSum!, j)}`).join('\n') + '\n' + rest.map(j => `ms${j} := ${at(t.bySum!, j)}`).join('\n') + '\n'; left = 'ms'
+          const at = (key: string, k: number, acc: string) => `Array.range(a1_ - a0_ + 1).for(ia_ => {\nArray.range(b1_ - b0_ + 1).for(ib_ => {\ncw_ := (a0_ + ia_) * ${NS} + b0_ + ib_\n${acc} = ${acc} + ${name}_${key}[${k * NC} + cw_] * S_[cw_]\n})\n})\n`
+          joined += rest.map((j, k) => `lp${j}_ := ls${j}[r]\n${at('putsum', k, `lp${j}_`)}ls${j}[r] = lp${j}_`).join('\n') + '\n' + rest.map((j, k) => `ms${j} := real(0)\n${at('bysum', k, `ms${j}`)}`).join('') ; left = 'ms'
         }
         if (!sum) for (const [n, g] of groups.slice(1).entries()) {
           joined += `${left}_ := max(real(0), 1 - (${rest.map(j => `${left}${j}`).join(' + ')}))\n${g}all := max(real(1), ${rest.map(j => `${g}${j}`).join(' + ')})\n${rest.map(j => `${g}${j} = ${g}${j} / ${g}all`).join('\n')}\n${g}_ := 1 - (${rest.map(j => `${g}${j}`).join(' + ')})\n`
@@ -703,14 +725,18 @@ ${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) { tick = t },
 const num = (x: number) => Number.isInteger(x) ? `real(${x})` : x < 1e-6 ? 'real(0)' : String(x)
 export { equation }
 
+/** How far a point's mix moves toward its target in one pass of /t, under each reading of it (Readings.trades): measured on the rays,
+ * the refraction audit 2026-12-27 (_todo_ there: refraction/scripts). As written every trade is made, so the mix goes all the way. */
+const TRADE_SHARE: Record<string, number> = { 'every match': 1, 'one a point': .452, 'a ray once': .866, 'head-on': 1, 'one a point, head-on': .748, 'one try a point': .0122 }
 /** λ_N + (1 − λ_N)/N for N = 0..W: what a ray keeps of its heading through one pass of the trades at a point of N rays (see Field). */
 const KEEPS = new Map<string, Float32Array>()
-function keeps(s: { W: number, offset: Int32Array, extra: boolean }): Float32Array {
-  const id = `${s.W}:${Array.from(s.offset).join(',')}`, had = KEEPS.get(id); if (had) return had
-  const W = s.W, T = tradesOf(s), NT = T.length, gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a, o = (d: number, i: number) => s.offset[d * 3 + i]
+function keeps(s: { W: number, WAYS?: number, offset: Int32Array, extra: boolean }): Float32Array {
+  // on a space with joins, λ_N over the lattice's own ways (point 0's offsets are the lattice's), sized for all W
+  const WL = s.extra ? s.WAYS! : s.W, id = `${s.W}:${WL}:${Array.from(s.offset.subarray(0, WL * 3)).join(',')}`, had = KEEPS.get(id); if (had) return had
+  const W = WL, T = tradesOf(s), NT = T.length, gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a, o = (d: number, i: number) => s.offset[d * 3 + i]
   const strides = Array.from({ length: NT }, (_, k) => k + 1).filter(k => gcd(k, NT) === 1).filter((_, i, all) => i % Math.max(1, Math.floor(all.length / 8)) === 0).slice(0, 8)
   let h = 0x2545f491; const coin = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) / 4294967296 }
-  const out = new Float32Array(W + 1).fill(1), at = new Int32Array(W), from = new Int32Array(W), all = Array.from({ length: W }, (_, d) => d)
+  const out = new Float32Array(s.W + 1).fill(1), at = new Int32Array(W), from = new Int32Array(W), all = Array.from({ length: W }, (_, d) => d)
   for (let N = 2; N < W - 1 && NT; N++) { let up = 0, down = 0
     for (let k = 0; k < 4000; k++) {
       for (let i = W - 1; i > 0; i--) { const j = Math.floor(coin() * (i + 1)); [all[i], all[j]] = [all[j], all[i]] }

@@ -69,6 +69,8 @@ export type Setup = {
   start?: { lit?: string, polarity?: string, charge?: string }
   /** Run beside it as well: the first body alone, the rest alone, and none - the others there but dark - so a film can tell whose is whose. */
   parts?: boolean
+  /** A measurement's hook, not a rule: keep `follow`, where each ray /t moved this tick came from (Kernel.ts lists). */
+  follow?: boolean
 }
 export type State = { tick: number, pass: number, state: Int32Array, twin?: State }
 export type Layout = Record<string, { at: number, length: number }>
@@ -107,10 +109,10 @@ export class World {
       if (!s.plan?.length) return this.timed(s); const sign = (d: number) => d < this.space.WAYS ? Math.sign(this.space.unit[d * 3]) : 0, all = 2147483647
       void all; return [`Array.range(W).for(d => {\ngate[s * W + d] = 0\n})`, ...s.plan.map((p, t) => { const on = [...Array(W).keys()].filter(d => (sign(d) > 0 && p.includes('+')) || (sign(d) < 0 && p.includes('-'))); return on.length ? `if tick == ${t} {\n${on.map(d => `gate[s * W + ${d}] = 1`).join('\n')}\n}` : '' })].filter(Boolean).join('\n')
     })
-    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, dims: D, when, begins, trades: tradesOf(this.space) })
+    this.lowered = lower(theory, { ...AS_WRITTEN, ...setup.readings }, { extra, flat: D < 3, dims: D, when, begins, trades: tradesOf(this.space), lattice: extra ? this.space.WAYS : 0, follow: !!setup.follow })
 
     let at = 0; const each = { ray: P * W, point: P, source: this.S, 'source way': this.S * W }
-    for (const [name, shape] of Object.entries(lists(theory))) { const length = each[shape.over] * shape.each; this.layout[name] = { at, length }; at += length }
+    for (const [name, shape] of Object.entries(lists(theory, { follow: !!setup.follow }))) { const length = each[shape.over] * shape.each; this.layout[name] = { at, length }; at += length }
     this.state = new Int32Array(at)
     at = 0; const sizes = { ray: P * W, way: (extra ? P * W : W) * 3, source: this.S, 'source way': this.S * W }
     for (const [name, over] of Object.entries(fixed(theory))) { this.fixedLayout[name] = { at, length: sizes[over] }; at += sizes[over] }
@@ -126,7 +128,7 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
     const made = new Function('lists', 'draws', code)(this.of, draws) as { set: (t: number) => void, rnd: (k: number, i: number) => number, runs: (() => void)[] }
     this.setTick = made.set; this.rnd = made.rnd; this.kernels = all.map((x, i) => ({ ...x, run: made.runs[i] }))
     this.begin()
-    if (this.space.calm) { this.twin = new World(empty(this.setup), draws); this.perPoint = Object.entries(lists(theory)).filter(([, sh]) => sh.over === 'ray' || sh.over === 'point').map(([n, sh]) => [this.layout[n].at, this.twin!.layout[n].at, (sh.over === 'ray' ? W : 1) * sh.each]); this.calm() }
+    if (this.space.calm) { this.twin = new World(empty(this.setup), draws); this.perPoint = Object.entries(lists(theory, { follow: !!setup.follow })).filter(([, sh]) => sh.over === 'ray' || sh.over === 'point').map(([n, sh]) => [this.layout[n].at, this.twin!.layout[n].at, (sh.over === 'ray' ? W : 1) * sh.each]); this.calm() }
   }
   /**
    * A source whose sending or signs are told in t: what it is on each tick is worked out here, once, over the ticks the formulas
@@ -284,9 +286,11 @@ export const SPACE: SpaceSetup = { geometry: 'EVEN24', size: [24, 24, 24], ends:
 export { AS_WRITTEN }
 
 /** Every trade of two ways for two others with the same sum, a point's ways being the space's own (Kernel.ts `trade`). */
-export function tradesOf(space: { W: number, offset: Int32Array, extra: boolean }): number[][] {
-  if (space.extra) return []
-  const W = space.W, o = (d: number) => [0, 1, 2].map(i => space.offset[d * 3 + i]), out: number[][] = []
+export function tradesOf(space: { W: number, WAYS?: number, offset: Int32Array, extra: boolean }): number[][] {
+  // On a space with joins or parts the lattice's own ways trade as on the plain lattice (their offsets are the same at every point); a
+  // join way has no sum to keep and is in no trade. Which point may make a trade is Kernel.ts's (`lattice`).
+  if (space.extra && !space.WAYS) return []
+  const W = space.extra ? space.WAYS! : space.W, o = (d: number) => [0, 1, 2].map(i => space.offset[d * 3 + i]), out: number[][] = []
   for (let a = 0; a < W; a++) for (let b = a + 1; b < W; b++) for (let e = a + 1; e < W; e++) for (let f = e + 1; f < W; f++)
     if (e !== b && f !== b && [0, 1, 2].every(i => o(a)[i] + o(b)[i] === o(e)[i] + o(f)[i])) out.push([a, b, e, f])
   return out

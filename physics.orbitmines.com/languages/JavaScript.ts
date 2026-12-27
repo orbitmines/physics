@@ -17,7 +17,7 @@ export class JavaScript extends Language {
   protected operator(o: string) { return o === '&' ? '&&' : o === '|' ? '||' : o === '==' ? '===' : o === '!=' ? '!==' : o }
   protected call(name: string, xs: string[]) { return name === 'quotient' ? `((${xs[0]} / ${xs[1]}) | 0)` : name === 'real' ? xs[0] : ['min', 'max', 'abs', 'sqrt', 'exp'].includes(name) ? `Math.${name}(${xs.join(', ')})` : super.call(name, xs) }
   protected loop(as: string, to: string, body: string) { return `for (let ${as} = 0; ${as} < ${to}; ${as}++) {\n${tab(body)}\n}` }
-  protected filled(name: string, length: string, value: string) { this.hoisted.push(`const ${name} = new ${this.kinds.get(name) === 'real' ? 'Float32Array' : 'Int32Array'}(${length})`); return `${name}.fill(${value})` }
+  protected filled(name: string, length: string, value: string) { this.hoisted.push(`const ${name} = new ${this.kinds.get(name) === 'real' ? 'Float64Array' : 'Int32Array'}(${length})`); return `${name}.fill(${value})` }
   protected define(name: string, value: string, _: Kind) { return `let ${name} = ${value}` }
   private hoisted: string[] = []
   kernel(k: Kernel) { this.hoisted = []; return super.kernel(k) }
