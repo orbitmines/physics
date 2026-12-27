@@ -15,7 +15,8 @@
     "test:gpu": "deno run -A --unstable-webgpu test/gpu.ts",
     "gen": "node gen/languages.ts && node gen/packages.ts",
     "derive": "node gen/derive.ts",
-    "report": "node gen/report.ts"
+    "report": "node gen/report.ts",
+    "sheet": "node gen/sheet.ts"
   },
   "dependencies": {
     "esbuild": "^0.25.0",

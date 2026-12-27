@@ -10,6 +10,7 @@ import { READINGS } from '../physics/Kernel.ts'
 import { LAWS, AREAS, THEORY_NAMES } from '../session/Laws.ts'
 import { config } from './config.ts'
 import { laws } from './Laws.ts'
+import { sheetWritten } from './Sheet.ts'
 
 type Row = { state: string, says: string, value?: number, checks?: { name: string, ok: boolean | null, says: string }[], from: string, status?: string, research?: string, at?: number }
 type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, by: Record<string, Row>, theorem?: { id: string, stands: boolean, says: string }, derivation?: string, priority?: number, picture?: { shows: string, expect?: { kind: string } } }
@@ -119,7 +120,7 @@ let soon: ReturnType<typeof setTimeout> | null = null, last = 0
 /** Write it again, at most once a minute. */
 export function written(now = false) {
   if (soon) return; const wait = now ? 0 : Math.max(0, 60_000 - (Date.now() - last))
-  soon = setTimeout(() => { soon = null; last = Date.now(); try { writeFileSync(at(), report()); writeFileSync(at(false), report(false)) } catch { /* the next result writes it */ } }, wait); soon.unref?.()
+  soon = setTimeout(() => { soon = null; last = Date.now(); try { writeFileSync(at(), report()); writeFileSync(at(false), report(false)); sheetWritten() } catch { /* the next result writes it */ } }, wait); soon.unref?.()
 }
 /** On the server: written on start, when a result lands (Laws.ts calls `written`), and when the user's answers change. */
 export function keep() {

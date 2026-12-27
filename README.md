@@ -1,38 +1,66 @@
-# OrbitMines: Physics Project
-
-> [!NOTE] This is still a WIP, for progress see the writeup [here](https://physics.orbitmines-com.pages.dev/physics)
+# OrbitMines: Physics
 
 <div align="center">
-<img src="./physics.orbitmines.com/thumbnails/video.milkyway.measured.webp" alt="Image" height="350">
+<img src="./media/milky-way-meets-andromeda.gif" alt="The Milky Way meets Andromeda, as measured" width="480">
+<br><sub>The Milky Way meets Andromeda, as measured.</sub>
 </div>
 
----
+> [!NOTE]
+> Work in progress. The write-up, which walks through every concept here, is at [orbitmines.com/physics](https://orbitmines.com/physics).
 
-Hi! In short this is a discrete and a subsequently derived continuous theory for physics. Specially theories for gravity, ...
+A theory of physics built from a few rules on rays. The rules are written once, in `.ray`. Everything else follows from them: a discrete world of rays, the continuous field derived from it, the prover's theorems, and the libraries in every language. Change a rule and every model, picture and test changes with it.
 
-For theory, you can start reading [here](https://orbitmines.com/physics). It walks you through all the concepts in this repository.
+## The theories
 
-The remainder of this README is dedicated to explaining how you can use the physics libraries yourself!
+Three sets of rules live in [physics/theories](./physics.orbitmines.com/physics/theories/):
 
-<div align="center">
-<img src="./physics.orbitmines.com/thumbnails/solar.inner.webp" alt="Image" height="200">
-</div>
+| Theory | What it is |
+|---|---|
+| [G](./physics.orbitmines.com/physics/theories/G.ray) | Gravity: rays that are created, annihilate, move and refract. |
+| [XOR](./physics.orbitmines.com/physics/theories/XOR.ray) | G with a polarity carried on every ray. |
+| [XOR+XOR](./physics.orbitmines.com/physics/theories/XOR+XOR.ray) | G with charge, for electromagnetism, atoms and matter. |
 
-## What is in this repo
+Each can be run two ways, giving the same physics: as **rays**, discrete and exact, or as the **field**, their continuous derived model. Both run on the processor or on the graphics card.
 
-([physics.orbitmines.com](./physics.orbitmines.com/)) The editor everything is made in: draw or describe a rule, run it on a lattice or as its derived continuous model, on the CPU or the graphics card, and see what follows. Every picture of the write-up is a preset there. `npm start`, then http://localhost:4180.
+## The editor
 
-([physics.orbitmines.com/physics/theories](./physics.orbitmines.com/physics/theories/)) The theories: [G.ray](./physics.orbitmines.com/physics/theories/G.ray) is gravity's rules, and everything downstream follows from them.
+[physics.orbitmines.com](./physics.orbitmines.com/) is where everything is made and checked: draw or describe a rule, shape a space, put bodies in it, run it and see what follows. Every picture of the write-up is a preset there.
 
-([physics.orbitmines.com/derivations](./physics.orbitmines.com/derivations/)) What the rules come to, derived: the vacuum, Gauss, Newton, and where they stop.
+```bash
+cd physics.orbitmines.com
+./start            # http://localhost:4180
+npm run dev        # the same, reloading as the code changes
+```
 
-([languages](./languages/)) The generated libraries for running the theories from each programming language, made by `npm run gen` from the same kernels the editor runs.
+On Linux, Chrome needs Vulkan for WebGPU (`chrome://flags/#enable-vulkan`). `npm run open` starts a Chrome that has it.
 
-([data](./data/)) External data the pictures are measured against.
+## What physics needs, against what the theory gives
 
-*The entire point of the setup is that **everything** inside it follows from the rule definitions: the dynamics, whether run on the CPU or the GPU, on a lattice or as the derived continuous model. Edits to a theory change every model that runs from it.*
+The editor keeps one list of **every law physics is known to obey**: gravity, electromagnetism, quantum mechanics, atoms, chemistry, matter, nuclear and particle physics, relativity, thermodynamics and conservation. Each law is checked against each theory in the background:
+- by a calibrated measurement on the engine;
+- by the prover's derivation from the rules;
+- or, until it is rerun, by what research found.
 
-## Installation
+Results are cached until the rules or the engine change.
+
+- **In the editor:** the ring on the rules' header. Click a law to see its effect, simulated, with the graph physics would draw for it.
+- **As text:** `npm run report` writes the whole theory as markdown (`.data/REPORT.md`), for a session to start from. The server keeps it current.
+- **As a picture:** the list in full is at the bottom of this page. The server redraws it whenever results land, or run `npm run sheet` to redraw it.
+
+Rings: green filled holds; amber half holds in part; red broken fails; blue dashed means a check of the measurement failed; a grey dot is not known yet. A dimmer ring with a dotted halo comes from research and hasn't been measured on this engine yet.
+
+## Other commands
+
+Run these from `physics.orbitmines.com/`.
+
+| Command | What it does |
+|---|---|
+| `npm run gen` | Generates the libraries in [languages](./languages/) from the same kernels the editor runs. |
+| `npm run derive` | Runs the prover: what the rules come to, in [derivations](./physics.orbitmines.com/derivations/). |
+| `npm test` | The test suite. |
+| `npm run report` / `npm run sheet` | The theory as markdown / as the picture below. |
+
+## Using it from your own code
 
 <!-- gen:installation -->
 While all the explanations here are for Python, packages exist for every language in the [languages/](./languages/) folder, each with its own README ([Python](./languages/physics.py/README.md), [TypeScript](./languages/physics.ts/README.md), [Ruby](./languages/physics.rb/README.md), [Java](./languages/physics.java/README.md), [C#](./languages/physics.cs/README.md), [Go](./languages/physics.go/README.md), [C++](./languages/physics.cpp/README.md), [Rust](./languages/physics.rs/README.md), [Lean](./languages/physics.lean/README.md), [Swift](./languages/physics.swift/README.md), [Julia](./languages/physics.jl/README.md), [R](./languages/physics.r/README.md), [Wolfram](./languages/physics.wl/README.md)).
@@ -43,20 +71,26 @@ pip install orbitmines-physics
 ```
 <!-- /gen:installation -->
 
-## Running simulations
-
-```python
-
-Theories.G
-
+```bash
+physics-g          # runs G and prints the world it ends with
+physics-xor
+physics-xor_xor
 ```
 
-### Visualizations
+Every language gives the same world, ray for ray.
 
-### Running tests
+## What is where
 
-## Making your own model
+| Folder | What it holds |
+|---|---|
+| [physics.orbitmines.com](./physics.orbitmines.com/) | The editor, the engine (`physics/`), the laws and their tests (`session/Laws.ts`), and the server that measures them. |
+| [physics.orbitmines.com/research](./physics.orbitmines.com/research/) | Research notes and the scripts behind them. |
+| [physics.orbitmines.com/spec](./physics.orbitmines.com/spec/) | Every decision made about the theory. |
+| [languages](./languages/) | The generated libraries. |
+| [data](./data/) | External data the pictures are measured against. |
 
-```python
+## Every law, as it stands
 
-```
+<div align="center">
+<img src="./media/laws.jpg" alt="Every law the editor checks, with each theory's result">
+</div>
