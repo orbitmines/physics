@@ -15,10 +15,11 @@ import { config, log } from './config.ts'
 import * as thms from './Theorems.ts'
 
 const folder = join(config.data, 'laws'), here = config.here
-/** The engine as source: everything a measurement runs through. A change to any of it measures everything again. */
+/** The engine as source: everything a measurement runs through. A change to any of it measures everything again. Laws.ts is not in
+ * it (a law added must not measure every other again): each key holds its test's version and setups, and a judge changed raises the version. */
 const engine = (() => {
   const h = createHash('sha256'), walk = (d: string) => { for (const f of readdirSync(join(here, d), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) { const p = join(d, f.name); if (f.isDirectory()) walk(p); else if (/\.(ts|ray)$/.test(f.name)) h.update(p).update(readFileSync(join(here, p))) } }
-  for (const d of ['physics', 'ray', 'languages']) walk(d); for (const f of ['session/Measure.ts', 'session/Laws.ts']) h.update(f).update(readFileSync(join(here, f)))
+  for (const d of ['physics', 'ray', 'languages']) walk(d); for (const f of ['session/Measure.ts']) h.update(f).update(readFileSync(join(here, f)))
   return h.digest('hex').slice(0, 16)
 })()
 const named = Object.fromEntries(THEORY_NAMES.map(n => [n, write.theory(read.theory(THEORIES[n]))]))
@@ -35,11 +36,13 @@ export const landed: (() => void)[] = []
 const runs = process.env.LAWS_RUN !== '0'
 function want(id: string, text: string, name: string, first = false) { const key = keyOf(id, text); if (!runs || kept(key) || running?.key === key || queue.some(j => j.key === key)) return key; (first ? queue.unshift : queue.push).call(queue, { key, id, text, name }); setTimeout(next, 0); return key }
 function next() {
+  // a job whose test has moved on (its version, its setups, the engine) since it was queued is dropped: only the current one runs
+  while (queue.length && queue[0].key !== keyOf(queue[0].id, queue[0].text)) queue.shift()
   if (running || !queue.length) return; const job = running = queue.shift()!, started = Date.now()
   // nice 19: the page and everything else on the machine come first
   // and it dies with the server: a restart (--watch) must not leave a measurement running beside the next one
   const watch = 'node "$@" & w=$!; while kill -0 "$S" 2>/dev/null && kill -0 $w 2>/dev/null; do sleep 2; done; kill $w 2>/dev/null; wait $w'
-  const c = spawn('nice', ['-n', '19', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
+  const c = spawn('nice', ['-n', '19', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, version: lawOf(job.id)!.test!.version }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
   let out = ''; c.stdout.on('data', d => { out += d })
   const done = (v: Verdict) => { const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000) }; // what did not measure (stopped, failed, or a worker that read other sources than this server keyed) is kept for this run only, and tried again by the next
     if (!/^(no measurement yet|the measurement (stopped|failed))/.test(v.says)) { mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)) } cache.set(job.key, k); running = null; for (const f of landed) f(); setTimeout(next, 2000) }
@@ -48,7 +51,7 @@ function next() {
   c.on('error', e => { log(`laws: ${e.message}`) })
 }
 // Every named theory's laws, from a minute after the server starts.
-setTimeout(() => { for (const l of LAWS) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) want(l.id, named[n], n) }, 60_000).unref?.()
+if (runs) setTimeout(() => { for (const l of LAWS) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) want(l.id, named[n], n) }, 60_000).unref?.()
 
 type Row = { state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number }
 function rowOf(id: string, text: string, name: string, measure: boolean): Row {
