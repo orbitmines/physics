@@ -2562,3 +2562,11 @@ All of this is scratch, with no rule adopted. Each line points to its section. C
 - Coulomb R 20 (`r8/coul/c52l_R20_{1,-1}.json`, `anlong.py`): ~23:00–01:00.
 
 Scratch paths are under /tmp/claude-1000/s/682900924797/scratchpad/r8/.
+
+### 10.49 A2 aberration, box 52 (`research/harness/aberration.ts`, `r8/a2/ana.py`): finished before the cancel, and invalid
+- The queue had finished (R0 and R1; static, β .1 and β .05) by the time it was cancelled. No reading is quotable:
+  - **The calibration fails.** On the static runs the pull's x share is only 0.06–0.08 of its geometric value, so the pull hardly points at the source.
+  - **The plateau check fails** on every run.
+  - **The far body is pulled harder** than the near one: |pull| at R 12 is 1.5× that at R 8, not the 0.44× of 1/R².
+  - **The "lag" is just a fixed offset:** +53–58 ticks at β .1 and +114–125 at β .05, i.e. ∝ 1/β.
+- This agrees with the audit's finding that the method is flawed (c = √2, and test bodies in the near zone). The laws runner's aberration v4 supersedes it.
