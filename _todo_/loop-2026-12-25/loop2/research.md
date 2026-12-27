@@ -2066,3 +2066,77 @@ The faults, in order of weight:
   - **(a) A body also meets what it crosses on a step.** Today `meets: 'across an edge'` is for rays only. Under (a), the rays a stepping body crosses head-on would be met, and those going along with it would not, since they never cross it. Measured (§10.19): head-on crossings run .036, .122 and .237 a tick at β .1, .3 and .6, ∝ β, with nothing from behind at a step. That is a Doppler intake ∝ β, Einstein–Hopf's drag. If each crossing is met as a fold (half a step against the motion, as /1's sinks), the drag is ≈ 0.2·β rays a tick. That is 100× the thrust, so it would give a terminal speed near rest and a real fluctuation–dissipation balance with the shot noise. It is local: the edge the body steps over, at that tick.
   - **(b) A body is pushed by its edges as they stood before its step,** so the hole's lag can't push it. This is weaker and less sure: the decomposition shows the thrust lives in /1's edge state, but not that the lag is all of it.
   - (a) is the one worth testing first. It changes only what a stepping body meets.
+
+### 10.21 QM-11 ('t Hooft): G's tick map is nearly injective once space is part of the state (`r8/inj/inj.ts`, `inj2.ts`; G as written, rays, EVEN24 box 4 (and 6) closed, settled 30 ticks; flip one ray, or a facing pair, run 1–4 ticks with the same coins, and compare the end states; control: no flip gives the same state, true)
+- **Single flips never merge.** 0 of 1000 at 1, 2 and 4 ticks, even comparing the rays alone.
+- **Facing pairs, comparing rays only:** all of them merge in one tick (1993 of 1993 at box 4, 2063 of 2063 at box 6). Two lit rays facing across an edge annihilate (/1), so "both lit" and "both dark" give the same rays.
+- **Adding the space they leave behind:** with the points' room (`density`; /1's "each ray leaves the point behind it … grow"), only **28 of 1993 (1.4%)** merge. Folds and joins (`there`, `into`, `across`) add nothing beyond density.
+- **Reading.** The information a meeting destroys in the rays is written into space: the room made where the rays left. As a cellular automaton on (rays + room), G loses information only in ~1.4% of annihilations. 't Hooft's deterministic-QM programme needs an injective (permutation) map, with equivalence classes for the information it does lose (Elze; 't Hooft, *The Cellular Automaton Interpretation of QM*, 2016). G is close: (rays, room) is the natural state, and the 1.4% residue is where both rays' room lands alike. Tracing which cases those are is the next step if this line is pursued.
+
+### 10.22 QM-6: the vacuum fills its ways evenly, whatever their length (`r8/fd/fd.ts`; G, rays, settled 60 ticks, then 20 ticks averaged; ways 48 box 21 (5 hop lengths), EVEN24 box 24 (2))
+- **Occupancy by hop length:**
+  - ways 48 as written: .1147, .1144, .1148, .1147 and .1145 at lengths .707, .866, 1, 1.118 and 1.225;
+  - ways 48 own-ways: .1223, .1216, .1214, .1219 and .1220;
+  - EVEN24: .1984 (length 1) and .1997 (√2).
+- **No dependence on the label.** The spread is 0.3–0.7%, with no monotonic trend; on EVEN24 the longer ways hold slightly more.
+  - Fitted as n(ε) = 1/(e^{(ε−μ)/T}+1) with ε the length, T → ∞: the vacuum is at "infinite temperature" in that label. FD and Boltzmann can't be told apart here.
+  - The reason is in the rules: a ray steps one way a tick whatever the way's length, and nothing in creation, meeting or folding reads length. So length is not an energy for the rays. The one exclusion that does hold is the capacity: one ray a way (holds: 'one').
+  - An energy-like label would have to be something the rules weigh, e.g. heading relative to a drift. The settled vacuum has no drift, so that needs a moving frame. On the evidence of §10.19 (a moving body sees the vacuum isotropically), it would also come out flat.
+- **Verdict:** no Fermi–Dirac (or any) energy distribution; the vacuum is in equilibrium only in the trivial, label-blind sense.
+
+### 10.23 QM-9: the vacuum's S(k, ω) is not a zero-point spectrum (`r8/sk/sk.ts`; G, rays, EVEN24 box 32 periodic, settled 60, then 256 ticks; plane-wave amplitudes along x of the lit count and of the x-heading per plane, k = 2πm/32, m 1–8; autocorrelation and spectrum)
+- **Lit count (not conserved):** at every k it decorrelates within 1 tick (ac(1) .3 at k .2, −.13 at k 1.57; own-ways ≤ .15). It is white in ω, with no ω ∝ k branch. Creation and annihilation renew it every tick.
+- **Heading (conserved, heading.kept):** a slow, damped mode.
+
+  | k | .20 | .39 | .79 | 1.57 |
+  |---|---|---|---|---|
+  | e-fold lag, as written | 15 | 6 | 3 | 1 |
+  | e-fold lag, own-ways | 23 | 4 | 2 | 1 |
+
+  - The rate Γ grows as k^1.0–1.4 (Γ/k ≈ .33–.43 as written), between free streaming (∝ k) and diffusion (∝ k²). That is a conserved current carried by rays at speed 1 with angular spread, plus scattering.
+  - Under own-ways the shortest waves ring: at k 1.57 (λ 4), ac(2) = −.60 and ac(4) = +.31. That is a propagating mode with ω ≈ k there, the λ 4–8 ring seen before (§9, F3), not present as written.
+- **Against QM-9's question:**
+  - a Lorentz-invariant zero-point field has S ∝ ω³ along ω = ck with no damping;
+  - here there is no undamped light-cone branch, and the density spectrum is flat (white).
+  - The vacuum's churn is thermal-like noise with a damped conserved current, not a ZPF.
+  - This fits §10.19: a moving body's meetings see no Doppler, because the churn renews faster than any motion can sample it, not because it is ω³.
+
+### 10.24 Prototype (a), "a body also meets what it crosses on a step" (scratch only, not in the rules; `r8/cross/cross.mjs` applied after each tick on the rays, `drag.mjs`; `fdrag.ts` on the field; G as written, EVEN24 box 24 closed)
+- **The prototype.** When body 0 steps, every ray that was lit at the tick's start on a point it stepped onto, heading into a point it left, has crossed it. Three permutations:
+  - **absorb:** met as a ray meets a ray (/1). It is deactivated where it went on to, and its heading goes to the body.
+  - **kick:** the body takes the heading and the ray goes on.
+  - **none:** as written.
+- **1. Drag against β** (heavy body, hand mass 20000, b .1, 16 seeds × 100 ticks; heading given to the body a tick):
+
+  | β | 0 | .1 | .3 | .6 |
+  |---|---|---|---|---|
+  | crossings a tick | 0 | .044 | .114 | .238 |
+  | absorb: heading given | 0 | −.016 | −.046 | −.084 |
+  | kick: heading given | 0 | −.043 | −.104 | −.238 |
+
+  - absorb gives a drag ≈ −0.14·β a point, ∝ β: the Doppler intake. Only about a third of the crossers are still lit where they went on to; the rest were met by something else first.
+  - It is ~60× the field's thrust, so the terminal speed goes to 0 and **rest is stable**.
+  - At b .01 the drag is about the same (−.035 at β .3). The drag doesn't depend on brightness, but mass is ∝ b, so **the drag per mass is ∝ 1/b**.
+  - The field form (`fdrag.ts`, one-tick absorb by shares) gives −.112 at β .3, 2.4× the rays: the field can't tell which share at the next way is the crossing ray's.
+- **2. Free bodies** (natural mass, from rest, 8 seeds × 500 ticks):
+
+  | body | m | ⟨p²⟩ a axis, late | ⟨p²⟩/m | 2mD_x (lag 50) |
+  |---|---|---|---|---|
+  | 19 points, b .1 | 45.6 | 247 | 5.4 | 68 |
+  | 33, b .1 | 79.2 | 376 | 4.7 | 107 |
+  | 19, b .03 | 13.7 | 30 | 2.2 | 23 |
+  | 33, b .03 | 23.8 | 53 | 2.2 | 27 |
+  | 19, b .1, as written | 45.6 | 1268 (at the terminal speed) | 27.8 | 74 |
+
+  - **⟨p²⟩ settles, and it is ∝ m at fixed b.** That is equipartition: 2.18 against 2.21 at b .03, 5.4 against 4.7 at b .1. There is a temperature: kT ≈ 2.2 at b .03 and ≈ 5 at b .1, so the "temperature" belongs to the body's brightness, not to the vacuum alone.
+  - **Nelson's ħ_rule = 2mD_x is not the same for every m or b.** It is 68 against 107 at b .1, 23 against 27 at b .03 (×3–4 between the two b). D_x also still depends on the lag (lag 5–20 against 50) in a box of 24. Bodies are still fast (β_rms a axis .3–.4), so this is not yet the non-relativistic regime Nelson assumes.
+- **3. Invariants:**
+  - Books: absorb keeps them (the net change matches the as-written baseline, −1 to −2 over 100 ticks, from /1's and /S.1's known terms); kick makes momentum (−25 over 100 ticks at β .6).
+  - Settled vacuum: unchanged (lit .1991 to .1992 against .1991).
+  - Coulomb, and every held-body test: unchanged by construction (held bodies don't step).
+  - News: unchanged (the crossing acts on the one edge a body steps over, at that tick).
+  - Newton at small b: not testable on the rays, which have no gravity on a body.
+  - Self-push: swamped. The drag is ~60× the thrust.
+- **4. Orbits: (a) kills them, dim ones first.** The drag rate is γ ≈ 0.14 a crossing point / m ≈ 0.006/b a tick: 0.06 at b .1, 0.6 at b .01. An orbit's velocity is gone within 1/γ ≈ 2–17 ticks, far less than any period these boxes hold. Ordinary (dim) bodies would be stopped dead by the vacuum, and the drag per mass ∝ 1/b breaks the equivalence principle in a new way.
+- **Verdict on (a):** it does what Einstein–Hopf needs (drag ∝ v, a stable rest, equipartition at fixed b). But it is ~10⁴× too strong for a world where dim bodies coast, and it weighs dim bodies most. A workable drag would have to be ∝ the body's own brightness (meet crossers in proportion to what it sends), i.e. reading A's logic applied to crossings, "absorb a crosser in proportion to the body's own share at that way". That is a further proposal, not tested.
+  - Even the b-weighted form leaves γ ≈ 0.14/24 ≈ 0.006 a tick for every body: equivalence-safe, but it still stops a body in ~170 ticks. So any crossing drag of this size is incompatible with coasting. Unless the tick is tiny against an orbit (~10⁻⁹ s per tick would make 170 ticks nothing), it must be weaker by the ratio of the thrust it has to cancel, not set by the crossing count.
