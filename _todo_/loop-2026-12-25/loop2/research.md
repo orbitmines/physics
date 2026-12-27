@@ -1904,3 +1904,63 @@ The faults, in order of weight:
 - **Dim limit.** Scaling the b 1 upper bound (2σ: ~1.4%) by b gives < 0.3% at b .2 and nothing resolvable as b → 0. A potential-like clock shift is not seen on the rays at ~0.35% resolution.
 - **Field version: not possible on this engine within memory.** `fclock.mjs` (the same nucleus on the Field; the cut applied by hand at t 30, because Field skips structural edits after it is built) ran out of a 1.9 GB heap already at box 17. Box 41 would need ~25 GB. Also, the mean field holds only one occupancy per way, so "changes a tick" (a two-time, fluctuation quantity) goes to 0 once the field settles. The field's clock would have to be a mean circulation, not a count of changes.
 - **Verdict:** at ~0.35% resolution the rays show no clock rate that depends on brightness or distance. There is a 2σ uniform speed-up (+0.5%) whenever a source is present. Next would be ~10× the seeds at x 4 and x 8 with b 1 against an equally bright source parked at the box's far corner, so the box-wide offset cancels.
+
+### 10.14 Reading A, ported to the charge package (`res-qa` = 9e34039a + the charge package + reading A's `_sinks` share from res-wtA, without wtA's moving-body weight FOLD_W; field only — on the rays Kernel.ts treats A as 'is pushed')
+- **Correction to §10.8/F6.** "Under reading A the self-push is exactly 0 at every b and β" was an artefact. Those runs (`r8/self/run2.sh`, `W0=res-wt8`) passed `carried: 'is pushed by what it sends'` to an engine that has no such reading. Field.ts there builds no `_sinks` kernel for an unknown value, so the body was pushed by nothing at all. The ledger's "A removes F6 exactly" (A10, F6) rests on this and is withdrawn.
+- **The self-push under the real A** (`sp.ts`, field, box 24 closed, β .1, dp_x/dt at the plateau, t 60–80):
+
+  | b | c0 (as written) | A |
+  |---|---|---|
+  | 0 | 7.8e-4 | 0 (sends nothing, pushed by nothing) |
+  | .01 | 8.9e-4 | 3.4e-5 |
+  | .03 | 1.14e-3 | 1.13e-4 |
+  | .1 | 2.1e-3 | 5.1e-4 |
+
+  - Under A it is ∝ b (as is the pull a body feels), odd in β (β −.1 gives −5.1e-4), and nearly β-independent (β .3: 4.3e-4). It is a constant thrust along the heading once moving, not a drag. β .03 doesn't settle at windows of 20 ticks (one step every ~33 ticks aliases).
+  - Against a neighbour's pull (b .1 each, R 6, at rest): c0 1.63e-5, A 1.75e-5. So the self-push is **130×** a neighbour's pull at R 6 under c0, and **29×** under A, at every b. **A shrinks F6 4× but does not remove it.** The first law still fails under A by orders of magnitude against ephemerides.
+- A's Newton (iii) is unchanged at R 6: the pull is 7% stronger than c0's. Polarity's odd part (i) at R 8, 12 and the extended-body fall (ii) are running.
+
+### 10.15 QM-2: a free body on the rays heats without bound; no Nelson diffusion (`r8/qm2/diff.ts`, `an.py`; G as written (c0), rays, EVEN24 box 24 closed, settled start; bodies of 1, 19 and 33 points, b .01 and .1 a point, released at rest, `moves: true`, natural mass 24·b a point; 8 seeds × 300 ticks; centre unwrapped every 10 ticks)
+- **The body runs at about c within tens of ticks.** RMS step speed over 10 ticks is 0.45–0.56 a tick per axis, at every size and brightness. Position variance a axis grows as t^α with α 1.96 (1 point, b .1) to 1.50 (33 points, b .01): ballistic for one point, superdiffusive for the larger bodies. End displacements are 50–280 steps in 300 ticks.
+- **Cause: momentum random-walks with no friction.** Every fold on a body's point to a point not its own kicks its momentum by one whole unit (Kernel.ts swallow, 'is pushed'). The kicks per tick are ∝ its points' folds, so the momentum diffusion D_p = ⟨p²⟩/t a axis is ≈ (0.03–0.17)·m, i.e. ∝ mass:
+
+  | body | m (rays) | D_p | D_p / m | typical |v| at t 300 |
+  |---|---|---|---|---|
+  | 1 point, b .01 | 0.24 | 0.033 | 0.14 | 1.00 c |
+  | 19, b .01 | 4.56 | 0.139 | 0.030 | 0.93 c |
+  | 33, b .01 | 7.92 | 0.321 | 0.041 | 0.91 c |
+  | 1, b .1 | 2.4 | 0.40 | 0.17 | 0.99 c |
+  | 19, b .1 | 45.6 | 4.04 | 0.089 | 0.80 c |
+  | 33, b .1 | 79.2 | 10.6 | 0.134 | 0.78 c |
+
+  - So D_v = D_p/m² ∝ 1/m, as for Brownian motion. But nothing damps the velocity (the self-push is a thrust along the heading, §10.14, not a drag), so v² grows ∝ t/m until it saturates at c. That takes ~10·m ticks.
+- **Verdict on Nelson's ħ = 2mD_x: not defined here.** Nelson needs an Ornstein–Uhlenbeck body: a velocity that relaxes, giving a stationary D_x. These bodies have no relaxation, so D_x grows without limit and D_x·m is not constant (m varies 33×; D_x at lag 300 varies only 6.5–40, and falls with size). There is no ħ_rule to read. The rays' free body is a heated gas particle with no thermostat: a first-law failure on the rays, separate from F6's thrust on the field.
+- **What would give QM-2 a chance:** a drag from the vacuum (a moving body meeting more ahead, the "meets more ahead" ledger item M3) of the right size to balance D_p. Then ⟨v²⟩ = D_p/(γ m²) ~ the vacuum's "temperature"/m, and D_x = ⟨v²⟩/γ. Under c0 the measured effect has the opposite sign (thrust). Reading A on the rays (not yet ported to Kernel.ts) would cut the kicks to the own share.
+
+### 10.16 QM-3: a beam through a slab falls off exponentially, with no energy threshold (`r8/tun/tun.ts`, `an.py`; G as written, field, EVEN24, x open over 64, y and z periodic over 8; a steady beam lights the +x way of plane 2 with chance `fill` every tick; a slab of held bodies of brightness b fills planes 20 to 20+w−1; heading flux excess (beam twin − beamless twin, both with the slab) per plane; T = plateau (last 40 of 200 ticks) against the slab-free run, at 2 planes past the slab and at the fixed plane 34)
+- **Transmission 2 planes past the slab** (and at plane 34):
+
+  | fill, b | w 1 | w 2 | w 4 | w 6 | w 8 |
+  |---|---|---|---|---|---|
+  | 1, .05 | .738 (.728) | .534 (.562) | .278 (.341) | .145 (.189) | .079 (.100) |
+  | 1, .1 | .538 (.576) | .260 (.355) | .039 (.064) | .0053 (.0084) | .0012 (.0018) |
+  | 1, .3 | .015 (.029) | 1.9e-6 | 0 | 0 | 0 |
+  | .25, .05 | .722 (.834) | .527 (.692) | .284 (.438) | .147 (.234) | .079 (.114) |
+  | .25, .1 | .516 (.711) | .234 (.453) | .023 (.057) | .0026 (.0054) | .00065 (.0011) |
+  | .25, .3 | .0053 (.019) | 0 | 0 | 0 | 0 |
+
+- **ln T is linear in w** (an exponential, as WKB and walking droplets have). α ≈ 0.32 a plane at b .05 and 0.89 at b .1 (fill 1, w 2–8). At b .3, α ≈ 4 for the first plane and ≈ 9 for the second.
+- **α grows as b^1.4–1.5,** not as √b (QM's κ ∝ √(V−E) with b as V) nor as b (plain absorption). The slab does more than absorb: its bodies withhold creation and push, so each added brightness both absorbs and thins the vacuum the beam rides on.
+- **Energy (fill) hardly matters, and there is no threshold.**
+  - At b .05, T is the same at fill .25 and 1 to 2%.
+  - At b .1 the dense beam passes 1.7–1.9× more at w 4–8 (α .89 against .98).
+  - QM's T → 1 as E → V has no analogue: nothing in the beam's fill makes the slab transparent. This is the user's "denser rays penetrate more", but as a ~10% change of α, not a threshold.
+- **Times.** The half-plateau time at plane 34 comes earlier with every added plane (b .05: −3, −5, −9, −11, −13 ticks at w 1–8), with no saturation. That is the absorber's reshaping (only the early, straight-through part survives), not the Hartman effect.
+- **Verdict:** tunnelling-like exponential decay, yes. But its form (α ∝ b^1.5, energy-blind, no threshold, no Hartman saturation) is that of an absorbing, scattering medium, not of an evanescent wave.
+
+### 10.17 QM-1: two slits give the sum of two single slits (`r8/slit/slit.ts`, `an.py`; G own-ways (res-d2) and as written (res-qa), field, EVEN24, x open over 80, y periodic over 64, z periodic over 4; a plane beam, fill 1 every tick, from plane 2; a wall of 2 removed planes at x 20 with slits 2 rows wide at y ±d/2, d 6, 8, 12; forward heading flux excess per row, plateau over ticks 120–160; screens 4, 12, 22 and 42 planes past the wall)
+- **No fringes.** At every screen, d and engine, the two-slit pattern has one central maximum (two in the near field, at the slits). It matches left + right singles to 0.2–2.3%.
+- **The difference is smooth and positive, and it is not a fringe.** both − (left + right) is +0.4 to +2% across the whole lit band, with a shallow dip in the middle at d 8 and 12, and it changes sign nowhere except a −0.6% dip at d 12, 12 planes out. It is the field's mild nonlinearity (two overlapping beams thin each other's vacuum less than twice one does), not a phase.
+- **Own-ways and as written agree** (own-ways' ringing at λ 4–8 leaves no trace in a steady beam's mean). Visibility equals the single-slit sum's to 0.006.
+- **Why it can't be otherwise on the field:** the field holds one non-negative occupancy per way, and a steady beam's excess is close to linear in the source. So two slits add as intensities, with no amplitude to cancel. A fringe would have to come from correlations the field does not carry, i.e. on the rays. A rays run needs ~10³ seeds at these flux levels (5e-3 a row 22 planes out against the vacuum's churn) and was not attempted. Walking droplets taught the same: an aggregate carried by a wave is not enough without phase coherence across both slits (Andersen et al. 2015).
+- **Verdict:** no interference at the field level, as predicted ("unlikely").
