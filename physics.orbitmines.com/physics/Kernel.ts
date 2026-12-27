@@ -74,12 +74,13 @@ export const fixed = (theory: Theory) => ({ ...FIXED, ...Object.fromEntries(theo
 export const PAIRED: { fields: string[] } = { fields: ['polarity'] }
 export class Unknown extends Error {}
 /**
- * The landing (`x.settle`): what is left where two rays come onto one way. Where rays carry a polarity and a charge (G^XOR+XOR) the
- * ray a merge would drop is put on a dark way of its point instead (darkc), and two of opposite polarity whose charges don't cancel
- * go on as one ray left, the other placed, with the charge between them (LANDQ; the user 2026-12-26: "R1 + LANDQ"). Elsewhere two
- * alike merge into one, as before. (env LAND = merge | bounce | wait | darkc | dark, LANDQ = 0 | 1: probes)
+ * The landing (`x.settle`): what is left where two rays come onto one way. Where rays carry a polarity (G^XOR, G^XOR+XOR) the
+ * ray a merge would drop is put on a dark way of its point instead (darkc), so every ray keeps its polarity as the theories' headers
+ * say (the user 2026-12-27: "Land XOR with darkc"); with a charge too, two of opposite polarity whose charges don't cancel go on as
+ * one ray left, the other placed, with the charge between them (LANDQ; the user 2026-12-26: "R1 + LANDQ"). Elsewhere (G) two alike
+ * merge into one, as before. (env LAND = merge | bounce | wait | darkc | dark, LANDQ = 0 | 1: probes)
  */
-export const landOf = (theory: Theory): string => (globalThis as any).process?.env?.LAND ?? (theory.carried.includes('polarity') && theory.carried.includes('charge') ? 'darkc' : 'merge')
+export const landOf = (theory: Theory): string => (globalThis as any).process?.env?.LAND ?? (theory.carried.includes('polarity') ? 'darkc' : 'merge')
 const landsCharge = (theory: Theory) => ((globalThis as any).process?.env?.LANDQ ?? '1') !== '0' && landOf(theory) !== 'merge' && theory.carried.includes('polarity') && theory.carried.includes('charge')
 /** Words some language keeps for itself, so no ray can have something of that name. */
 const KEPT = 'int float long short char double void static struct enum union const let var fn def class from import in is not and or if elif else for while loop return break continue switch case default match mut ref self Self super type use where impl trait mod pub move async await yield lambda pass None True False true false new this delete typeof function export with raise try except finally global assert del as do goto register signed unsigned volatile sizeof typedef extern auto bool array atomic ptr vec2 vec3 vec4 f32 i32 u32 target final get set'.split(' ')
