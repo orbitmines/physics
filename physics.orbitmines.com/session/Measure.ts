@@ -51,10 +51,14 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
   const lits = rows.map(r => r.lit), around = typeof ask.around === 'string' ? last.space.index(ask.around) : ask.around ? centre(last.space) : -1
   const asked = setup.sources.flatMap(s => s.points.at ?? []).concat(typeof ask.around === 'string' ? [ask.around] : [])
   // settled: every quantity read, not only how much is lit (a space still growing is not at its plateau however still the lit share is)
-  const moving = Object.keys(rows[0] ?? {}).filter(k => k !== 'tick' && !k.endsWith('±')).map(k => [k, plateau(rows.map(r => r[k]))] as const).filter(([, c]) => !c.ok)
+  const signed = (k: string) => k === 'polarity' || k === 'charge'
+  const moving = Object.keys(rows[0] ?? {}).filter(k => k !== 'tick' && !k.endsWith('±')).map(k => [k, plateau(rows.map(r => r[k]), signed(k) ? { scale: lits } : {})] as const).filter(([, c]) => !c.ok)
   const settled: Check = moving.length ? { name: 'plateau', ok: false, says: moving.map(([k, c]) => `${k} ${c.says}`).join('; '), value: moving[0][1].value } : { ...plateau(lits), says: `every quantity settled: ${plateau(lits).says.replace(/^settled: /, '')}` }
   const checks: Check[] = [settled,
-    around >= 0 ? edges(last.space, [around], {}) : { name: 'edges', ok: null, says: 'no place read' },
+    // every place read: the shells' centre and each tracked body at each look (its nearest point); the shells themselves are each
+    // checked by the judge that reads them (`reach`), as only it knows which it reads
+    (() => { const read = [...(around >= 0 ? [around] : []), ...track.flatMap(l => l.at.map(p => nearest(last.space, p)).filter(n => n >= 0))]
+      return read.length ? edges(last.space, [...new Set(read)], {}) : { name: 'edges', ok: null, says: 'no place read' } as Check })(),
     asked.length ? matched(last.space, asked) : { name: 'matched', ok: null, says: 'nothing asked by place' },
     // the field's forms of the trades readings stand in a share for the rays' relaxing, not yet derived (the refraction audit): under
     // 'one a point' the rays spread headings 1.4 times what the field does, enough to turn theorems. Not to be read as the rule's.
@@ -71,23 +75,43 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
 // A number read off a run is said only with these beside it. Each is a flag: passed, failed (and why), or not asked of this reading
 // (null, with why not). `checked` puts a value and its checks together, and what it says lists every check that failed: no verdict
 // can be read off a failed check unlabelled.
-export type CheckName = 'plateau' | 'edges' | 'active' | 'matched' | 'identity' | 'twin' | 'floor' | 'form'
+export type CheckName = 'plateau' | 'edges' | 'active' | 'matched' | 'identity' | 'twin' | 'floor' | 'form' | 'calibrated'
 export type Check = { name: CheckName, ok: boolean | null, says: string, value?: number }
 export type Checked<T> = { value: T, checks: Check[], ok: boolean, failed: CheckName[], says: string }
 const fmt = (x: number) => Number.isFinite(x) ? String(+x.toPrecision(3)) : String(x)
-export const SAYS_CHECK: Record<CheckName, string> = { plateau: 'settled', edges: 'far from the ends', active: 'the switch acts', matched: 'on the points asked', identity: 'rays followed', twin: 'against its twin', floor: 'above the noise' , form: 'the field form is faithful'}
+export const SAYS_CHECK: Record<CheckName, string> = { plateau: 'settled', edges: 'far from the ends', active: 'the switch acts', matched: 'on the points asked', identity: 'rays followed', twin: 'against its twin', floor: 'above the noise', calibrated: 'the kit reads a known answer right', form: 'the field form is faithful'}
 export function checked<T>(value: T, checks: Check[]): Checked<T> {
   const failed = checks.filter(c => c.ok === false).map(c => c.name), ok = failed.length === 0
   const v = typeof value === 'number' ? fmt(value) : JSON.stringify(value)
   return { value, checks, ok, failed, says: ok ? v : `${v} (unchecked: ${checks.filter(c => c.ok === false).map(c => c.says).join('; ')})` }
 }
 /** At a plateau: the mean of the last `window` reads moved less than `tolerance` (of the series' size) from the window before. */
-export function plateau(series: number[], { window = Math.max(2, Math.floor(series.length / 4)), tolerance = .01 } = {}): Check {
+/**
+ * At a plateau: the mean of the last `window` reads moved less than `tolerance` of the quantity's size from the window before, or
+ * by no more than 3 standard errors of the two windows' means (a quantity that only fluctuates is settled however small it is).
+ * `scale`: the size a signed quantity is measured against (its gross, or how much is lit), not its own mean: a sum that sits at
+ * zero has no size of its own, and against it every fluctuation would read as a fall (research/test-audit.md, kit finding 1).
+ */
+export function plateau(series: number[], { window = Math.max(2, Math.floor(series.length / 4)), tolerance = .01, scale }: { window?: number, tolerance?: number, scale?: number[] } = {}): Check {
   if (series.length < 2 * window) return { name: 'plateau', ok: false, says: `only ${series.length} reads: too few to tell a plateau (${2 * window} wanted)` }
-  const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length, last = mean(series.slice(-window)), before = mean(series.slice(-2 * window, -window))
-  const size = Math.max(1e-12, ...series.slice(-2 * window).map(Math.abs)), moved = (last - before) / size
+  const mean = (xs: number[]) => xs.reduce((a, x) => a + x, 0) / xs.length, A = series.slice(-2 * window, -window), B = series.slice(-window), last = mean(B), before = mean(A)
+  const sd = (xs: number[]) => { const m = mean(xs); return Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, xs.length - 1)) }, se = Math.sqrt((sd(A) ** 2 + sd(B) ** 2) / window)
+  const size = Math.max(1e-12, ...(scale ?? series).slice(-2 * window).map(Math.abs)), moved = (last - before) / size
+  if (Math.abs(last - before) <= 3 * se && se > 0 && Math.abs(moved) >= tolerance) return { name: 'plateau', ok: true, says: `settled: the last ${window} reads moved ${fmt(moved * 100)}%, within 3 standard errors of the windows' means`, value: moved }
   return Math.abs(moved) < tolerance ? { name: 'plateau', ok: true, says: `settled: the last ${window} reads moved ${fmt(moved * 100)}%`, value: moved }
     : { name: 'plateau', ok: false, says: `still ${moved > 0 ? 'rising' : 'falling'}: ${fmt(moved * 100)}% over the last ${window} reads`, value: moved }
+}
+/** The point nearest a place. */
+export function nearest(space: Space, p: number[]) { let best = -1, d = Infinity; for (let n = 0; n < space.P; n++) { const q = space.at.subarray(n * 3, n * 3 + 3), e = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2; if (e < d) { d = e; best = n } } return best }
+/**
+ * How far a whole shell of radius R round `centre` reaches from the box's open ends, in units of place: the least, over each open
+ * axis, of the room each side leaves beyond R. The box is the real one: an even box N spans -N/2 .. N/2 - 1, so its middle is half a
+ * unit off the origin, and each side is counted on its own.
+ */
+export function reach(space: Space, centre: number[], R: number) {
+  const b = box(space); let room = Infinity
+  for (let i = 0; i < b.D; i++) if (b.ends[i] === 'open') room = Math.min(room, centre[i] - R - b.low[i], b.high[i] - centre[i] - R)
+  return room
 }
 type Box = { low: number[], high: number[], ends: string[], D: number }
 function box(space: Space): Box {
@@ -106,7 +130,8 @@ export function edges(space: Space, read: number[], { from, margin = 4 }: { from
     if (src && wraps.length) { const direct = Math.hypot(...p.map((x, i) => x - src[i])); if (direct > 0) for (const i of wraps) { const L = b.high[i] - b.low[i] + 1, d = [...p.map((x, k) => x - src[k])]; d[i] = L - Math.abs(d[i]); worst = Math.min(worst, Math.hypot(...d) / direct) } } }
   const wrap = wraps.length ? `wraps on ${wraps.map(i => 'xyz'[i]).join('')}${src ? `, nearest image ${fmt(worst)}× as far as the source` : ''}` : 'no axis wraps'
   const ok = nearEnd >= margin && (!src || !wraps.length || worst >= 2)
-  return { name: 'edges', ok, says: `${Number.isFinite(nearEnd) ? `${fmt(nearEnd)} steps from the nearest open end` : 'no open end'} (${margin} wanted); ${wrap}`, value: nearEnd }
+  const mid = b.low.map((l, i) => (l + b.high[i]) / 2), off = Math.max(...mid.map(Math.abs))
+  return { name: 'edges', ok, says: `${read.length} place${read.length === 1 ? '' : 's'} read, the nearest ${Number.isFinite(nearEnd) ? `${fmt(nearEnd)} steps from an open end` : 'with no open end'} (${margin} wanted); ${wrap}${off ? `; the box's middle is ${fmt(off)} off the origin (each side counted alone)` : ''}`, value: nearEnd }
 }
 /** The reading or rule under test acts: the result differs when it is switched (a switch that does nothing can't pass). */
 export function active(on: number | string, off: number | string, { tolerance = 0, what = 'the switch' } = {}): Check {
