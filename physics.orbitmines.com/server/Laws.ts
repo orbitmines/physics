@@ -3,7 +3,8 @@
 // depends on - the law's test, the theory's rules, the readings, and the engine's source - so nothing is measured twice, and when a
 // rule changes only what reads that theory is measured again.
 import { spawn } from 'node:child_process'
-import { availableParallelism, loadavg } from 'node:os'
+import { availableParallelism, freemem } from 'node:os'
+import { monitorEventLoopDelay } from 'node:perf_hooks'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -32,12 +33,29 @@ const cache = new Map<string, Kept>()
 const kept = (k: string): Kept | undefined => { if (cache.has(k)) return cache.get(k); const f = join(folder, `${k}.json`); if (!existsSync(f)) return; try { const v = JSON.parse(readFileSync(f, 'utf8')) as Kept; cache.set(k, v); return v } catch { return } }
 
 type Job = { key: string, id: string, text: string, name: string }
-const queue: Job[] = [], running: (Job & { card: boolean })[] = []
-/** The cores nothing else is using now: the machine's, less its load. */
-const free = () => Math.max(0, availableParallelism() - loadavg()[0])
-/** How many measure at once: half the free cores, 1 to 4, read again before each starts. Each runs on its own, so what it finds
- * does not depend on how many run beside it (the engine's threads and the card give the same worlds, test/engine.test.ts). */
-const most = () => Math.max(1, Math.min(4, Math.floor(free() / 2)))
+const queue: Job[] = [], running: (Job & { card: boolean, threads: number, drop?: () => void })[] = []
+// HOW MUCH RUNS AT ONCE (the user 2026-12-27: "use as many resources as possible while having the pc be usable"). The budget is
+// the machine's cores less 2 (the desktop and the editor) less what runs at a higher priority than these jobs (nice < 10: the
+// user's own programs, this server); runs at nice 19 (research) give way to these by themselves and are not counted. It is
+// spread as up to 6 jobs, each with at least 2 threads where the cores allow. One job holds the graphics card at a time.
+// Each runs on its own, so what it finds does not depend on how many run beside it (test/engine.test.ts).
+const CORES = availableParallelism(), TICK = 100 // clock ticks a second (USER_HZ)
+let busy = 0, lastCpu = new Map<number, number>(), lastAt = Date.now()
+/** CPU used by processes above the jobs' priority, in cores, over the last few seconds (from /proc; 0 where there is none). */
+function sample() { try { const now = Date.now(), cpu = new Map<number, number>(); let used = 0
+  for (const d of readdirSync('/proc')) { if (!/^\d+$/.test(d)) continue; let st: string; try { st = readFileSync(`/proc/${d}/stat`, 'utf8') } catch { continue }
+    const f = st.slice(st.lastIndexOf(')') + 2).split(' '), nice = Number(f[16]), t = Number(f[11]) + Number(f[12]), pid = Number(d); if (nice >= 10) continue
+    cpu.set(pid, t); const was = lastCpu.get(pid); if (was !== undefined) used += t - was }
+  busy = used / TICK / Math.max(.001, (now - lastAt) / 1000); lastCpu = cpu; lastAt = now } catch { busy = 0 } }
+sample(); setInterval(sample, 5000).unref?.()
+/** How responsive this server is: its event loop's worst delay (ms) over the last few seconds; past 200 a job is dropped. */
+const lag = monitorEventLoopDelay({ resolution: 20 }); lag.enable(); let fewer = 0
+setInterval(() => { const ms = lag.max / 1e6; lag.reset(); if (ms > 200) { fewer = Math.min(5, fewer + 1); const j = running.at(-1); if (j && running.length > 1) { log(`laws: the server lags ${Math.round(ms)} ms: ${j.id} on ${j.name} stopped, to run again`); j.drop?.() } } else if (fewer) fewer--; }, 10_000).unref?.()
+const budget = () => Math.max(1, Math.floor(CORES - 2 - busy))
+const most = () => Math.max(1, Math.min(6, Math.floor(budget() / 2)) - fewer)
+/** Memory a job is let take: what is left must stay above 6 GB. */
+const roomy = () => freemem() > 7 * 2 ** 30
+const levelOf = (id: string) => { const t = lawOf(id)?.test as { ask?: { level?: string }, world?: { level?: string } } | undefined; return t?.ask?.level ?? t?.world?.level ?? 'rays' }
 /** Told when a result lands (the report is written again). */
 export const landed: (() => void)[] = []
 /** LAWS_RUN=0: read the cache, measure nothing (a second server on the same DATA, such as a copy to check the page on). */
@@ -48,18 +66,24 @@ function want(id: string, text: string, name: string, first = false) { const key
 function next() {
   // a job whose test has moved on (its version, its setups, the engine) since it was queued is dropped: only the current one runs
   while (queue.length && queue[0].key !== keyOf(queue[0].id, queue[0].text)) queue.shift()
-  if (running.length >= most() || !queue.length) return
-  // one at a time holds the graphics card (one browser for the server); the others run on the processor, with the free cores shared
-  const card = !running.some(j => j.card), job = { ...queue.shift()!, card }, started = Date.now(), threads = Math.max(1, Math.floor(free() / most())); running.push(job)
+  const K = most(), left = budget() - running.reduce((a, j) => a + j.threads, 0)
+  if (running.length >= K || left < 1 || !queue.length || !roomy()) return
+  // one at a time holds the graphics card (one browser for the server): a rays job first where one waits (the rays on the card are
+  // the processor's to the bit); the others run on the processor, the cores shared
+  const card = !running.some(j => j.card), at = card ? Math.max(0, queue.findIndex(j => levelOf(j.id) === 'rays')) : 0
+  const threads = Math.max(1, Math.min(left, Math.floor(budget() / K))), job: (typeof running)[number] = { ...queue.splice(at, 1)[0], card, threads }, started = Date.now(); running.push(job)
+  log(`laws: ${job.id} on ${job.name} starts: ${running.length} of at most ${K} running, ${threads} thread(s), ${card ? 'the card and the processor' : 'the processor'}, ${(freemem() / 2 ** 30).toFixed(1)} GB free, ${busy.toFixed(1)} cores busy above it`)
   if (queue.length) setTimeout(next, 2000)
   // nice 10: the page comes first, but these before research runs (nice 19)
   // and it dies with the server: a restart (--watch) must not leave a measurement running beside the next one
-  const watch = 'node "$@" & w=$!; while kill -0 "$S" 2>/dev/null && kill -0 $w 2>/dev/null; do sleep 2; done; kill $w 2>/dev/null; wait $w'
-  const c = spawn('nice', ['-n', '10', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? {} : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
+  const watch = 'node "$@" & w=$!; trap "kill $w 2>/dev/null; exit 143" TERM; while kill -0 "$S" 2>/dev/null && kill -0 $w 2>/dev/null; do sleep 2; done; kill $w 2>/dev/null; wait $w'
+  const c = spawn('nice', ['-n', '10', 'sh', '-c', watch, 'laws', '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? { PHYSICS_CARD_LEAST: String(16 ** 3 * 24) } : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version }), S: String(process.pid), PATH: `${dirname(process.execPath)}:${process.env.PATH ?? ''}` } })
   // the engine says where each run of it went (physics/Card.ts made, PHYSICS_LOG): into the server's log
   let out = ''; c.stdout.on('data', d => { out += d; for (const l of String(d).split('\n')) if (l.startsWith('engine: ')) log(`laws ${job.id} on ${job.name}: ${l.slice(8)}`) })
-  const done = (v: Verdict) => { const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000) }; // what did not measure (stopped, failed, or a worker that read other sources than this server keyed) is kept for this run only, and tried again by the next
+  const done = (v: Verdict) => { if (dropped) { running.splice(running.indexOf(job), 1); queue.unshift({ key: job.key, id: job.id, text: job.text, name: job.name }); setTimeout(next, 30_000); return }
+    const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000) }; // what did not measure (stopped, failed, or a worker that read other sources than this server keyed) is kept for this run only, and tried again by the next
     if (!/^(no measurement yet|the measurement (stopped|failed))/.test(v.says)) { mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)) } cache.set(job.key, k); running.splice(running.indexOf(job), 1); for (const f of landed) f(); setTimeout(next, 2000) }
+  let dropped = false; job.drop = () => { dropped = true; c.kill('SIGTERM') }
   const t = setTimeout(() => c.kill('SIGKILL'), (lawOf(job.id)?.test?.minutes ?? 30) * 60_000)
   c.on('exit', code => { clearTimeout(t); try { done(JSON.parse(out.trim().split('\n').at(-1)!) as Verdict) } catch { done({ state: 'unknown', says: `the measurement stopped (${code ?? 'killed'})`, checks: [] }) } })
   c.on('error', e => { log(`laws: ${e.message}`) })
