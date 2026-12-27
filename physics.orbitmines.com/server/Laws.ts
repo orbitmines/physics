@@ -63,9 +63,10 @@ type Row = { state: string, says: string, value?: number, checks?: Verdict['chec
 function rowOf(id: string, text: string, name: string, measure: boolean): Row {
   const l = lawOf(id)!, known = l.known?.[name]
   if (l.test) {
-    const key = measure ? want(id, text, name) : keyOf(id, text), v = kept(key)
+    const key = measure && !l.test.held ? want(id, text, name) : keyOf(id, text), v = kept(key)
     if (v) return { state: v.state, says: v.says, value: v.value, checks: v.checks, from: 'run', status: 'cached', at: v.at, ...(known ? { research: known.research, ...(known.state !== v.state ? { alt: { from: 'research', state: known.state, says: known.says } } : {}) } : {}) }
     const status = running?.key === key ? 'running' : queue.some(j => j.key === key) ? 'queued' : undefined
+    if (l.test.held) return known ? { ...known, says: `${known.says} · its test is held: ${l.test.held}`, from: 'research' } : { state: 'unknown', says: `its test is held: ${l.test.held}`, from: 'none' }
     if (known) return { ...known, from: 'research', status }
     return { state: 'unknown', says: 'not yet measured', from: 'none', status }
   }

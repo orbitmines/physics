@@ -26,7 +26,7 @@ export type Known = { state: State, says: string, research: string }
 export type Ghost = string
 export const BUILT: Ghost[] = ['equal-flux', 'sum-ring', 'even-churn', 'loglog-slope']
 /** What a law's picture draws over its world: what the law expects, and what was measured, in one visual language. */
-export type Overlay = { kind: 'loglog', /** x and y of each point, its spread, and whether its checks held */ x: number[], y: number[], err?: number[], ok?: boolean[], /** the law's slope, and where its line passes (through the points' mean of y x^-slope) */ slope: number, at: number, xlabel: string, ylabel: string, /** the points the law is judged and fitted on */ fit?: number[] } | { kind: 'track', /** the body's place along x, look by look, and where the ghost (its first speed kept) would be */ t: number[], x: number[], ghost: number[] } | { kind: 'aim', /** per look: the tick, where the source is, where it was when what arrives now left it, and where the test body's pull points (all on the source's line) */ looks: { t: number, present: number, retarded: number, aimed: number }[] } | { kind: 'sum', /** the sum, tick by tick */ series: number[], expect: number, /** what is summed: its + and − are in the rows */ sign?: string } | { kind: 'level', /** how much is lit, tick by tick, and its spread over seeds */ series: number[], spread: number, expect: number } | { kind: 'flux', /** whole shells: radius, and what the body sends through each against its twin */ r: number[], flux: number[], /** what the law has every shell carry */ expect: number }
+export type Overlay = { kind: 'loglog', /** x and y of each point, its spread, and whether its checks held */ x: number[], y: number[], err?: number[], ok?: boolean[], /** the law's slope, and where its line passes (through the points' mean of y x^-slope) */ slope: number, at: number, xlabel: string, ylabel: string, /** the points the law is judged and fitted on */ fit?: number[], /** a calibration's reading of the same, drawn as a ghost beside the theory's */ cal?: { name: string, y: number[] } } | { kind: 'track', /** the body's place along x, look by look, and where the ghost (its first speed kept) would be */ t: number[], x: number[], ghost: number[] , /** beside it, a sweep read the same way: one point each */ sweep?: { x: number[], y: number[], law: { x: number[], y: number[], name: string }[], xlabel: string, ylabel: string } } | { kind: 'aim', /** per look: the tick, where the source is, where it was when what arrives now left it, and where the test body's pull points (all on the source's line) */ looks: { t: number, present: number, retarded: number, aimed: number }[] } | { kind: 'sum', /** the sum, tick by tick */ series: number[], expect: number, /** what is summed: its + and − are in the rows */ sign?: string } | { kind: 'level', /** how much is lit, tick by tick, and its spread over seeds */ series: number[], spread: number, expect: number } | { kind: 'flux', /** whole shells: radius, and what the body sends through each against its twin */ r: number[], flux: number[], /** what the law has every shell carry */ expect: number , /** the same before the kit's shell weights were taken off: the calibration's ghost */ raw?: number[] }
   | { kind: 'curve', /** measured points against the law's curve, on linear axes */ x: number[], y: number[], ys?: { name: string, y: number[] }[], law: { x: number[], y: number[], name: string }[], xlabel: string, ylabel: string }
   | { kind: 'bars', /** one value each, against what the law says of it */ names: string[], y: number[], expect?: number[], ylabel: string }
 export type Verdict = { state: State, says: string, value?: number, checks: Check[], m?: Measured, overlay?: Overlay }
@@ -54,6 +54,8 @@ export type Test = {
   version: number
   /** What it reads is an exact count (a sum kept to the ray): it needs no plateau and no twin to be read. */
   exact?: true
+  /** Not run in the background, and why (a test too heavy until the engine is faster): its row says so. */
+  held?: string
 }
 /** What a calibration gave: did the kit read the known answer, and what it hands the judge (a bias to take off, weights, a floor). */
 export type Calibrated = { ok: boolean, says: string, value: number, hand?: Record<string, number | number[]> }
@@ -209,7 +211,7 @@ type Track = NonNullable<Measured['track']>
 /** Where a pull lands on the source's line (y = z = 0): look i, body b (1 along y, 2 along z), net of the twin. */
 const aimOf = (k: Track, tw: Track, i: number, b: 1 | 2) => { const F = [0, 1, 2].map(q => (k[i].pull[b][q] - k[i - 1].pull[b][q] - (tw[i].pull[b - 1][q] - tw[i - 1].pull[b - 1][q]))), at = k[i].at[b]; return Math.abs(F[b]) > 1e-12 ? at[0] - at[b] * F[0] / F[b] : NaN }
 const aberration: Test = {
-  version: 4, minutes: 480, world: { space: cube(48, 'open'), start: { lit: '.197869' }, level: 'field', sources: [mover(.1), TA, TB] },
+  version: 4, minutes: 480, held: 'about 15 worlds of 48³ for 200 ticks: until the card is in Measure (made()), then on the card', world: { space: cube(48, 'open'), start: { lit: '.197869' }, level: 'field', sources: [mover(.1), TA, TB] },
   twin: { sources: [TA, TB] },
   also: { slow: { sources: [mover(.05), TA, TB] } },
   ask: ABER_ASK, needs: ['matched', 'edges'],
@@ -263,6 +265,7 @@ const aberration: Test = {
  * over the second half of the run, against the twin's drift: coasting is the speed kept, at no more drift than at rest.
  */
 const BODY = (p?: number, x = -24) => ({ name: 'A', points: { at: [`${x},0,0`] }, bright: '.1', moves: true, ...(p ? { momentum: [p, 0, 0] as [number, number, number] } : {}) })
+const KICKS = [1, 2, 4, 8]
 const RAY_SEEDS = Array.from({ length: 30 }, (_, k) => 1 + k * 104729)
 const rayWorld = (seed: number, p?: number) => ({ space: cube(24, 'open'), seed, sources: [BODY(p, -10)], ask: { level: 'rays' as const, ticks: 40, every: 2 } })
 const coasting: Test = {
@@ -272,9 +275,11 @@ const coasting: Test = {
   // research/test-audit.md: the law's quantity is the momentum kept (p, momentum + push), the speed second, against transport
   // alone (the calibration: the kit's own staircase reads .369, not .385); 120 ticks on the field in a 56-box (past the ~60-tick
   // switch-on, still 8 from the far end); on the rays 30 seeds of a 24-box, the mean displacement against the at-rest twins'.
-  version: 4, minutes: 150, world: { space: cube(56, 'open'), start: { lit: '.197869' }, level: 'field', sources: [BODY(1)] },
+  version: 5, minutes: 150, world: { space: cube(56, 'open'), start: { lit: '.197869' }, level: 'field', sources: [BODY(1)] },
   twin: { sources: [BODY()] },
-  also: Object.fromEntries(RAY_SEEDS.flatMap((sd, k) => [[`rays ${k}`, rayWorld(sd, 1)], [`rays ${k} twin`, rayWorld(sd)]])),
+  also: { ...Object.fromEntries(RAY_SEEDS.flatMap((sd, k) => [[`rays ${k}`, rayWorld(sd, 1)], [`rays ${k} twin`, rayWorld(sd)]])),
+    // the speed against p/m (a sweep, research/visualizations.md §3): kicks of 1 to 8 on the same body, the field, a 24-box, 40 ticks
+    ...sweep('kick', KICKS, p => ({ space: cube(24, 'open'), sources: [BODY(p, -10)], ask: { ticks: 40, every: 2 } })) },
   ask: { ticks: 120, every: 2, level: 'field', track: true }, needs: ['matched', 'edges'],
   calibrate: [{ name: 'transport alone', world: { rules: ['/S.v'], theory: 'G', start: { lit: '0' } }, twin: { sources: [BODY()] }, expect: a => {
     const tr = a.track; if (!tr || tr.length < 6) return { ok: false, says: 'no track', value: NaN }
@@ -294,7 +299,7 @@ const coasting: Test = {
     const rayOk = ray.length >= 30 && Math.abs(rm - want) <= 3 * rs
     const state = Math.abs(kept - 1) <= .05 && Math.abs(vk - 1) <= .05 ? 'holds' : Math.abs(kept - 1) <= .3 ? 'partial' : 'fails'
     return { state, says: `one whole kick on a body of natural mass 2.4: on the field it keeps ${pct(kept)} of its momentum from tick 60 to 120 (net of the same body at rest) and goes ${v.toFixed(3)} a tick, ${pct(vk)} of transport alone (${ref.toFixed(3)}); on the rays, over ${ray.length} seeds it went ${rm.toFixed(2)} ± ${rs.toFixed(2)} beyond its twin at rest in ${T} ticks against ${want.toFixed(2)} by transport (${rayOk ? 'within' : 'outside'} 3 SE); a dimmer body at natural mass is faster under one whole kick (b .01: .97 a tick), so slow and dim can't be set by one kick`, value: kept,
-      checks: [restC], overlay: { kind: 'track', t: ts, x, ghost: ts.map(u => x[0] + ref * (u - ts[0])) } }
+      checks: [restC], overlay: { kind: 'track', t: ts, x, ghost: ts.map(u => x[0] + ref * (u - ts[0])), sweep: { x: KICKS.map(p => p / 2.4), y: KICKS.map(p => { const tr = more[`kick ${p}`]?.track; return tr && tr.length > 4 ? slopeOf(tr.map(l => l.tick).slice(2), tr.map(l => l.at[0][0]).slice(2)) : NaN }), law: [{ name: 'v = q/√(1+q²)', x: Array.from({ length: 40 }, (_, i) => i * 3.4 / 39), y: Array.from({ length: 40 }, (_, i) => { const q = i * 3.4 / 39; return q / Math.sqrt(1 + q * q) }) }], xlabel: 'p/m', ylabel: 'speed, of a step a tick' } } }
   },
 }
 const slopeOf = (T: number[], X: number[]) => { const mt = T.reduce((u, v) => u + v, 0) / T.length, mx = X.reduce((u, v) => u + v, 0) / X.length; let num = 0, den = 0; T.forEach((u, k) => { num += (u - mt) * (X[k] - mx); den += (u - mt) ** 2 }); return den ? num / den : 0 }
@@ -325,13 +330,19 @@ const PULL_ASK: Ask = { ticks: 300, every: 60, level: 'field', sent: true, track
  *  - Judged on the axis points past the crossover, where R²F must be one value; the diagonals say which R are isotropic.
  *  - Calibrated: the source at half the brightness must pull half as much at every far R (the twin takes off only the source's
  *    part, and the source is dim); the floor - the windows must resolve the 10% bar.
- *  - Beside it, R²F against the derive's Ḡ m m' (Ḡ .000446 a tick; the masses as natural, 24 b: a reading to settle).
+ *  - Beside it, R²F against Ḡ m̄ m̄′: G's derived Ḡ, the masses what crosses the shells far out (a calibration, on the theory tested).
  */
 const pullAt: Test = {
-  version: 3, minutes: 300, world: { space: cube(52, 'open'), start: { lit: '.197869' }, level: 'field', sources: [S('.05'), ...probeSources] },
+  version: 4, minutes: 300, world: { space: cube(52, 'open'), start: { lit: '.197869' }, level: 'field', sources: [S('.05'), ...probeSources] },
   twin: { sources: probeSources },
   ask: PULL_ASK, needs: ['matched', 'twin', 'edges'],
-  calibrate: [{ name: 'half the source, half the pull', world: { sources: [S('.025'), ...probeSources] }, twin: { sources: probeSources },
+  calibrate: [
+    // the source's mass as the derive reads it (gravity.saturation): what crosses the shells far out, Φ₀, in a box with its ends
+    // joined and its images taken off - on the theory tested, so every factor is the rules'; a test body's in proportion (b .01)
+    { name: 'the mass far out', world: { space: cube(24, 'closed'), sources: [S('.05')], ask: { ticks: 240, around: '0,0,0', from: 120, windows: 2, level: 'field', track: false, sent: false } }, twin: { sources: [] },
+      expect: (a, b) => { const f = readFlux(a, b, cube(24, 'closed'), 0, true); if (!f) return { ok: false, says: 'too few whole shells read', value: NaN }
+        return { ok: f.dev < .05, says: `Φ₀ of the source (b .05) far out ${f.mean.toPrecision(4)} a tick, ${pct(f.dev)} off one value over R ${f.rs.map(r => r.toFixed(1)).join(', ')}`, value: f.mean, hand: { mS: f.mean, mT: f.mean * .01 / .05 } } } },
+    { name: 'half the source, half the pull', world: { sources: [S('.025'), ...probeSources] }, twin: { sources: probeSources },
     expect: (a, b) => { if (!a.track || !b?.track) return { ok: false, says: 'no pulls followed', value: NaN }
       const y = pullsOf(a, b, W1[0], W2[1]); return { ok: y.some(Number.isFinite), says: 'read at half the source', value: 0, hand: { y } } } }],
   judge(m, t, _theory, _more, cal) {
@@ -343,7 +354,7 @@ const pullAt: Test = {
     const settled: Check = { name: 'plateau', ok: moved < .03, says: moved < .03 ? `settled: each pull within ${pct(moved)} between ${wl}` : `still moving: a pull changed ${pct(moved)} between ${wl} (3% wanted)`, value: moved }
     const pushed = ax.filter(b => !(y[b] > 0)), last = Math.max(-1, ...ax.map((b, k) => y[b] > 0 ? -1 : k)), far = ax.filter((b, k) => k > last + 1 && y[b] > 0)
     const push = pushed.length ? `; pushed apart at R ${pushed.map(b => PROBES[b].R).join(', ')} (the short-range push, its own row)` : ''
-    const overlay = { kind: 'loglog' as const, x: ax.map(b => PROBES[b].R), y: ax.map(b => Math.abs(y[b])), err: ax.map(b => Math.abs(late[b] - early[b]) / 2), ok: ax.map(b => y[b] > 0), slope: -2, at: far.length ? far.reduce((a, b) => a + R2F[b], 0) / far.length : 0, xlabel: 'R', ylabel: 'pull a tick', fit: far.map(b => ax.indexOf(b)) }
+    const overlay: Extract<Overlay, { kind: 'loglog' }> = { kind: 'loglog' as const, x: ax.map(b => PROBES[b].R), y: ax.map(b => Math.abs(y[b])), err: ax.map(b => Math.abs(late[b] - early[b]) / 2), ok: ax.map(b => y[b] > 0), slope: -2, at: far.length ? far.reduce((a, b) => a + R2F[b], 0) / far.length : 0, xlabel: 'R', ylabel: 'pull a tick', fit: far.map(b => ax.indexOf(b)) }
     if (far.length < 3) return { state: pushed.length === ax.length ? 'fails' : 'unknown', says: `pulled toward the source at too few far points: R²F = ${ax.map(b => R2F[b].toPrecision(3)).join(', ')} at R ${ax.map(b => PROBES[b].R).join(', ')}${push}`, checks: [settled], overlay }
     const lx = far.map(b => Math.log(PROBES[b].R)), ly = far.map(b => Math.log(y[b])), mx = lx.reduce((a, b) => a + b, 0) / lx.length, my = ly.reduce((a, b) => a + b, 0) / ly.length
     const slope = lx.reduce((a, x, i) => a + (x - mx) * (ly[i] - my), 0) / lx.reduce((a, x) => a + (x - mx) ** 2, 0)
@@ -358,10 +369,12 @@ const pullAt: Test = {
     const half = cal['half the source, half the pull']?.hand?.y as number[] | undefined, lin = half ? far.map(b => y[b] / half[b]) : []
     const linOk = lin.length ? lin.every(x => Math.abs(x / 2 - 1) <= .05) : null
     const linC: Check = { name: 'calibrated', ok: linOk, says: lin.length ? `linear: the pull at b .05 over b .025 at R ${far.map(b => PROBES[b].R).join(', ')}: ${lin.map(x => x.toFixed(3)).join(', ')} (2 ± 5%)` : 'not read at half the source', value: lin.length ? Math.max(...lin.map(x => Math.abs(x / 2 - 1))) : NaN }
-    const G = .000446, mm = 24 * .05 * 24 * .01, vsG = mean / (G * mm)
+    if (half) overlay.cal = { name: 'twice the pull at half the source (linearity)', y: ax.map(b => Math.abs(2 * half[b])) }
+    // against the derive's Ḡ (G's: derivations/G.md gravity.newton) with the masses read far out, as the derive reads them
+    const mS = cal['the mass far out']?.hand?.mS as number | undefined, mT = cal['the mass far out']?.hand?.mT as number | undefined, G = _theory === 'G' ? .000446 : NaN, vsG = mS && mT ? mean / (G * mS * mT) : NaN
     const from = PROBES[far[0]].R, span = PROBES[far.at(-1)!].R / from
     const state = linOk === false ? 'unchecked' : dev < .1 ? (pushed.length ? 'partial' : 'holds') : dev < .3 ? 'partial' : 'fails'
-    return { state, says: `Newton from R ${from}: R²F = ${far.map(b => R2F[b].toPrecision(3)).join(', ')} at R ${far.map(b => PROBES[b].R).join(', ')}, one value within ${pct(dev)} (windows' noise ${pct(noise)}), slope ${slope.toFixed(2)} against -2 over a factor ${span.toFixed(1)} in R${pushed.length ? `; inside R ${PROBES[ax[last + 1]].R} not: R²F = ${ax.slice(0, last + 2).map(b => R2F[b].toPrecision(3)).join(', ')}` : ''}${push}; ${isoC.says}; R²F is ${vsG.toFixed(2)} of the derive's Ḡ m m' (masses as 24 b)${linOk === false ? `; calibration failed: ${linC.says}` : ''}`,
+    return { state, says: `Newton from R ${from}: R²F = ${far.map(b => R2F[b].toPrecision(3)).join(', ')} at R ${far.map(b => PROBES[b].R).join(', ')}, one value within ${pct(dev)} (windows' noise ${pct(noise)}), slope ${slope.toFixed(2)} against -2 over a factor ${span.toFixed(1)} in R${pushed.length ? `; inside R ${PROBES[ax[last + 1]].R} not: R²F = ${ax.slice(0, last + 2).map(b => R2F[b].toPrecision(3)).join(', ')}` : ''}${push}; ${isoC.says}${Number.isFinite(vsG) ? `; R²F is ${vsG.toFixed(3)} of Ḡ m̄ m̄′ (Ḡ .000446, the derive's; m̄ ${mS!.toPrecision(3)} and ${mT!.toPrecision(3)}, read far out)` : ''}${linOk === false ? `; calibration failed: ${linC.says}` : ''}`,
       checks: [settled, floorC, isoC, linC], overlay }
   },
 }
@@ -420,7 +433,7 @@ const flux = (field: boolean): Test => {
       const said = `flux from the body through whole shells, each divided by the kit's weight on it, ${margin}+ from the open ends: ${line(`box ${n}`, open)}; ${line(`box ${n2}`, small)}; converged at R ${keepI.map(k => open.rs[k].toFixed(2)).join(', ') || 'none'}; ${line('ends joined, images off (a uniform sink)', wrap)}`
       if (cf.length < 2) return { state: 'unknown', says: `${said}: fewer than two converged shells`, checks: [settled], overlay: { kind: 'flux', r: open.rs, flux: open.f, expect: open.mean } }
       return { state: !(mean > 0) ? 'fails' : dev < .05 ? 'holds' : dev < .3 ? 'partial' : 'fails', says: `${said}: ${pct(dev)} off one value over the converged`, value: dev,
-        checks: [settled], overlay: { kind: 'flux', r: keepI.map(k => open.rs[k]), flux: cf, expect: mean } }
+        checks: [settled], overlay: { kind: 'flux', r: keepI.map(k => open.rs[k]), flux: cf, expect: mean, raw: keepI.map(k => open.raw[k]) } }
     },
   }
 }
@@ -434,7 +447,7 @@ function readFlux(a: Measured, b: Measured | undefined, sp: NonNullable<Preset['
   const inside = (k: number) => { let c = 0; for (let q = 0; q < k; q++) c += a.shells![q].points; return (c + a.shells![k].points / 2) / a.points }
   const net = (w: number) => keep.map(x => { const p = a.windows![w]?.find(y => Math.abs(y.r - x.r) < .01), q = b.windows![w]?.find(y => Math.abs(y.r - x.r) < .01); return p && q ? (p.flux - q.flux) / weightAt(sp, x.r) / (images ? 1 - inside(x.i) : 1) : NaN })
   const early = net(0), f = net(1), mean = f.reduce((x, y) => x + y, 0) / f.length, dev = Math.max(...f.map(x => Math.abs(x / mean - 1))), moved = Math.max(...f.map((x, k) => Math.abs(x - early[k]) / Math.max(1e-12, Math.abs(x))))
-  return f.length >= 2 && Number.isFinite(dev) ? { rs: keep.map(x => x.r), f, mean, dev, moved } : undefined
+  return f.length >= 2 && Number.isFinite(dev) ? { rs: keep.map(x => x.r), f, mean, dev, moved, raw: f.map((v, k) => v * weightAt(sp, keep[k].r)) } : undefined
 }
 
 // ---- The catalogue ----
