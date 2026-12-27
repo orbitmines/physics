@@ -2413,3 +2413,47 @@ The faults, in order of weight:
 - **I₃ is second order in the same nonlinearity.** The peak values are max|I₂|/peak 6–9% and max|I₃|/peak 0.4–1.0%, so I₃/I₂ ≈ 0.06–0.33 ≈ I₂/P. That is a series in a small coupling ε (I₂ ~ ε, I₃ ~ ε²), as any classical nonlinear medium gives, and not Born's rule (I₃ = 0 exactly, with I₂ from phases).
   - Sinha et al. 2010 bound photons' I₃ below 10⁻² of I₂. Here it is ~10⁻¹, and it would show at once in that experiment's terms.
 - **Verdict for the article.** On the field, G's three slits are neither classical-additive nor quantum. They are a weakly nonlinear classical medium, with I₂ > 0 from beam–beam help and I₃ ≈ I₂²/P. On the rays the effect is below the vacuum's noise at any feasible cost (§10.38). "No interference" stands, now with the right name: nonlinear transmission, not fringes.
+
+### 10.43 L3 + D1-pre: round a held dim source the update rate falls as b/r, the Newtonian potential's shape, at ~5% of GR's size; the room flows in as r^−2.3, not as a river (`r8/l3/l3.ts`, `an2.py`, `fit.py`; G with own-ways creation (res-qo), EVEN24, open box 52, one held point source b .01/.02/.05 at the origin against a sourceless twin with the same seed; per pass and per point, the change of lit ways and of space, and the radial current, over whole shells r 1–23, read over ticks 160–240; the field exact, the rays 1 seed × 200 ticks)
+- **Events (field), per point per tick, source minus twin, r 6–20:**
+  - /1 removes more rays: +2.37e-5·b at r 10, ∝ r^−0.94.
+  - /2 makes fewer: −8.2e-5·b at r 10, ∝ r^−1.02.
+  - The total event rate (made + removed) falls as r^−1.02. Net made falls as r^−1.01 (−1.06e-4·b at r 10).
+  - /t has no profile on the field. Its |Δf| is < 1e-6 and changes sign, and the field has no true trade rate.
+  - **Linear in b:** the ratio b .05 / b .02 is 2.50 ± .02 (/1) and 2.55 (/2) at every r 6–20; b .05 / b .01 is 4.9–5.0 (/1) and 5.13 (/2).
+  - The vacuum's lit density is raised as 1/r too (+4.4e-4·b a point at r 10).
+  - **So the profile is ∝ b/r: the Laplace type, the Newtonian potential's shape.**
+- **Size against the potential.**
+  - Baseline at r 10: /1 .928 + /2 .974 = 1.90 events per point per tick. Δrate/rate = −1.54e-6 at b .05 (−6.0e-7 at b .02).
+  - Potential in the same units: G_eff from §8.3's plateau pull (own-ways, R²γ = 1.33e-5 at b .01, flat R 6–16), with the pulled body's natural mass 24·b and c = 1 hop a tick, gives GM ≈ 5.5e-3·b, so Φ(10) = 2.75e-5 at b .05.
+  - **Δrate/rate ÷ Φ = −0.03 to −0.056 over r 6–20, the same at both b.**
+- **Sign.** Fewer updates per global tick near mass. If a clock is internal update (spec: clock-is-internal-update), it runs slower there: GR's sign. The size is ~5% of GR's Δrate/rate = Φ, or ~1.5% if the mass is m̄ = 0.277·24·b (gravity.mass).
+  - The deficit lives in creation. The extra annihilation offsets ~30% of it.
+- **Room flow (L3).**
+  - Rays leave every sphere: Φ = +0.47·(b/.05) a tick at r 2–5, falling to +0.32 at r 20 (∝ r^−0.27). So the room (dark ways) flows in.
+  - Its speed is −1.8e-5·(b/.05) a tick at r 10, **∝ r^−2.27** at every b. That's a nearly conserved outflow seen from the dark side. **v ∝ r^−1/2 (a river) is excluded.**
+  - The current is mostly headings re-sorted (excess radial current 3.4e-4 a point at r 10), not extra rays (2.2e-5).
+- **Rays:** the twin difference is noise-dominated. It is ~2–3e-3 per point per tick per shell against a signal of ~4e-6, so unresolvable; seeds 2–4 stopped.
+- **Round an intact closed space** (`nuc.mjs`; XOR+XOR M2, hyd v2b's 600-cell built in place, field, open box L 28, ticks 40–80, against a no-nucleus twin):
+  - **It's a bright, steady source.** Net rays out through r 4 is ~690 a tick, rising to ~1170 at r 11; the lit inside r 11 changes by ~1%.
+  - The surroundings make extra rays: net made is +0.067 a point at r 10, ∝ r^−1.1, from less annihilation (−0.048) and more creation (+0.019).
+  - Room flows in, **∝ r^−1.35** (−0.045 a tick at r 10): no river.
+  - Total events are a deficit of −2.5% at r 10, but it grows toward the open edge (r^+0.6 over r 6–11): box-dominated. Inconclusive until L ≥ 40 (2.6 GB, after the Coulomb runs).
+- **Verdict.**
+  - D1-pre passes in shape (1/r), in linearity (∝ b) and in sign (slower update near mass), but at ~5% of GR's size.
+  - Any wording in which connections respond to update density has a Newtonian-shaped source to read. It would need a coupling of ~20 (or ~65 with m̄) to give GR's clock rate from this deficit.
+  - L3 rules out the river with no new rule, on both sources.
+
+### 10.44 Steering's break of Σheading averages to zero: a rotation of a charged set's heading, with no bias along the charges or the motion (`r8/v3/v3s.ts`, `sgn.py`; §10.40's harness, main's XOR+XOR (R1 + landing), dark closed box N 16, rules /M.1 /c /t, 100 ticks; 800 mixed trials (400 real, see below), signed Δh at the end, h0, dipole Σq(x − x̄))
+- **Harness bug, also in §10.40:** the "aimed" half of the trials never lit anything (it indexed `across` with a ray index from `opposite`). §10.40's 280 sets per configuration were ~140 real sets, so its 60–72 broken are out of ~140 (~45%). The other §10.40 conclusions stand.
+- **184 of 400 sets break Σheading.** Mean Δh over all 400, ± sd: x +0.03 ± 0.99, y −0.00 ± 1.17, z −0.05 ± 1.06, every |z| < 1. **Zero mean** in the box frame.
+- **Along the dipole** (− to +), by net charge 0, ±1, ±2, ±3: means −0.15 … +0.24, sd ~1, |z| ≤ 1.2. **No bias along the line joining the charges.**
+- **Along the set's own heading ĥ0:** −0.39 … −0.96 in every group (z −3 to −5). But |h| is kept, 2.67 at the end against 2.85 at the start in the broken sets, while only 54% ± 64% of h0 stays along ĥ0.
+  - So steering **turns** the set's heading. A rotation by a random angle gives exactly Δh·ĥ0 = −|h0|(1 − cos θ) < 0, with zero mean in any fixed frame. It is not a drag.
+- **Verdict.**
+  - There is no net self-force on a charged set in the aggregate: an unbiased scattering of its net heading's direction, size kept to ~7%.
+  - On the user's principle that the aggregate counts, D3's recoil isn't needed to stop self-propulsion. What remains is a random walk of a charged body's direction.
+- **Like/unlike pairs** (800 trials, both rays charged; 58 break):
+  - Mean Δh over all 800: x −0.001 ± 0.38, y −0.015 ± 0.36, z +0.001 ± 0.30.
+  - Unlike pairs along − → +: +0.011 ± 0.173 (n 384, z 1.3). No bias.
+  - Along ĥ0: −0.13 (like) and −0.12 (unlike). Here the broken pairs also lose size, |h| 1.88 → 1.23 (like) and 1.69 → 1.19 (unlike): a ~35% relaxation of a pair's heading toward the lattice frame per break, still zero-mean in every fixed direction.
