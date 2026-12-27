@@ -4,16 +4,16 @@ import { Field } from '../physics/Field.ts'
 import type { Level } from './Session.ts'
 import type { Space } from '../physics/Space.ts'
 
-export type Ask = { ticks: number, every?: number, level?: 'rays' | 'field', /** How many runs with other draws are averaged, and spread over. */ seeds?: number, /** Shells around a point: `true` for the middle, or where. */ around?: string | true, /** From which tick the shells are averaged. */ from?: number, /** The shells' averaging split in this many windows one after the other, each given (`windows`): whether what crosses them has settled. */ windows?: number, /** Each body's place and pull (momentum + push), every `every` ticks (`track`). */ track?: boolean, /** The field's bodies take in only what they are sent (Field's `sent`: what Newton's G is read on). */ sent?: boolean }
+export type Ask = { ticks: number, every?: number, level?: 'rays' | 'field', /** How many runs with other draws are averaged, and spread over. */ seeds?: number, /** Shells around a point: `true` for the middle, or where. */ around?: string | true, /** From which tick the shells are averaged. */ from?: number, /** The shells' averaging split in this many windows one after the other, each given (`windows`): whether what crosses them has settled. */ windows?: number, /** Each body's place and pull (momentum + push), every `every` ticks (`track`). */ track?: boolean,/** The space cut in cubes this many steps wide, and how much is lit in each at the last tick (`cells`): whether the vacuum is the same everywhere. */ cells?: number, /** Each sign's sum apart (`polarity+`, `polarity-`, `charge+`, `charge-`): a sum kept is only a test where both signs come and go. */ signs?: boolean, /** The field's bodies take in only what they are sent (Field's `sent`: what Newton's G is read on). */ sent?: boolean }
 export type Row = Record<string, number>
-export type Measured = { ticks: number, points: number, ways: number, level: 'rays' | 'field', rows: Row[], shells?: Row[], bodies: { source: number, points: number, at: number[], momentum: number[] }[], hash?: number, seconds: number, runs: number, /** what was checked of these numbers before they were given (above) */ checks?: Check[], /** what crossed each shell outward, window by window (Ask.windows): r and out·points */ windows?: { r: number, flux: number }[][], /** where the shells are round, as the space places it */ centre?: number[], /** Ask.track: per look, the tick and each body's place (its points' middle) and pull (momentum + push) */ track?: { tick: number, at: number[][], pull: number[][] }[], /** how long a step is in the numbers of `at`: a ray's way in one tick */ step?: number }
+export type Measured = { ticks: number, points: number, ways: number, level: 'rays' | 'field', rows: Row[], shells?: Row[], bodies: { source: number, points: number, at: number[], momentum: number[] }[], hash?: number, seconds: number, runs: number, /** what was checked of these numbers before they were given (above) */ checks?: Check[], /** what crossed each shell outward, window by window (Ask.windows): r and out·points */ windows?: { r: number, flux: number }[][], /** where the shells are round, as the space places it */ centre?: number[], /** Ask.cells: the lit share of every cube at the last tick, run by run one after the other, and how many ways each holds */ cells?: { lit: number, ways: number }[], /** Ask.track: per look, the tick and each body's place (its points' middle) and pull (momentum + push) */ track?: { tick: number, at: number[][], pull: number[][] }[], /** how long a step is in the numbers of `at`: a ray's way in one tick */ step?: number }
 const centre = (s: Space) => { let best = -1, d = Infinity; for (let n = 0; n < s.P; n++) { const r = Math.hypot(...s.key(n).split(',').map(Number)); if (r < d) { d = r; best = n } } return best }
 const round = (x: number) => Number.isFinite(x) ? +x.toPrecision(6) : 0
 
 export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
   const started = performance.now(), seeds = Math.max(1, Math.min(200, Math.round(ask.seeds ?? 1))), level = ask.level ?? 'rays', runs = level === 'field' ? 1 : seeds, ticks = Math.max(0, Math.min(1e6, Math.round(ask.ticks))), every = Math.max(1, Math.round(ask.every ?? Math.max(1, ticks / 40))), from = ask.from ?? Math.floor(ticks / 2)
   const nw = Math.max(1, Math.round(ask.windows ?? 1)), wins: Map<number, { r: number, points: number, out: number, looks: Set<number> }>[] = []
-  const all: Row[][] = [], shells = new Map<number, Row>(); let looked = 0, last!: World, lastField: Field | undefined, track: NonNullable<Measured['track']> = []
+  const all: Row[][] = [], shells = new Map<number, Row>(); let looked = 0, last!: World, lastField: Field | undefined, track: NonNullable<Measured['track']> = [], cells: NonNullable<Measured['cells']> = []
   for (let k = 0; k < runs; k++) {
     const world = new World({ ...setup, seed: (setup.seed + k * 7919) | 0 }), what = level === 'field' ? new Field(world, !!ask.sent) : world, { P, W, at, unit, extra, step } = world.space, rows: Row[] = []; last = world; lastField = what instanceof Field ? what : undefined
     const middle = typeof ask.around === 'string' ? world.space.index(ask.around) : -1, o = middle >= 0 ? [...at.subarray(middle * 3, middle * 3 + 3)] : [0, 0, 0]; if (typeof ask.around === 'string' && middle < 0) throw new Error(`There is no point ${ask.around}`)
@@ -22,7 +22,8 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
     const row = (): Row => {
       let a = 0, p = 0, q = 0, f = 0, gone = 0, space = 0; for (let r = 0; r < P * W; r++) { a += lit(r); if (field('polarity')) p += lit(r, 'polarity'); if (field('charge')) q += lit(r, 'charge'); f += folds[r] }
       for (let n = 0; n < P; n++) { if (world.of.into[n] >= 0) gone++; space += what instanceof Field ? what.of.space[n] : world.of.into[n] < 0 ? world.of.density[n] : 0 }
-      return { tick: what.tick, lit: round(a / P / W), ...(field('polarity') ? { polarity: round(p / P / W) } : {}), ...(field('charge') ? { charge: round(q / P / W) } : {}), folds: round(f / P), ...(what instanceof Field ? {} : { folded: round(gone / P) }), space: round(space / P) }
+      const parts: Row = {}; if (ask.signs) for (const k of ['polarity', 'charge'] as const) if (field(k)) { let up = 0, down = 0; for (let r = 0; r < P * W; r++) { const v = lit(r, k); if (v > 0) up += v; else down -= v } parts[`${k}+`] = round(up / P / W); parts[`${k}-`] = round(down / P / W) }
+      return { ...parts, tick: what.tick, lit: round(a / P / W), ...(field('polarity') ? { polarity: round(p / P / W) } : {}), ...(field('charge') ? { charge: round(q / P / W) } : {}), folds: round(f / P), ...(what instanceof Field ? {} : { folded: round(gone / P) }), space: round(space / P) }
     }
     const look = () => { const S = setup.sources.length, at3 = Array.from({ length: S }, () => [0, 0, 0, 0]); for (let n = 0; n < P; n++) { const b = world.of.source[n]; if (b >= 0 && b < S) { for (let i = 0; i < 3; i++) at3[b][i] += at[n * 3 + i]; at3[b][3]++ } }
       const f = what instanceof Field ? what.of : undefined
@@ -41,6 +42,8 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
         }
       }
     }
+    if (ask.cells) { const k = ask.cells * step, cs = new Map<string, { a: number, n: number }>(); for (let n = 0; n < P; n++) { const c = [0, 1, 2].map(i => Math.floor(at[n * 3 + i] / k)).join(','), x = cs.get(c) ?? { a: 0, n: 0 }; for (let w = 0; w < W; w++) x.a += lit(n * W + w); x.n += W; cs.set(c, x) }
+      for (const x of cs.values()) if (x.n >= W * 4) cells.push({ lit: round(x.a / x.n), ways: x.n }) }
     all.push(rows)
   }
   const rows = all[0].map((first, i) => Object.fromEntries(Object.keys(first).flatMap(k => { const xs = all.map(r => r[i][k]), mean = xs.reduce((a, x) => a + x, 0) / runs; return k === 'tick' || runs === 1 ? [[k, first[k]]] : [[k, round(mean)], [`${k}±`, round(Math.sqrt(xs.reduce((a, x) => a + (x - mean) ** 2, 0) / (runs - 1) / runs))]] })))
@@ -59,7 +62,7 @@ export function measure(setup: Setup, ask: Ask, until = Infinity): Measured {
     runs > 1 ? floor(lits.at(-1) ?? 0, { seeds: all.map(r => r.at(-1)!.lit) }) : { name: 'floor', ok: null, says: level === 'field' ? 'the field draws nothing: a floor is a mirror read' : 'one run: no seed spread' }]
   return {
     ...(around >= 0 ? { centre: [0, 1, 2].map(i => last.space.drawn[around * 3 + i]) } : {}), checks, ticks, points: P, ways: W, level, rows, bodies, runs, seconds: round((performance.now() - started) / 1000), ...(level === 'rays' && runs === 1 ? { hash: last.hash() } : {}),
-    ...(ask.track ? { track, step: last.space.step } : {}),
+    ...(ask.track ? { track, step: last.space.step } : {}), ...(ask.cells ? { cells } : {}),
     ...(nw > 1 ? { windows: wins.map(m => [...m.entries()].sort((a, b) => a[0] - b[0]).map(([, x]) => ({ r: round(x.r / x.points), flux: round(x.out / x.looks.size) }))) } : {}),
     ...(ask.around ? { shells: [...shells.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => ({ r: round(s.r / s.points), points: Math.round(s.points / Math.max(1, looked)), lit: round(s.lit / s.points), out: round(s.out / s.points), ...(setup.theory.carried.includes('polarity') ? { polarity: round(s.polarity / s.points) } : {}), ...(setup.theory.carried.includes('charge') ? { charge: round(s.charge / s.points) } : {}), folds: round(s.folds / s.points) })) } : {}),
   }
