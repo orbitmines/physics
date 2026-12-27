@@ -117,3 +117,28 @@ export function MeasuredShells({ link, view, open }: { link: Link, view: View, /
         <circle cx={o[0]} cy={o[1]} r={r} fill="none" stroke={unchecked ? '#6d8cff' : '#ffffff'} strokeWidth={unchecked ? 1.4 : 1} opacity={.85} strokeDasharray={unchecked ? '3 5' : undefined}><title>{`${(+s.r.toPrecision(3))} from the middle: ${f >= 0 ? 'out' : 'in'} ${(+Math.abs(flux[i]).toPrecision(3))} through it, lit ${s.lit}`}</title></circle></g> })}
   </svg>
 }
+
+/**
+ * A law's picture of something that should stay as it is (a sum kept, a level steady): (a) the law's ghost, a round ring - the
+ * value it should keep, all the way round - and (b) the theory over it, the same ring drawn from what was measured, tick by tick
+ * round the circle (a turn is the whole run). Kept exactly, the two are one ring; where it drifts, the live ring leaves the ghost.
+ */
+export function LawSteady({ link, view }: { link: Link, view: View }) {
+  useFrame(view)
+  const kept = link.graph.children(`${link.id}/measured`).map(k => link.graph.at(`${link.id}/measured/${k}`).one?.value as unknown as { m: Measured, when: number, law?: string, overlay?: Overlay } | undefined).filter(x => x?.law && x.overlay && (x.overlay.kind === 'sum' || x.overlay.kind === 'level')).sort((a, b) => b!.when - a!.when)[0]
+  const sp = link.space; if (!kept || !sp) return null
+  const ov = kept.overlay as Extract<Overlay, { kind: 'sum' | 'level' }>, xs = ov.series; if (!xs.length) return null
+  // the middle of the world, and a ring a third of its smallest half-width
+  let lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (let n = 0; n < sp.P; n++) for (let i = 0; i < 3; i++) { const x = sp.drawn[n * 3 + i]; if (x < lo[i]) lo[i] = x; if (x > hi[i]) hi[i] = x }
+  const c = [0, 1, 2].map(i => (lo[i] + hi[i]) / 2), half = Math.min(...[0, 1].map(i => (hi[i] - lo[i]) / 2)), o = view.screen(c[0], c[1], c[2]), e = view.screen(c[0] + half * .6 * Math.cos(view.camera.yaw), c[1] + half * .6 * Math.sin(view.camera.yaw), c[2]); if (!o || !e) return null
+  const R = Math.hypot(e[0] - o[0], e[1] - o[1]), k = Math.abs(ov.expect) || 1e-12, unchecked = (kept.m.checks ?? []).some(x => x.ok === false)
+  // a part in a hundred of the value is a tenth of the radius: a drift you can see, a churn's noise that stays near the ghost
+  const gain = ov.kind === 'sum' ? 10 : 10, pts = xs.map((x, i) => { const a = -Math.PI / 2 + i / xs.length * 2 * Math.PI, r = R * (1 + gain * (x - ov.expect) / k); return [o[0] + r * Math.cos(a), o[1] + r * Math.sin(a)] })
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ') + (xs.length > 2 ? ' Z' : '')
+  return <svg className="handles shells law-picture" aria-label="what the law keeps, and what the theory kept">
+    <defs><filter id="steady-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" /></filter></defs>
+    <circle cx={o[0]} cy={o[1]} r={R} fill="none" stroke="#ffffff" strokeWidth={12} opacity={.14} filter="url(#steady-blur)" />
+    <path d={d} fill="none" stroke="#5fe39a" strokeWidth={5} opacity={.6} filter="url(#steady-blur)" />
+    <path d={d} fill="none" stroke={unchecked ? '#6d8cff' : '#ffffff'} strokeWidth={1.2} opacity={.9} strokeDasharray={unchecked ? '3 5' : undefined}><title>{`${ov.kind === 'sum' ? 'the sum' : 'how much is lit'}: ${xs[0]} to ${xs.at(-1)}, kept within ${(Math.max(...xs.map(x => Math.abs(x - ov.expect))) / k * 100).toPrecision(2)}% (round the ring, the run from its start)`}</title></path>
+  </svg>
+}

@@ -12,7 +12,7 @@ import { config } from './config.ts'
 import { laws } from './Laws.ts'
 
 type Row = { state: string, says: string, value?: number, checks?: { name: string, ok: boolean | null, says: string }[], from: string, status?: string, research?: string, at?: number }
-type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, by: Record<string, Row>, theorem?: { id: string, stands: boolean, says: string }, derivation?: string, picture?: { shows: string, expect?: { kind: string } } }
+type LawRow = { id: string, area: string, name: string, physics: string, ref: string, of: string[], tested: boolean, by: Record<string, Row>, theorem?: { id: string, stands: boolean, says: string }, derivation?: string, priority?: number, picture?: { shows: string, expect?: { kind: string } } }
 export const at = () => join(config.data, 'REPORT.md')
 const WORD: Record<string, string> = { holds: 'HOLDS', fails: 'FAILS', partial: 'PARTIAL', unchecked: 'UNCHECKED', unknown: 'unknown', 'not measurable': 'not measurable' }
 const cut = (s: string, n: number) => s.length > n ? `${s.slice(0, n - 1)}…` : s
@@ -42,23 +42,26 @@ export function report(): string {
   for (const t of THEORY_NAMES) out.push(`| ${t} | ${states.map(s => count(t, s)).join(' | ')} | ${physics.filter(x => x.by[t]?.from === 'run').length} |`)
   out.push('')
   // ---- the laws ----
-  out.push('## Every law, by area', '', 'Each: what physics says (reference); then per theory its verdict, what came out, and where it is from: **measured** on this engine (with the checks of the measurement), **derive** (the prover, derivations/G.md), or **research** (not yet rerun here, with the note it is in, under research/2026-12-25/ unless said).', '')
+  out.push('## Every law, by area', '', 'Each: what physics says (reference), its priority (P1 central and testable now with a harness, P2 with a new harness, P3 not yet testable; research/catalogue.md); then per theory its verdict, what came out, and where it is from: **measured** on this engine (with the checks of the measurement), **derive** (the prover, derivations/G.md), or **research** (not yet rerun here, with the note it is in, under research/2026-12-25/ unless said).', '')
   for (const area of AREAS) {
     const xs = physics.filter(x => x.area === area); if (!xs.length) continue
     out.push(`### ${area}`, '')
-    for (const x of xs) {
-      out.push(`- **${x.name}** \`${x.id}\`: ${x.physics} (${x.ref}).${x.tested ? ' Has a measurement.' : ''}`)
-      for (const [t, r] of Object.entries(x.by)) {
-        const src = r.from === 'run' ? `measured ${day(r.at)}${r.checks?.length ? `; checks: ${r.checks.map(c => `${c.name} ${c.ok === true ? 'held' : c.ok === false ? 'FAILED' : 'n/a'}`).join(', ')}` : ''}` : r.from === 'research' ? `research: ${r.research}` : r.from === 'derive' ? 'derive' : r.status ? r.status : 'nothing yet'
-        out.push(`  - ${t}: ${WORD[r.state] ?? r.state}: ${cut(r.says, 260)} [${src}]`)
-      }
-      if (x.theorem) out.push(`  - derive \`${x.theorem.id}\`: ${x.theorem.stands ? 'stands' : 'does not stand'}: ${cut(x.theorem.says || 'no law follows', 200)}`)
+    // what nothing is known of yet, in a line: the rest in full
+    const blank = (x: LawRow) => !x.theorem && Object.values(x.by).every(r => (r.state === 'unknown' || r.state === 'not measurable') && r.from !== 'run')
+    const idle = xs.filter(blank); if (idle.length) out.push(`- Not known or not posed yet (${idle.length}): ${idle.map(x => `${x.name} \`${x.id}\`${x.priority ? ` P${x.priority}` : ''}${Object.values(x.by).some(r => r.state === 'not measurable') ? ' (not posed)' : ''}`).join('; ')}.`)
+    for (const x of xs.filter(x => !blank(x))) {
+      const by = Object.entries(x.by).map(([t, r]) => { const src = r.from === 'run' ? `measured ${day(r.at)}${r.checks?.some(c => c.ok === false) ? `, failed checks: ${r.checks.filter(c => c.ok === false).map(c => c.name).join(', ')}` : ''}` : r.from === 'research' ? `research: ${cut(r.research ?? '', 70)}` : r.from === 'derive' ? 'derive' : r.status ?? 'nothing yet'
+        return `${t}: ${WORD[r.state] ?? r.state}: ${cut(r.says, 120)} [${src}]` })
+      out.push(`- **${x.name}** \`${x.id}\`${x.priority ? ` P${x.priority}` : ''}${x.tested ? ' (measured)' : ''}: ${cut(x.physics, 110)} (${cut(x.ref, 50)})${by.length ? `\n  - ${by.join('\n  - ')}` : ''}${x.theorem ? `\n  - derive \`${x.theorem.id}\`: ${x.theorem.stands ? 'stands' : 'does not stand'}: ${cut(x.theorem.says || 'no law follows', 140)}` : ''}`)
     }
     out.push('')
   }
+  // ---- what to build next ----
+  const cat = join(config.here, 'research', 'catalogue.md')
+  if (existsSync(cat)) { const t = readFileSync(cat, 'utf8'), k = t.indexOf('## The 20 most important new measurements to build'); if (k >= 0) out.push(t.slice(k).replace(/^## /, '## ').trim(), '') }
   // ---- theorems ----
   out.push('## The prover\'s theorems (G, derivations/G.md)', '', 'Those no law above links, as the theory\'s own checks:', '')
-  for (const x of thms) out.push(`- \`${x.derivation}\` ${x.by.G.state === 'holds' ? 'stands' : 'does not stand'}: ${cut(x.name, 120)}: ${cut(x.by.G.says, 200)}`)
+  for (const x of thms) out.push(`- \`${x.derivation}\` ${x.by.G.state === 'holds' ? 'stands' : 'does not stand'}: ${cut(x.name, 120)}: ${cut(x.by.G.says, 110)}`)
   out.push('')
   // ---- the rules ----
   out.push('## The rules', '', 'As written (physics/theories/*.ray). Never invent Ray syntax: implementation/README.md in the physics repo says what there is.', '')
@@ -83,8 +86,10 @@ export function report(): string {
     const lines = readFileSync(answers, 'utf8').split('\n'), from = (h: RegExp) => lines.findIndex(x => h.test(x))
     const a = from(/^## 1\. /), b = from(/^## 8\. /), c = from(/^## 2026-12-25: answers on the critic/)
     out.push('## The user\'s decisions and answers (from spec/answers.md: read it whole before asking)', '')
-    if (a >= 0 && b > a) out.push(...lines.slice(a, b).map(x => x.replace(/^## /, '### ')))
-    if (c >= 0) out.push('', '### Since 2026-12-25', '', cut(lines.slice(c + 1).join('\n'), 12000))
+    // how to work (§1) and the decisions taken (§7) whole; the rest of §2-6 is in the file
+    const sec = (n: number) => { const i = from(new RegExp(`^## ${n}\\. `)), j = from(new RegExp(`^## ${n + 1}\\. `)); return i >= 0 && j > i ? lines.slice(i, j).map(x => x.replace(/^## /, '### ')) : [] }
+    if (a >= 0 && b > a) out.push(...sec(1), ...sec(7))
+    if (c >= 0) out.push('', '### Since 2026-12-25', '', cut(lines.slice(c + 1).join('\n'), 5000))
     out.push('')
   }
   // ---- where ----

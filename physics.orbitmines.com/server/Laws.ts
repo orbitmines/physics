@@ -72,7 +72,7 @@ export function laws(text?: string) {
   const linked = new Set(LAWS.flatMap(l => l.theorem ? [l.theorem] : []))
   return {
     areas: AREAS, theories: THEORY_NAMES, here: t ? mine ?? 'these rules' : undefined, engine, running: running?.id, queued: queue.length,
-    laws: [...LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: l.of ?? THEORY_NAMES, tested: !!l.test, picture: l.picture, configurable: !!l.configurable,
+    laws: [...LAWS.map(l => ({ id: l.id, area: l.area, name: l.name, physics: l.physics, ref: l.ref, of: l.of ?? THEORY_NAMES, tested: !!l.test, picture: l.picture, configurable: !!l.configurable, priority: l.priority,
       by: Object.fromEntries(THEORY_NAMES.filter(n => asked(l, n)).map(n => [n, rowOf(l.id, named[n], n, false)])), ...(said(l.theorem) ? { theorem: said(l.theorem) } : {}),
       ...(t && !mine ? { mine: rowOf(l.id, t, 'these rules', true) } : {}) })),
     // every theorem of the derive no law links: the theory's own checks, a row each, opened as its derivation
