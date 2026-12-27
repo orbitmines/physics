@@ -1,0 +1,6 @@
+E2a5b all 5 .02 1
+E2n5b none 5 .02 1
+E2a3b all 3.5 .02 1
+E2n3b none 3.5 .02 1
+E2a7b all 7 .02 1
+E2n7b none 7 .02 1

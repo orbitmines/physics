@@ -2689,3 +2689,59 @@ The theory is hyd/hb33.ray. It is main's XOR+XOR with /c `x.pulled.steps`, plus 
 1. `pulled` is still the only one that keeps every invariant.
 2. Charge sends: unbuilt, and it breaks the pair ledger.
 3. Hand-back carries charge: fails, because it breaks charge conservation at a broken nucleus and lets arriving − annihilate the nucleus. Its one gain, exposed charge = rung, gives no field (Gauss is zero).
+
+## 35. The em.pass Σp drift found and fixed; E2, the intact nucleus's pull on a test body (2026-12-27)
+
+**35.1 Where the drift comes from (correcting 34.5).**
+- The drift does not come from the max(0, 1 − Σc) floor. It comes from **clipping the landing's running sums**.
+- Where the landing keeps charge (bySum, Reading.ts), the field carries, for each way, a chance S(a, b) over the arrivals' running sums a = Σpolarity and b = Σcharge, with |a|, |b| ≤ SUM (default 4, env LANDSUMN).
+- Each arrival j (chance c_j, polarity p_j, charge q_j) is added in by S'(cl(a + p_j), cl(b + q_j)) += c_j S(a, b) and S'(a, b) += (1 − c_j) S(a, b), where cl clips to ±SUM.
+- Without the clip, the expected Σp after all arrivals is exactly Σ_j c_j p_j, which is what the rays have. With it, each arrival loses
+
+      Δ_j = − c_j ( [p_j = +1] P_{j−1}(a = +SUM) − [p_j = −1] P_{j−1}(a = −SUM) ),
+
+  the chance that the sum already stands at the edge when a like ray comes. The same holds for charge with b.
+- So the loss is systematic, never random. It pulls |Σp| towards nought, and its sign is that of the polarity excess in the dense tail.
+- Reaching the edge takes at least SUM net like arrivals on one way in one pass. With λ arrivals a way a pass, P(edge) ~ λ^SUM e^{−λ}/SUM!. Each +2 on SUM cuts it by about λ²/((SUM+1)(SUM+2)).
+- The loss grows with how many rays can be steered onto one way. Main's /c sends each turned ray onto the single way most along it. `pulled` spreads a ray's turn over five nodes along B, each choosing its own way, over the whole sphere. That raises λ, which is why `pulled` drifts eight times as much as main.
+- Measured with pull31.ray on em.pass (EVEN24, 24 seeds):
+
+  | SUM | /c Σp drift | /c Σq drift |
+  |---|---|---|
+  | 2 | −2.8e-4 | −3.6e-5 |
+  | 4 (default) | −2.5e-7 | −5.7e-8 |
+  | 6 | +5.0e-10 | −3.1e-10 |
+
+  The 2 → 4 drop is about 1100×, which fits λ ≈ 0.1. SUM 6 reaches the float floor; /M.1 and /M.2, which steer nothing, sit at 7e-10 and 5e-10 there.
+- Main's /c drifts −3.3e-8 at SUM 4 and −1.0e-10 at SUM 6.
+
+**35.2 The correction.**
+- The rays never clip, so the exact field would need SUM = the most arrivals one way can take in one pass (W). That costs (2W+1)² states.
+- **SUM = 6 brings both main's /c and `pulled` to the float floor, at no measurable cost** (em.pass 42 s against 44 s). The proposal is to raise the default to 6, in Reading.ts's `SUM`.
+- A conserving alternative was not needed: keep SUM 4 and put each clipped arrival's excess polarity and charge aside, as the landing does with its x_n rays. That would move the edge's chance onto the put-aside table, so Σp in equals Σp out by construction. It is more code, and the tail at 6 is already below float.
+- Renormalising the outcome distribution was considered and rejected: it would keep the total but bias the distribution's shape.
+- With SUM 6, `pulled` passes em.pass on every count except /c's N. That one was already allowed by the shared-B ratio (0.895 against 0.842, §33). Main's /c is unchanged on N (14.7σ, allowed by its own ratio).
+- This is on the scratch engine by env only; no file is edited.
+
+**35.3 E2: the intact nucleus's pull on a held test body, on the rays.**
+- Engine: main (hyd-M2) XOR+XOR with /t on, ways 48, box 36, cut off, 160 ticks.
+- The test body 'out' is held, b .02 (and .1), charge 0, at x = 3.5, 5 or 7. Points matched: nucleus 120, body at 5.00,0,0 (and the others as asked).
+- **Body reading:** carried "is pushed", so a fold onto the body pushes it.
+  - Under rsnap's earlier "goes along", the body's momentum is its own sends' recoil only. It was identical to the integer with and without a nucleus, so that reading feels nothing at all.
+- **Pull:** the slope of p_x over t40–160. Each nucleus run is paired with a same-seed twin, and the twin difference is taken. Control: the same difference on p_y and p_z.
+- **Loops:** the half- and quarter-lit nuclei (every 2nd or 4th closed way) fall to the broken level (jw ≈ 500–600) within 20 ticks. So the loop axis is intact (1440) against broken (≈ 530); there is no rung between.
+
+| pair | seeds | Δ dp_x/dt (+ = outward) | control y,z |
+|---|---|---|---|
+| intact − broken, R 3.5, b .02 | 9 | −0.003 ± 0.009 | +0.008 ± 0.009 |
+| intact − broken, R 5, b .02 | 9 | −0.021 ± 0.013 | +0.006 ± 0.007 |
+| intact − broken, R 7, b .02 | 9 | −0.010 ± 0.008 | +0.014 ± 0.005 |
+| half-lit − broken, R 5 | 3 | −0.009 ± 0.011 | – |
+| intact − broken, R 5, b .1 | 3 | −0.000 ± 0.009 | −0.007 ± 0.011 |
+| **ordinary source** (120 ball points, b .2, plain lattice) − none, R 5 | 9 | +0.004 ± 0.009 | +0.004 ± 0.007 |
+| ordinary source b .05 − none, R 5 | 9 | +0.006 ± 0.010 | +0.009 ± 0.006 |
+
+- Every difference is within 1.6σ. The controls reach 2.8σ, so the quoted errors are if anything too small.
+- **An ordinary 120-point source of b .2 is just as invisible** to a held body at R 5 on the rays.
+- So E2 is **undecided, not negative**. The rays at this size and length cannot resolve any body's pull on a held test body; the noise floor is about 0.01 a tick.
+- The nucleus's 1/r² heading flux (F4) stands. Whether that flux is felt as a pull has to be read on the field, as the gravity runs do (newton.ts: w.of.momentum + f.of.push, F64, at plateau). That needs the S3 join in the Field, which is not checked yet.
