@@ -1,0 +1,5 @@
+intact 5 0
+broken 5 0
+src 5 .05
+none 5 0
+src 5 .01

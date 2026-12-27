@@ -1,0 +1,6 @@
+intact 3.5 0
+broken 3.5 0
+src 3.5 .05
+intact 7 0
+broken 7 0
+src 7 .05

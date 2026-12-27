@@ -2745,3 +2745,59 @@ The theory is hyd/hb33.ray. It is main's XOR+XOR with /c `x.pulled.steps`, plus 
 - **An ordinary 120-point source of b .2 is just as invisible** to a held body at R 5 on the rays.
 - So E2 is **undecided, not negative**. The rays at this size and length cannot resolve any body's pull on a held test body; the noise floor is about 0.01 a tick.
 - The nucleus's 1/r² heading flux (F4) stands. Whether that flux is felt as a pull has to be read on the field, as the gravity runs do (newton.ts: w.of.momentum + f.of.push, F64, at plateau). That needs the S3 join in the Field, which is not checked yet.
+
+## 36. B3, a broken nucleus's emission spectrum; G1, CHSH on the two-mouth nucleus (2026-12-27)
+
+**36.1 B3** (js/rsnap.mjs FLUXLOG=4; main, /t off, box 28, 2 seeds, 400 ticks, py inline in §36 notes).
+- Measured: the outward ray flux and the polarity flux through the shell at r 4 ± .5, every tick. Spectrum over t100–400, Hann-windowed.
+- Outward flux (rays a tick):
+  - plain box: 545–576 (the open box drains);
+  - intact nucleus (jw 1440): 2772–2800;
+  - broken nucleus: 805–917. Its rung climbs 495 → 645 over the run.
+- **No line.** The only strong power is at periods 300 and 150: the window's own length, i.e. the broken nucleus's slow climb.
+- The polarity flux's top peaks reach 4–16× the median, but at different periods in each seed: 10 and 6.1 for intact; 3.2 and 12 for broken; 14 and 5.3 for plain. The plain box has peaks as tall as the nuclei's.
+- The period-2 flicker (§28.3) does not show in the flux. It appears in one plain seed only (30×).
+- **B3 negative.** A persisting broken nucleus emits no rung-dependent period at r 4 on the rays.
+
+**36.2 G1, Bell on the two-mouth nucleus** (js/bell.mjs from worm.mjs, py/chsh.py).
+- Setup: the 600-cell split into two mouths at x = ±3, box 21, nucleus lit + with charge +1 (QN 1), /t off, cut off.
+- **Main's uncharged − probes never touch an intact nucleus.** jw stays at 720/720 to t60 with or without probes. So with charge-0 probes there is no outcome to correlate; T1's drop was the old engine.
+- With charge −1 probes, both mouths drop together, as in T1: one probe gives 700/700 → 619/611 by t60; two probes give → 513/524.
+- Settings: at t24, mouth A's shell is lit − (charge −1) on lattice ways i mod 4 = 0 or 2, and mouth B's on 1 or 3.
+- Outcome: the sign of each mouth's closed-way + at t against that mouth's median over all runs.
+- 24 seeds per setting pair; the same seeds in each pair.
+
+| K (ticks after the probes) | E00 E01 E10 E11 | max\|S\| (±.82) | B's marginal on a / A's on b (noise ~.41) |
+|---|---|---|---|
+| 1, 2 | equal in all four (+.17, +.25) | .33, .50 | 0, 0 |
+| 3 | +.00 +.42 +.08 −.25 | .75 | .08 / .17 |
+| 6 | +.58 +.42 +.42 +.50 | 1.08 | .08 / .25 |
+| 9 | +.75 +.17 +.67 +.75 | 2.00 | .17 / .42 |
+| 12 | +.58 +.58 +.75 +.75 | 1.50 | .25 / .67 |
+
+- In the first two ticks the outcomes are fixed by the seed: the probes have not reached the closed ways yet.
+- After that the mouths are positively correlated, a common cause: the shared rung. **|S| never exceeds 2.**
+- The marginals' dependence on the far setting grows to 1.6× noise by K 12, a hint of signalling through the joins.
+- **Why it cannot be otherwise.** The rules are a graph-local stochastic automaton: each point's coins are its own, and news crosses a join in one tick.
+  - That is a local hidden-variable model in the graph's metric. CHSH ≤ 2 holds whenever the outcomes are read before news from the far setting can arrive.
+  - The two mouths are one link apart, so that window is shorter than the time the probes take to act.
+  - Read later, any excess over 2 has to come with signalling.
+- So "local means graph-local" (the user, 12-26) removes the inconsistency, but it gives no Bell violation: a violation would need either signalling or a correlation stronger than any common cause.
+- **G1: no violation, as Bell's theorem requires of these rules.**
+
+**36.3 EL-1/EL-2 on the rays: the 600-cell's eigenmodes as nucleus states** (rsnap MODE, modes38.json; main, /t off, box 24, 2 seeds, 80 ticks).
+- For each level n² = 1, 4, 9, 16, 25, 36, the first eigenvector's + points (v > 0) are lit + on their closed ways at tick 4. That is 120, 59, 60, 45, 58 and 59 points.
+
+| level | jw t5 → t10 → t20 → t80 (two seeds) |
+|---|---|
+| 1 (uniform) | 1440 → 1440 → 1440 → 1440, both |
+| 4 | 945/904 → 651/586 → 536/533 → 549/580 |
+| 9 | 813/812 → 683/741 → 645/640 → 672/670 |
+| 16 | 639/705 → 519/527 → 487/529 → 511/564 |
+| 25 | 813/801 → 646/748 → 591/651 → 603/634 |
+| 36 | 785/752 → 563/523 → 536/523 → 541/576 |
+
+- **Every non-uniform mode falls within 10–20 ticks onto the same broken attractor** (jw ≈ 500–670), the one an unlit nucleus reaches through hand-back.
+- Only the uniform mode is a state that lasts. There is no lifetime ladder over n, so the dynamics gives neither the degeneracy test (EL-1) nor an order to set against Madelung (EL-2). Kendall τ is undefined.
+- One possible hint, within about 2× seed noise: the levels even under x → −x (9, 25) settle a little higher (≈ 620–670) than the odd ones (4, 16, 36, ≈ 510–580).
+- **EL-2 negative on the rays.** The twin + pole runs were not needed: on a single 600-cell no mode but the uniform one survives to be ordered.

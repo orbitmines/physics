@@ -10,7 +10,7 @@ const run = async (APP, th, charged) => {
   const sources = [{ name: 'body', points: { where: '(x - 1) * (x - 1) + y * y + z * z < .3' }, bright: '.3', polarity: '1', charge: '0' }]
   const w = new World({ theory, space, events, readings: { ...AS_WRITTEN, carried: 'goes along' }, seed: 5, start: { lit: '.2' }, sources })
   const out = []
-  for (let t = 1; t <= 40; t++) { w.run(1); if (t % 10 === 0) { let q = 0, p = 0, n = 0; for (let x = 0; x < w.of.active.length; x++) if (w.of.active[x]) { q += w.of.charge[x]; p += w.of.polarity[x]; n++ } out.push(`t${t} charge ${q} lit ${n}`) } }
+  for (let t = 1; t <= 40; t++) { w.run(1); if (t % 10 === 0) { let q = 0, p = 0, n = 0; for (let x = 0; x < w.of.active.length; x++) if (w.of.active[x]) { q += w.of.charge[x]; p += w.of.polarity[x]; n++ } out.push(`t${t} charge ${q} pol ${p} lit ${n}`) } }
   return { hash: createHash('sha1').update(new Uint8Array(w.state.buffer, w.state.byteOffset, w.state.byteLength)).digest('hex').slice(0, 12), out }
 }
 const th = process.env.MAIN + 'physics/theories/XOR+XOR.ray', tp = process.env.PULL
