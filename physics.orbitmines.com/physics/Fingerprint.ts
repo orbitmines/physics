@@ -17,6 +17,16 @@ const self = import.meta.url, here = fileURLToPath(new URL('..', self))
 const THEORIES = ['G', 'XOR', 'XOR+XOR']
 
 /** Every world of the fingerprint, by name, and what it holds after its ticks: a hash each. */
+/** A world's lists as hashed: without the scratch a pass empties again before it ends (`fired`, the hand-back's marks, Kernel.ts), so that adding one changes no behaviour's hash. */
+const SCRATCH = ['fired']
+function kept(w: World | undefined): Int32Array | undefined {
+  if (!w) return undefined
+  const cut = SCRATCH.map(n => w.layout[n]).filter(Boolean).sort((a, b) => a!.at - b!.at) as { at: number, length: number }[]
+  if (!cut.length) return w.state
+  const out = new Int32Array(w.state.length - cut.reduce((x, c) => x + c.length, 0)); let from = 0, to = 0
+  for (const c of cut) { out.set(w.state.subarray(from, c.at), to); to += c.at - from; from = c.at + c.length }
+  out.set(w.state.subarray(from), to); return out
+}
 export function behaviour(theories: Record<string, string> = Object.fromEntries(THEORIES.map(n => [n, readFileSync(join(here, `physics/theories/${n}.ray`), 'utf8')])), only?: RegExp): Record<string, string> {
   const out: Record<string, string> = {}
   const H = (...xs: (ArrayBufferView | undefined)[]) => { const h = createHash('sha1'); for (const x of xs) if (x) h.update(new Uint8Array(x.buffer, x.byteOffset, x.byteLength)); return h.digest('hex').slice(0, 16) }
@@ -31,12 +41,12 @@ export function behaviour(theories: Record<string, string> = Object.fromEntries(
         const setup: Setup = { theory: th, space, events, readings, seed: 7, start: { lit: '.2', ...(th.carried.includes('polarity') ? { polarity: 'sign(sin(y) + .01)' } : {}) },
           sources: [{ points: { where: 'r < 1' }, bright: '.5', ...signs }, { points: { at: ['1,0,0'] }, bright: '.2', moves: true, momentum: [1, 0, 0] }] }
         const run = (k: string, f: () => string) => { if (only && !only.test(k)) return; try { out[k] = f() } catch (e) { out[k] = `err ${(e as Error).message.slice(0, 60)}` } }
-        if (sp === 'plain' || trades === 'every match' || trades === 'one a point') run(`${name} ${sp} ${trades} rays`, () => { const w = new World(setup); w.run(6); return H(w.state, w.fixed, w.twin?.state) })
+        if (sp === 'plain' || trades === 'every match' || trades === 'one a point') run(`${name} ${sp} ${trades} rays`, () => { const w = new World(setup); w.run(6); return H(kept(w), w.fixed, kept(w.twin)) })
         // the rays under every reading of /t on the plain space, two on the others; the field: /t as written, held and sent, and one
         // other reading (every other reads through the same share, Field.ts TRADE_SHARE); joined and open only as written and held,
         // and G^XOR+XOR's field neither open, nor sent, nor on BCC8 (each takes seconds to make; the joined one has its steering tables over an end)
         for (const sent of [false, true]) if (trades === 'every match' ? !sent || (sp === 'plain' && name !== 'XOR+XOR') : trades === 'one a point' && sp === 'plain' && !sent) if (!(sp === 'open' && name === 'XOR+XOR'))
-          run(`${name} ${sp} ${trades} field${sent ? ' sent' : ''}`, () => { const f = new Field(new World(setup), sent); f.run(3); return H(f.reals, f.world.state, f.world.fixed) })
+          run(`${name} ${sp} ${trades} field${sent ? ' sent' : ''}`, () => { const f = new Field(new World(setup), sent); f.run(3); return H(f.reals, kept(f.world), f.world.fixed) })
       }
     }
     const space = { geometry: 'BCC8', size: [6, 6, 6] as [number, number, number], ends: ['closed', 'open', 'twisted'] as Setup['space']['ends'] }
@@ -44,8 +54,8 @@ export function behaviour(theories: Record<string, string> = Object.fromEntries(
       const setup: Setup = { theory: th, space, events: [], readings: { ...AS_WRITTEN, ...more }, seed: 5, start: { lit: '.2' }, sources: [{ points: { where: 'r < 1.5' }, bright: '.5', ...signs }, { points: { at: ['2,0,0'] }, bright: '.2', moves: true, mass: 3, momentum: [2, 0, 0] }] }
       const k = `${name} bcc ${JSON.stringify(more)}`
       if (only && !only.test(`${k} rays`)) continue
-      try { const w = new World(setup); w.run(6); out[`${k} rays`] = H(w.state) } catch (e) { out[`${k} rays`] = `err ${(e as Error).message.slice(0, 60)}` }
-      if (!more.holds && name !== 'XOR+XOR') try { const f = new Field(new World(setup), true); f.run(3); out[`${k} field`] = H(f.reals, f.world.state) } catch (e) { out[`${k} field`] = `err ${(e as Error).message.slice(0, 60)}` }
+      try { const w = new World(setup); w.run(6); out[`${k} rays`] = H(kept(w)) } catch (e) { out[`${k} rays`] = `err ${(e as Error).message.slice(0, 60)}` }
+      if (!more.holds && name !== 'XOR+XOR') try { const f = new Field(new World(setup), true); f.run(3); out[`${k} field`] = H(f.reals, kept(f.world)) } catch (e) { out[`${k} field`] = `err ${(e as Error).message.slice(0, 60)}` }
     }
   }
   return out

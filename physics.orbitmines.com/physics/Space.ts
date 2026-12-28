@@ -198,12 +198,24 @@ function straight(s: Space, from = 0) {
 }
 /** Points joined and parted by hand: each join is a way of its own, beside the lattice's. */
 function rejoin(s: Space, edits: Extract<Edit, { do: 'join' | 'part' }>[]): Space {
-  const more = new Int32Array(s.P), joins: [number, number][] = [], out: Space = { ...s, across: s.across.slice() }
+  const more = new Int32Array(s.P), joins: [number, number][] = [], out: Space = { ...s, across: s.across.slice() }, parted = new Set<number>()
   for (const e of edits) {
     const a = s.index(e.from), b = s.index(e.to); if (a < 0 || b < 0 || a === b) continue
     if (e.do === 'join') { more[a]++; more[b]++; joins.push([a, b]); continue }
     const i = joins.findIndex(([x, y]) => (x === a && y === b) || (x === b && y === a)); if (i >= 0) { joins.splice(i, 1); more[a]--; more[b]--; continue }
-    for (let d = 0; d < s.W; d++) { const o = out.across[a * s.W + d]; if (o >= 0 && Math.floor(o / s.W) === b) { out.across[o] = -1; out.across[a * s.W + d] = -1 } }
+    for (let d = 0; d < s.W; d++) { const o = out.across[a * s.W + d]; if (o >= 0 && Math.floor(o / s.W) === b) { out.across[o] = -1; out.across[a * s.W + d] = -1; parted.add(a); parted.add(b) } }
+  }
+  // A parted link is gone on both sides (DEG is a count that changes): neither point keeps a way to nowhere. Its ways leave the
+  // lines they were on, and the ways left at the point are paired anew as lines, the most opposite first; one left over is a line
+  // alone. Kept as ways leading nowhere, they were open ends inside the world (2026-12-28: ~300 rays a tick lost inside a nucleus).
+  if (parted.size) {
+    out.opposite = s.opposite.slice()
+    for (const n of parted) {
+      const live = [...Array(s.W).keys()].filter(d => out.across[n * s.W + d] >= 0), u = (d: number) => (s.extra ? n * s.W + d : d) * 3
+      for (let d = 0; d < s.W; d++) out.opposite[n * s.W + d] = n * s.W + d
+      const pairs: [number, number, number][] = []; for (const x of live) for (const y of live) if (x < y) pairs.push([[0, 1, 2].reduce((m, i) => m + s.unit[u(x) + i] * s.unit[u(y) + i], 0), x, y])
+      const free = new Set(live); for (const [, x, y] of pairs.sort((p, q) => p[0] - q[0])) if (free.has(x) && free.has(y)) { out.opposite[n * s.W + x] = n * s.W + y; out.opposite[n * s.W + y] = n * s.W + x; free.delete(x); free.delete(y) }
+    }
   }
   if (!joins.length) return out
   const W = s.W + more.reduce((m, x) => Math.max(m, x), 0), wide = (r: number) => r < 0 ? -1 : Math.floor(r / s.W) * W + r % s.W
@@ -211,7 +223,7 @@ function rejoin(s: Space, edits: Extract<Edit, { do: 'join' | 'part' }>[]): Spac
   const next: Space = { ...out, W, extra: true, across: new Int32Array(s.P * W).fill(-1), opposite: Int32Array.from({ length: s.P * W }, (_, r) => r), unit: new Int32Array(s.P * W * 3), offset: new Int32Array(s.P * W * 3), spread: 1, tap: undefined, weight: undefined }
   for (let n = 0; n < s.P; n++) for (let d = 0; d < s.W; d++) {
     const r = n * s.W + d, w = n * W + d, from = (s.extra ? r : d) * 3
-    next.across[w] = wide(out.across[r]); next.opposite[w] = wide(s.opposite[r]); for (let i = 0; i < 3; i++) { next.unit[w * 3 + i] = s.unit[from + i]; next.offset[w * 3 + i] = s.offset[from + i] }
+    next.across[w] = wide(out.across[r]); next.opposite[w] = wide(out.opposite[r]); for (let i = 0; i < 3; i++) { next.unit[w * 3 + i] = s.unit[from + i]; next.offset[w * 3 + i] = s.offset[from + i] }
   }
   const used = new Int32Array(s.P)
   for (const [a, b] of joins) { const r = a * W + s.W + used[a]++, o = b * W + s.W + used[b]++; next.across[r] = o; next.across[o] = r }

@@ -41,7 +41,8 @@ export const READINGS: { [K in keyof Readings]: Readings[K][] } = {
 
 export type Shape = { over: 'ray' | 'point' | 'source' | 'source way', each: number }
 /** Every list of whole numbers a world of this theory keeps, in order. */
-/** `follow`: a measurement's hook, not a rule: `follow[r]` is where the ray now on r was as /t began (its slot + 1), 0 where /t moved none. */
+/** `follow`: a measurement's hook, not a rule: `follow[r]` is where the ray now on r was as /t began (its slot + 1), 0 where /t moved none;
+ * `went[r]` is the way a ray on r was handed onto, before any landing settles it (its slot + 1), 0 where none was (a ray that left). */
 export function lists(theory: Theory, { follow = false } = {}): Record<string, Shape> {
   const ray: Shape = { over: 'ray', each: 1 }, point: Shape = { over: 'point', each: 1 }, source: Shape = { over: 'source', each: 1 }
   const out: Record<string, Shape> = { active: ray }
@@ -52,13 +53,15 @@ export function lists(theory: Theory, { follow = false } = {}): Record<string, S
   if (/"keeps"/.test(says)) Object.assign(out, { keep_to: ray, keep_coin: ray, keep_bid: ray, keep_dest: ray })
   // the trades a point's ways allow (\`trade\`), four ways each, written once when the world is made (World.ts tradesOf)
   if (/"trade"/.test(says)) out.trade_of = ray
-  if (follow) out.follow = ray
+  if (follow) Object.assign(out, { follow: ray, went: ray })
   Object.assign(out, { folds: ray, came: ray, struck: ray, arriving: ray, took: ray, gave: ray, offer: ray, x_n: ray })
   for (const f of theory.carried) out[`x_${f}`] = ray
   for (const f of theory.fields) { out[`arriving_${f.name}`] = ray; out[`put_${f.name}`] = ray; out[`wrote_${f.name}`] = ray }
   // A source whose sign changes with t (World.ts timed) turns what it was told round on a tick: 1 where it sends the other sign.
   for (const f of theory.carried) out[`flip_${f}`] = { over: 'source way', each: 1 }
   for (const x of ['there', 'source', 'into', 'density', 'met', 'made', 'made_at', 'grew_n', 'folded_at', 'last', 'newest', 'returning', 'lose', 'best', 'pick', 'landing', 'landing2', 'body_next', 'body_next_new']) out[x] = point
+  // a creation whose body goes on after `x.unfold` (the hand-back) marks the points that lit, for its later half (rulePass, `_hand`)
+  if (((globalThis as any).process?.env?.HANDAFTER ?? '1') !== '0' && theory.rules.some(r => afterUnfold(r))) out.fired = point
   // `against`, `swing`: the body a step is onto and the way it was, where it steps round it instead (contact, Kernel.ts move);
   // `turn_p`: what the two hand each other for it.
   Object.assign(out, { momentum: { over: 'source', each: 3 }, hold_p: { over: 'source', each: 3 }, was_p: { over: 'source', each: 3 }, owed_p: { over: 'source', each: 3 }, room_s: { over: 'source', each: 2 }, advance: { over: 'source', each: 3 }, turn_p: { over: 'source', each: 3 }, moved: source, stand: source, going: source, blocked: source, against: source, swing: source, on: source, body_head: source, body_size: source, gate: { over: 'source way', each: 1 } })
@@ -84,7 +87,7 @@ export const landOf = (theory: Theory): string => (globalThis as any).process?.e
 const landsCharge = (theory: Theory) => ((globalThis as any).process?.env?.LANDQ ?? '1') !== '0' && landOf(theory) !== 'merge' && theory.carried.includes('polarity') && theory.carried.includes('charge')
 /** Words some language keeps for itself, so no ray can have something of that name. */
 const KEPT = 'int float long short char double void static struct enum union const let var fn def class from import in is not and or if elif else for while loop return break continue switch case default match mut ref self Self super type use where impl trait mod pub move async await yield lambda pass None True False true false new this delete typeof function export with raise try except finally global assert del as do goto register signed unsigned volatile sizeof typedef extern auto bool array atomic ptr vec2 vec3 vec4 f32 i32 u32 target final get set'.split(' ')
-const NAMES = new Set([...KEPT, 'x_n', 'x_polarity', 'x_charge', 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'follow', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
+const NAMES = new Set([...KEPT, 'x_n', 'x_polarity', 'x_charge', 'trade_of', 'active', 'was', 'arriving', 'came', 'folds', 'struck', 'took', 'gave', 'offer', 'follow', 'went', 'there', 'source', 'into', 'density', 'n', 'r', 's', 'd', 'W', 'P', 'tick', 'seed'])
 
 type Thing =
   | { is: 'edge', a: string, b: string } | { is: 'boundary' | 'ray', r: string, maybe?: boolean, then?: boolean } | { is: 'vertex', n: string, via?: string, maybe?: boolean, then?: boolean }
@@ -125,6 +128,8 @@ class Lowering {
   private readonly readings: Readings
   private readonly salt: number
   constructor(theory: Theory, readings: Readings, salt: number, at: string) { this.theory = theory; this.readings = readings; this.salt = salt; this.at = at }
+  /** Write `went` (a measurement's hook, lists). */
+  follow = false
 
   private fresh() { return `v${this.count++}` }
   private hold(text: string) { if (/^\w+$/.test(text)) return text; const x = this.fresh(); this.out.push(`${x} := ${text}`); return x }
@@ -343,6 +348,7 @@ class Lowering {
     this.makes = true; this.touched.lands = true
     this.when(`${to} >= 0`, () => {
       this.out.push(`arriving[${to}] = arriving[${to}] + active[${r}]`, `came[${to}] = max(came[${to}], ${r} + 1)`)
+      if (this.follow) this.out.push(`went[${r}] = ${to} + 1`)
       for (const f of this.theory.carried) this.out.push(`arriving_${f}[${to}] = arriving_${f}[${to}] + ${f}[${r}]`)
       const m = this.point(to); this.out.push(`if there[${m}] != 1 {\nthere[${m}] = 2\n}`)
     })
@@ -544,15 +550,35 @@ export function lower(theory: Theory, readings: Readings, { extra = false, flat 
   return { passes, begin }
 }
 
+/**
+ * A creation `if x.lights_around { x.unfold; …the rest }`: the rest (the hand-back's draws of dark ways, the user 2026-12-25) reads the
+ * point's ways once every light of the pass has landed, so a way a neighbour lit this pass is never drawn again (2026-12-28: drawn in the
+ * same kernel it was lit twice and re-signed, and Σpolarity drifted at a nucleus). The rule split at its own statements: the if with
+ * the unfold alone, and the rest. Only that shape; anything else defined before the unfold is refused, never moved half.
+ */
+export function afterUnfold(rule: Rule): { first: Node, rest: Node } | null {
+  if (rule.over !== 'Vertex') return null
+  const b = rule.body as any, top = b?.construct === 'block' ? b.statements : [b]
+  if (top.length !== 1 || top[0]?.construct !== 'if' || top[0].no) return null
+  const t = top[0], yes = t.yes?.construct === 'block' ? t.yes.statements : null
+  if (!(t.test?.construct === 'member' && t.test.name === 'lights_around') || !yes) return null
+  const k = yes.findIndex((x: any) => x.construct === 'member' && x.name === 'unfold')
+  if (k < 0 || k === yes.length - 1) return null
+  if (k !== 0) throw new Unknown(`${rule.id}: only \`x.unfold\` may come before what creation does once its lights land`)
+  const head = { ...t, yes: { ...t.yes, statements: yes.slice(0, k + 1) } }
+  return { first: (b.construct === 'block' ? { ...b, statements: [head] } : head) as Node, rest: { construct: 'block', statements: yes.slice(k + 1) } as unknown as Node }
+}
+
 function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: (name: string, over: Kernel['over'], text: string) => Kernel, was = { read: false }, trades: number[][] = [], dims = 3, lattice = 0, follow = false): Kernel[] {
   const out: Kernel[] = [], name = `rule${i}`
   const at = { Edge: 'r', Ray: 'r', Boundary: 'r', Vertex: 'n', Source: 's', World: 's' }[rule.over]
   if (!at || rule.over === 'World') throw new Unknown(`A rule is about each Edge, Ray, Boundary, Vertex or Source, not ${rule.over}`)
-  const l = new Lowering(theory, readings, i + 1, rule.over === 'Edge' ? 'r' : at)
+  const l = new Lowering(theory, readings, i + 1, rule.over === 'Edge' ? 'r' : at); l.follow = follow
   const self: Thing = rule.over === 'Edge' ? { is: 'edge', a: 'a', b: 'b' } : rule.over === 'Vertex' ? { is: 'vertex', n: 'n' } : rule.over === 'Source' ? { is: 'source', s: 's' } : { is: rule.over === 'Ray' ? 'ray' : 'boundary', r: 'r' }
   l.begin(rule, self)
   const where = l.where(rule, self), before = l.out.splice(0).join('\n')
-  l.run(rule.body)
+  const split = (((globalThis as any).process?.env?.HANDAFTER ?? '1') !== '0') ? afterUnfold(rule) : null
+  l.run(split ? split.first : rule.body)
   if (l.reads_was) was.read = true
   const body = `${before}\nif ${where} {\n${l.out.join('\n') || '0'}\n}`
 
@@ -586,8 +612,17 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: 
     const pair = paired.map(f => `\nput_${f}[opposite[q]] = put_${f}[opposite[q]] + (rnd(${salt(f, 0)}, min(r, b)) % 2 == 0 ? 1 : -1) * (r < b ? 1 : -1)`).join('')
     // A point lights the rays a step on along every line dark at it, both ways, as the pass began - all of them, or none where one is
     // lit already. Read off the tick as it stood, so it is the same in any order; what two points light at once is lit once.
-    out.push(K(name, 'points', `${before}\nif there[n] == 1 & ${where} {\nok := 1\nany := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nany = 1\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\nif active[opposite[q]] > 0 {\nok = 0\n}\n}\n}\n})\nif ok == 1 & any == 1 {\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\ngave[opposite[q]] = gave[opposite[q]] + 1${pair}\n}\n}\n})\n${l.out.filter(x => !x.startsWith('ar_')).join('\n')}\n}\n}`))
+    out.push(K(name, 'points', `${before}\nif there[n] == 1 & ${where} {\nok := 1\nany := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nany = 1\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\nif active[opposite[q]] > 0 {\nok = 0\n}\n}\n}\n})\nif ok == 1 & any == 1 {\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\ngave[opposite[q]] = gave[opposite[q]] + 1${pair}\n}\n}\n})\n${l.out.filter(x => !x.startsWith('ar_')).join('\n')}${split ? '\nfired[n] = 1' : ''}\n}\n}`))
     out.push(K(`${name}_done`, 'rays', `if gave[r] > 0 {\nactive[r] = 1\ngave[r] = 0\n${polar ? `${theory.fields.filter(f => !paired.includes(f.name)).map(f => `${f.name}[r] = 0\n`).join('')}${paired.map(f => `${f}[r] = put_${f}[r] > 0 ? 1 : (put_${f}[r] < 0 ? -1 : (rnd(${salt(f, 1)}, r) % 2 == 0 ? 1 : -1))\nput_${f}[r] = 0\n${l.touched.fields ? `wrote_${f}[r] = 0\n` : ''}`).join('')}` : ''}}`))
+    // the rest of the body, once the lights have landed: each lit point draws only its own ways, and what it lights lands at once
+    if (split) {
+      const h = new Lowering(theory, readings, i + 1, at); h.begin(rule, self); h.where(rule, self); const hb = h.out.splice(0).join('\n'); h.run(split.rest)
+      if (h.around || h.trading || h.turning || h.keeping || h.moving || h.handed) throw new Unknown(`${rule.id}: what creation does after its lights must only light and mark its own ways`)
+      out.push(K(`${name}_hand`, 'points', `if fired[n] == 1 {\nfired[n] = 0\n${hb}\n${h.out.join('\n')}\n}`))
+      const lines: string[] = [`if took[r] > 0 | gave[r] > 0 {\nactive[r] = took[r] > 0 ? 0 : 1\ntook[r] = 0\ngave[r] = 0\n}`]
+      if (h.touched.fields) for (const f of theory.fields) lines.push(`if wrote_${f.name}[r] > 0 {\n${f.name}[r] = max(${Math.min(...f.values)}, min(${Math.max(...f.values)}, put_${f.name}[r]))\nput_${f.name}[r] = 0\nwrote_${f.name}[r] = 0\n}`)
+      out.push(K(`${name}_handdone`, 'rays', lines.join('\n')))
+    }
     if (l.touched.returns) out.push(K(`${name}_lose`, 'points', `if returning[n] == 1 {\nk := into[n]\non := k >= 0 ? 1 : 0\nArray.range(64).for(i => {\nif on == 1 {\nlose[k] = lose[k] + density[n]\nif returning[k] == 1 | into[k] < 0 {\non = 0\n} else {\nk = into[k]\n}\n}\n})\n}`),
       K(`${name}_return`, 'points', `density[n] = density[n] - lose[n]\nlose[n] = 0\nif returning[n] == 1 {\ninto[n] = -1\nreturning[n] = 0\n}`),
       K(`${name}_held`, 'points', 'last[n] = 0\nnewest[n] = 0'), K(`${name}_newest`, 'points', 'k := into[n]\nif k >= 0 {\nnewest[k] = max(newest[k], folded_at[n] + 1)\n}'), K(`${name}_last`, 'points', 'k := into[n]\nif k >= 0 {\nif newest[k] == folded_at[n] + 1 {\nlast[k] = max(last[k], n + 1)\n}\n}'))
