@@ -743,7 +743,8 @@ const bendingTest: Test = {
  * rays, two seeds; on the field, the same with .01 put on one way (any difference counts: the field's is never rounded away).
  * Read only while the front is 2 hops or more from the open ends. Calibrated with /c alone: exactly 1 hop a tick on both levels.
  */
-const NEWS_SETTLE = 20, NEWS_T = 10
+// the fold sector settles by t ~20 at every box size (standing 42% of the points at 12, 16 and 24; measured 2026-12-28): 40 to be safe
+const NEWS_SETTLE = 40, NEWS_T = 10
 function news(setup: Setup, ask: Ask): Measured {
   const t0 = Date.now(), level = ask.level ?? 'rays', seeds = level === 'field' ? 1 : Math.max(1, ask.seeds ?? 1), rows: Row[] = []
   for (let k = 0; k < seeds; k++) {
@@ -769,7 +770,7 @@ const frontOf = (m: Measured) => { const by = new Map<number, Row[]>(); for (con
   const each = [...by.values()].map(rs => { const ok = rs.filter(r => r.R <= r.room), late = ok.slice(Math.floor(ok.length / 2)); return { v: late.length >= 2 ? slopeOf(late.map(r => r.tick), late.map(r => r.R)) : NaN, mean: ok.length ? ok.at(-1)!.R / ok.at(-1)!.tick : NaN, ticks: ok.length } })
   return { each, v: each.reduce((u, e) => u + e.v, 0) / Math.max(1, each.length), mean: each.reduce((u, e) => u + e.mean, 0) / Math.max(1, each.length) } }
 const newsTest: Test = {
-  version: 1, minutes: 40, world: { space: cube(48, 'open'), start: { lit: '.197869' } }, ask: { ticks: NEWS_T, seeds: 2, level: 'rays' }, needs: [], measure: news,
+  version: 2, minutes: 40, world: { space: cube(48, 'open'), start: { lit: '.197869' } }, ask: { ticks: NEWS_T, seeds: 2, level: 'rays' }, needs: [], measure: news,
   also: { field: { space: cube(40, 'open'), ask: { level: 'field', ticks: 6 } } },
   calibrate: [
     { name: '/c alone on the rays', world: { rules: ['/c'], theory: 'G', space: cube(24, 'open'), ask: { ticks: 6, seeds: 1 } }, expect: m => { const f = frontOf(m); return { ok: Math.abs(f.v - 1) < .02 && Math.abs(f.mean - 1) < .02, says: `a ray moved by /c alone: news at ${f.v.toFixed(3)} hops a tick (1 wanted)`, value: f.v } } },
@@ -1013,7 +1014,7 @@ const continuityTest: Test = {
  * marginal shifts (A's on b, B's on a) against their noise. Quantum allows 2 < |S| ≤ 2√2; no signalling allows up to 4 (a PR box,
  * which a join handing both mouths an XOR would be); a graph-local automaton read before news crosses is a local model, ≤ 2.
  */
-const MOUTH = [-4, 0, 0], ACROSS = 8, BELL_K = [1, 2, 3, 6, 9, 12], BELL_SETTLE = 20
+const MOUTH = [-4, 0, 0], ACROSS = 8, BELL_K = [1, 2, 3, 6, 9, 12], BELL_SETTLE = 40 // past the fold sector's transient (~20 ticks, NEWS_SETTLE)
 const SETTINGS = { a: ['step(z - .1)', 'step(y - .1)'], b: ['step(y + z - .1)', 'step(z - y - .1)'] }
 const mouthPoints = () => { const out: string[] = []; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if ((x + y + z) % 2 === 0 && x * x + y * y + z * z <= 2) out.push(`${MOUTH[0] + x},${y},${z}`); return out }
 const twinOf = (k: string) => { const [x, y, z] = k.split(',').map(Number); return `${x + ACROSS},${y},${z}` }
@@ -1241,20 +1242,20 @@ const hubbleTest: Test = {
 /**
  * Two slits with an alternating-polarity train (em.diffraction on the rays; the critic's test-accuracy.md W29): XOR's /M.1 takes
  * opposite polarities that meet, which is the one way in the rules a wave could cancel. A box 60 × 48 × 4, open in x, joined in y and z,
- * settled; from tick 20 the plane x = −28 (|y| < 20) lights its +x-leaning ways every tick, + for λ/2 ticks and − for λ/2 (period λ);
+ * settled; from tick 40 (past the fold sector's transient) the plane x = −28 (|y| < 20) lights its +x-leaning ways every tick, + for λ/2 ticks and − for λ/2 (period λ);
  * a wall of two removed planes at x = −10, −9 with two slits of width 2 at y = ±4 (d = 8); the screen is x = 10 (L = 20). Read per
- * y: the +x-leaning rays lit on the screen, ticks 60–140, against the same world with no beam (the same seed). Beside it the same
+ * y: the +x-leaning rays lit on the screen, ticks 80–160, against the same world with no beam (the same seed). Beside it the same
  * train all alike. Fringes from the train would put minima at y_n = (n + ½)λL/d; the alternating train's profile less the alike one's
  * is where they would show. Calibrated: /c alone (nothing meets), the alternating and the alike trains light the screen identically.
  */
-const SLIT = { x0: -28, wall: -10, screen: 10, d: 8, w: 2, from: 60, to: 140, lambda: 8 }
+const SLIT = { x0: -28, wall: -10, screen: 10, d: 8, w: 2, on: 40, from: 80, to: 160, lambda: 8 } // the beam on past the fold sector's transient
 function slits(setup0: Setup, ask: Ask): Measured {
   const t0 = Date.now(), r = setup0.readings as { train?: 'alike' | 'none', lambda?: number }, lam = r.lambda ?? SLIT.lambda, rows: Row[] = []
   const wall = { tick: 0, edit: { do: 'remove', points: { where: `step(x - ${SLIT.wall - .5}) * step(${SLIT.wall + 1.5} - x) * (1 - step(${SLIT.w / 2} - abs(y - ${SLIT.d / 2}))) * (1 - step(${SLIT.w / 2} - abs(y + ${SLIT.d / 2})))` } } } as Event
   const beam = (pol: number, t: number): Event => ({ tick: t, edit: { do: 'light', points: { where: `step(.5 - abs(x - ${SLIT.x0})) * step(20 - abs(y))` }, ways: 'step(x - .1)', polarity: pol } })
   const seeds = ask.seeds ?? 2
   for (let k = 0; k < seeds; k++) {
-    const of = (train: 'alt' | 'alike' | 'none') => { const events: Event[] = [wall]; if (train !== 'none') for (let t = 20; t < SLIT.to; t++) events.push(beam(train === 'alike' || (t % lam) < lam / 2 ? 1 : -1, t))
+    const of = (train: 'alt' | 'alike' | 'none') => { const events: Event[] = [wall]; if (train !== 'none') for (let t = SLIT.on; t < SLIT.to; t++) events.push(beam(train === 'alike' || (t % lam) < lam / 2 ? 1 : -1, t))
       return made({ ...setup0, events, seed: (setup0.seed + k * 7919) | 0 }, 'rays', false, { card: false }) as World }
     const ws = { alt: of('alt'), alike: of('alike'), none: of('none') }, s = ws.alt.space, W = s.W, O = s.offset, ys = [...new Set([...Array(s.P).keys()].map(n => s.at[n * 3 + 1]))].sort((a, b) => a - b)
     const prof = Object.fromEntries(Object.keys(ws).map(n => [n, new Map(ys.map(y => [y, 0]))])) as Record<'alt' | 'alike' | 'none', Map<number, number>>
@@ -1266,17 +1267,19 @@ function slits(setup0: Setup, ask: Ask): Measured {
 }
 const slitsOf = (m: Measured) => { const ys = [...new Set(m.rows.map(r => r.y))].sort((a, b) => a - b), mean = (y: number, k: 'alt' | 'alike') => { const rs = m.rows.filter(r => r.y === y); return rs.reduce((u, r) => u + r[k], 0) / rs.length }
   const alt = ys.map(y => mean(y, 'alt')), alike = ys.map(y => mean(y, 'alike')), diff = alt.map((v, i) => v - alike[i]), lam = m.rows[0]?.lambda ?? SLIT.lambda
-  const minima = [0, 1].map(n => (n + .5) * lam * (SLIT.screen - SLIT.wall - 1) / SLIT.d), at = (y0: number) => { const i = ys.findIndex(y => Math.abs(Math.abs(y) - y0) < .75); return i }
+  const half = Math.max(...ys.map(Math.abs)), minima = [0, 1].map(n => (n + .5) * lam * (SLIT.screen - SLIT.wall - 1) / SLIT.d).filter(y => y < half - 1), at = (y0: number) => { const i = ys.findIndex(y => Math.abs(Math.abs(y) - y0) < .75); return i }
   const total = alike.reduce((u, v) => u + Math.max(0, v), 0), spread = Math.sqrt(m.rows.reduce((u, r) => u + (r.alt - r.alike) ** 2, 0) / Math.max(1, m.rows.length))
-  return { ys, alt, alike, diff, minima, dips: minima.map(y0 => ({ y0, alt: ys.filter(y => Math.abs(Math.abs(y) - y0) < 1).reduce((u, y) => u + alt[ys.indexOf(y)], 0), alike: ys.filter(y => Math.abs(Math.abs(y) - y0) < 1).reduce((u, y) => u + alike[ys.indexOf(y)], 0) })), total, spread, at }
+  const band = ys.filter(y => Math.abs(y) < 12), reach = band.reduce((u, y) => u + alike[ys.indexOf(y)], 0), floor = 3 * spread * Math.sqrt(band.length / Math.max(1, new Set(m.rows.map(r => r.seed)).size))
+  return { ys, alt, alike, diff, minima, reach, floor, dips: minima.map(y0 => ({ y0, alt: ys.filter(y => Math.abs(Math.abs(y) - y0) < 1).reduce((u, y) => u + alt[ys.indexOf(y)], 0), alike: ys.filter(y => Math.abs(Math.abs(y) - y0) < 1).reduce((u, y) => u + alike[ys.indexOf(y)], 0) })), total, spread, at }
 }
 const slitsTest: Test = {
-  version: 1, minutes: 20, world: { space: { geometry: 'EVEN24', size: [60, 48, 4], ends: ['open', 'closed', 'closed'] }, start: { lit: '.197869' } }, ask: { ticks: SLIT.to, seeds: 2 }, needs: [], measure: slits,
+  version: 1, minutes: 10, world: { space: { geometry: 'EVEN24', size: [60, 48, 4], ends: ['open', 'closed', 'closed'] }, start: { lit: '.197869' } }, ask: { ticks: SLIT.to, seeds: 2 }, needs: [], measure: slits,
   calibrate: [{ name: '/c alone: the trains light the screen alike', world: { rules: ['/c'], start: {}, ask: { seeds: 1 } }, expect: m => { const s = slitsOf(m), off = Math.max(...s.diff.map(Math.abs)); return { ok: off === 0 && s.total > 0, says: `nothing meets: the alternating train's screen differs from the alike one's by at most ${off} (of ${s.total.toFixed(0)} lit)`, value: off } } }],
   judge(m, _t, theory) {
     const s = slitsOf(m), cut = s.dips.map(d => d.alike > 0 ? 1 - d.alt / d.alike : NaN), dark = cut.some(c => c > .5), big = Math.max(...s.diff.map(Math.abs))
-    return { state: dark ? 'partial' : 'fails', value: Math.max(...cut.filter(Number.isFinite), 0),
-      says: `${theory} on the rays, two slits ${SLIT.d} apart, the screen ${SLIT.screen - SLIT.wall - 1} on, a train of period ${s.minima.length ? m.rows[0].lambda : SLIT.lambda} against the same train all alike, ${[...new Set(m.rows.map(r => r.seed))].length} seeds, screen lit over ticks ${SLIT.from}–${SLIT.to} less the no-beam world's: ${s.dips.map((d, i) => `at |y| ${d.y0.toFixed(1)} (the ${i ? 'second' : 'first'} minimum the train would make) the alternating train lights ${d.alt.toFixed(0)}, the alike ${d.alike.toFixed(0)}${Number.isFinite(cut[i]) ? `: ${pct(cut[i])} darker` : ''}`).join('; ')}; the two profiles differ by at most ${big.toFixed(0)} at any y, against a seed spread of about ${s.spread.toFixed(0)}. ${dark ? 'Dark where the train would put them' : 'No dark bands: every +x-leaning way advances x by one a tick, so rays from the two slits reach a screen point together, from one emission tick, at one polarity - none meet opposite, and /M.1 takes only head-on pairs. The alternation could only show through the vacuum\'s rays they meet'}`,
+    const weak = s.reach < s.floor
+    return { state: weak ? 'unchecked' : dark ? 'partial' : 'fails', value: Math.max(...cut.filter(Number.isFinite), 0),
+      says: `${theory} on the rays, two slits ${SLIT.d} apart, the screen ${SLIT.screen - SLIT.wall - 1} on, a train of period ${s.minima.length ? m.rows[0].lambda : SLIT.lambda} against the same train all alike, ${[...new Set(m.rows.map(r => r.seed))].length} seeds, screen lit over ticks ${SLIT.from}–${SLIT.to} less the no-beam world's: ${s.dips.map((d, i) => `at |y| ${d.y0.toFixed(1)} (the ${i ? 'second' : 'first'} minimum the train would make) the alternating train lights ${d.alt.toFixed(0)}, the alike ${d.alike.toFixed(0)}${Number.isFinite(cut[i]) ? `: ${pct(cut[i])} darker` : ''}`).join('; ')}; the two profiles differ by at most ${big.toFixed(0)} at any y, against a seed spread of about ${s.spread.toFixed(0)}. the alike train's excess over |y| < 12 is ${s.reach.toFixed(0)} against a noise floor of ${s.floor.toFixed(0)}${weak ? ' - the beam does not reach the screen above the vacuum\'s churn, so nothing is read (unchecked)' : ''}. ${dark ? 'Dark where the train would put them' : 'No dark bands: every +x-leaning way advances x by one a tick, so rays from the two slits reach a screen point together, from one emission tick, at one polarity - none meet opposite, and /M.1 takes only head-on pairs. The alternation could only show through the vacuum\'s rays they meet'}`,
       overlay: { kind: 'curve', x: s.ys, y: s.alt, ys: [{ name: 'all alike', y: s.alike }], law: [{ name: 'the train\'s minima', x: s.minima.flatMap(y => [-y, y]), y: s.minima.flatMap(() => [0, 0]) }], xlabel: 'y on the screen', ylabel: 'rays lit, less the no-beam world' } }
   },
 }
