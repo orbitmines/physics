@@ -160,7 +160,7 @@ function adopt() {
 if (runs) void ready.then(() => { adopt(); setTimeout(next, 0) })
 if (runs) setTimeout(() => void ready.then(() => { for (const l of [...LAWS].sort((a, b) => (a.priority ?? 3) - (b.priority ?? 3))) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n) && !l.test.sameAs?.[n]) want(l.id, named[n], n) }), 60_000).unref?.()
 
-type Row = { /** the kept run (server/Runs.ts) the verdict is */ run?: string, state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, /** false: the theory has not what the law needs */ applies?: false
+type Row = { /** the kept run (server/Runs.ts) the verdict is */ run?: string, /** the last measured verdict, from before the engine or the test moved on */ stale?: true, state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, /** false: the theory has not what the law needs */ applies?: false
   /** what the derive's theorem of this law answers for this theory; `alt`: the other source, where the two say other things */
   derive?: { theorem: string, state: string, says: string }, alt?: { from: string, state: string, says: string } }
 function rowOf(id: string, text: string, name: string, measure: boolean): Row {
@@ -172,6 +172,10 @@ function rowOf(id: string, text: string, name: string, measure: boolean): Row {
     if (v) return { state: v.state, says: v.says, value: v.value, checks: v.checks, from: 'run', status: 'cached', at: v.at, ...(v.run ? { run: v.run } : {}), ...(known ? { research: known.research, ...(known.state !== v.state ? { alt: { from: 'research', state: known.state, says: known.says } } : {}) } : {}) }
     const status = running.some(j => j.key === key) ? 'running' : queue.some(j => j.key === key) ? 'queued' : undefined
     if (l.test.held) return known ? { ...known, says: `${known.says} · its test is held: ${l.test.held}`, from: 'research' } : { state: 'unknown', says: `its test is held: ${l.test.held}`, from: 'none' }
+    // the engine or the test moved on and the re-measure has not landed: the last measured verdict, marked stale with its date
+    // (the user saw research text where yesterday's verdicts were, 2026-12-28)
+    if (name !== 'these rules') { const last = runsOf.indexOf(folder, id, name).filter(e => !e.superseded).at(-1)
+      if (last) return { state: last.state, says: `stale, ${status === 'running' ? 're-measuring' : 'to re-measure'} (measured ${last.at.slice(0, 10)}${last.version !== undefined && last.version !== l.test.version ? `, test v${last.version}, now v${l.test.version}` : ''}${last.engine && last.engine !== engine ? ', an earlier engine' : ''}): ${last.says}`, from: 'run', stale: true, status: status ?? 'queued', at: Date.parse(last.at), run: last.id, ...(known ? { research: known.research, ...(known.state !== last.state ? { alt: { from: 'research', state: known.state, says: known.says } } : {}) } : {}) } }
     if (known) return { ...known, from: 'research', status }
     return { state: 'unknown', says: 'not yet measured', from: 'none', status }
   }

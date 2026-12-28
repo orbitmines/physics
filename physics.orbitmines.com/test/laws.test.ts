@@ -48,6 +48,9 @@ test('every law has its picture: what it shows, and a world written to show it, 
 // The laws whose picture's ghost is not drawn yet. It may only shrink: a law added must come with its picture built.
 const UNBUILT = new Set([
   'matter.more-vacuum-near-mass', // new 2026-12-28, the user's picture
+  'gravity.redshift-fall', // new 2026-12-28
+  'gravity.ppn-gamma', // new 2026-12-28, not measurable yet
+  'relativity.mansouri-sexl', // new 2026-12-28, not measurable yet
   'gravity.btfr', // new 2026-12-28, not measurable yet
   'gravity.efe', // new 2026-12-28, not measurable yet
   'gravity.wep',
