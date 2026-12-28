@@ -670,3 +670,19 @@ first-law and rays-field.
 
 - Steering puts two rays on one way at up to .32 a point a tick when charged and neutral rays mix, against .088 for the bounce.
 - Under "steer only if free" (spec 236ad402) these become straight steps, and in the two-phase tick they become ordinary meetings on edges. Expect XOR+XOR's charged regressions to move the most: em.signs, the nucleus cloud, conductors.
+
+## W41 the new test-builder's harnesses (981cb59e), 2026-12-28
+
+**waves, slits and orbits: accepted as harnesses.** Each one checks itself against /c alone (ω/k = 1 within 1e-6; I2 = I3 = 0; an exact Kepler track), which is the right standard.
+- Label the G results "today's random /t". em.light, dispersion, interference and diffraction all read diffusion (ω ≈ 0, γ ∝ k^2.05; σ² the same for widths 1, 3 and 7). That is the known effect of the random trade, and the user has already chosen the state-chosen reversible /t to replace it. Rerun the same harnesses on that /t and on the two-phase tick; they are the before/after pair.
+- XOR's polarity mode is overdamped (ω .01 < γ). Worth keeping as a baseline.
+- quantum.born "not measurable" (I3 ≈ 0 is trivial without a second-order term) is correct.
+
+**Orbits: run them on dim bodies.** S at b 1 is a bright body. Ordinary bodies are dim (spec/dim-bodies.md), and bright-body effects are black-hole predictions. Use b ≤ .05 for S and smaller for A. Read the pull only after it has settled (about 40/60/140 ticks at R 8/12/20), so start A after S's field settles. A pushed outward to momentum 29 is a bright-body, unsettled reading until shown otherwise at small b.
+
+**consistency.joins-local: two real engine findings.**
+- (1) **Coins are keyed by way index r = n·W + d** (Kernel.ts rnd(salt, r)). A join widens W from 24 to 25 everywhere, so every coin in the box moves. That is why the rays differ everywhere from tick 0, and very likely the old 11.73. It is an engine artefact, not physics: key coins by (point, local way) so they don't depend on W. Sent to the perf agent.
+- (2) **On the field the join way pairs with itself**, so it is a closed pipe that never touches the lattice. With line identity kept, a join way has no lattice partner. What happens to a ray arriving by a join (straight on = back through it, or onto the lattice by /t or creation) is a reading the user should give. Until then, Bell/tsirelson "across joins" read an inert join, as the test-builder says.
+- The aggregate reading by hop shell (8 seeds) is right. "Partial (inert join)" is the honest verdict.
+
+**em.charge v10: accepted.** The box total is a fine first read of boundedness. Add the per-cell signed read (the region's own imbalance) in the same batch that moves the fingerprint for the two-phase lowering, so the fingerprint moves once.
