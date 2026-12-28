@@ -15,7 +15,10 @@ const CONSTANTS: Record<string, number> = { pi: Math.PI, π: Math.PI, tau: 2 * M
 export const PLACE = ['x', 'y', 'z', 'r', 'θ', 'φ', 't', 'i'] as const
 const SAME: Record<string, string> = { theta: 'θ', phi: 'φ' }
 
-const hash = (a: number, b: number, c: number) => { let h = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul(c, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 }
+// The three whole coordinates through murmur's fmix32 in turn, as the rules' draws are mixed (languages/JavaScript.ts `rnd`): one
+// round of multiply and shift left the low bits of a whole grid unmixed, and the sign of random() leaned +.23 on 12³, +.14 on 24³.
+const fmix = (h: number) => { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); return h ^ (h >>> 16) }
+const hash = (a: number, b: number, c: number) => (fmix(fmix(fmix(Math.imul(a, 0x9e3779b1) ^ 0x2545f491) + Math.imul(b, 0x85ebca77)) ^ Math.imul(c, 0xc2b2ae3d)) >>> 0) / 4294967296
 const soft = (t: number) => t * t * (3 - 2 * t)
 const $ = {
   mod: (a: number, b: number) => ((a % b) + b) % b,
