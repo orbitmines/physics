@@ -1127,8 +1127,16 @@ const fake = (f: (a: number, b: number, l: number) => [number, number]) => { con
 let FAKE_N = 400
 const BELL_SEEDS = 96
 const none = () => ({ rows: [] }) as unknown as Measured
+// the user, 2026-12-28 ("keep both"): a join read as a line carried on (line) and as one more way in /t and creation (coupled), each
+// its own arm beside the world as the engine has it by default; a law across joins holds only if no arm fails
+const JOIN_ARMS = { 'join line': { readings: { join: 'line' } as unknown as Partial<Readings> }, 'join coupled': { readings: { join: 'coupled' } as unknown as Partial<Readings> } }
+const RANK: Record<string, number> = { fails: 0, unknown: 1, 'not measurable': 1, unchecked: 1, partial: 2, holds: 3 }
+/** One verdict over the join arms: any arm failing fails; else the best arm's (both readings kept, neither the default yet). */
+type V1 = ReturnType<Test["judge"]>
+const overArms = (main: V1, arms: [string, V1][]): V1 => { const all = [main, ...arms.map(a => a[1])], worst = all.reduce((u, v) => RANK[v.state] < RANK[u.state] ? v : u), best = all.reduce((u, v) => RANK[v.state] > RANK[u.state] ? v : u)
+  return { ...main, state: worst.state === 'fails' ? 'fails' : best.state, says: `${main.says}${arms.map(([n, v]) => `. With the ${n.replace('join ', '')} reading of a join: ${v.state}, ${v.says.split(': ').slice(1).join(': ').slice(0, 600)}`).join('')}` } }
 const tsirelsonTest: Test = {
-  version: 3, minutes: 120, world: { space: cube(16), start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(x, 2) - .5)' }, readings: { probeCharge: -1 } as unknown as Partial<Readings> }, ask: { ticks: BELL_SETTLE + 12, seeds: BELL_SEEDS }, needs: [], measure: bell,
+  version: 4, minutes: 360, world: { space: cube(16), start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(x, 2) - .5)' }, readings: { probeCharge: -1 } as unknown as Partial<Readings> }, ask: { ticks: BELL_SETTLE + 12, seeds: BELL_SEEDS }, needs: [], measure: bell,
   calibrate: [
     { name: 'a PR box reads 4', analytic: none, expect: () => { const c = fake((a, b, l) => [l ? 1 : -1, (l ^ (a & b)) ? 1 : -1]); return { ok: Math.abs(c.S - 4) < 1e-9 && c.signals < 3, says: `outcomes x = λ, y = λ ⊕ ab read |S| ${c.S.toFixed(2)}, signalling ${c.signals.toFixed(1)}σ`, value: c.S } } },
     { name: 'a shared coin reads 2', analytic: none, expect: () => { const c = fake((_a, _b, l) => [l ? 1 : -1, l ? 1 : -1]); return { ok: Math.abs(c.S - 2) < 1e-9 && c.signals < 3, says: `outcomes x = y = λ read |S| ${c.S.toFixed(2)}`, value: c.S } } },
@@ -1136,8 +1144,12 @@ const tsirelsonTest: Test = {
     { name: 'a 30% flip at this many seeds signals', analytic: none, expect: () => { FAKE_N = BELL_SEEDS; let k = 0; const c = fake((_a, b, l) => { k++; const flip = b === 1 && (k * 2654435761 >>> 0) % 10 < 3; return [(l ? 1 : -1) * (flip && l ? -1 : 1), l ? 1 : -1] }); FAKE_N = 400
       return { ok: c.shifts[0] > 3 || c.shifts[1] > 3, says: `at ${BELL_SEEDS} seeds a pair, Alice's outcome flipped on 30% of + outcomes when Bob sets 1 shifts her marginal by ${Math.max(c.shifts[0], c.shifts[1]).toFixed(1)}σ: smaller signals are under the floor`, value: Math.max(c.shifts[0], c.shifts[1]) } } },
   ],
-  also: { 'not joined': { readings: { unjoined: true } as unknown as Partial<Readings> } },
-  judge(m, _t, theory, more) {
+  also: { 'not joined': { readings: { unjoined: true } as unknown as Partial<Readings> }, ...JOIN_ARMS },
+  judge(m, t, theory, more) { return overArms(tsirelsonOne(m, more['not joined'], theory), Object.keys(JOIN_ARMS).filter(k => more[k]).map(k => [k, tsirelsonOne(more[k], more['not joined'], theory)])) },
+}
+function tsirelsonOne(m: Measured, unjoined: Measured | undefined, theory: string): V1 {
+  const more: Record<string, Measured> = unjoined ? { 'not joined': unjoined } : {}
+  {
     const by = bellOf(m), un = more['not joined'] ? bellOf(more['not joined']) : undefined, top = by.reduce((u, x) => x.S > u.S ? x : u, by[0]), sig = by.filter(x => x.signals > 3), n = m.rows.length / BELL_K.length / 4
     const pj = pairedOf(m), pu = more['not joined'] ? pairedOf(more['not joined']) : undefined
     // what the joins carry: a mouth moved by the far setting at a K where, unjoined, nothing has arrived yet
@@ -1151,7 +1163,7 @@ const tsirelsonTest: Test = {
     return { state, value: top.S,
       says: `${theory}, two mouths of ${mouthPoints().length} points 8 steps apart on the lattice, each point joined to its twin, settings lit at tick ${BELL_SETTLE}, ${n} seeds a setting pair (|S| noise about ±${(2 / Math.sqrt(n)).toFixed(2)}): ${by.map(line).join('; ')}. ${paired}. ${sig.length ? `It signals: a marginal moves with the far setting past 3σ at K ${sig.map(x => x.K).join(', ')}, through the joins` : `No marginal moves with the far setting past 3σ, at a floor of about ${(3 * Math.sqrt(2 / n)).toFixed(2)} in a sign's mean (H6's signal, §10.39, is under it binarised at this size: not resolved, not excluded)`}; largest |S| ${top.S.toFixed(2)} at K ${top.K}${top.S > 2 + 2 / Math.sqrt(n) ? ', past 2' : ', within the local bound 2 (a graph-local automaton is a local model until news crosses, hyd §36.2)'}${un ? `. Not joined: largest |S| ${Math.max(...un.map(x => x.S)).toFixed(2)}, largest shift ${Math.max(...un.map(x => x.signals)).toFixed(1)}σ (the lattice alone: 8 steps, news crosses only from K ~5)` : ''}. Holds needs 2 < |S| ≤ 2√2 with nothing signalling; partial is |S| ≤ 2 with nothing signalling${inert ? '. The joins carried nothing a mouth could see before news arrived unjoined: an inert join (its way a line alone), so this is partial until the join\'s reading is settled' : ''}`,
       overlay: { kind: 'curve', x: by.map(x => x.K), y: by.map(x => x.S), ys: [{ name: 'most marginal shift, σ', y: by.map(x => x.signals) }], law: [{ name: '2√2 (quantum)', x: BELL_K, y: BELL_K.map(() => 2 * Math.SQRT2) }, { name: '2 (local)', x: BELL_K, y: BELL_K.map(() => 2) }], xlabel: 'ticks after the settings', ylabel: '|S|' } }
-  },
+  }
 }
 /**
  * A free packet spreads (quantum.ballistic-spread; the critic's missing-tests.md A12, from §10.36): on the field (the ensemble mean,
@@ -2118,15 +2130,18 @@ const isoTest: Test = {
   },
 }
 /** No signalling (quantum.no-signalling): tsirelson's world and runs; Alice's count against Bob's setting, paired by seed, each K. */
-const noSignalTest: Test = { ...tsirelsonTest, version: 2,
-  judge(m, _t, theory, more) {
+const noSignalTest: Test = { ...tsirelsonTest, version: 3,
+  judge(m, _t, theory, more) { return overArms(noSignalOne(m, more, theory), Object.keys(JOIN_ARMS).filter(k => more[k]).map(k => [k, noSignalOne(more[k], more, theory)])) } }
+function noSignalOne(m: Measured, more: Record<string, Measured>, theory: string): V1 {
+  {
     const p = pairedOf(m), worst = Math.max(...p.flatMap(x => [Math.abs(x.zA.z), Math.abs(x.zB.z)]))
     // inert joins (the critic's W41): nothing carried that unjoined could not, so no signal is trivially none
     const pu = more['not joined'] ? pairedOf(more['not joined']) : undefined, inert = pu !== undefined && !p.some((x, i) => (x.A || x.B) && !pu[i].A && !pu[i].B)
     return { state: worst <= 3 ? (inert ? 'partial' : 'holds') : 'fails', value: worst,
       says: `${theory} on the rays, two joined mouths, ${BELL_SEEDS} seeds a setting pair: each side's lit count against the far side's setting, paired by seed, ${p.map(x => `K ${x.K}: Alice ${x.zA.m.toFixed(2)} (${x.zA.z.toFixed(1)}σ), Bob ${x.zB.m.toFixed(2)} (${x.zB.z.toFixed(1)}σ); moved in ${x.A} and ${x.B} of ${x.n}`).join('; ')}. ${worst <= 3 ? 'No signal past 3σ: what is seen on one side does not depend on the other\'s setting' : 'A signal: one side\'s count follows the other\'s setting'}${inert ? '. The joins carried nothing a mouth could see before news arrived unjoined: an inert join, so no signal is trivially none (partial until the join\'s reading is settled)' : ''}`,
       overlay: { kind: 'bars', names: p.flatMap(x => [`A K${x.K}`, `B K${x.K}`]), y: p.flatMap(x => [x.zA.z, x.zB.z]), expect: p.flatMap(() => [0, 0]), ylabel: 'paired shift with the far setting, σ' } }
-  } }
+  }
+}
 /** EM superposition (em.superposition): supFor with two held + sources; where the rays carry polarity it is their pull and push together, where not gravity's. */
 const emSupTest = supFor(SUP_PROBES, { ...SUP_A, polarity: '1' } as Setup['sources'][number], { ...SUP_B, polarity: '1' } as Setup['sources'][number], 'two held + sources b .05 at x ∓6')
 /**
@@ -2352,14 +2367,18 @@ const JOIN_EV = [{ tick: 0, edit: { do: 'join' as const, from: '-4,0,0', to: '4,
 const joinWorld = { space: cube(12), start: { lit: '.197869' }, events: JOIN_EV, sources: [{ name: 'S', points: { at: ['-4,1,0'] }, bright: '.04' }] }
 const planted = (at: number): Measured => { const rows: Row[] = []; for (let s = 0; s < JOIN_SEEDS; s++) for (let d = 0; d <= 8; d++) for (let i = 0; i < 20; i++) { const noise = Math.sin(1 + s * 37 + d * 11 + i * 7) * .01; rows.push({ kind: 1, seed: s, n: d * 20 + i, d, dl: d, a: 1 + noise + (d === at ? .1 : 0), b: 1 + Math.sin(2 + s * 13 + d * 5 + i * 3) * .01 }) } return { ticks: 0, points: 0, ways: 0, level: 'rays', rows, bodies: [], seconds: 0, runs: 1 } }
 const farOff = (j: ReturnType<typeof H.joinedOf>, exact: boolean) => j.by.filter(x => x.d >= 3 && (exact ? Math.abs(x.mu) > 1e-9 * Math.max(1e-30, Math.abs(x.base)) : x.se > 0 && Math.abs(x.mu) > 3 * x.se))
-const joinsTest: Test = { version: 1, minutes: 30, world: joinWorld, charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, ask: { ticks: 120, from: 40, level: 'rays', seeds: JOIN_SEEDS }, needs: [], measure: H.joined,
-  also: { field: { level: 'field', ask: { level: 'field', seeds: 1 } } },
+const joinsTest: Test = { version: 2, minutes: 90, world: joinWorld, charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, ask: { ticks: 120, from: 40, level: 'rays', seeds: JOIN_SEEDS }, needs: [], measure: H.joined,
+  also: { field: { level: 'field', ask: { level: 'field', seeds: 1 } }, ...JOIN_ARMS },
   calibrate: [
     { name: 'hops through the join', analytic: () => { const s = space(cube(12), JOIN_EV.map(e => e.edit)), p = space(cube(12)), a = s.index('-4,0,0'), b = s.index('4,0,0'), dj = H.hops(s, [a]), dl = H.hops(p, [a]); return { ticks: 0, points: 0, ways: 0, level: 'rays', rows: [{ dj: dj[b], dl: dl[b] }], bodies: [], seconds: 0, runs: 1 } },
       expect: m => { const r = m.rows[0]; return { ok: r.dj === 1 && r.dl >= 4, says: `the join's far end is ${r.dj} hop away through it and ${r.dl} on the lattice`, value: r.dj } } },
     { name: 'a planted difference read where it is', analytic: () => planted(1), expect: m => { const near = farOff(H.joinedOf(m), false).length === 0, far = farOff(H.joinedOf(planted(5)), false).map(x => x.d)
       return { ok: near && far.length === 1 && far[0] === 5, says: `planted at 1 hop: ${near ? 'read as local' : 'read as far'}; planted at 5: flagged at ${far.join(', ') || 'none'}`, value: far.length } } }],
-  judge(m, _t, theory, more) {
+  judge(m, _t, theory, more) { return overArms(joinsOne(m, more.field, theory), Object.keys(JOIN_ARMS).filter(k => more[k]).map(k => [k, joinsOne(more[k], undefined, theory)])) },
+}
+function joinsOne(m: Measured, field: Measured | undefined, theory: string): V1 {
+  const more: Record<string, Measured> = field ? { field } : {}
+  {
     const r = H.joinedOf(m), f = more.field ? H.joinedOf(more.field) : undefined, offR = farOff(r, false), offF = f ? farOff(f, true) : []
     const said = (j: ReturnType<typeof H.joinedOf>, exact: boolean) => j.by.map(x => `${x.d}: ${x.mu.toExponential(1)}${exact ? '' : ` ± ${x.se.toExponential(1)}`}`).join(', ')
     const fieldNone = f ? f.by.every(x => x.mu === 0) : false, startDiff = r.start.filter(x => x > 0).length
@@ -2368,7 +2387,7 @@ const joinsTest: Test = { version: 1, minutes: 30, world: joinWorld, charged: { 
     return { state: offR.length || offF.length ? 'fails' : inert ? 'partial' : 'holds', value: offR.length + offF.length,
       says: `${theory}, a closed box of 12, a join from −4,0,0 to 4,0,0 and a dim held body (b .04) beside its first end, against the same world unjoined, lit a point (its own ways) over ticks 40-120 by hops from the join's ends (through the join): on the rays, ${JOIN_SEEDS} seeds, ${said(r, false)}${offR.length ? `; beyond 2 hops shells ${offR.map(x => x.d).join(', ')} differ past 3 SE` : '; beyond 2 hops every shell is plain within 3 SE'}${f ? `; on the field ${fieldNone ? 'nothing differs anywhere, not even beside the join: the join\'s way is a line alone (paired with itself), so what it holds goes to its other end and back and never onto the lattice\'s ways' : said(f, true)}` : ''}${startDiff ? `. Run by run the rays cannot be compared: in ${startDiff} of ${r.start.length} seeds they differ everywhere from tick 0, as a join widens every point's ways and the draws are keyed by a way's index - the aggregate is what is read` : ''}${inert ? '. Plain everywhere, near the join too: the join carries nothing onto the lattice, so locality holds only as nothing happens (partial)' : ''}`,
       overlay: { kind: 'curve', x: r.by.map(x => x.d), y: r.by.map(x => x.mu), ys: f ? [{ name: 'field', y: f.by.map(x => x.mu) }] : [], law: [{ name: 'plain beyond the join', x: r.by.map(x => x.d), y: r.by.map(() => 0) }], xlabel: 'hops from the join\'s ends (through it)', ylabel: 'lit a point, joined less plain' } }
-  },
+  }
 }
 /**
  * An atom (atoms.bohr-radius, matter.stability, atoms.spectral-lines, atoms.lifetimes, quantum.discrete-spectrum): on the field, a
@@ -2447,6 +2466,31 @@ const tidesTest: Test = { version: 2, minutes: 300, world: { space: cube(44, 'op
   } }
 const superpositionQTest = slitTest((m, _t, theory) => { const s = H.slitsOf(m, SETS), lin = s.i2 <= .01, fr = s.i2 > .1 && s.fringes >= 2
   return { state: fr ? 'holds' : 'fails', value: s.i2, says: `${slitSaid(theory, s)}. ${fr ? 'Phases between the two paths make fringes: amplitudes add, not intensities' : lin ? 'What arrives adds as intensities (a real density, no phase): the superposition is of probabilities, not of complex amplitudes' : 'Two open differs from the sum a little, without fringes: no phase'}`, overlay: slitOverlay(s) } })
+/**
+ * Brownian motion (matter.brownian; Einstein 1905): a dim free body (b .02) in the settled vacuum on the rays, a box of 24 with its
+ * ends joined, tracked over 240 ticks in 8 seeds (each its own world). Its mean squared displacement from where it began, over the
+ * seeds, against time: a random walk goes as t¹ (⟨x²⟩ = 2Dt a direction), a coasting body as t², a body the vacuum never moves stays
+ * at 0. Calibrated: the same read on a planted ±1 walk gives slope 1.
+ */
+const BROWN_SEEDS = 8, BROWN_T = 240
+const brownBody = { name: 'A', points: { at: ['0,0,0'] }, bright: '.02', moves: true }
+const msdOf = (tracks: number[][][]) => { const ticks = tracks[0].map((_, i) => i), out = ticks.slice(1).map(i => ({ i, m: tracks.reduce((u, tr) => u + (tr[i] ? tr[i].reduce((a, v, q) => a + (v - tr[0][q]) ** 2, 0) : 0), 0) / tracks.length })); return out }
+const brownTest: Test = { version: 1, minutes: 90, world: { space: cube(24), start: { lit: '.197869' }, sources: [brownBody] },
+  also: Object.fromEntries(Array.from({ length: BROWN_SEEDS - 1 }, (_, k) => [`seed ${k + 2}`, { seed: k + 2 }])), ask: { ticks: BROWN_T, every: 10, track: true }, needs: [],
+  calibrate: [{ name: 'a planted ±1 walk', analytic: () => { let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, tracks = Array.from({ length: 64 }, () => { const p = [0, 0, 0], tr: number[][] = [[0, 0, 0]]; for (let t = 1; t <= BROWN_T; t++) { p[Math.floor(rnd() * 3)] += rnd() < .5 ? -1 : 1; if (t % 10 === 0) tr.push([...p]) } return tr })
+      return { ticks: BROWN_T, points: 0, ways: 0, level: 'rays', rows: msdOf(tracks).map(x => ({ t: x.i * 10, msd: x.m })), bodies: [], seconds: 0, runs: 1 } as Measured },
+    expect: m => { const k = slopeOf(m.rows.map(r => Math.log(r.t)), m.rows.map(r => Math.log(r.msd))); return { ok: Math.abs(k - 1) < .15, says: `⟨r²⟩ of a ±1 walk goes as t^${k.toFixed(2)} (1)`, value: k } } }],
+  judge(m, _t, theory, more) {
+    const runs = [m, ...Object.values(more)].filter(x => x?.track?.length), tracks = runs.map(x => x.track!.map(l => l.at[0]))
+    if (tracks.length < 2) return { state: 'unknown', says: 'no tracks read' }
+    const n = Math.min(...tracks.map(t => t.length)), cut = tracks.map(t => t.slice(0, n)), msd = msdOf(cut).filter(x => x.m > 0), moved = Math.max(0, ...msd.map(x => x.m))
+    if (moved === 0) return { state: 'fails', value: 0, says: `${theory} on the rays: a dim free body (b .02) in the vacuum, ${tracks.length} seeds, ${BROWN_T} ticks: it never moved, so no random walk (a body's kicks come only from its own sending)` }
+    const late = msd.filter(x => x.i * 10 >= 40), k = late.length >= 3 ? slopeOf(late.map(x => Math.log(x.i * 10)), late.map(x => Math.log(x.m))) : NaN
+    const D = late.length ? late.at(-1)!.m / (6 * late.at(-1)!.i * 10) : NaN
+    return { state: Math.abs(k - 1) <= .25 ? 'holds' : Number.isFinite(k) ? 'fails' : 'unknown', value: k,
+      says: `${theory} on the rays: a dim free body (b .02) in the settled vacuum of a joined box of 24, ${tracks.length} seeds, ${BROWN_T} ticks: ⟨r²⟩ from its start reached ${moved.toFixed(2)}, going as t^${Number.isFinite(k) ? k.toFixed(2) : '?'} from tick 40 (a random walk 1, coasting 2)${Number.isFinite(D) ? `, D ≈ ${D.toExponential(2)} a tick` : ''}`,
+      overlay: { kind: 'loglog', x: msd.map(x => x.i * 10), y: msd.map(x => x.m), slope: 1, at: msd.length ? msd[0].m / (msd[0].i * 10) : 1, xlabel: 'ticks', ylabel: '⟨r²⟩ over seeds' } }
+  } }
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
   // gravity
@@ -2950,6 +2994,7 @@ const ON_HARNESS: Record<string, { test: Test, measure: NonNullable<Law['picture
   'atoms.spectral-lines': { test: linesTest, measure: 'curve', shows: 'ghost: a kicked cloud ringing at one frequency. Live: the measured ring-down.' },
   'atoms.lifetimes': { test: lifetimesTest, measure: 'curve', shows: 'ghost: a raised cloud decaying exponentially. Live: the measured ring-down.' },
   'quantum.discrete-spectrum': { test: discreteTest, measure: 'curve', shows: 'ghost: one line in a small box and a large one. Live: the measured ring-down.' },
+  'matter.brownian': { test: brownTest, measure: 'loglog', shows: 'ghost: a body jostled by the vacuum, its spread growing as the root of time. Live: its mean squared distance over seeds.' },
   'gravity.tides': { test: tidesTest, measure: 'bars', shows: 'ghost: a body stretched along the line to the mass and squeezed across it. Live: the measured differences of the pull.' },
   'quantum.superposition': { test: superpositionQTest, measure: 'curve', shows: 'ghost: two paths adding as amplitudes, with fringes. Live: what arrives with two open against the sum of each alone.' },
   'gravity.perihelion': { test: perihelionTest, measure: 'curve', shows: 'ghost: an ellipse turning forward. Live: the body\'s measured distance from the source.' },
