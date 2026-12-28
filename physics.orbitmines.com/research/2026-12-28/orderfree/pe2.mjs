@@ -8,6 +8,8 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 const here = process.env.HERE, { space } = await import(join(here, 'physics/Space.ts'))
 const L = +(process.env.L ?? 10), T = +(process.env.T ?? 200), SEED = +(process.env.SEED ?? 1), LIT = +(process.env.LIT ?? .2), SHUF = +(process.env.SHUF ?? 0), BLOCK = +(process.env.BLOCK ?? 0), POL = +(process.env.POL ?? 0), CH = +(process.env.CH ?? 0), FOLD = +(process.env.FOLD ?? 1), REV = +(process.env.REV ?? 0), HUBT = +(process.env.HUBT ?? 0), STANDING = +(process.env.STANDING ?? 1), NOCARRY = +(process.env.NOCARRY ?? 1), TRADE = +(process.env.TRADE ?? 1)
+// WIND (the critic's fix-ranking 4): a charged ray meeting a neutral one of opposite polarity annihilates; R1's gate only for two charged
+const WIND = +(process.env.WIND ?? 0)
 const s = space({ geometry: 'EVEN24', size: [L, L, L], ends: ['joined', 'joined', 'joined'] }), W = s.W, P = s.P, N = P * W
 const across = s.across, opp = s.opposite, U = d => [s.offset[d * 3], s.offset[d * 3 + 1], s.offset[d * 3 + 2]]
 const pairs = []; for (let a = 0; a < W; a++) for (let b = a + 1; b < W; b++) pairs.push([a, b])
@@ -36,7 +38,7 @@ export function run(start, T, flip = -1, hook = null, flipAt = 0) {
     // marks n (n is the point behind m on that line). An OR into one bit: the same in any order.
     if (BLOCK) for (const r of edges) for (const x of [r, across[r]]) if (a[x]) { const y = across[opp[x]]; if (y >= 0) blocked[ptOf(y)] = 1 }
     for (const i of order(edges.length, t, 1)) { const r = edges[i], q = across[r]; if (root(ptOf(r)) === root(ptOf(q))) continue
-      if (a[r] && a[q] && POL && (pl[r] === pl[q] || (CH && ch[r] + ch[q] !== 0))) { bounced += 2 } else if (a[r] && a[q]) { a[r] = 0; a[q] = 0; pl[r] = pl[q] = 0; ch[r] = ch[q] = 0; met += 2; if (FOLD && (!STANDING || (into[ptOf(r)] < 0 && into[ptOf(q)] < 0))) unions.push([root(ptOf(r)), root(ptOf(q)), r]) } else if (a[r] || a[q]) { const x = a[r]; a[r] = a[q]; a[q] = x; const y = pl[r]; pl[r] = pl[q]; pl[q] = y; const z = ch[r]; ch[r] = ch[q]; ch[q] = z } }
+      if (a[r] && a[q] && POL && (pl[r] === pl[q] || (CH && ch[r] + ch[q] !== 0 && !(WIND && (ch[r] === 0 || ch[q] === 0))))) { bounced += 2 } else if (a[r] && a[q]) { a[r] = 0; a[q] = 0; pl[r] = pl[q] = 0; ch[r] = ch[q] = 0; met += 2; if (FOLD && (!STANDING || (into[ptOf(r)] < 0 && into[ptOf(q)] < 0))) unions.push([root(ptOf(r)), root(ptOf(q)), r]) } else if (a[r] || a[q]) { const x = a[r]; a[r] = a[q]; a[q] = x; const y = pl[r]; pl[r] = pl[q]; pl[q] = y; const z = ch[r]; ch[r] = ch[q]; ch[q] = z } }
     // unions: the partition is the same in any order; the root is the smallest point of the union
     if (unions.length) { const par = new Int32Array(P).map((_, i) => i), f = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x }
       const MUT = +(process.env.MUTUAL ?? 1), pick = new Map(), hk = (x, y, j) => h32(5, t, Math.min(x, y), Math.max(x, y), j)
