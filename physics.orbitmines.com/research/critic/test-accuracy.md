@@ -830,3 +830,14 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
 - **time-reversal v2:**
   - The replay arm checks determinism, which every seeded engine passes, not reversibility. It is fine as a gate on "fails", but don't call it a way back.
   - The code says "(the user 2026-12-28: the tick is irreversible, the past is had by replay)". In answers.md 1118, the replay is the coordinator's decision ("Decision (mine)") and the user said only "irreversibility is fine". Fix the attribution.
+
+## W52 the field's 7% on Gnf: the literature's name for the missing layer, and what it predicts (notes §26), 2026-12-28
+
+- **§26's "product closure itself" is the Boltzmann (molecular-chaos) level of lattice-gas kinetic theory.** The systematic next order is the ring kinetic equation for pair correlations: Bussemaker, Ernst and Dufty, "Generalized Boltzmann equation for lattice gas automata", J. Stat. Phys. 1995, arXiv comp-gas/9404002.
+  - It is derived from the BBGKY hierarchy for automata without semi-detailed balance, which is G's case: /1 and /2 are irreversible (answers 1118).
+  - It is a closed linear equation for the equal-time pair function, solved for its stationary state, and it agrees with simulations on a line model and a triangular fluid. This is the "pair layer along lines" of §26 step 2, with a known derivation. Build it from there rather than by hand.
+- **A prediction to check on the rays before building:** automata that break semi-detailed balance have equal-time pair correlations of the conserved densities that decay algebraically, not exponentially. Bussemaker and Ernst, PRE 1996, arXiv cond-mat/9603030, find 1/r² in 2D models.
+  - G conserves heading (heading.kept) and nothing else exactly, so the ring theory predicts a power-law tail in the heading or momentum pair function, probably ~1/r^D in 3D.
+  - Measure C(r) of the heading density in the settled vacuum, seed-averaged, on 16³ to 20³ GPU rays. An algebraic tail would be the vacuum's own long-range structure. That bears on gravity (held space, W47–49) and on how far a field of nearest-pair layers can reach.
+- **For brownian (W51):** the ring theory also gives the tagged particle's velocity autocorrelation beyond Boltzmann (Ernst and Brito, PRA 1992), with long-time tails ~ t^{−D/2}, not exponentials. A Langevin γ fitted to R(t) or to 1 − a assumes exponential decay. Check R(t) and the momentum autocorrelation for a power-law tail before the transient FDT form is fitted.
+- References for the article (Physics.tsx), per the user's rule that every reference given goes there.
