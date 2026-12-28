@@ -763,3 +763,18 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
 - **Spread, not yet resolved.** Held points live about 180 ticks (held .73, new folds .004 a point a tick), so a 40-tick on/off window can't show a front. The rerun uses period 400 and 24 seeds, with the lagged cross-correlation of held(d, t) against the send signal; the lag of the peak per shell gives the speed.
 - **Mean free path ℓ ≈ 5.3 hops on the two-phase tick** (alive .84/.68/.56/.48 at hops 1–4). This corrects W46/W47's "opaque within about 1 hop". The lit and heading null beyond hop 1 is a small signal: about 1.3 rays a tick reach d3 across about 2400 ways, an imbalance near 5e-4, at the measurement's 1σ.
 - **A possible held ring.** A dark body on 16³ gives d2 −2.64 ± .82 and d3 +1.91 ± .59. The sending body's time sums show the same sign pattern. 12³ shows nothing, perhaps because images cancel. To confirm on 20³.
+
+## W49 the held-space step response (twophase, held-step.ts), and hubs never trading, 2026-12-28
+
+- **Step response** (G 12³, dark body settled 300 ticks, then copied into a twin that sends at b .1, 16 seeds, 2000 ticks):
+  - d1 has two parts: about +7 by 50–100 ticks, then a slow creep to +12.8.
+  - d2 dips to −3.3 at 50–100, then relaxes to about −.6.
+  - d3 peaks at +1.7 ± .9 at 200–400.
+  - d4 is +1.3 ± .5 at 1400–2000; d5 is +1.1 ± .5 at 800–1400.
+  - The order is by distance. It is far slower than 1 hop a tick, and front against diffusion is not resolved (χ² .97 against .93).
+- **One control is missing: the box's own drift.** In a joined 12³ box, d5–6 is half the box. If the sending body raises the held share everywhere (a global shift), the late d4–d5 rise is the box filling, not spreading. Subtract the box-mean held difference outside d5 per window, or show the mean of the far half against time.
+- **A lowering gap (from researcher §24):** Tick.ts p1 trades only at single points. Hubs route and never trade, but /t's text (`Vertex{busy & vacuum}`) covers a hub, which is one vertex. Sent to the engine agent. ρ, roles, the age table and this step response all need rerunning after the fix.
+- **§24 review:**
+  - (a) Gnf's ρ agreement is a coincidence of mismatched parts: accepted.
+  - (c) Count the arrivals at k = 0 directly. Lines toward held neighbours stay dark and could carry arrivals.
+  - (d) Root is −20% and single +16%, not "within 2–4%".
