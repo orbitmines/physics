@@ -323,3 +323,25 @@ first-law and rays-field.
 - **news (relativity.c):** two copies on one seed. The coins are keyed by (seed, tick, rule, index), so a difference spreads only causally. Calibrated by /c alone. Correct.
   - On the field, any difference counts, so it will read the field's 3√2 front (kit finding 4). That is the levels' disagreement, and it should be reported as such, not as the speed of news.
 - **matter.viscosity holds:** "a viscous fluid" holds (ν ≈ .15 for every shear). But the law's sharp claim is that a gas's viscosity doesn't depend on pressure (Maxwell 1860). It can't be tested, because the vacuum has one density, ρ .198, and no knob. Mark that clause "not posed".
+
+### W25. Batch 4 (b215669a, 7f220b02, 788a447d): the angular and charge-continuity ledgers are sound; the XOR+XOR /c split is not
+
+- **conservation.angular:** the ledger is sound.
+  - /c keeps r × u along u.
+  - /2 lights x ± e with ± e, which sums to 0.
+  - /M.1 pairs across an edge sum to 0.
+  - /t acts at one point.
+  - A bounced pair's reversal sums to 0, and the open ends' terms are counted.
+  - G's result overturns the vortex "fail" (§39 was coherence). Run it once more, in 24³ for 40 ticks, and report the end terms' share.
+- **conservation.charge-continuity:** sound.
+  - /M.1's j nets ±1 per point across a pair, so the residual is exactly 0.
+  - The body calibration is right, and "made by /S.1 at the body" is the finding.
+  - Open: /c's locality under darkc, where the residual sums to 0 but where it falls isn't resolved.
+- **The XOR+XOR /c split into charged and uncharged rays:** not sound.
+  - Bounces are carried out in /c (behind.steps). Mixed pairs that reverse, either charged with uncharged under R1 or alike pairs of unequal charge, move ±2u between the parts while keeping the total.
+  - So "uncharged = the landing" and "charged = steering" both hold bounce transfers.
+  - **The exact split:** per ray in /c, record the old, the intended (before the landing) and the final way. Then Δh = Σ(intended − old) + Σ(final − intended): bounce (exactly 0 over pairs, a check), steering and landing.
+  - No twin is needed. A steering-off twin diverges from tick 1, so it can't attribute anything.
+- **Steering must count in the verdict.** No field momentum exists in the rules, and stores are excluded by the user.
+  - XOR+XOR heading and L are **partial**: steering rotates the charged heading, zero-mean (§10.44).
+  - The landing's loss is a named lowering reading. The alike-pass fix removes the identical-alike class: identical alike rays bouncing are the same state as passing through.
