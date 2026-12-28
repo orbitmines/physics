@@ -888,6 +888,41 @@ const zerothTest: Test = {
       overlay: { kind: 'curve', x: first.map(r => r.tick), y: first.map(r => r.lo), ys: [{ name: 'x ≥ 0', y: first.map(r => r.hi) }], law: [], xlabel: 'tick', ylabel: 'lit, each half (x < 0 and x ≥ 0)' } }
   },
 }
+/**
+ * Angular momentum kept (conservation.angular; the critic's test-accuracy.md W6, missing-tests.md B4): L = Σ r × u over every lit
+ * way (r its point from the box's middle, u its heading), read before and after every pass, in an open box with no body, the ends'
+ * terms counted exactly: under /c a ray keeps its r × u along its step (a step is along u), so what /c changes is the rays that leave
+ * at an open end (taken off), and under creation the lone ray lit where its partner's way runs off the box (taken off). What is left
+ * of each rule's change is what that rule does to L in the bulk: 0 where it keeps it. Under XOR+XOR the start carries charge.
+ * Calibrated: the open ends' terms are real (left in, the kit reads them), and a box with its ends joined has seam terms the kit sees.
+ */
+function angular(setup: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), w = made(setup, 'rays', false, { card: false }) as World, s = w.space, W = s.W, PW = s.P * W, rules = setup.theory.rules, rows: Row[] = [], raw = !!(setup.readings as { endsLeftIn?: boolean }).endsLeftIn
+  const Lr = (r: number, l: number[], k = 1) => { const n = Math.floor(r / W), d = r % W, x = s.at[n * 3], y = s.at[n * 3 + 1], z = s.at[n * 3 + 2], u0 = s.offset[d * 3], u1 = s.offset[d * 3 + 1], u2 = s.offset[d * 3 + 2]; l[0] += k * (y * u2 - z * u1); l[1] += k * (z * u0 - x * u2); l[2] += k * (x * u1 - y * u0) }
+  const before = new Uint8Array(PW), bounced = new Uint8Array(PW)
+  for (let t = 0; t < ask.ticks; t++) for (let p = 0; p < rules.length; p++) {
+    const id = rules[w.pass].id, across = Int32Array.from(s.across); before.set(w.of.active.subarray(0, PW)); if (w.of.bounced) bounced.set(w.of.bounced.subarray(0, PW))
+    w.step(); const d = [0, 0, 0]; let ends = 0
+    if (id === '/c') { const a = [0, 0, 0], b = [0, 0, 0]; for (let r = 0; r < PW; r++) { if (before[r]) { if (raw || across[r] >= 0 || bounced[r]) Lr(r, a); else ends++ } if (w.of.active[r]) Lr(r, b) } for (let i = 0; i < 3; i++) d[i] = b[i] - a[i] }
+    else for (let r = 0; r < PW; r++) { const a = before[r], b = w.of.active[r]; if (a === b) continue; Lr(r, d, b - a)
+      if (!raw && b > a && /^\/(2|M\.2)$/.test(id)) { const back = across[s.opposite[r]]; if (back >= 0 && across[Math.floor(back / W) * W + (s.opposite[r] % W)] < 0) { ends++; Lr(r, d, -1) } } }
+    rows.push({ tick: w.tick, pass: p, lx: d[0], ly: d[1], lz: d[2], ends })
+  }
+  const m = ran(rows, t0, 'rays'); (m as Measured & { ids?: string[] }).ids = rules.map(r => r.id); return m
+}
+const angularOf = (m: Measured) => { const ids = (m as Measured & { ids?: string[] }).ids ?? []
+  return ids.map((id, p) => { const rs = m.rows.filter(r => r.pass === p); return { id, most: Math.max(0, ...rs.map(r => Math.hypot(r.lx, r.ly, r.lz))), net: [rs.reduce((u, r) => u + r.lx, 0), rs.reduce((u, r) => u + r.ly, 0), rs.reduce((u, r) => u + r.lz, 0)], ends: rs.reduce((u, r) => u + r.ends, 0) } }) }
+const angularTest: Test = {
+  version: 1, minutes: 20, exact: true, world: { space: cube(16, 'open'), start: { lit: '.2', charge: NEUTRAL } }, ask: { ticks: 20 }, needs: [], measure: angular,
+  calibrate: [{ name: 'the open ends\' terms, left in', world: { readings: { endsLeftIn: true } as unknown as Partial<Readings>, ask: { ticks: 4 } }, expect: m => { const a = angularOf(m), off = a.filter(x => x.most > 0)
+    return { ok: off.length > 0, says: off.length ? `with the ends' terms left in the kit reads L change under ${off.map(x => `${x.id} (up to ${x.most.toFixed(0)} a pass)`).join(', ')}` : 'the ends\' terms left in and yet no change read: the kit cannot see one', value: Math.max(0, ...a.map(x => x.most)) } } }],
+  judge(m, _t, theory) {
+    const a = angularOf(m), off = a.filter(x => x.most > 0), each = a.map(x => `${x.id} ${x.most > 0 ? `changes it by up to ${x.most.toFixed(1)} a pass (net ${x.net.map(v => v.toFixed(0)).join(', ')})` : 'keeps it exactly'}${x.ends ? ` (${x.ends} end terms counted)` : ''}`).join('; ')
+    return { state: off.length ? 'fails' : 'holds', value: Math.max(0, ...a.map(x => x.most)),
+      says: `${theory}, an open box of 16, no body, ${m.rows.length / Math.max(1, a.length)} ticks: L = Σ r × u over every lit way, each pass's change with the open ends' terms counted exactly (rays leaving under /c, lone rays lit at the ends by creation): ${each}${off.length ? `. L is not kept by ${off.map(x => x.id).join(', ')}${off.some(x => x.id === '/c') ? ': the landing that settles two rays onto one way, as for heading (conservation.heading)' : ''}` : '. Every rule keeps L exactly in the bulk: the vortex ring\'s loss (§39) is a loss of coherence, not of L'}; folds and space growing change no ray's place here`,
+      overlay: { kind: 'bars', names: a.map(x => x.id), y: a.map(x => x.most), expect: a.map(() => 0), ylabel: 'most L changes in one pass, ends counted' } }
+  },
+}
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -994,7 +1029,8 @@ export const LAWS: Law[] = [
     picture: { shows: 'one bar for everything there is, never changing', expect: { kind: 'fixed-bar', line: 'everything there is: a bar that never changes' } } },
   { id: 'conservation.angular', area: 'conservation', priority: 1, name: 'Angular momentum is conserved', physics: 'no violation seen', ref: 'Noether 1918',
     known: { G: k('unknown', 'pending the per-pass L ledger: §39 read a vortex ring\'s circulation on the field, gone in about 7 ticks at every size - a loss of coherence, not of L (viscous spreading would go as R²). A8 has L exact under /t, and under /1 in the open box; /c, /2 and folds unreported (the critic\'s test-accuracy.md W6, 2026-12-28)', 'hyd/why.md §39; loop2/research.md §10.47') },
-    picture: { shows: 'a ring of rays turning, still turning', expect: { kind: 'turning-ring', line: 'a ring of rays turning, still turning' } } },
+    test: angularTest,
+    picture: { test: true, measure: 'bars', companion: { kind: 'graph', type: 'bars', why: 'one bar a rule: how much it changes L in one pass, the ends counted, 0 where it keeps it' }, shows: 'a ring of rays turning, still turning', expect: { kind: 'turning-ring', line: 'a ring of rays turning, still turning' } } },
   { id: 'conservation.second-law', area: 'conservation', priority: 1, name: 'The second law', physics: 'a closed system’s entropy does not fall', ref: 'Clausius 1865',
     known: { G: k('partial', 'the vacuum settles from any start', 'REPORT-2026-12-26.md §1') },
     picture: { shows: 'a world started in order, coming to an even churn', preset: 'vacuum', expect: { kind: 'ordering-churn', line: 'from order to an even churn, never back' } } },
