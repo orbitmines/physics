@@ -21,13 +21,13 @@ G_XOR_XOR: Theory = class {
       a.leaving.grow
       b.leaving.grow
     } else {
-      /* opposite polarities annihilate where their charges cancel or either is neutral (the user 2026-12-28: a charged ray annihilates a neutral one of opposite polarity); where they don't, they turn back as alike ones do (R1: the user 2026-12-26, "R1 + LANDQ") */
+      /* opposite polarities annihilate where their charges cancel or either is neutral (the user 2026-12-28: a charged ray annihilates a neutral one of opposite polarity, so the sum of charge is bounded, made at a body and annihilated elsewhere, not kept exactly); where they don't, they turn back as alike ones do (R1: the user 2026-12-26, "R1 + LANDQ") */
       if a.charge + b.charge == 0 | a.charge == 0 | b.charge == 0 {
         a.deactivate
         b.deactivate
         a.behind.leaving.grow if !(a.behind.active)
         b.behind.leaving.grow if !(b.behind.active)
-        a.vertex.fold(b.vertex) unless a.vertex.carries(b.vertex)
+        a.vertex.fold(b.vertex) if !(a.vertex.carries(b.vertex))
       } else {
         a.bounced = 1
         b.bounced = 1

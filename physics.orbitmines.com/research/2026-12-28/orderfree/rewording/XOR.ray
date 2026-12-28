@@ -23,7 +23,7 @@ G_XOR: Theory = class {
       b.deactivate
       a.behind.leaving.grow if !(a.behind.active)
       b.behind.leaving.grow if !(b.behind.active)
-      a.vertex.fold(b.vertex) unless a.vertex.carries(b.vertex)
+      a.vertex.fold(b.vertex) if !(a.vertex.carries(b.vertex))
     }
   }
 

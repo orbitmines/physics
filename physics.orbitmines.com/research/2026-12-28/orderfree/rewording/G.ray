@@ -11,7 +11,7 @@ G: Theory = class {
     a.behind.leaving.grow if !(a.behind.active)
     b.behind.leaving.grow if !(b.behind.active)
     /* no fold while another edge between the two carries a ray (the user 2026-12-28: "Write it into /1") */
-    a.vertex.fold(b.vertex) unless a.vertex.carries(b.vertex)
+    a.vertex.fold(b.vertex) if !(a.vertex.carries(b.vertex))
   }
 
   /* straight on, onto the same way of the point across, landing when the pass is over: where no point is there yet it makes the room, and past the edge of a box it is gone */
