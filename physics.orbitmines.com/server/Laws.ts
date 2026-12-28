@@ -38,7 +38,7 @@ const queue: Job[] = [], running: (Job & { card: boolean, threads: number, pid?:
 // HOW MUCH RUNS AT ONCE (the user 2026-12-27: "use as many resources as possible while having the pc be usable"). The budget is
 // the machine's cores less 2 (the desktop and the editor) less what runs at a higher priority than these jobs (nice < 10: the
 // user's own programs, this server); runs at nice 19 (research) give way to these by themselves and are not counted. It is
-// spread as up to 6 jobs, each with at least 2 threads where the cores allow. One job holds the graphics card at a time.
+// spread as up to 6 jobs, each with at least 2 threads where the cores allow. One job holds the graphics card, a second rays job too where memory allows.
 // Each runs on its own, so what it finds does not depend on how many run beside it (test/engine.test.ts).
 const CORES = availableParallelism(), TICK = 100 // clock ticks a second (USER_HZ)
 let busy = 0, lastCpu = new Map<number, number>(), lastAt = Date.now()
@@ -75,6 +75,12 @@ const best = (ok: (j: Job) => boolean = () => true) => { let at = -1; queue.forE
  * 1-ulp nudge of every real; mean offset -0.55%; research/perf-next.md). XOR+XOR stays on the processor until its bar is read.
  * LAWS_CARD_FIELD=G to say otherwise.
  */
+/**
+ * A second browser on the card, for a rays job only (the rays on the card are the processor's to the bit; a world of 48³ holds ~1 GB
+ * there and as much here), while the first has a job of its own: only where this much of the computer's memory is free, so at least
+ * 4 GB stays free with it open.
+ */
+const CARD_TWO = 6 * 2 ** 30
 const CARD_FIELD = new Set((process.env.LAWS_CARD_FIELD ?? 'G,XOR').split(',').filter(Boolean))
 const levelOf = (id: string) => { const t = lawOf(id)?.test as { ask?: { level?: string }, world?: { level?: string } } | undefined; return t?.ask?.level ?? t?.world?.level ?? 'rays' }
 /** Told when a result lands (the report is written again). */
@@ -92,9 +98,10 @@ function next() {
   // the cap is reached: only the fast lane, if it is free and a fast job waits
   const lane = full && !running.some(j => j.lane) && laneRoom() && best(fast) >= 0
   if (full && !lane) return
-  // one at a time holds the graphics card (one browser for the server): a field job of a CARD_FIELD theory first where one waits (the
+  // one job holds the graphics card (one browser for the server), a second only for the rays where memory allows (CARD_TWO): a field
+  // job of a CARD_FIELD theory first where one waits (the
   // field gains most there, ~100x at 36³ in double-floats against ~37x for the rays), then a rays job; the others run on the processor
-  const card = !running.some(j => j.card), ok = lane ? fast : () => true, field = best(j => ok(j) && levelOf(j.id) === 'field' && CARD_FIELD.has(j.name)), rays = best(j => ok(j) && levelOf(j.id) === 'rays'), at = card && field >= 0 ? field : card && rays >= 0 ? rays : best(ok)
+  const holders = running.filter(j => j.card).length, one = holders === 0, two = holders === 1 && freemem() >= CARD_TWO, ok = lane ? fast : () => true, field = best(j => ok(j) && levelOf(j.id) === 'field' && CARD_FIELD.has(j.name)), rays = best(j => ok(j) && levelOf(j.id) === 'rays'), at = one && field >= 0 ? field : (one || two) && rays >= 0 ? rays : best(ok), card = one || two && at === rays
   const threads = lane ? Math.max(1, Math.min(2, CORES - 2)) : Math.max(1, Math.min(left, Math.floor(budget() / spread()))), started = Date.now(), job: (typeof running)[number] = { ...queue.splice(at, 1)[0], card, threads, lane, started }; running.push(job)
   log(`laws: ${job.id} on ${job.name} starts${lane ? ' in the fast lane' : ''}: ${running.length} running (at most ${K} and the lane), ${threads} thread(s), ${card ? 'the card and the processor' : 'the processor'}, ${(freemem() / 2 ** 30).toFixed(1)} GB free, ${busy.toFixed(1)} cores busy above it`)
   if (queue.length) setTimeout(next, 2000)
