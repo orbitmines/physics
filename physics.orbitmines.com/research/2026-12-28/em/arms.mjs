@@ -11,9 +11,11 @@ const arms = (process.env.ARMS ?? 'like,unlike,neutral').split(','), of = { like
   // the critic's W37 configuration: a body's charge is the polarity it sends, its rays neutral (charge 0); half-bright A for linearity; and a charged A on B as it is
   likec: [{ ...A('0'), polarity: '1' }, B], unlikec: [{ ...A('0'), polarity: '-1' }, B], likeh: [{ ...A('0', '.01'), polarity: '1' }, B], unlikeh: [{ ...A('0', '.01'), polarity: '-1' }, B], nB: [A('1'), B], nBu: [A('-1'), B] }
 const level = process.env.LEVEL ?? 'field', ask = { ...l0.test.ask, level, ...(process.env.CARD ? { card: process.env.CARD } : {}), ...(process.env.TICKS ? { ticks: +process.env.TICKS } : {}) }
-const l = { ...l0, test: { ...l0.test, world: { ...l0.test.world, level, sources: of[arms[0]] }, also: Object.fromEntries(arms.slice(1).map(a => [a, { sources: of[a] }])), calibrate: [] } }
+const l = { ...l0, test: { ...l0.test, world: { ...l0.test.world, level, sources: of[arms[0]] }, also: Object.fromEntries(arms.slice(1).map(a => [a, { sources: of[a] }])), twin: { sources: [B] }, calibrate: [] } }
 const all = setups(l, text, {}), run = l.test.measure, out = {}, t0 = Date.now()
-const names = [arms[0], 'twin', ...arms.slice(1)]
+// TWINONLY=1: B alone only (the twin), for arms already run against a twin that was not theirs (2026-12-28: em.signs' twin is a charged B)
+if (process.env.TWINONLY) all.splice(0, all.length, all[1])
+const names = process.env.TWINONLY ? ['twin'] : [arms[0], 'twin', ...arms.slice(1)]
 for (let i = 0; i < all.length; i++) { const m = run(all[i], ask); out[names[i]] = m.track.map(x => ({ tick: x.tick, pull: x.pull.map(p => p[0]) })); console.error(names[i], 'done', ((Date.now() - t0) / 60000).toFixed(1), 'min'); writeFileSync(process.env.OUT, JSON.stringify(out)) }
 const pullB = (k, a, z) => { const tr = out[k], tw = out.twin, i = tr.findIndex(x => x.tick === a), j = tr.findIndex(x => x.tick === z), b = tr[0].pull.length - 1; return (tr[j].pull[b] - tr[i].pull[b] - (tw[j].pull[0] - tw[i].pull[0])) / (z - a) }
 const W = [[60, 90], [90, 120]].filter(([, z]) => z <= ask.ticks)

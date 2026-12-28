@@ -432,3 +432,122 @@ The table gives Q_enc(r) = Σ(hpm − h00) within r. In brackets is the differen
   - P2 pulls rays into the core until its points are full. /c's landing then drops what it can't place: this is the "drop at saturation" case, never seen in the plain runs (§7).
   - So P2's profile is provisional until landing at a full point keeps the ray. Option (a): back onto the way it came from.
 - **Levels and checks still missing:** P2 is rays only, so the levels are not compared. |h| per pass, the vacuum, and em.signs with polarity = sign(charge) are still to run.
+
+## 14. Landing at a full point: back where it came from (the 'wait' reading at saturation), and what still drops
+
+**The change.** Kernel.ts, darkc with LANDQ; patch in scratch `landing-back.patch` against main 5d51027b.
+- Rays left over at a point with no dark way are written back as left over.
+- A new `_xback` pass hands one back to the way a step behind (r with opposite[across[r]] = o), if that way is dark. This is the same index map as LAND=wait, so every leftover has exactly one way to go back to.
+- Whatever still finds no room is counted in `dropped`, a list no rule reads and the fingerprint doesn't hash.
+
+**On P2** (§13's hpm nucleus in a charged vacuum, rays, wrapped 24³, ticks 10-300):
+
+| | Σq lost by /c, ticks 10-300 | rays dropped |
+|---|---|---|
+| without `_xback` | about 188 | not counted |
+| with `_xback` | 46-52 | 96 in all, with 39-42 at tick 0 and 51 after t 200 |
+
+- **Tick 0's drops are a start artefact.** The random start lights ways that lead nowhere (unused join slots), and the first /c drops those rays.
+  - The start's Σq jumps by +55 at tick 0 on /c.
+  - The same thing, on polarity, was §7's −387 at a lit start.
+- **The rest are real crowding.** From t 200 P2 has packed the core so full that the way a step behind is taken too.
+  - With one ray a way, this is a hard limit of the pull, not a lowering fault.
+  - What could still catch them is a second fallback (a dark way at the origin's point). That is a choice, asked of the critic.
+- **P2's cloud with the fix.** Core +535 at r 3, Q_enc +292 at r 9, and the charge a point at r 4 to r 9 runs −.121, −.104, −.084, −.070, −.061, −.048.
+  - It is the same − shell as §13, slightly weaker.
+
+## 15. The critic's configuration: a charge is the polarity a body sends, and its rays are neutral (`em/arms.mjs`, the card)
+
+**Setup.** em.signs' set-up on the field. Both bodies send charge-0 rays; A's polarity is ±1 and B's is +. Pushes are a tick, over the windows 60-90 and 90-120, net of B alone:
+
+| arm | B's push |
+|---|---|
+| like (A +) | −2.898e-6, −3.640e-6 |
+| unlike (A −) | −2.980e-6, −3.721e-6 |
+| like, A at b .01 | −2.823e-6, −3.560e-6 |
+| unlike, A at b .01 | −2.862e-6, −3.603e-6 |
+
+- **The odd part,** (like − unlike)/2, is +4.10e-8 and +4.05e-8.
+  - Coulomb's sign, settled to 1%.
+  - Linear: 4.07e-8 at b_A .02 over 2.05e-8 at b_A .01 is 1.99.
+  - It is the same as XOR's em.signs (4.08e-8, linear 2.04). The charge's sign is carried by polarity, as in XOR.
+- **Charged sends fail a neutral B.**
+  - A is charged ±1 and sends charged rays; B is neutral.
+  - B is pulled toward A by −1.938e-6, −2.429e-6 (A +) and −1.939e-6, −2.429e-6 (A −).
+  - The two signs agree to 4 digits, so the whole effect is sign-blind. A real Coulomb force is 0 on an uncharged body.
+  - With §12's charge wind, that excludes charged sends.
+- **The even part is not to be trusted on XOR+XOR's field.** With all rays neutral, XOR+XOR should be XOR:
+
+  | | even part, like arm |
+  |---|---|
+  | XOR (stored) | −1.5e-7 |
+  | XOR+XOR, steered | −2.9e-6 and −3.6e-6 |
+  | XOR+XOR with /c not steered (`em/nosteer.ray`) | +4.03e-6 and +3.92e-6 |
+
+  Three readings that should agree differ 20-fold, and in sign.
+- **Checks that do agree,** on main f403d48d:
+  - Rays matter.vacuum, wrapped 16³, 3 seeds: XOR, XOR+XOR, and XOR+XOR with LANDQ=0 all give **.21486 ± .00020, bit for bit**. The landing doesn't split the theories in a neutral vacuum.
+  - The field, one body of b .2 in an open 14³, 30 ticks: the lit share by shell is identical for all three theories.
+  - So the gap appears only with **two bodies and the pull read on them.** A card-against-processor comparison of that pull is running: the perf agent is routing XOR+XOR to the card.
+- **What stands:** the odd part (4.1e-8, linear, Coulomb's sign) and its form, which needs no rule change.
+- **What doesn't yet:** every even part on XOR+XOR, including §12's numbers, until neutral XOR+XOR reads XOR's pull.
+
+## 16. Correction to §15 (2026-12-28): the twin was a charged B
+
+`em/arms.mjs` built the twin (B alone) from em.signs' own B, which has charge 1. `BQ` reached only the world and `also`. So
+every row with a neutral B was read against a charged twin. **§12 stands**: B is charged in every arm there, so a charged twin is
+its own. The rows that used the wrong twin are §15's likec, unlikec, likeh and unlikeh, and the nB/nBu arms. The twin is fixed
+in arms.mjs (`twin: { sources: [B] }`; `TWINONLY=1` reruns only it). Rerun of B alone, q 0: `em/twin_q0.json`. The pull of B a
+tick over windows 60-90 / 90-120:
+
+| arm (field, XOR+XOR) | against the charged twin (§15) | against B q0's own twin |
+|---|---|---|
+| likec (A sends charge 0, polarity +) | −2.898e-6 / −3.640e-6 | **−1.482e-7 / −1.546e-7** |
+| unlikec (polarity −) | −2.980e-6 / −3.721e-6 | **−2.305e-7 / −2.360e-7** |
+| likeh (half bright) | −2.823e-6 / −3.560e-6 | −7.376e-8 / −7.426e-8 |
+| unlikeh | −2.862e-6 / −3.603e-6 | −1.124e-7 / −1.176e-7 |
+| nB (A charged +, B neutral) | −1.938e-6 / −2.429e-6 | **+8.120e-7 / +1.057e-6** |
+| nBu (A charged −, B neutral) | −1.939e-6 / −2.429e-6 | **+8.109e-7 / +1.056e-6** |
+
+- The configuration's even part is −1.89e-7 and its odd part +4.1e-8 (like pushes less than unlike pulls). That is XOR's
+  em.signs (even −1.9e-7, odd 4.08e-8), as the perf agent's exact XOR = neutral XOR+XOR says. The half-bright arm halves it:
+  even −9.3e-8, odd +1.9e-8. The two-body pulls were identical to every digit across XOR, nosteer and XOR+XOR all along.
+- **A charged A pushes a neutral B, sign-blind: +8.1e-7 a tick, 4.3× the neutral even part and of the opposite sign.** That
+  is the charge wind. Charged rays can't annihilate on the neutral vacuum (R1: 1 + 0 ≠ 0), so they bounce off it as a push.
+  The user (2026-12-28) says a charge is an aggregate disproportion of the label, made locally and annihilated elsewhere, so
+  this wind is the thing to remove (critic: a charged ray meeting a neutral opposite ray annihilates; R1's gate only when both
+  are charged).
+
+## 17. Own-ways creation and the order-free tick (2026-12-28, scratch worktree res4 at f6431036)
+
+**Own-ways creation, ported** (the user 2026-12-28 "1."; `x.was.lights_around` confirmed 2026-12-26). G /2, XOR /M.2 and
+XOR+XOR's /M.2 block now read `x.was.lights_around`. Rays: Kernel lights the point's own two ways of a line dark as the tick
+began and still, none where a ray a step on was lit as the tick began. Field: `lsum` read at rule −1, the line's `still`
+factor, gain onto r and b. **Reading (2026-12-28): a lone way (opposite[r] == r, made by part/rejoin) is not a line and does
+not create**, on either level (the field's `r < b` already did so). First reads on G (`orderfree/law.mjs`):
+- matter.vacuum partial: rays .19636 ± .00023 from every start, field .20149, so the rays sit 2.5% below (round 6 found the same).
+- conservation.heading holds exactly on every pass.
+
+**Coins keyed by rule id** (`idSalt`, FNV-1a of the id, 1..4095; the lowering throws if two ids collide). Keyed by position, a
+rule drew different coins wherever it stood.
+
+**Order test** (`orderfree/perm.mjs`: G own-ways, 6³ joined, one body, 10 ticks, rays, all 720 orders of the six rules):
+- 600 distinct end states with coins keyed by position, 345 with coins keyed by id.
+- The written order lights 983 ways; the other orders run from 1020 to 1253.
+- /t then /2 against /2 then /t differ on 1585 ways on G (lit 983 against 1058) and on 1942 on XOR (1128 against 1430).
+- The rules don't commute: /c with /t, /1 with /c, and /t with /2 at one point.
+- The user rejected both a synchronous tick with priorities and a collide-then-stream tick with phases: "Some other way which
+  doesnt use extra memory, and is more convenient. THere shouldnt be conflict or need or priority."
+
+**Prototype: owners and one rule per input** (`orderfree/pe.mjs`, G without bodies or folds). The tick alternates an E phase,
+where each edge owns the two way-ends facing across it, and a P phase, where each point owns its ways. Inside a phase an owner
+applies exactly one rule, chosen by its own input. The guards partition the inputs, so nothing is composed and nothing needs a
+priority.
+- E: both ends lit is a meeting (/1); one lit crosses (/c).
+- P: a point nothing came into lights every line (/2); otherwise its rays go straight on, traded two for two (/t).
+- Memory: one bit a way and one global phase bit.
+- Shuffling the visit order inside each phase gives the same hash (b53efe0a80a8, 8³, 30 ticks). News goes ≤ 1 hop a tick.
+- Vacuum without folds: from .2 it creeps up (.31 at t50, .375 at t600); from .02 it locks into a frozen blink at .82, where
+  the same 65% of points create every tick and their rays meet head-on in the next E. Today's G avoids that with creation's
+  block, which reads past the edge, so it has no place in this ownership; G also folds every meeting. Next: folds, unfolds and
+  hubs in the prototype.
