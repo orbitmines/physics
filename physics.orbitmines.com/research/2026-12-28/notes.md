@@ -247,3 +247,68 @@ The critic and main reviewed §7 and made two calls.
 - **`part`'s words don't settle the choice.** Space.ts says only "points joined and parted by hand". Its code cuts `across` on both sides but keeps each way's `opposite` line, so the way dangles. Which reading holds is the user's decision.
 
 **Provisional until that decision:** every quantitative nucleus number so far. That covers Q_enc, jw after hits, E2's pull, the §41/§45 parity sizes and §6's cloud. Their signs likely survive, since both arms of each comparison share the leak, but they need rerunning.
+
+## 8. Störmer: a dipole of polarity doesn't hold a charge either (`harness/cloud.mjs SRC=…`, scratch `stormer/`)
+
+**Setup.**
+- Rays, XOR+XOR as on main 1e4b7cc1, wrapped 24³, lit .2, no nucleus.
+- Three bodies: none; a monopole, a source r < 1.5 with b .5 and polarity +1; a dipole, the same source with polarity sign(z + .01), + above and − below.
+- At t 30 a shell r 4-6 is lit with polarity − and charge ±1, Σq ≈ ±15430. Below is the charge left within r < 8:
+
+| | t 31 | t 40 | t 61 | t 80 | t 120 | t 199 |
+|---|---|---|---|---|---|---|
+| none −1 | −14694 | −8354 | −4474 | −3278 | −2461 | −2078 |
+| none +1 | +14723 | +8265 | +4536 | +3276 | +2355 | +2024 |
+| monopole −1 | −14697 | −7888 | −4031 | −2903 | −1926 | −1545 |
+| monopole +1 | +14691 | +7959 | +4039 | +2742 | +1885 | +1500 |
+| dipole −1 | −14717 | −8107 | −4161 | −2886 | −2004 | −1721 |
+| dipole +1 | +14696 | +8018 | +4248 | +2923 | +2084 | +1748 |
+
+- **No trapping.** The charge spreads to about the box's share in every case: r < 8 is 15% of the box, which would hold ~2300.
+- **Sign makes no difference** within noise.
+- **A body of either shape slightly speeds the charge out,** by 15-25% against the empty box. This reads as scattering off the source's rays, not steering.
+- **Why.**
+  - Störmer trapping needs a charge to turn coherently round a static B over many steps.
+  - Here B at a point is the sum over the rays there of polarity times way, and a ray's own turn is u × B per pass.
+  - Rays have no memory of momentum besides their way. The likely reason, not yet measured, is that the vacuum's own rays dominate B outside the source, so the dipole's B is noise against the vacuum's ±√N.
+  - If so, no static shape of the polarity field will hold a cloud of charge on these rules. The check is |B| from the source against the vacuum's spread, as a function of r.
+- **The field level agrees: no trapping, and no sign effect.**
+  - Setup: L 16 wrapped, the same three bodies and the same shell.
+  - The field's charge is exactly odd in its sign, so −1 and +1 give the same profile with opposite sign.
+  - Mean charge a point over t 30-119, by shell r = 0 … 6:
+
+    | | r 0 | r 1 | r 2 | r 3 | r 4 | r 5 | r 6 |
+    |---|---|---|---|---|---|---|---|
+    | none | 4.12 | 4.19 | 4.33 | 4.53 | 4.63 | 4.55 | 3.60 |
+    | monopole | 0.72 | 1.34 | 2.37 | 3.40 | 4.12 | 4.44 | 3.73 |
+    | dipole | 0.99 | 1.74 | 2.85 | 3.81 | 4.37 | 4.52 | 3.69 |
+
+  - A body of either shape keeps the charge out of its middle, holding a fifth to a quarter of the empty box's charge at r 0. On the rays the same bodies speed the charge's loss from r < 8.
+  - This reads as the body's own rays filling ways near it (exclusion), not steering. The dipole is a little less excluding than the monopole.
+- **Verdict: Störmer trapping doesn't happen on either level.** It isn't the route to a held cloud on these rules.
+
+## 9. The rules-lit nucleus: rays against field is 15% once both have settled, not 70%
+
+**Setup.** Main 1e4b7cc1, L 16 wrapped, lit .2. The nucleus is lit by the rules (NOLIGHT).
+
+| t | 10 | 30 | 50 | 60 | 100 | 150 | 200-400 (mean) |
+|---|---|---|---|---|---|---|---|
+| field jl | 494 | 658 | 717 | 588 | 578 | 577 | settled at 577 |
+| rays jl, seed 1 | 388 | 387 | 456 | 454 | 482 | 513 | – |
+| rays jl, seed 2 | 369 | 387 | 431 | 442 | 479 | 493 | 503.5, rising about 0.15 a tick |
+
+1. **Most of the 70% was timing.**
+   - The field lights the nucleus in about 30 ticks and overshoots: 717 at t 50, then a smooth fall to 578 by t 65.
+   - The rays take 150 or more ticks to come up.
+   - Read at t 30, the field is near its peak while the rays have barely started.
+   - Once settled the gap is 577 against about 505-520, which is 11-15%.
+2. **About 6% of the gap is a correlation the field's closure misses.**
+   - The hand-back draws k = min(dark closed, dark lattice) at each point.
+   - On the rays, the mean of Σ min is 520.9 a tick. Σ min of the time-averaged counts is 552.2.
+   - A closure on means computes the second. By Jensen, min(E c, E l) ≥ E min(c, l), and the two counts fluctuate a lot per point.
+   - So a field that hands back from mean dark counts runs about 6% bright. That is a measured correlation term the field could carry.
+3. **The rest, about 5-9%, is open.**
+   - Candidates: the rays still creeping up, and correlations between the joined ways at a point (they are lit by the same draws).
+   - Field.ts's `_hset` reads the sets after the lights, as the rays do, so the order of the lowering is no longer one of the candidates.
+
+Until this closes, nucleus numbers on the field are 10-15% brighter than the rays. Read them after t 150, never at t 30.
