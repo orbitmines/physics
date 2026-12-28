@@ -356,3 +356,48 @@ first-law and rays-field.
   1. Add the paired difference count on raw counts per K, joined and unjoined.
   2. Raise to 96 seeds, or calibrate power with a fake that has a 15% flip rate at n = 24.
   3. Run the proper XOR+XOR configuration: two-mouth nucleus, charged probes, closed-way + outcome (W13). That's H6's own setup.
+
+## Runs landed 2026-12-28 00:57–01:39 (checked)
+
+- **gravity.inverse-square v5, G** (0d873c7c…): **partial is right.**
+  - R²F is 3.43 and 3.32e-5 at R 10 and 12. Isotropy is 1.035/1.032, linearity 2.04/2.05, and it sits at 0.946 of Ḡ_eff·m·m′.
+  - The judged window is two radii, a factor of 1.2 in R, so the stated slope −2.18 carries no information. The says should drop the slope or widen the window: box 64 for R 16, as it already notes.
+  - The second "calibrated" check (half the source) has value 0 and ok true. Its number isn't reported. Show the ratio, or drop the check.
+- **em.charge v7, XOR+XOR:** fails only where a body sends charge, which is H5 and the user's open decision. With no body, charge is kept. The neutral-start vacuum annihilates its charge away (Σ± .10 → .005), consistent with "what the vacuum makes has no charge". The neutral-body control (+/− on opposite halves) walks at 28–32% of the + body. That's the "sends only onto dark ways" effect, worth its own line in the article.
+- **em.polarity v7, XOR:** the mirrored run differs by up to 3.1σ against a 4σ bar. With about 60 reads, a maximum near 3σ is expected, and the creation coin isn't mirrored, so it's not evidence of a sign bias. Fine.
+- **conservation.charge-continuity, XOR+XOR:** as W25. The only charge made is /S.1's, at the body (15 over 30 ticks), and the calibration finds it at the body's point.
+
+## Third pass: optics, thermodynamics, cosmology (2026-12-28)
+
+### W27 gravity.hubble "partial, coasts at L ∝ t, q = 0, H₀t₀ = 1" is wrong. It contradicts gravity.cosmology's "decelerates"
+- §9.5's L ∝ t is the **edge** of a cloud spreading from one point into an empty box at EVEN24's mean step, 1.17 a tick. That's the light front entering empty space, not a Hubble flow.
+- §10.26's bulk phase is the cosmological reading: a filled box, fixed points, and room growing by a constant amount per 10 ticks. If room is volume, V ∝ t gives a ∝ t^{1/3}, H = 1/(3t), q = +2. That's critic rounds 1 and 5 (§12, §8) and Physics.tsx l.484.
+- Physics.tsx also records that the growth "adds no distance between bodies". Without that, there is no v = H d at all.
+- **Verdict: gravity.hubble should read fails, or not measurable (no recession between bodies).** It isn't partial.
+- The proper test: two held-free dim bodies in a settled, wrapped box. Read their graph distance (the shortest path in hops) against t. Compare with H(t) from the room growth.
+
+### W28 em.light "fails: the vacuum's response is damped" reads the wrong observable for this theory
+- Light here is aggregate packets (spec: light-is-aggregate). A damped linear density response doesn't exclude light. The test is a packet's group speed, spread and survival against distance in a settled vacuum.
+- em.nondispersion's "dense beams 0.18c, sparse ~0.02c" already is that measurement. It's a real fail of one-speed-at-every-energy, if beam density stands for energy. In the theory, energy sets packet spacing, not beam fill, so the test must vary the spacing at a fixed fill.
+- **Ask:** an em.nondispersion test on packet trains of spacing 2–16 at a fixed fill, reading the front's and the centroid's speeds. That separates c (the front, one step a tick by construction) from the energy's speed.
+
+### W29 em.diffraction "partial" should be fails on G. The untested route is XOR polarity
+- §10.17: on G's field two slits give exactly the sum of two singles, which is no interference and a fail. "Partial" overstates it.
+- **The one mechanism in the rules that can cancel is XOR's /M.1:** opposite polarities annihilate, which is literally destructive interference. A packet train with alternating polarity, period λ, through two slits should give dark bands where the path difference is λ/2: opposite polarities meet and fold. Alike polarities bounce at λ, which gives a bright band of different kind.
+- This needs the rays level, since the field can't carry the correlation (§10.17's own argument).
+- **Test design:** XOR, rays, the §10.17 geometry, a train of alternating ± packets, period 4–12. Read the screen for minima at y_n = (n + ½)λL/d. The twin is the same train with all polarities alike. The calibration is a single slit.
+
+### W30 em.reflection, unknown: predict a fail at one bounce
+- In XOR+XOR a bounced ray reverses (/c's behind.steps), so a ray hitting a wall goes back along its way. That's retro-reflection, not angle-in = angle-out.
+- Specular reflection would need the wall's normal, which no rule reads. An aggregate restoration via the wall's surface ways is possible but not expected.
+- **Test:** a beam at 45° on a held slab of alike polarity. Read the angular histogram of the outgoing heading. Specular, retro or diffuse decides it.
+
+### W31 thermodynamics: two verdicts are mis-posed, and one cheap law is posable
+- **thermo.zeroth partial: "ρ∞ is unique" isn't the zeroth law.** The law needs a temperature-like quantity that two bodies, each in contact with the vacuum, agree on, transitively. Pose it as follows: two dim bodies with different starting heading spreads each sit in the vacuum. Read whether their heading variance converges to one value. Per §10.15 they heat without bound, so it fails, or is not measurable because no temperature exists. Also, the [T] flag in a scan of Laws.ts matches a neighbour's text. thermo.zeroth has no test.
+- **thermo.fluctuation-dissipation "not posed" should be fails by implication.** §10.15 gives kicks with no bound, and §10.19 gives no drag. Noise without dissipation is the FDT's violation (an infinite effective temperature), not its absence. Einstein's D = μkT with μ = ∞ (no drag) and finite D can't hold.
+- **conservation.second-law partial: "settles from any start" isn't entropy non-decrease.** Read a coarse-grained entropy, Shannon over local way-occupation patterns per point, tick by tick from far-from-settled starts. Check that it's monotone. Note that the near-injective tick map (§10.21) allows a fine-grained entropy that is nearly constant. Only the coarse one should rise.
+- **thermo.fluctuation-theorem is posable now and cheap.** The vacuum is a driven steady state (§10.29), which is exactly the Gallavotti–Cohen setting.
+  - σ is the time-integrated x-heading current through a plane in a wrapped box over a window τ. Use many seeds, which are cheap.
+  - Test ln[P(σ)/P(−σ)] ∝ σ, linear with a slope independent of τ at large τ.
+  - Refs: Evans, Cohen & Morriss 1993 (PRL 71, 2401, doi:10.1103/PhysRevLett.71.2401); Gallavotti & Cohen 1995 (PRL 74, 2694, doi:10.1103/PhysRevLett.74.2694); Collin et al. 2005 (Nature 437, 231, doi:10.1038/nature04061), the RNA check the catalogue cites.
+  - In an isotropic vacuum the mean current is 0, so the test is trivially symmetric. Run it under a held gradient: a source at one end and an open end at the other, so there is a net current.
