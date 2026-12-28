@@ -1596,6 +1596,132 @@ const screenTest: Test = {
       overlay: { kind: 'curve', x: x.rows.map(r => r.r), y: x.rows.map(r => r.y), law: [{ name: 'unscreened (flat)', x: x.rows.map(r => r.r), y: x.rows.map(() => x.mean) }], xlabel: 'R', ylabel: 'R² × charge on the shell, less the twin' } }
   },
 }
+/**
+ * Transport through a bar held at its ends (matter.diffusion, matter.conductors, thermo.onsager): on the rays, a bar L × 8 × 8,
+ * open in x, joined in y and z; each tick the plane at its −x end and the one at its +x end held as the arm says (lit on every way
+ * with a polarity or charge, or dark). Past 300 ticks, 1500 ticks a seed, 4 seeds: through the middle plane each tick the net rays
+ * (on a +x-leaning way less a −x-leaning one: /c moves every ray one point a tick), the net polarity and the net charge they carry.
+ * Every law read so gets a seeds-agree check (the critic's W35/W37: a held gradient here can settle each seed to its own current):
+ * the seeds' mean currents within 3 standard errors of one another, each seed's own error from 100-tick blocks.
+ */
+type End = { lit?: true, polarity?: 'mixed' | 1 | -1, charge?: 1 | -1 | 0 }
+const BAR = { settle: 300, T: 1500, seeds: 4, block: 100 }
+const endEvents = (t: number, where: string, e: End): Event[] => !e.lit ? [{ tick: t, edit: { do: 'darken', points: { where }, ways: '1' } } as Event]
+  : e.polarity === 'mixed' ? [1, -1].map(p => ({ tick: t, edit: { do: 'light', points: { where: `${where} * ${p > 0 ? 'step(mod(y, 2) - .5)' : '(1 - step(mod(y, 2) - .5))'}` }, ways: '1', polarity: p, ...(e.charge !== undefined ? { charge: e.charge } : {}) } }) as Event)
+  : [{ tick: t, edit: { do: 'light', points: { where }, ways: '1', polarity: e.polarity ?? 1, ...(e.charge !== undefined ? { charge: e.charge } : {}) } } as Event]
+function bar(setup0: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), r0 = setup0.readings as { left?: End, right?: End }, left = r0.left ?? { lit: true, polarity: 'mixed' }, right = r0.right ?? {}, rows: Row[] = [], T = ask.ticks ?? BAR.T, settle = ask.settle ?? BAR.settle
+  const L = setup0.space.size[0], lo = -L / 2 + .6, hi = L / 2 - .6
+  for (let k = 0; k < (ask.seeds ?? BAR.seeds); k++) {
+    const hold: Event[] = []; for (let t = 0; t < settle + T + 1; t++) hold.push(...endEvents(t, `step(${lo} - x)`, left), ...endEvents(t, `step(x - ${hi})`, right))
+    const w = made({ ...setup0, events: [...setup0.events, ...hold], seed: (setup0.seed + k * 7919) | 0 }, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, O = s.offset
+    const xs = [...new Set([...Array(P).keys()].map(n => s.at[n * 3]))], mid = xs.reduce((u, x) => Math.abs(x) < Math.abs(u) ? x : u, Infinity), plane = [...Array(P).keys()].filter(n => s.at[n * 3] === mid)
+    const pol = w.of.polarity as ArrayLike<number> | undefined, chg = w.of.charge as ArrayLike<number> | undefined
+    w.run(settle)
+    for (let t = 0; t < T; t++) { w.run(1); let j = 0, jp = 0, jq = 0
+      for (const n of plane) for (let d = 0; d < W; d++) { const r = n * W + d; if (!w.of.active[r]) continue; const sg = Math.sign(O[d * 3]); j += sg; if (pol) jp += sg * pol[r]; if (chg) jq += sg * chg[r] }
+      rows.push({ seed: k, tick: t, j, jp, jq, points: plane.length }) }
+  }
+  return ran(rows, t0, 'rays')
+}
+/** A current's mean a tick through the middle plane, per point of it, seed by seed with its 100-tick-block error, and whether the seeds agree. */
+const barOf = (m: Measured, key: 'j' | 'jp' | 'jq') => { const seeds = [...new Set(m.rows.map(r => r.seed))], per = seeds.map(k => { const xs = m.rows.filter(r => r.seed === k).map(r => r[key] / r.points), B = Math.floor(xs.length / BAR.block)
+    const bm = Array.from({ length: B }, (_, b) => xs.slice(b * BAR.block, (b + 1) * BAR.block).reduce((u, v) => u + v, 0) / BAR.block), mu = bm.reduce((u, v) => u + v, 0) / Math.max(1, B)
+    return { mu, se: B > 1 ? Math.sqrt(bm.reduce((u, v) => u + (v - mu) ** 2, 0) / (B - 1) / B) : NaN } })
+  const mu = per.reduce((u, x) => u + x.mu, 0) / Math.max(1, per.length), se = per.length > 1 ? Math.sqrt(per.reduce((u, x) => u + (x.mu - mu) ** 2, 0) / (per.length - 1) / per.length) : NaN
+  const chi = per.reduce((u, x) => u + (x.mu - mu) ** 2 / Math.max(1e-30, x.se * x.se), 0) / Math.max(1, per.length - 1)
+  return { per, mu, se, chi, agree: per.length > 1 && chi <= 3 } }
+const seedsAgree = (name: string, xs: ReturnType<typeof barOf>[]): Check => ({ name: 'seeds' as CheckName, ok: xs.every(x => x.agree), value: Math.max(...xs.map(x => x.chi)),
+  says: `the seeds agree on ${name} (each seed's mean current within its block errors of the others: χ² a seed ${xs.map(x => x.chi.toFixed(1)).join(', ')}, 3 at most wanted; seed means ${xs.map(x => x.per.map(p => p.mu.toFixed(3)).join('/')).join('; ')})` })
+const barWorld = (L: number) => ({ space: { geometry: 'EVEN24', size: [L, 8, 8], ends: ['open', 'closed', 'closed'] } as NonNullable<Preset['space']> })
+const barCal = (key: 'j' | 'jq', want: (m: Measured) => number, what: string): Calibration => ({ name: '/c alone: the held end streams through', world: { rules: ['/c'], start: {}, ask: { ticks: 60, settle: 40, seeds: 1 } as Partial<Ask> },
+  expect: m => { const xs = m.rows.map(r => r[key]), lo = Math.min(...xs), hi = Math.max(...xs), w = want(m); return { ok: lo === w && hi === w, says: `${what} a tick ${lo} to ${hi} (${w} wanted every tick: the held end's +x-leaning ways)`, value: lo } } })
+/** Fick: a bar lit at one end, dark at the other, at L 16 and 32: J = D Δn / L, so the shorter bar carries twice the current. */
+const fickTest: Test = {
+  version: 1, minutes: 30, world: { ...barWorld(32), start: { lit: '.197869' }, readings: { left: { lit: true, polarity: 'mixed' }, right: {} } as unknown as Partial<Readings> },
+  also: { short: barWorld(16) }, ask: { ticks: BAR.T, settle: BAR.settle, seeds: BAR.seeds } as Ask, needs: ['seeds' as CheckName], measure: bar,
+  calibrate: [barCal('j', m => 6 * m.rows[0].points, 'net rays')],
+  judge(m, _t, theory, more) {
+    const a = barOf(m, 'j'), b = more.short ? barOf(more.short, 'j') : undefined; if (!b) return { state: 'unknown', says: 'no short bar' }
+    const ratio = b.mu / a.mu, rse = Math.abs(ratio) * Math.hypot(a.se / a.mu, b.se / b.mu), ok = Math.abs(ratio - 2) <= Math.max(.2 * 2, 2 * rse)
+    return { state: !(a.mu > 0 && b.mu > 0) ? 'fails' : ok ? 'holds' : Math.abs(ratio - 2) <= .5 ? 'partial' : 'fails', value: ratio, checks: [seedsAgree('the net rays', [a, b])],
+      says: `${theory} on the rays, a bar 8 × 8 across held lit at one end and dark at the other: the net rays through its middle, per point a tick, ${a.mu.toFixed(4)} ± ${a.se.toFixed(4)} at L 32 and ${b.mu.toFixed(4)} ± ${b.se.toFixed(4)} at L 16, ratio ${ratio.toFixed(2)} ± ${rse.toFixed(2)} (Fick's J = D Δn/L: 2)${ok ? '' : ratio < 1.3 ? `: the current hardly depends on the length, as a stream does, not a gradient${Math.abs(a.mu - 6) < 1e-9 ? ' - every +x-leaning way of the middle lit and every −x one dark, each tick: the held end\'s light runs the bar\'s length as a beam, which the vacuum does not break up in an 8 × 8 bar (in a 4 × 4 one, thermo.fluctuation-theorem, seeds settle to this or to slower currents)' : ''}` : ''}`,
+      overlay: { kind: 'bars', names: ['L 32', 'L 16'], y: [a.mu, b.mu], expect: [a.mu, 2 * a.mu], ylabel: 'net rays through the middle, per point a tick' } }
+  },
+}
+/** Ohm: a bar of charged rays, the −x end lit with charge +1 and the +x end with charge −1 at the same density, at L 16 and 32: J_q = σ ΔV / L. */
+const ohmTest: Test = {
+  version: 1, minutes: 30, world: { ...barWorld(32), start: { lit: '.197869', charge: 'sign(mod(x, 2) - .5)' }, readings: { left: { lit: true, polarity: 'mixed', charge: 1 }, right: { lit: true, polarity: 'mixed', charge: -1 } } as unknown as Partial<Readings> },
+  also: { short: barWorld(16) }, ask: { ticks: BAR.T, settle: BAR.settle, seeds: BAR.seeds } as Ask, needs: ['seeds' as CheckName], measure: bar,
+  calibrate: [{ ...barCal('jq', m => 6 * m.rows[0].points, 'net charge'), world: { rules: ['/c'], start: {}, ask: { ticks: 60, settle: 40, seeds: 1 } as Partial<Ask>, readings: { left: { lit: true, polarity: 1, charge: 1 }, right: {} } as unknown as Partial<Readings> } }],
+  judge(m, _t, theory, more) {
+    const a = barOf(m, 'jq'), b = more.short ? barOf(more.short, 'jq') : undefined, n = barOf(m, 'j'); if (!b) return { state: 'unknown', says: 'no short bar' }
+    const ratio = b.mu / a.mu, rse = Math.abs(ratio) * Math.hypot(a.se / a.mu, b.se / b.mu), ok = Math.abs(ratio - 2) <= Math.max(.4, 2 * rse), carried = a.mu > 3 * a.se && b.mu > 3 * b.se
+    return { state: !carried ? 'fails' : ok ? 'holds' : Math.abs(ratio - 2) <= 1 ? 'partial' : 'fails', value: ratio, checks: [seedsAgree('the net charge', [a, b])],
+      says: `${theory} on the rays, a bar 8 × 8 across whose ends are held lit alike, charge + at one and − at the other: the net charge through its middle, per point a tick, ${a.mu.toFixed(4)} ± ${a.se.toFixed(4)} at L 32 and ${b.mu.toFixed(4)} ± ${b.se.toFixed(4)} at L 16, ratio ${ratio.toFixed(2)} ± ${rse.toFixed(2)} (Ohm's J = σ ΔV/L: 2)${carried ? '' : ': no charge current past 3 SE - the bar does not conduct'}; the net rays meanwhile ${n.mu.toFixed(4)} ± ${n.se.toFixed(4)} (0 by symmetry)`,
+      overlay: { kind: 'bars', names: ['L 32', 'L 16'], y: [a.mu, b.mu], expect: [a.mu, 2 * a.mu], ylabel: 'net charge through the middle, per point a tick' } }
+  },
+}
+/** Onsager: the cross coefficients. A density gradient (one end lit, + and − polarity on alternate rows, the other dark) drives a polarity current
+ *  L_pn; a polarity gradient (both ends lit, + at one and − at the other) drives a ray current L_np. Each over its own force (Δn 1, Δp 2). */
+const onsagerTest: Test = {
+  version: 1, minutes: 30, world: { ...barWorld(32), start: { lit: '.197869' }, readings: { left: { lit: true, polarity: 'mixed' }, right: {} } as unknown as Partial<Readings> },
+  also: { 'polarity gradient': { readings: { left: { lit: true, polarity: 1 }, right: { lit: true, polarity: -1 } } as unknown as Partial<Readings> } },
+  ask: { ticks: BAR.T, settle: BAR.settle, seeds: BAR.seeds } as Ask, needs: ['seeds' as CheckName], measure: bar,
+  calibrate: [barCal('j', m => 6 * m.rows[0].points, 'net rays')],
+  judge(m, _t, theory, more) {
+    const pg = more['polarity gradient']; if (!pg) return { state: 'unknown', says: 'no polarity gradient' }
+    const nn = barOf(m, 'j'), pn = barOf(m, 'jp'), pp = barOf(pg, 'jp'), np = barOf(pg, 'j'), Lpn = { mu: pn.mu / 1, se: pn.se }, Lnp = { mu: np.mu / 2, se: np.se / 2 }
+    const z = Math.abs(Lpn.mu - Lnp.mu) / Math.hypot(Lpn.se, Lnp.se), trivial = Math.abs(Lpn.mu) < 3 * Lpn.se && Math.abs(Lnp.mu) < 3 * Lnp.se
+    // a polarity gradient held as + at one end and − at the other is a density gradient too: + rays reaching the held − end are taken (/M.1),
+    // so the bar empties toward it; a ray current there is that, not a cross effect - the force is not clean, so the ratio is not read
+    const mixed = Math.abs(np.mu) > 3 * np.se
+    return { state: mixed ? 'not measurable' : z <= 2 ? (trivial ? 'partial' : 'holds') : 'fails', value: z, checks: [seedsAgree('the currents', [nn, pn, pp, np])],
+      says: `${theory} on the rays, a bar 32 × 8 × 8: under a density gradient the rays flow ${nn.mu.toFixed(4)} ± ${nn.se.toFixed(4)} and carry polarity ${pn.mu.toFixed(4)} ± ${pn.se.toFixed(4)} (L_pn); under a polarity gradient polarity flows ${pp.mu.toFixed(4)} ± ${pp.se.toFixed(4)} and the rays ${np.mu.toFixed(4)} ± ${np.se.toFixed(4)} (L_np = that over Δp 2: ${Lnp.mu.toFixed(4)}). ${mixed ? 'The rays flow under the polarity gradient, but a + end facing a held − end is also a sink of rays there (opposite polarities meeting are taken, /M.1): the arm drives density as well, so its ray current is not L_np and the reciprocity is not read; a clean polarity force needs ends that hold polarity without taking rays' : `The cross coefficients are ${z.toFixed(1)}σ apart`}${!mixed && trivial ? ', both zero within 3 SE: symmetric, but only as the rules\' + ↔ − symmetry makes them, not a test of Onsager\'s reciprocity' : ''}`,
+      overlay: { kind: 'bars', names: ['L_pn', 'L_np'], y: [Lpn.mu, Lnp.mu], expect: [Lpn.mu, Lpn.mu], ylabel: 'cross current over its force, per point a tick' } }
+  },
+}
+/**
+ * More vacuum near mass (matter.more-vacuum-near-mass; the user's own picture, memory more-vacuum-near-mass; the critic's W36 saw 2284
+ * at r < 2 against 1808-1955 further out on one seed): on the rays, a box of 16 with its ends joined, a held dim body at the middle,
+ * b .01, .02 and .04, against the same world without it, 8 seeds each (common seeds: the body's run and its twin share the draws).
+ * The room a point holds is its hub's density (a folded point's room is its hub's, spec/answers.md §7), read every 10 ticks over
+ * 120-240 (past the fold transient) in shells of 1 about the body. Excess(r) = room with the body less without, its standard error
+ * over seeds. Read: the excess near (r < 2) and its sign, its range (the farthest shell where it stands 2 SE clear of 0), and how
+ * the near excess scales with b (the log-log slope; the user's fit to SPARC wanted √M). Calibrated: /c alone, nothing folds or grows,
+ * so the room is 1 everywhere with and without the body: excess 0 exactly.
+ */
+const ROOM = { bs: ['.01', '.02', '.04'], seeds: 8, from: 120, to: 240, every: 10, shells: 7 }
+function roomNear(setup0: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), rows: Row[] = [], bs = (setup0.readings as { bs?: string[] }).bs ?? ROOM.bs, to = ask.ticks ?? ROOM.to, from = Math.min(ROOM.from, Math.floor(to / 2))
+  const profile = (one: Setup) => { const w = made(one, 'rays', false, { card: false }) as World, s = w.space, P = s.P, L = one.space.size, o = s.index('0,0,0')
+    const root = (n: number) => { let k = n; for (let i = 0; i < 64 && w.of.into[k] >= 0; i++) k = w.of.into[k]; return k }
+    const shell = Int32Array.from({ length: P }, (_, n) => Math.floor(Math.hypot(...[0, 1, 2].map(i => { const v = s.at[n * 3 + i] - s.at[o * 3 + i]; return v - L[i] * Math.round(v / L[i]) }))))
+    const sum = new Float64Array(ROOM.shells), cnt = new Float64Array(ROOM.shells)
+    w.run(from); for (let t = from; t <= to; t += ROOM.every) { if (t > from) w.run(ROOM.every); for (let n = 0; n < P; n++) { const k = shell[n]; if (k < ROOM.shells) { sum[k] += w.of.density[root(n)]; cnt[k]++ } } }
+    return [...sum].map((v, k) => v / Math.max(1, cnt[k])) }
+  for (let k = 0; k < (ask.seeds ?? ROOM.seeds); k++) { const seed = (setup0.seed + k * 7919) | 0, base = profile({ ...setup0, sources: [], seed })
+    for (const b of bs) { const with_ = profile({ ...setup0, sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: b }], seed }); with_.forEach((v, r) => rows.push({ seed: k, b: Number(b), r, room: v, twin: base[r], excess: v - base[r] })) } }
+  return ran(rows, t0, 'rays')
+}
+const roomOf = (m: Measured) => [...new Set(m.rows.map(r => r.b))].map(b => { const by = Array.from({ length: ROOM.shells }, (_, r) => { const xs = m.rows.filter(q => q.b === b && q.r === r).map(q => q.excess), mu = xs.reduce((u, v) => u + v, 0) / Math.max(1, xs.length)
+    const tw = m.rows.filter(q => q.b === b && q.r === r).map(q => q.twin), tm = tw.reduce((u, v) => u + v, 0) / Math.max(1, tw.length)
+    return { r, mu, se: xs.length > 1 ? Math.sqrt(xs.reduce((u, v) => u + (v - mu) ** 2, 0) / (xs.length - 1) / xs.length) : NaN, twin: tm } })
+  const near = { mu: (by[0].mu + by[1].mu) / 2, se: Math.hypot(by[0].se, by[1].se) / 2 }, range = by.filter(x => Math.abs(x.mu) > 2 * x.se).map(x => x.r).reduce((u, v) => Math.max(u, v), -1)
+  return { b, by, near, range } })
+const roomTest: Test = {
+  version: 1, minutes: 40, world: { space: cube(16), start: { lit: '.197869' } }, ask: { ticks: ROOM.to, seeds: ROOM.seeds }, needs: [], measure: roomNear,
+  calibrate: [{ name: '/c alone: room 1 everywhere', world: { rules: ['/c'], ask: { ticks: 40, seeds: 1 }, readings: { bs: ['.04'] } as unknown as Partial<Readings> }, expect: m => { const off = Math.max(...m.rows.map(r => Math.abs(r.excess))), one = m.rows.every(r => r.twin === 1)
+    return { ok: off === 0 && one, says: `nothing folds or grows: the excess is at most ${off} and the twin's room ${one ? '1 at every shell' : 'not 1'}`, value: off } } }],
+  judge(m, _t, theory) {
+    const rs = roomOf(m), sig = rs.map(x => x.near.mu / Math.max(1e-30, x.near.se)), pos = rs.filter((x, i) => sig[i] > 3), neg = rs.filter((x, i) => sig[i] < -3)
+    const sgn = rs.every(x => x.near.mu < 0) ? -1 : 1, fit = rs.filter(x => sgn * x.near.mu > 0), sl = fit.length >= 2 ? slopeOf(fit.map(x => Math.log(x.b)), fit.map(x => Math.log(sgn * x.near.mu))) : NaN
+    const state = pos.length === rs.length ? 'holds' : neg.length ? 'fails' : pos.length ? 'partial' : 'unknown'
+    return { state, value: rs.at(-1)!.near.mu,
+      says: `${theory} on the rays, a box of 16 joined, a held dim body against its twin, ${ROOM.seeds} seeds, room (a point's hub's density) over ticks ${ROOM.from}-${ROOM.to}: ${rs.map((x, i) => `b ${x.b}: excess by shell r 0-${ROOM.shells - 1} ${x.by.map(y => `${y.mu.toFixed(0)} ± ${y.se.toFixed(0)}`).join(', ')} (the twin's room there ${x.by[0].twin.toFixed(0)} to ${x.by.at(-1)!.twin.toFixed(0)}); near (r < 2) ${x.near.mu.toFixed(0)} ± ${x.near.se.toFixed(0)}, ${sig[i].toFixed(1)}σ; range ${x.range >= 0 ? `to r ${x.range}` : 'none past 2 SE'}`).join('; ')}. ${Number.isFinite(sl) ? `The near ${sgn < 0 ? 'deficit' : 'excess'} goes as b^${sl.toFixed(2)} (√M would be ½)` : 'No near excess of one sign to scale'}. ${state === 'holds' ? 'More room near the body at every b: the user\'s picture' : state === 'fails' ? 'Less room near the body' : 'Not clear of the seeds\' noise at every b'}`,
+      overlay: { kind: 'curve', x: rs[0].by.map(y => y.r), y: rs.at(-1)!.by.map(y => y.mu), ys: rs.slice(0, -1).map(x => ({ name: `b ${x.b}`, y: x.by.map(y => y.mu) })), law: [{ name: 'no excess', x: rs[0].by.map(y => y.r), y: rs[0].by.map(() => 0) }], xlabel: 'r from the body', ylabel: `room with the body less without (b ${rs.at(-1)!.b})` } }
+  },
+}
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -1716,6 +1842,9 @@ export const LAWS: Law[] = [
     test: entropyTest, known: { G: k('unknown', 'not posed: "the vacuum settles from any start" is not entropy non-decrease. To be read: a coarse-grained Shannon entropy over local way patterns, tick by tick from far-off starts, checked for a monotone rise; the near-injective tick map (§10.21) keeps a fine-grained one nearly constant (the critic\'s test-accuracy.md W31, 2026-12-28)', 'REPORT-2026-12-26.md §1; loop2/research.md §10.21; the critic\'s test-accuracy.md W31') },
     picture: { shows: 'a world started in order, coming to an even churn', preset: 'vacuum', test: true, expect: { kind: 'ordering-churn', line: 'from order to an even churn, never back' }, measure: 'curve' } },
   // matter
+  { id: 'matter.more-vacuum-near-mass', area: 'matter', priority: 1, name: 'More vacuum near mass', physics: 'the user\'s picture: a body holds more room (vacuum) about it than empty space does, falling off with distance; fitted to SPARC it wanted √M/R² of extra vacuum', ref: 'the user, 2026-12 (memory more-vacuum-near-mass); McGaugh, Lelli, Schombert 2016 for the curves',
+    known: { G: k('unknown', 'one seed of gravity.hubble\'s world read 2284 at r < 2 against 1808 and 1955 further out (the critic\'s W36); the settled vacuum held extra only within ~5 steps (memory more-vacuum-near-mass)', 'the critic\'s test-accuracy.md W36') }, test: roomTest,
+    picture: { shows: 'a dim body with the room about it shaded, denser near, against the same space without it', test: true, expect: { kind: 'catalogue', line: 'more room near the body, falling off outward' }, measure: 'curve' } },
   { id: 'matter.vacuum', area: 'matter', priority: 1, name: 'Empty space is steady', physics: 'the vacuum is the same everywhere and always', ref: '—', test: vacuum,
     known: { G: k('holds', 'settles from any start, rays and field agreeing', 'REPORT-2026-12-26.md §1') },
     picture: { companion: { kind: 'none', why: 'a calm box is the effect: the world shows it whole; a trace of a flat number adds nothing beyond its chip' }, shows: 'empty space churning evenly, never still and never different', test: true, expect: { kind: 'even-churn', line: 'the same churn everywhere, always' }, measure: 'level' }, configurable: true },
@@ -1835,6 +1964,12 @@ export const LAWS: Law[] = [
     picture: { shows: 'ghost: a web of filaments. Live: the measured density field.', expect: { kind: 'catalogue', line: 'a web of filaments' } } },
   { id: 'gravity.rar', area: 'gravity', name: 'One radial acceleration relation for all galaxies, g_obs = g_bar/', physics: 'one radial acceleration relation for all galaxies, g_obs = g_bar/(1 − e^{−√(g_bar/a₀)}), with a₀ = 1.20 ± 0.02 ± 0.24×10⁻¹⁰ m/s² and scatter ~0.1 dex (McGaugh, Lelli, Schombert 2016).', ref: 'McGaugh, Lelli, Schombert 2016', known: { G: k('fails', 'fails. (as gravity.flat-curves). The hand hold fit SPARC at 0.089 dex, but it is hand-coded and withdrawn (memory:gravity-critique-audit).', 'research/catalogue.md (gravity.rar); memory:gravity-critique-audit') }, priority: 2,
     picture: { shows: 'ghost: the one RAR curve. Live: the measured (g_N, g) points.', expect: { kind: 'catalogue', line: 'the one RAR curve' } } },
+  { id: 'gravity.btfr', area: 'gravity', name: 'Baryonic Tully–Fisher: M_b ∝ v_f⁴', physics: 'the baryonic mass of a disc galaxy goes as the fourth power of its flat rotation speed, slope 3.85 ± 0.09', ref: 'McGaugh et al. 2000; Lelli et al. 2019',
+    known: { G: k('not measurable', 'not measurable until the rules give flat rotation curves: under G as written a body pulls as Newton in the dim limit with no a₀ (gravity.flat-curves), so there is no flat speed v_f to fit log M against; data/sparc-btfr is ready for the fit once a mechanism gives one', 'the critic\'s missing-tests.md 7; memory flat-curves-need-no-draws') },
+    picture: { shows: 'ghost: galaxies on one line of slope 4 in log M against log v', expect: { kind: 'catalogue', line: 'galaxies on one line of slope 4' } } },
+  { id: 'gravity.efe', area: 'gravity', name: 'The external field effect', physics: 'in an a₀ theory a system\'s internal dynamics depend on the uniform external field it falls in', ref: 'Chae et al. 2020; Chae 2023; Banik et al. 2024',
+    known: { G: k('not measurable', 'not measurable until the rules give an a₀: with Newton\'s pull and no flat curves (gravity.flat-curves) there is no low-acceleration regime for an external field to switch off; to pose then, a pair with and without a uniform outside pull', 'the critic\'s missing-tests.md 8') },
+    picture: { shows: 'ghost: a pair orbiting, flatter alone than in a strong outside pull', expect: { kind: 'catalogue', line: 'a pair orbiting, flatter alone than in a strong outside pull' } } },
   { id: 'gravity.a0-cosmic', area: 'gravity', name: 'A₀ ≈ cH₀/2π', physics: 'a₀ ≈ cH₀/2π (Milgrom 1983).', ref: 'Milgrom 1983', known: { G: k('unknown', 'withdrawn. - a₀ = .151 cH₀ on the continuous chain rested on the hand-coded hold (memory:holding-on-the-lattice, memory:gravity-critique-audit). - Every rate the rules make is O(1) a tick, so a₀ fixes a tick at ≈ 1.3 Gyr (`loop2/research.md` "#13").', 'research/catalogue.md (gravity.a0-cosmic); memory:holding-on-the-lattice, memory:gravity-critique-audit, loop2/research.md') }, priority: 3,
     picture: { shows: 'ghost: two bars, a₀ and cH₀/2π, of equal length. Live: the measured bars.', expect: { kind: 'catalogue', line: 'two bars, a₀ and cH₀/2π, of equal length' } } },
   { id: 'gravity.solar-a0', area: 'gravity', name: 'There is no a₀-sized anomaly inside the Solar System', physics: 'there is no a₀-sized anomaly inside the Solar System. The bound is ~10⁻³″/cy on Saturn\'s perihelion (Pitjeva & Pitjev 2013).', ref: 'Pitjeva & Pitjev 2013', known: { G: k('fails', 'fails for the hand hold:. Saturn ~6.9″/cy (memory:gravity-critique-audit; `loop2/state.md`). Not posed without a root mechanism.', 'research/catalogue.md (gravity.solar-a0); memory:gravity-critique-audit, loop2/state.md') }, priority: 2,
@@ -1964,16 +2099,16 @@ export const LAWS: Law[] = [
     picture: { shows: 'ghost: eddies breaking into smaller eddies. Live: none yet.', expect: { kind: 'catalogue', line: 'eddies breaking into smaller eddies' } } },
   { id: 'matter.brownian', area: 'matter', name: 'A body in a medium random-walks, ⟨x²⟩ = 2Dt, with D = kT/', physics: 'a body in a medium random-walks, ⟨x²⟩ = 2Dt, with D = kT/(6πηa) (Einstein 1905; Perrin 1909).', ref: 'Einstein 1905; Perrin 1909', known: { G: k('fails', 'fails. It heats without bound, reaching 0.8–1 c in 300 ticks with no relaxation (§10.15, §10.19; `loop2/state.md` 27).', 'research/catalogue.md (matter.brownian); §10.15, §10.19, loop2/state.md') }, priority: 1,
     picture: { shows: 'ghost: a jittering body whose spread grows as √t. Live: the measured track.', expect: { kind: 'catalogue', line: 'a jittering body whose spread grows as √t' } } },
-  { id: 'matter.diffusion', area: 'matter', name: 'Concentrations relax by Fick\'s law, J = −D∇n', physics: 'concentrations relax by Fick\'s law, J = −D∇n (Fick 1855; Fourier 1822).', ref: 'Fick 1855; Fourier 1822', known: { G: k('holds', 'holds. Heading diffuses with D ≈ 1 on both levels (`loop2/state.md`; `loop2/research.md` R1).', 'research/catalogue.md (matter.diffusion); loop2/state.md, loop2/research.md') }, priority: 1,
-    picture: { shows: 'ghost: a blob spreading smooth. Live: the measured blob.', expect: { kind: 'catalogue', line: 'a blob spreading smooth' } } },
+  { id: 'matter.diffusion', area: 'matter', name: 'Concentrations relax by Fick\'s law, J = −D∇n', physics: 'concentrations relax by Fick\'s law, J = −D∇n (Fick 1855; Fourier 1822).', ref: 'Fick 1855; Fourier 1822', known: { G: k('holds', 'holds. Heading diffuses with D ≈ 1 on both levels (`loop2/state.md`; `loop2/research.md` R1).', 'research/catalogue.md (matter.diffusion); loop2/state.md, loop2/research.md') }, priority: 1, test: fickTest,
+    picture: { shows: 'a bar lit at one end and dark at the other, rays flowing down it; beside it the current at two lengths', test: true, expect: { kind: 'catalogue', line: 'a blob spreading smooth' }, measure: 'bars' } },
   { id: 'matter.phase-transitions', area: 'matter', name: 'Matter changes phase sharply, with critical points of universal…', physics: 'matter changes phase sharply, with critical points of universal exponents; 3D Ising β = 0.3265(3) (Landau 1937; Pelissetto & Vicari 2002).', ref: 'Landau 1937; Pelissetto & Vicari 2002', known: { G: k('unknown', 'not measured. The vacuum settles to one value from any start (`loop2/state.md`).', 'research/catalogue.md (matter.phase-transitions); loop2/state.md') }, priority: 2,
     picture: { shows: 'ghost: a curve with a kink at a critical point. Live: the measured ρ∞.', expect: { kind: 'catalogue', line: 'a curve with a kink at a critical point' } } },
   { id: 'matter.crystals', area: 'matter', needs: ['charge'], name: 'Solids are periodic lattices that diffract X-rays by Bragg\'s law', physics: 'solids are periodic lattices that diffract X-rays by Bragg\'s law (von Laue 1912; Bragg 1913).', ref: 'von Laue 1912; Bragg 1913', known: { 'XOR+XOR': k('not measurable', 'not posed. (no binding between closed spaces, §10.33).', 'research/catalogue.md (matter.crystals); §10.33') }, priority: 3,
     picture: { shows: 'ghost: a lattice of nuclei. Live: none yet.', expect: { kind: 'catalogue', line: 'a lattice of nuclei' } } },
   { id: 'matter.heat-capacity', area: 'matter', name: 'Solids have C = 3R at high T and C ∝ T³ at low T', physics: 'solids have C = 3R at high T and C ∝ T³ at low T (Dulong & Petit 1819; Debye 1912).', ref: 'Dulong & Petit 1819; Debye 1912', priority: 3,
     picture: { shows: 'ghost: a rising curve flattening at 3R. Live: none yet.', expect: { kind: 'catalogue', line: 'a rising curve flattening at 3R' } } },
-  { id: 'matter.conductors', area: 'matter', needs: ['charge'], name: 'J = σE', physics: 'J = σE (Ohm 1827). Metals, insulators and semiconductors differ by band gap, Si 1.12 eV (Drude 1900; Bloch 1928; Wilson 1931).', ref: 'Drude 1900; Bloch 1928; Wilson 1931', known: { 'XOR+XOR': k('not measurable', 'not posed. Charge sources no field (`loop2/state.md` 27), and no mobile charge carriers are defined.', 'research/catalogue.md (matter.conductors); loop2/state.md') }, priority: 3,
-    picture: { shows: 'ghost: charges drifting through a slab. Live: none yet.', expect: { kind: 'catalogue', line: 'charges drifting through a slab' } } },
+  { id: 'matter.conductors', area: 'matter', needs: ['charge'], name: 'J = σE', physics: 'J = σE (Ohm 1827). Metals, insulators and semiconductors differ by band gap, Si 1.12 eV (Drude 1900; Bloch 1928; Wilson 1931).', ref: 'Drude 1900; Bloch 1928; Wilson 1931', known: { 'XOR+XOR': k('not measurable', 'not posed. Charge sources no field (`loop2/state.md` 27), and no mobile charge carriers are defined.', 'research/catalogue.md (matter.conductors); loop2/state.md') }, priority: 3, test: ohmTest,
+    picture: { shows: 'a bar of charged rays held + at one end and − at the other, charge drifting down it; beside it the current at two lengths', test: true, expect: { kind: 'catalogue', line: 'charges drifting through a slab' }, measure: 'bars' } },
   { id: 'matter.superconductivity', area: 'matter', needs: ['charge'], name: 'Zero resistance below T_c, field expulsion, and a flux quantum h/2e', physics: 'zero resistance below T_c, field expulsion, and a flux quantum h/2e (Onnes 1911; Meissner & Ochsenfeld 1933; BCS 1957; Deaver & Fairbank 1961).', ref: 'Onnes 1911; Meissner & Ochsenfeld 1933; BCS 1957; Deaver & Fairbank 1961', priority: 3,
     picture: { shows: 'ghost: a magnet floating over a cold disc. Live: none yet.', expect: { kind: 'catalogue', line: 'a magnet floating over a cold disc' } } },
   { id: 'matter.superfluidity', area: 'matter', name: 'He-II flows without viscosity below a critical velocity set by its…', physics: 'He-II flows without viscosity below a critical velocity set by its roton gap (Kapitsa 1938; Allen & Misener 1938; Landau 1941).', ref: 'Kapitsa 1938; Allen & Misener 1938; Landau 1941', known: { G: k('fails', 'fails (vacuum). There is no Landau gap (§10.28).', 'research/catalogue.md (matter.superfluidity); §10.28') }, priority: 3,
@@ -2053,8 +2188,8 @@ export const LAWS: Law[] = [
     picture: { shows: 'ghost: the M–B curve. Live: the measured histogram.', expect: { kind: 'catalogue', line: 'the M–B curve' } } },
   { id: 'thermo.fluctuation-dissipation', area: 'thermodynamics', name: 'Response equals equilibrium fluctuation', physics: 'response equals equilibrium fluctuation: Johnson noise and the Einstein relation D = μkT (Johnson 1928; Nyquist 1928; Callen & Welton 1951).', ref: 'Johnson 1928; Nyquist 1928; Callen & Welton 1951', known: { G: k('fails', 'by implication: a body in the vacuum is kicked without bound (§10.15) and feels no drag (§10.19). Noise without dissipation is the relation\'s violation (an infinite effective temperature), not its absence: Einstein\'s D = μkT cannot hold with μ = ∞ and D finite (the critic\'s test-accuracy.md W31, 2026-12-28)', 'loop2/research.md §10.15, §10.19; the critic\'s test-accuracy.md W31') }, priority: 2,
     picture: { shows: 'ghost: a jitter and a drag bar in balance. Live: the measured pair.', expect: { kind: 'catalogue', line: 'a jitter and a drag bar in balance' } } },
-  { id: 'thermo.onsager', area: 'thermodynamics', name: 'Cross-transport coefficients are symmetric', physics: 'cross-transport coefficients are symmetric (Onsager 1931).', ref: 'Onsager 1931', known: { G: k('unknown', 'not measured', 'research/catalogue.md (thermo.onsager)') }, priority: 3,
-    picture: { shows: 'ghost: two crossed arrows of equal size. Live: the measured coefficients.', expect: { kind: 'catalogue', line: 'two crossed arrows of equal size' } } },
+  { id: 'thermo.onsager', area: 'thermodynamics', needs: ['polarity'], name: 'Cross-transport coefficients are symmetric', physics: 'cross-transport coefficients are symmetric (Onsager 1931).', ref: 'Onsager 1931', priority: 3, test: onsagerTest, // G carries one quantity (the rays): no cross coefficient, so posed under XOR's rays and polarity
+    picture: { shows: 'a bar driven two ways, each current crossing into the other', test: true, expect: { kind: 'catalogue', line: 'two crossed arrows of equal size' }, measure: 'bars' } },
   { id: 'thermo.fluctuation-theorem', area: 'thermodynamics', name: 'Entropy production obeys P', physics: 'entropy production obeys P(σ)/P(−σ) = e^{σt}, checked on RNA pulling (Evans, Cohen, Morriss 1993; Gallavotti & Cohen 1995; Jarzynski 1997; Crooks 1999; Liphardt et al. 2002; Collin et al. 2005).', ref: 'Evans, Cohen, Morriss 1993; Gallavotti & Cohen 1995; Jarzynski 1997; Crooks 1999; Liphardt et al. 2002; Collin et al. 2005', known: { G: k('unknown', 'not measured', 'research/catalogue.md (thermo.fluctuation-theorem)') }, priority: 2, test: gcTest,
     picture: { shows: 'a bar held lit at one end and dark at the other, rays crossing its middle both ways; beside it ln P(j)/P(−j) against j', test: true, expect: { kind: 'catalogue', line: 'a two-sided histogram whose sides keep a fixed ratio' }, measure: 'curve' } },
   { id: 'thermo.landauer', area: 'thermodynamics', name: 'Erasing a bit costs at least kT ln 2', physics: 'erasing a bit costs at least kT ln 2 (Landauer 1961; Bérut et al. 2012).', ref: 'Landauer 1961; Bérut et al. 2012', priority: 3,
