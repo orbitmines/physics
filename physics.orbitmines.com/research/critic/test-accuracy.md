@@ -303,3 +303,12 @@ first-law and rays-field.
   - Gauss needs shells at R ≥ 10 in a box ≥ 52, as pull@R has.
 - **Not dim.** b .1 is bright.
 - **Verdict:** unchecked is correct, but for the wrong reason. Rebuild the calibration, read R ≥ 10, and use b ≤ .05.
+
+### W23. matter.vacuum G: the rays sit above the field in both runs
+
+- **Run 2026-12-27:** rays .19907 ± .00043, against the field's .19787, which is +2.8 SE.
+- **Run 2026-12-28:** rays .19879 ± .00037, against the same field value, which is +2.5 SE.
+- Each run passes "within 3 SE" alone. Pooled, the rays are about 0.5% (≈ 3.7σ) above both the field and the derived .197869.
+- This is small, and of the size of the known correlation residual (consistency.discrete-continuum). It should be stated
+  as a measured rays–field offset, not hidden by a per-run 3 SE bar.
+- The single start (.02) still stands (W11).
