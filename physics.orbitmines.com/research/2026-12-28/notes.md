@@ -746,3 +746,18 @@ The loss is the alike bounce's. Steering adds nothing measurable.
   back out as rays turned round.
 - A fixed store fills up, after which what the rules forget comes back as visible noise. So only a growing ledger leaves the
   physics exactly unaffected.
+
+**Light on the two-phase G prototype** (`orderfree/light.mjs`: 40×6×6, 24 seeds, each run against its same-seed twin):
+- A plate of +x rays leaves as two fronts at about 1 lattice step a tick: forward the rays, backward the vacuum's −x rays they
+  annihilated (a hole of +heading). A lump of about 30% stays at the source.
+- The state-chosen /t, the coin /t and no /t agree within noise:
+
+| /t | centre at t 10 | variance at t 10 |
+|---|---|---|
+| state-chosen | −3.8 | 26.9 |
+| coin | −5.1 | 17.2 |
+| none | −4.2 | 23.4 |
+
+- Heading plane modes damp at γ .03 / .33 / .57 at k .16 / .31 / .47.
+- So /t doesn't shape light on G. Annihilation with the vacuum does.
+- Hubs reach 10 points (mean 3.2), so lattice x is only roughly the graph's metric.

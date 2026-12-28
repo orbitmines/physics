@@ -10,7 +10,7 @@ const here = process.env.HERE, { space } = await import(join(here, 'physics/Spac
 const L = +(process.env.L ?? 10), T = +(process.env.T ?? 200), SEED = +(process.env.SEED ?? 1), LIT = +(process.env.LIT ?? .2), SHUF = +(process.env.SHUF ?? 0), BLOCK = +(process.env.BLOCK ?? 0), POL = +(process.env.POL ?? 0), CH = +(process.env.CH ?? 0), FOLD = +(process.env.FOLD ?? 1), REV = +(process.env.REV ?? 0), HUBT = +(process.env.HUBT ?? 0), STANDING = +(process.env.STANDING ?? 1), NOCARRY = +(process.env.NOCARRY ?? 1), TRADE = +(process.env.TRADE ?? 1)
 // WIND (the critic's fix-ranking 4): a charged ray meeting a neutral one of opposite polarity annihilates; R1's gate only for two charged
 const WIND = +(process.env.WIND ?? 0)
-const s = space({ geometry: 'EVEN24', size: [L, L, L], ends: ['joined', 'joined', 'joined'] }), W = s.W, P = s.P, N = P * W
+const s = space({ geometry: 'EVEN24', size: [+(process.env.LX ?? L), +(process.env.LY ?? L), +(process.env.LZ ?? L)], ends: ['joined', 'joined', 'joined'] }), W = s.W, P = s.P, N = P * W
 const across = s.across, opp = s.opposite, U = d => [s.offset[d * 3], s.offset[d * 3 + 1], s.offset[d * 3 + 2]]
 const pairs = []; for (let a = 0; a < W; a++) for (let b = a + 1; b < W; b++) pairs.push([a, b])
 const key = ([a, b]) => U(a).map((x, i) => x + U(b)[i]).join(','), by = new Map(); for (const p of pairs) { const k = key(p); if (!by.has(k)) by.set(k, []); by.get(k).push(p) }
