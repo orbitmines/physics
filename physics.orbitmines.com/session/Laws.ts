@@ -51,6 +51,8 @@ export type Test = {
   /** A theory measured the same as another, digit for digit, as nothing in the test reads what it adds (its charge): not run, the other's
    *  verdict shown as its own, saying why. */
   sameAs?: Record<string, { as: string, why: string }>
+  /** Its own measure passes Ask.nudge on to the kit's (a wrapper of `measure`): the chaos check runs on it too. */
+  nudges?: true
   /** A measurement of its own in place of Measure.ts's (a harness's reading, such as tags followed through the rules): given each world's setup and the ask. */
   measure?: (setup: Setup, ask: Ask) => Measured
   /** 'state': keep each run's last state with the result (server/Runs.ts), to go on from it; runs over 10 minutes keep it anyway. */
@@ -838,7 +840,7 @@ const oddOf = (like: Measured, unlike: Measured, twin: Measured) => { const w = 
 const signsTest: Test = {
   version: 2, minutes: 720, world: { space: cube(28, 'open'), start: { lit: '.197869' }, level: 'field', sources: [likeA('.02'), SB] }, twin: { sources: [SB] },
   // A charged, B neutral (charge 0, polarity +): the even part's own arm, a push from charged rays on charge-0 ones (the critic's W34)
-  also: { unlike: { sources: [unlikeA('.02'), SB] }, 'B neutral': { sources: [likeA('.02'), signBody('B', 5, '.02', '0')] } }, ask: SIGN_ASK, measure: signed, needs: ['matched', 'edges', 'twin', 'plateau'],
+  also: { unlike: { sources: [unlikeA('.02'), SB] }, 'B neutral': { sources: [likeA('.02'), signBody('B', 5, '.02', '0')] } }, ask: SIGN_ASK, measure: signed, nudges: true, needs: ['matched', 'edges', 'twin', 'plateau'],
   calibrate: [{ name: 'A at half the brightness', world: { sources: [likeA('.01'), SB] }, twin: { sources: [unlikeA('.01'), SB] },
     expect: (a, b) => { if (!a.track || !b?.track) return { ok: false, says: 'no pulls followed', value: NaN }
       const w = SIGN_W, own = (m: Measured, x: number, z: number) => { const tr = m.track!, i = tr.findIndex(l => l.tick === x), j = tr.findIndex(l => l.tick === z); return (tr[j].pull[1][0] - tr[i].pull[1][0]) / (z - x) }
@@ -2217,7 +2219,7 @@ export function testLaw(id: string, theoryText: string, theoryName: string, read
   const v = l.test.judge(m, twin, theoryName, more, cal), own = v.checks ?? []
   // the field's own chaos (the perf agent, 2026-12-28: on XOR's field one ulp at tick 1 moves pull@R up to 3.15%): where the theory
   // has polarity and the test reads the kit's field, the same world nudged one ulp, judged again; the value's move is its floor
-  const chaos: Check[] = (() => { if (!(Kit as { NUDGES?: boolean }).NUDGES || !(HAS[theoryName] ?? []).includes('polarity') || l.test!.measure || (l.test!.ask.level ?? (l.test!.world as { level?: string }).level) !== 'field' || !Number.isFinite(v.value)) return []
+  const chaos: Check[] = (() => { if (!(Kit as { NUDGES?: boolean }).NUDGES || !(HAS[theoryName] ?? []).includes('polarity') || (l.test!.measure && !l.test!.nudges) || (l.test!.ask.level ?? (l.test!.world as { level?: string }).level) !== 'field' || !Number.isFinite(v.value)) return []
     const n = l.test!.judge(run(a, { ...l.test!.ask, nudge: true } as Ask), twin, theoryName, more, cal), moved = Math.abs((n.value ?? NaN) - v.value!) / Math.max(1e-30, Math.abs(v.value!))
     return [{ name: 'chaos' as CheckName, ok: Number.isFinite(moved) ? moved <= .02 : null, value: moved, says: `one ulp on every real at tick 1 moves the verdict's value ${pct(moved)} (${(n.value ?? NaN).toPrecision(4)} against ${v.value!.toPrecision(4)}; 2% wanted)${n.state !== v.state ? `, and its verdict to ${n.state}` : ''}` }] })()
   const calChecks: Check[] = Object.entries(cal).map(([n, c]) => ({ name: 'calibrated', ok: c.ok, says: `${n}: ${c.says}`, value: c.value }))
