@@ -201,12 +201,14 @@ const sumOff = (m: Measured, sign: string) => { const xs = series(m, sign); retu
 const NEUTRAL = 'sign(mod(x, 2) - .5)', NET = 'sign(x + 1.5)'
 const kept = (sign: 'polarity' | 'charge'): Test => ({
   // as written (no carried reading: with no body it changes nothing), beside the darkc landing for the reading that loses it
-  version: 6, exact: true, world: { space: cube(10), start: { lit: '.2', [sign]: NEUTRAL } }, ask: { ticks: 120, every: 2, signs: true }, needs: ['matched', 'edges', ...(sign === 'polarity' ? ['active' as const] : [])],
+  version: 7, exact: true, world: { space: cube(10), start: { lit: '.2', [sign]: NEUTRAL } }, ask: { ticks: 120, every: 2, signs: true }, needs: ['matched', 'edges', ...(sign === 'polarity' ? ['active' as const] : [])],
   also: { 'darkc landing': { readings: { land: 'darkc' } as Partial<Readings> }, 'a known net': { start: { lit: '.2', [sign]: NET } },
     // the same start with every sign the other way: rules with no preferred sign give Σ+ and Σ- swapped, tick by tick
     mirrored: { start: { lit: '.2', [sign]: `-(${NEUTRAL})` } },
     // the law's own world has bodies in it: one held dim body sending its sign (a + charge; its polarity the engine's coin a way)
-    'a body sending it': { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', [sign]: '1' }] } },
+    'a body sending it': { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', [sign]: '1' }] },
+    // the control: the same body sending + on half its ways and − on the opposite half (a sign odd in the way's heading: no net)
+    'a neutral body': { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', [sign]: 'sign(x + .5 * y + .25 * z)' }] } },
   measure: landed,
   // the known violation: open ends, where signed rays leave the box - the kit must see a sum that is not kept
   calibrate: [{ name: 'open ends lose it', world: { space: cube(10, 'open') }, expect: m => { const off = sumOff(m, sign); return Number.isNaN(off) ? { ok: true, says: `no ${sign} carried: nothing to lose`, value: 0 } : { ok: off > 1e-3, says: off > 1e-3 ? `the kit reads the loss: Σ ${sign} moved ${(off * 100).toFixed(1)}% as rays left` : `open ends and yet Σ ${sign} stood still: the kit cannot see a loss`, value: off } } }],
@@ -234,9 +236,11 @@ const kept = (sign: 'polarity' | 'charge'): Test => ({
     // with a body sending it: is the sum kept where something sends a sign? (/S.1 lights a way with the body's sign, nothing debited)
     const src = more['a body sending it'], ss = src ? series(src, sign) : [], pumped = ss.length ? ss.at(-1)! - ss[0] : NaN, pump = Number.isFinite(pumped) && Math.abs(pumped) > 1e-6
     const body = !ss.length ? '' : pump ? `; but one held dim body sending + (b .02) makes it, so it fails where a body is (it holds without one): Σ ${sign} went ${ss[0]} to ${ss.at(-1)} a way in ${m.ticks} ticks, about ${(pumped * ways / m.ticks).toFixed(2)} a tick, nothing debited (a body sends its sign from nowhere: what a body\'s ${sign} is, is the user\'s decision, open)` : `; with one held dim body sending + it is kept too (Σ ${ss[0]} to ${ss.at(-1)})`
+    const nb = more['a neutral body'], ns2 = nb ? series(nb, sign) : [], nOff2 = ns2.length ? Math.max(...ns2.map(x => Math.abs(x - ns2[0]))) : NaN
+    const control = !ns2.length ? '' : `; the control, the same body sending + on half its ways and − on the opposite half: Σ ${sign} ${nOff2 <= 1e-6 ? `kept (${ns2[0]} throughout), so it is a net-signed body that makes it, not any body` : `went ${ns2[0]} to ${ns2.at(-1)} (most off ${nOff2.toPrecision(3)}${Number.isFinite(pumped) && pumped ? `, ${pct(nOff2 / Math.abs(pumped))} of what the + body made` : ''}): a neutral body changes it too - it sends only onto dark ways, so its + and − sends are not made in pairs and their difference walks`}`
     const both = held && netHeld
     return { state: !both || pump ? 'fails' : sign === 'polarity' && !pairs.ok ? 'unchecked' : sign === 'charge' && !made ? 'partial' : 'holds',
-      says: `${held ? `from a neutral start (net ${xs[0]} a way, ${neutral ? 'inside' : 'outside'} 3 × the lighting's noise ${noise.toPrecision(2)}) Σ ${sign} is kept every tick for ${m.ticks}: ${fell(up, down)}` : `from a neutral start Σ ${sign} went from ${xs[0]} to ${xs.at(-1)} a way (most off ${off.toPrecision(3)})${why}`}; from a known net of ${ns[0] ?? '?'} a way ${netHeld ? `it is kept: ${fell(nUp, nDown)}${minority}` : `it is not kept (most off ${Number.isFinite(nOff) ? nOff.toPrecision(3) : '?'})`}; ${mirror.says}${sign === 'charge' && !made ? '; no charge is ever made in pairs (what the vacuum makes has no charge): kept here is pairs taken, not made' : ''}${body}`,
+      says: `${held ? `from a neutral start (net ${xs[0]} a way, ${neutral ? 'inside' : 'outside'} 3 × the lighting's noise ${noise.toPrecision(2)}) Σ ${sign} is kept every tick for ${m.ticks}: ${fell(up, down)}` : `from a neutral start Σ ${sign} went from ${xs[0]} to ${xs.at(-1)} a way (most off ${off.toPrecision(3)})${why}`}; from a known net of ${ns[0] ?? '?'} a way ${netHeld ? `it is kept: ${fell(nUp, nDown)}${minority}` : `it is not kept (most off ${Number.isFinite(nOff) ? nOff.toPrecision(3) : '?'})`}; ${mirror.says}${sign === 'charge' && !made ? '; no charge is ever made in pairs (what the vacuum makes has no charge): kept here is pairs taken, not made' : ''}${body}${control}`,
       checks: [pairs, mirror], overlay: { kind: 'sum', series: xs, expect: xs[0], sign } }
   },
 })
