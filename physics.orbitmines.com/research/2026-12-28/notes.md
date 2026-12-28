@@ -890,7 +890,7 @@ private worktree at twophase).
 - A fold picks small hubs (`vs8.ts`). Adjacent members per fold are 1.375, against 2.32 for any standing adjacent pair. Of those, the ones touching the other end are .375 against .90, and the ones not touching are 1.00 against 1.42.
 - Creation and annihilation (`vs6.ts`): created .362 a point a tick and 2.93 rays a point with folds; .273 and 2.52 without (Gnf). Folds raise creation 33% and ρ 18%.
 
-**No folds: the field's agreement was a coincidence.**
+**No folds: the totals agree, the age profile doesn't.**
 - Gnf: rays ρ .1051 ± .0003, quiet .0113; field TAGS 4 gives ρ .1050, quiet .0110.
 - Re-creation by ticks since the point made rays (`vs7.ts`: P(makes | made k ago), k = 0 is the next tick):
 
@@ -931,7 +931,7 @@ private worktree at twophase).
 | quiet | .0167 | .0154 | .0137 |
 | created | .362 | – | .267 |
 
-- Roles now match within 2-4%. Still open:
+- Roles: member within 3%, root −20%, single +16%; φ +52%, inner pairs a member 2.35 against 1.59. Still open:
   - one-hop and member-member spill-over are 2-3× too high, because the field has no fold selection: a fold picks small hubs, and the members that touch the other end are vetoed;
   - the member's quiet is 1.4× too high.
 
@@ -941,7 +941,9 @@ private worktree at twophase).
 - rest: .0060 against .0075.
 
 The deficit at k=0 alone is worth about +.06 created a point a tick, which would put ρ near .12.
-- On the rays, at k=0 nothing ever arrives (the point's own shell meets every incoming ray). So quiet = not blocked, and on the rays that is .29 for a single.
+- On the rays, at k=0 nothing ever arrives at a single (`vs7.ts`: no arrival 1.000; the point's own shell meets every incoming ray). A member handed back or a root that made rays lights only lines with standing far ends, and does receive: no arrival .79 (member), .87 (root). So quiet = not blocked, and on the rays that is .29 for a single.
 - On the field the newborn tag holds n's departing rays at E's start at the field's mean (.12 a way), so it is blocked with (1 − .12)^24.
 - On the rays, a point quiet at t has few departing rays at t, because its darkness runs back over several ticks along its lines.
 - Following that needs the joint of a line's cells over time (or of neighbouring points' quiet). A product field with one marginal a cell cannot hold it, and the tags hold only marginals. This is a closure with a known gap, which the user's ruling forbids. The next layer has to carry pair correlations along each line (at least o_0 at n with o_1 at the neighbour, through the last few ticks), or the newborn must be conditioned on the history of the tag it came from.
+
+**Critic review of §24 (2026-12-28).** (b): in Tick.ts p1 only standing-alone points trade, but /t is `ν (x: Vertex{busy & vacuum})` and a hub is one Vertex. So by the rule text a busy hub should trade over its out-ends as one owner (pe2 HUBT, cb970a04f803). This is a lowering gap; it was sent to the engine agent. The rays' age table and roles must be retaken after that fix, before any more of the field layer is built; the pair-correlation layer waits on it.
