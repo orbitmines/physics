@@ -1,0 +1,38 @@
+keep_N 1.000 1.000 0.842 0.652 0.516 0.430 0.370 0.327
+  kap of pair 0 1.0003
+  J: both age 0 over the product 1.000
+t 0 rho 0.16007 phi 0.0220 single 0.5856 member 0.1871 quiet 0.00007 folds/pt 0.18714 unf 0.00002 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0916
+  J: both age 0 over the product 1.019
+t 50 rho 0.09891 phi 0.1142 single 0.0542 member 0.6694 quiet 0.01403 folds/pt 0.00987 unf 0.03089 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0899
+  J: both age 0 over the product 1.017
+t 100 rho 0.09912 phi 0.1077 single 0.0646 member 0.6830 quiet 0.01377 folds/pt 0.00932 unf 0.02851 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0887
+  J: both age 0 over the product 1.016
+t 150 rho 0.09925 phi 0.1031 single 0.0732 member 0.6885 quiet 0.01359 folds/pt 0.00905 unf 0.02650 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0881
+  J: both age 0 over the product 1.015
+t 200 rho 0.09931 phi 0.1010 single 0.0774 member 0.6909 quiet 0.01350 folds/pt 0.00892 unf 0.02559 meet/offer/fold per pt 0.0000 0.0000 0.0000
+quiet/pt 0.01347 Q1 0.048 (w 0.0135) Q2 0.000 (w 0.0128) Q3 0.070 (w 0.0128) Q4 0.009 (w 0.0119)
+  adjMem*standing            0.31116
+  annihilated (E)            0.26326
+  back:hub-quiet             0.00014
+  back:member-alone          0.00835
+  back:root-alone            0.00038
+  created (P)                0.26328
+  folds                      0.00889
+  inner                      1.20565
+  innerPairs*member          1.39468
+  innerPairs*root            0.31116
+  lost:all                   0.02538
+  members                    0.69141
+  new:mem-mem                0.00262
+  new:one-hop                0.00994
+  new:root-root              0.01261
+  quiet                      0.01349
+  rays/pt                    2.38389
+  roots                      0.14247
+  single                     0.16612
+  standing                   0.30859
+G TAGS 4 D 4 rho (last 100) 0.09931

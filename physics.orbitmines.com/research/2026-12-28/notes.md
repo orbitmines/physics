@@ -1074,3 +1074,21 @@ Rays on twophase 4f07dfe7 (10³ wrapped, settle 200, seed 1); field = ff7/ff8, T
 - A point quiet at t is unblocked at t+1 with .19 / .15 / .08 / .03 for 0 / 1 / 2 / 3 ways whose ray crossed (10) at t.
 - It is .084 overall, against the field's Q1 .046.
 - The field's newborn tag spreads its 10s per way independently. On the rays they cluster.
+
+**G with hubs, ff9** (t 250, the last 50 read), against the rays at 4f07dfe7:
+
+| | rays | PAIRW=2 (ff8) | PAIRJ=2 | PAIRJ=2 FSEL=1 |
+|---|---|---|---|---|
+| ρ | .1010 | .0980 | .0993 | .0996 |
+| quiet | .0132 | .0131 | .0135 | .0131 |
+| created | .280 | .257 | .263 | .262 |
+| folds | .0088 | .0087 | .0089 | .0084 |
+| single / root / member | .137 / .203 / .660 | .165 / .143 / .692 | .166 / .142 / .691 | .195 / .111 / .694 |
+| new edges a fold, rr / one-hop / mm | 1.31 / .65 / .14 | – | 1.42 / 1.12 / .29 | 1.42 / .85 / .22 |
+
+- **FSEL** (fold selection, ff9) works by Bayes on the fold:
+  - a member x of n touching m is there only if no edge x–m carried;
+  - a hub's offers are all its points' (offH), and a member's offers make this fold less likely (the small-hub pick).
+  - It moves the spill-over two-thirds of the way to the rays.
+  - The roles get worse: roots .111 against .203. Members per root are 6.3 against the rays' 3.3 (.660/.203).
+- So the fold layer's error is in the roles' bookkeeping, not in the spill-over: single = Π(1 − φ) and root = 1 − mem − single take a point's inner edges as independent. The next fold-layer job is a hub-size (or root-count) variable carried per point, not read off φ.
