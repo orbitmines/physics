@@ -1036,3 +1036,41 @@ Rays on twophase 4f07dfe7 (10³ wrapped, settle 200, seed 1); field = ff7/ff8, T
   - adjacent neighbours' ages go together (60° ways 1.11×; neighbours quiet together 1.11×);
   - the age-0 tag's block (Q1 .040 against .088).
 - The point's own out-count is not overdispersed within the rest bucket: E[1.105^N] is 1.275 on the rays against 1.276 for the binomial.
+
+## 28. A pair layer on creation ages (ff9 PAIRJ), and what it cannot reach (2026-12-28, vs13-vs15)
+
+**PAIRJ** (ff9.ts):
+- Per pair of neighbouring points, the joint of their creation ages J[a][b] (a, b over the tags' ages 0..KM−1, then the rest).
+- A point's quiet at age a reads each neighbour's two cells (PAIRW's) by the neighbour's age given its own: F_nm(a) = Σ_b J(b|a) d_nm(b).
+- PAIRJ=2 adds the adjacent neighbours' age covariance: a second-order cumulant over the pairs of n's neighbours, through their own J.
+- J moves as the two points make rays:
+  - each makes at (a, b) with its quiet at a and the factor from the other read at b;
+  - the two make together with the extra kap = Π over the common neighbours k of E_k[d_kn d_km] / (E_k[d_kn] E_k[d_km]), over k's ages (COMMON; kap ≈ 1.07);
+  - J is held to the points' own age weights by one pass of proportional fitting.
+- Everything is derived; nothing is measured.
+
+**Gnf** (no hubs, t 150), ρ against the rays' .1050:
+
+| layer | ρ |
+|---|---|
+| ff7 | .0979 |
+| PAIRW=2 | .1012 |
+| PAIRJ=1 | .1022 |
+| PAIRJ=2 | .1022 |
+| PAIRJ=2 + COMMON | .1022 |
+
+- Quiet .0104 against .0114. The pair layer gains .001 over PAIRW, and the neighbour-pair cumulant adds nothing: the field's J carries almost no correlation (both at age 0 over the product: .926 without COMMON, .997 with it).
+- The rays carry much more:
+  - neighbours that both made nothing in 8 ticks are quiet together 1.23× the product (`vs15.ts`);
+  - with all neighbours' actual ages taken jointly, P(all 48 dark) is .00922 against .00851 for independent ages (`vs14.ts`).
+- So the neighbours' correlation in the rays is not made by the pair itself (shared edge, common neighbours). It is carried in from wider clusters.
+
+**Spatial pair function of a point's out-count** (`vs15.ts`, Gnf 10³):
+- C_N(r)/var is .019 at d² 1, .012 at 2, .009 at 3, and under the noise (±.004) from d² 4 out.
+- At 10³ there is no tail above noise. The critic's algebraic-tail check (W52) needs 16³-20³ on the GPU rays.
+- The out-count variance is 7.49 against the binomial's 2.26 (the age mixture).
+
+**Age 0** (`vs13.ts`, Gnf rays):
+- A point quiet at t is unblocked at t+1 with .19 / .15 / .08 / .03 for 0 / 1 / 2 / 3 ways whose ray crossed (10) at t.
+- It is .084 overall, against the field's Q1 .046.
+- The field's newborn tag spreads its 10s per way independently. On the rays they cluster.
