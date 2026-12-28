@@ -29,7 +29,7 @@ let engine = process.env.LAWS_ENGINE || fingerprintKept() || ''
 const ready: Promise<void> = engine ? Promise.resolve() : fingerprintLater().then(e => { engine = e; log(`laws: the engine's fingerprint is ${e}`) }, e => { engine = sources(); log(`laws: ${(e as Error).message}; keyed by the engine's sources instead`) })
 const named = Object.fromEntries(THEORY_NAMES.map(n => [n, write.theory(read.theory(THEORIES[n]))]))
 const keyOf = (id: string, text: string) => { const l = lawOf(id)!; return createHash('sha256').update(JSON.stringify([id, l.test!.version, text, setups(l, text).map(s => ({ ...s, theory: undefined })), engine])).digest('hex').slice(0, 20) }
-type Kept = Verdict & { at: number, seconds: number }
+type Kept = Verdict & { at: number, seconds: number, /** the worker's peak resident memory (VmHWM), GB */ peakGB?: number }
 const cache = new Map<string, Kept>()
 const kept = (k: string): Kept | undefined => { if (cache.has(k)) return cache.get(k); const f = join(folder, `${k}.json`); if (!existsSync(f)) return; try { const v = JSON.parse(readFileSync(f, 'utf8')) as Kept; cache.set(k, v); return v } catch { return } }
 
@@ -54,6 +54,13 @@ const lag = monitorEventLoopDelay({ resolution: 20 }); lag.enable(); let fewer =
 setInterval(() => { const ms = lag.percentile(90) / 1e6; lag.reset(); if (ms > 200) { fewer = Math.min(5, fewer + 1); const j = youngest(); if (j && running.length > 1) { log(`laws: the server lags ${Math.round(ms)} ms: ${j.id} on ${j.name} stopped, to run again`); j.drop?.() } } else if (fewer) fewer--; }, 10_000).unref?.()
 /** The job a lag drops: the youngest by its start, a fast-lane one first, and never one that has run past 30 minutes (hours of work are
  * not thrown away for a lag spike): undefined where there is none. */
+// the memory floor while jobs run (a start's floor is not enough: a card job grew to 8.7 GB with 2 GB left, 2026-12-28): below 2 GB
+// available the youngest is dropped by the lag's rule (a lane job first, never one past 30 minutes), at most one each 30 s
+let lastShed = 0
+setInterval(() => { if (freemem() >= 2 * 2 ** 30 || Date.now() - lastShed < 30_000) return; const j = youngest(); if (!j) return; lastShed = Date.now()
+  log(`laws: ${(freemem() / 2 ** 30).toFixed(1)} GB available: ${j.id} on ${j.name} stopped, to run again`); j.drop?.() }, 5_000).unref?.()
+/** A job's peak resident memory so far (its process's high-water mark, /proc; 0 where gone), in GB. */
+const peakOf = (pid: number) => { try { const m = /VmHWM:\s+(\d+) kB/.exec(readFileSync(`/proc/${pid}/status`, 'utf8')); return m ? Number(m[1]) / 2 ** 20 : 0 } catch { return 0 } }
 const youngest = () => running.filter(j => Date.now() - (j.started ?? 0) < 30 * 60_000).sort((a, b) => Number(!!b.lane) - Number(!!a.lane) || (b.started ?? 0) - (a.started ?? 0))[0]
 const budget = () => Math.max(1, Math.floor(CORES - 2 - busy))
 const spread = () => Math.max(1, Math.min(6, Math.floor(budget() / 2))), most = () => Math.max(1, spread() - fewer)
@@ -122,15 +129,15 @@ const stop = (pid: number, sig: NodeJS.Signals) => { try { process.kill(-pid, si
 /** Watches a running job (started here or adopted): its engine lines into the log, its verdict into the cache when it ends. */
 function follow(job: (typeof running)[number], pid: number, started: number, taken = false) {
   // taken on from a server before: what it said then is in that server's log already
-  job.pid = pid; const outFile = join(jobs, `${job.key}.out`); let read = taken ? (() => { try { return statSync(outFile).size } catch { return 0 } })() : 0, dropped = false
+  job.pid = pid; const outFile = join(jobs, `${job.key}.out`); let read = taken ? (() => { try { return statSync(outFile).size } catch { return 0 } })() : 0, dropped = false, peak = 0
   const lines = () => { try { const size = statSync(outFile).size; if (size <= read) return; const b = Buffer.alloc(size - read), f = openSync(outFile, 'r'); readSync(f, b, 0, b.length, read); closeSync(f); read = size
     for (const l of b.toString().split('\n')) if (l.startsWith('engine: ')) log(`laws ${job.id} on ${job.name}: ${l.slice(8)}`) } catch { /* not yet */ } }
   const done = (v: Verdict) => { clearInterval(w); clearTimeout(t); rmSync(join(jobs, `${job.key}.json`), { force: true }); rmSync(outFile, { force: true }); const i = running.indexOf(job); if (i >= 0) running.splice(i, 1)
     if (dropped) { queue.unshift({ key: job.key, id: job.id, text: job.text, name: job.name }); setTimeout(next, 30_000); return }
-    const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000) }; // what did not measure (stopped, failed, or a worker that read other sources than this server keyed) is kept for this run only, and tried again by the next
+    const k: Kept = { ...v, at: Date.now(), seconds: Math.round((Date.now() - started) / 1000), ...(peak ? { peakGB: +peak.toFixed(2) } : {}) }; // what did not measure (stopped, failed, or a worker that read other sources than this server keyed) is kept for this run only, and tried again by the next
     if (!/^(no measurement yet|the measurement (stopped|failed))/.test(v.says)) { mkdirSync(folder, { recursive: true }); writeFileSync(join(folder, `${job.key}.json`), JSON.stringify(k)); rmSync(join(jobs, `${job.key}.memo`), { recursive: true, force: true }) } cache.set(job.key, k); for (const f of landed) f(); setTimeout(next, 2000) }
   const end = () => { lines(); let v: Verdict; try { v = JSON.parse(readFileSync(outFile, 'utf8').trim().split('\n').filter(l => l.startsWith('{')).at(-1)!) as Verdict } catch { v = { state: 'unknown', says: 'the measurement stopped (it ended without a verdict)', checks: [] } } done(v) }
-  const w = setInterval(() => { lines(); if (!alive(pid)) end() }, 3000); w.unref?.()
+  const w = setInterval(() => { lines(); if (!alive(pid)) end(); else peak = Math.max(peak, peakOf(pid)) }, 3000); w.unref?.()
   job.drop = () => { dropped = true; stop(pid, 'SIGTERM') }
   const t = setTimeout(() => stop(pid, 'SIGKILL'), Math.max(1000, (lawOf(job.id)?.test?.minutes ?? 30) * 60_000 - (Date.now() - started))); t.unref?.()
 }
