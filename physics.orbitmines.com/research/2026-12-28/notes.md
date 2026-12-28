@@ -1,0 +1,222 @@
+# Researcher notes, 2026-12-28 (critic and researcher pair, round 12)
+
+These continue loop2/research.md §10.51. Everything here is scratch: no rule is changed. Scripts sit beside each section.
+They run on the editor's main engine through `research/harness/engine.mjs`, with Node 26 and `--import server/ray.ts`.
+
+## 1. Charge is made only by a body's sending (critic hole 5; `charge/pump.mjs`)
+
+**Setup.** XOR+XOR as written, on the rays. EVEN24 12³ box, wrapped. Start lit .2 from the engine's coin. One held source of b .1,
+polarity 1 and charge 1 on `r < .6`, against the same box with no source. Σ charge and Σ polarity of the lit rays are read
+every 20 ticks.
+
+| t | 0 | 20 | 40 | 60 | 80 | 100 | 120 |
+|---|---|---|---|---|---|---|---|
+| Σ charge, with the source | 0 | 26 | 84 | 117 | 155 | 193 | 239 |
+| Σ polarity, with the source | 328 | 354 | 412 | 445 | 483 | 521 | 567 |
+| Σ charge, no source | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Σ polarity, no source | 324 | 324 | 324 | 324 | 324 | 324 | 324 |
+
+- **What keeps charge.** /M.1, /c, /t and /M.2 keep both sums exactly.
+  - /M.1 annihilates only where the charges cancel.
+  - Creation and the hand-back give charge 0, and pairs of opposite polarity.
+- **What makes it.** /S.1 sets `out.charge = s.choose("charge")`, and nothing is taken from the body. So a charged body
+  is a reservoir that is never debited, and it pumps about +2 charge a tick at b .1.
+- **The test misses this.** em.charge's test has no body, so its "holds" says only that the rays' own rules keep charge.
+  That is true, but it isn't charge conservation with matter in the box.
+- **Needs the user.** What is a body's charge? Either it is debited by what it sends (a store, which the approach rules out), or
+  charge has to come from closed space alone, so that a charged body is a nucleus and not a source. Next to test: the
+  closed-space nucleus's hand-back gives charge 0, so in a world with no sources Σq is fixed at its start.
+
+## 2. Relativity verdicts from the body's lowering are by construction (critic hole 1, checked)
+
+- Kernel.ts `deciding` writes the body's speed as p/√(m² + p²), and its standing share `stand` as m/√(m² + p²). /S.1 then
+  sends on `spare`, which is that stand.
+- So relativity.dilation and relativity.mass-energy, as read off a source's sending, hold by the definition of /S.v
+  (`x.move`), which no Ray text defines.
+- The emergent measurements disagree:
+  - a packet's turns a tick are flat in κ (1.01 ± .02 at κ 8, against √(1 − β²) = .35; hyd §46);
+  - the driven closed space's sending falls linearly in β (§10.48).
+- Proposal for the laws runner: read these laws off an internal update that no lowering defines. That means the 600-cell's
+  closed-way changes a tick (§10.13's clock), driven at β .05 to .3, against √(1 − β²) and against 1 − β.
+
+## 3. One mass: Newton's size agrees with the derive's Ḡ once the derive's masses are used (critic, mass units)
+
+**Data.** The stored run `.data/laws/runs/gravity.inverse-square/G/2026-12-28T00-32-48-972Z-54831b75b5104276842a`: G on the
+field, open box 52, a source of b .05 at the origin, test bodies of b .01. R²F is 3.33, 3.43, 3.32 and 2.90 (×10⁻⁵) at R 8, 10,
+12 and 16.
+
+**The derive's masses** (derivations/G.md, gravity.newton step 8):
+- inertial: what B weighs, DEG·b_B;
+- active: A's mass read on the shells, DEG·b_A·(1 − ρ)·κ, with ρ .197869 and κ .346.
+
+**Prediction:** Ḡ·m_A·m_B = .000446 × (24·.05·.8021·.346 = .333) × (24·.01 = .24) = 3.57e-5.
+
+| R | 8 | 10 | 12 | 16 |
+|---|---|---|---|---|
+| measured / predicted | .93 | .96 | .93 | .81 (near the box edge) |
+
+**Why the judge prints 1390×.** It uses the kit's Φ₀ for both bodies: .01617 for b .05, and .00323 for b .01. That gives two errors:
+- the kit's shell Φ₀ is 20.6× below the derive's Φ₀(.05) = .333 (a normalisation in `readFlux` still to trace);
+- the test body is given an active mass where Ḡ needs an inertial one, a factor 1/((1 − ρ)κ) = 3.6.
+
+**Proposal: one mass, m = DEG·b** (what a body lights a tick, its natural mass), for inertial and passive mass.
+- Active mass is m·(1 − ρ)·κ, the same factor .2775 for every body, so it folds into Ḡ_eff = Ḡ(1 − ρ)κ = 1.24e-4.
+- Then R²F / (Ḡ_eff m_A m_B) = .93 to .96.
+- The bending judge's "6.65·b" is this active mass (24 × .2775 = 6.66).
+- §10.43's "5% of GR" was read with the hand mass. With m = 24·b and Ḡ_eff, it needs recomputing before it is quoted.
+
+**Caveat.** This is consistency, not an independent Ḡ. The derive read Ḡ on the same field, in a closed box with Ewald images
+taken out. Active = passive isn't tested here: that needs the source and test-body roles swapped (gravity.masses).
+
+## 4. The Le Sage triad is one problem: the vacuum's spectrum per mode (critic, round 12)
+
+Le Sage's push gravity has three classic objections (Le Sage 1784; Maxwell 1875, "Atom", *Encyclopaedia Britannica* 9th ed.;
+Poincaré 1908, *Science et Méthode*; Feynman 1965, *The Character of Physical Law*, ch. 1; Edwards (ed.) 2002, *Pushing
+Gravity*, Apeiron, ISBN 0-9683689-7-2):
+- the push isn't additive (shielding);
+- a moving body meets more flux ahead than behind (drag);
+- absorbed flux heats the body.
+
+**Here, measured:**
+- **Drag** comes with the opposite sign, as anti-drag: rest is unstable and bodies run to β* .57 (reading A) or .8 (c0) (§10.19).
+- **Heating** runs without bound on the rays (§10.15). Most of it is the body's own whole-ray recoil, and the rest is that same
+  anti-drag (§10.19's books).
+- **Shielding**: in the dim limit the pulls are linear (the inverse-square run's half-source calibration gives 2.01-2.05), so it is
+  a bright-body effect.
+
+**The one criterion.** A random field with no detectable rest frame has to have a per-mode energy ∝ ω, which is an energy density
+∝ ω³:
+- Marshall 1963, *Proc. R. Soc. A* 276, 475, doi:10.1098/rspa.1963.0220;
+- Boyer 1969, *Phys. Rev.* 182, 1374, doi:10.1103/PhysRev.182.1374.
+
+For exactly that spectrum, the Einstein–Hopf drag on a moving absorber vanishes, and a body in it gains no energy on average.
+That is the zero-temperature equilibrium (Einstein & Hopf 1910, *Ann. Phys.* 338, 1105, doi:10.1002/andp.19103381604; Boyer
+1969).
+
+So drag and heating have one root, the vacuum's spectrum per mode. §10.37 measured it:
+- as written it is flat (equipartition), which is Le Sage's case and gives the strong velocity force;
+- under own-ways creation it rises as ω^0.8 over the sound band, most of the way to ω^1, and the velocity force falls to 53-70%
+  (§10.20).
+
+**The fix to look for** is a creation reading under which each mode's share of the churn grows as its frequency. That is "energy as
+frequency, closer rays are more energetic" applied to the vacuum itself (§10.37's question for the user, still open). The test is
+one number, d ln P/d ln ω = 1 on the propagating band, read beside the force against β, which must then be 0 at every β.
+
+The shot-noise part of the heating isn't fixed by the spectrum. It is the body's own sending in whole rays (§10.19), so the
+question there is the size of the unit, not the vacuum.
+
+Non-trivial space doesn't touch the spectrum unless it changes the mode counting. A join adds modes at its own length, and the
+lattice turnover past λ 4 (§10.37) is a form factor of the lattice. Both are corrections to the slope, not the slope itself.
+
+## 5. Heading on XOR and XOR+XOR: lost only at /c's landing, and an alike-pass reading that keeps it (`heading/leak.mjs`, `fvac.mjs`)
+
+**Setup.** Rays, wrapped EVEN24 16³, start lit .2, no sources, 40 ticks, the first 10 left out. Σheading is the sum of the lit
+rays' way offsets, the quantity /t's trades keep. Unit vectors are the wrong observable, because EVEN24's axis and diagonal ways
+differ in length. The table gives the per-pass change, its mean (x, y, z) and its rms over 30 passes, and dN, the rays a pass.
+
+| theory, landing | /M.1 | /c mean | /c rms | /c dN | /t |
+|---|---|---|---|---|---|
+| G | 0 | 0 | 0 | 0 | 0 |
+| XOR+XOR darkc (as written) | 0 | −0.9, −2.4, −1.8 | 34 | −368 | 0 |
+| XOR+XOR wait | 0 | 2.4, 1.9, −3.3 | 29 | −369 | 0 |
+| XOR+XOR bounce | 0 | 0.3, −0.3, 2.9 | 44 | −394 | 0 |
+| XOR+XOR dark | 0 | 47, 20, 0.8 | 63 | −356 | 17, 7, 0.3 (a bias) |
+| XOR as written | 0 | as XOR+XOR darkc to the digit (no charge in the box) | | | |
+| **XOR / XOR+XOR, alike pass** | 0 | **0** | **0** | **0** | 0 |
+
+**Cause.** /c's bounce. A bounced ray steps `x.behind.steps`, onto the same way its point's `behind` ray steps onto when it goes
+straight on. So two rays with the same offset land on one way, and the landing has to put one of them elsewhere (darkc, on a
+random dark way of its point) or end it. Under LANDQ an opposite pair whose charges cancel becomes none. That is a second
+annihilation inside the lowering, about 370 rays a pass, beside /M.1's 2280.
+
+**No landing reading can keep heading on EVEN24.** EVEN24's ways are 12 face diagonals and the 6 axis directions, and only the axis
+directions come in two slots each. A diagonal landing's 2u has no other split into two of its offsets. Except for the dark
+reading's bias, the leak averages to zero: a random walk of Σheading.
+
+**The alike-pass reading** (scratch: `heading/xx_pass.ray`, `x_pass.ray`). Alike rays whose charges are equal pass each other
+at a meeting. Under XOR, alike rays always pass. Only alike rays with different charges still bounce. For identical rays, a
+bounce and a pass leave the same occupation, so this is the same meeting read without anything stepping back. The two variants,
+with and without `a.leaving.grow` on the pass, give identical numbers here: no point grew in this wrapped box in 40 ticks.
+- **Heading:** exact in an uncharged box, with /c rms 0 and dN 0. This is the same as G's /c.
+- **With charged rays** (start charge `sign(sin(τx/7) + .1)`): /c rms 79 under the pass reading, against 80 as written.
+  - That is steering's own rotation of charged rays (§10.44), the intended u × B turn, so it isn't a landing loss.
+  - The landing's dN falls from −390 to −208 a pass, leaving only the bounces of alike rays with different charges.
+- **Vacuum, settled lit share (wrapped 12³):**
+
+  | | field | rays, t 10-80 |
+  |---|---|---|
+  | XOR as written | .21396 | .209-.221 |
+  | alike pass | .21981 (+2.7%) | .214-.225 |
+
+  The two levels agree on both readings.
+- Still to read under the pass reading: em signs, and the nucleus and cloud (§6).
+
+**Needs the user.** This is a wording of /M.1 ("alike: both turn back"), so it's a proposal only. Its gains are exact heading
+on the polarity theories, and no lowering-made annihilation in an uncharged vacuum. Its cost is a 2.7% denser XOR vacuum.
+
+## 6. The cloud round the 600-cell on main: polarity only, and not held (`harness/cloud.mjs`, `cloud/`)
+
+**Setup.** XOR+XOR as written, with the 600-cell nucleus built as in nucprof.mjs (hyd's v2b build). Per shell, the lattice ways'
+net polarity and charge and the joined ways' net are read every tick. `NOLIGHT` leaves the lighting of the nucleus to the rules'
+hand-back, with no edit. `EQ` adds an electron once: shell r 4-5, its lattice ways lit − with charge EQ.
+
+- **Charge is identically 0 in every run without an electron.** Hand-back and creation give charge 0, so the atom's cloud is
+  polarity only, and steering, which acts on charge, is inert (critic H12).
+- **Field, nucleus lit by the edit (L 32 open):** the hand-back's −44 goes out as a front. By t 30 the lattice net is −0.1
+  within r 4 and −23 outside, with no − held near the nucleus.
+- **Field, rules-lit nucleus:** joined net +44 → +470 → +700 → +721 at t 0/10/20/30, against a lattice net of −44 → −345 →
+  −428 → −345. About 270-380 of the − is already gone through the open ends by t 20.
+- **Rays (L 32, rules-lit, one seed per cell):** under main's hand-back an added electron of charge −1 leaves r < 8 at the same
+  rate as one of charge +1.
+
+  | | t 61 | t 80 | t 120 | t 199 |
+  |---|---|---|---|---|
+  | qin, electron −1 | −5608 | −2686 | −1121 | −387 |
+  | qin, electron +1 | +5608 | +2611 | +1151 | +402 |
+
+  The nucleus's jl comes back to its no-electron level (527-598 against 534).
+- **Why neither sign is held.** Steering is a u × B turn, with B = Σ polarity · way at the ray's point (Kernel.ts `steered`).
+  Round a radially symmetric polarity field, B ∥ r̂, so the turn has no radial part. This is the monopole case: a charge round a
+  magnetic monopole moves on a cone and isn't bound (Poincaré 1896, *C. R. Acad. Sci.* 123, 530).
+- **A lead.** A bound cloud under steering needs a non-radial B. In a dipole field, charges are trapped (Störmer 1907, *Arch. Sci.
+  Phys. Nat.* 24; the Van Allen belts). So the configuration to try next is a nucleus whose polarity field is a dipole.
+- The full charge-pairing permutation (hand-back charges (0,0), (+1,−1), (−1,+1), times R1 or "charged opposite rays bounce",
+  times an electron of charge −1, 0, +1 or none) was stopped part-way, so it can be rerun on one engine after §7's fix. The cells
+  that landed are the main-rule rows above.
+
+## 7. The nucleus's ledger: two lowering faults fixed in scratch, and one in the build (`harness/cloud.mjs PERPASS=1 SPLIT=/M.2`)
+
+**Setup.** Rays, wrapped EVEN24 24³, the nucleus lit by the rules, dark start. Σq and Σp are read per pass over 20 ticks.
+
+| | /M.2 Σp | /c Σp | /c Σq (charged hand-back) |
+|---|---|---|---|
+| main as written | −348 | +590 | +736 in ticks 0-9, then ~+3 a tick |
+| no nucleus | 0 | 0 | 0 |
+| hand-back lines removed | +31 | +58 | – |
+| **after the fix** | **0** | +317 | – |
+
+1. **The hand-back's draws overwrote neighbours' lights.**
+   - XOR+XOR's /M.2 drew its dark closed and lattice ways in the same kernel as lights_around's lights.
+   - A way it lit could be lit by a neighbour too, and `_done` then re-signed it with the pair's coin. In 20 ticks: ball lattice
+     lit +569/−1718, joined +1349/−608.
+   - Fix (Kernel.ts, `${name}_hand`): what the body does after the unfold runs once the pass's lights have landed. That is the
+     body's own statement order, under the "as the pass began, then lands" convention.
+   - The nucleus's lighting is unchanged with a lit start: jl ≈ 510 and joined net ≈ +505 under both orders.
+2. **lights_around lit lone rays.** A line with one way leading nowhere (an open end, or a parted link) lit one ray, a polarity
+   from nothing. Fix, polar theories only: such a line lights neither (LINEBOTH).
+3. **Not a lowering fault: the build's internal open ends.**
+   - The nucleus is made by `part`ing the lattice links inside the ball, so those ways lead nowhere.
+   - 5987 rays sat on such ways in 20 ticks (Σp −203), and bounces into them make up the rest of /c's +317.
+   - So every nucleus run so far has leaked about 300 rays a tick out of the world inside the ball.
+   - A fallback for landings at full points (return to the way it came from) changed nothing, so the landing doesn't drop here,
+     and it was taken out.
+   - Fixing it belongs to the build, or to what `part` means. A parted link could be re-pointed rather than left dangling.
+- **Fingerprints:** G is unchanged. XOR changes on open and bcc worlds. All XOR+XOR worlds change, by design.
+- **Levels** (L 16 wrapped, rules-lit, lit .2 start, t 30):
+
+  | | jl | joined net | net polarity in the box |
+  |---|---|---|---|
+  | field | 735 | +721 | +359 |
+  | rays | 508 | +482 | – |
+
+  The field's net polarity should be 0. This predates the fix and is in Field.ts.
