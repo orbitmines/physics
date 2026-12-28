@@ -440,3 +440,74 @@ first-law and rays-field.
 
 - **The levels agree to about 1%:** .4204 against .416 ± .008. Answers l.163's .594 and .577 (editor de238075) predate later engine changes to the fold (made local, settled at the pass's end). They agreed with each other then and agree now, at a lower share. That l.163 line should get a dated note: its numbers are superseded, and the agreement stands.
 - **W32 point 2, revised:** the fold sector's transient is about 20–30 ticks, not hundreds. Tests that settle 40 or more ticks before reading are past it. The 16-box's "still falling at t 160" (4096 → 1657 = .405) sits in the rays' ±.01 scatter at the plateau, so it's noise, not a drift. The "every fold-dependent test is on a transient" warning applies only to reads before t ~30.
+
+## W34 Overnight batch, 88 stored runs from 01:39 to 04:03 (2026-12-28): ranked
+
+1. **gravity.first-law XOR "holds" is wrong. Read alone, its field result makes it look fine.**
+   - **Field:** it keeps 104.4% of the kick.
+   - **Rays:** the kicked body goes 0.47 ± 1.25 beyond its resting twin in 40 ticks, against 15.35 by transport, so the rays lose the kick entirely. The two levels disagree by more than 10 SE.
+   - **The verdict should be fails** (the first law fails on the rays, and the levels disagree).
+   - **G "fails" is right, but:**
+     - its rest floor fails (it drifts 5.30 ± 1.39 at rest, 0 wanted);
+     - the field's 143.6% is the anti-drag (H2);
+     - the judge must also read the rays' result.
+2. **relativity.c XOR and XOR+XOR: "partial, slower than a ray" is a measurement error.**
+   - **The seed reading 0.00:** of the two seeds, one reads 1.82 and the other exactly 0.00. A seed whose lit ray makes no difference at all is a no-op edit. With lit .197869, about 20% of the chosen ways are already lit, so lighting them changes nothing. The 0.91 average comes from one real seed and one null.
+   - **The real reading:** 1.82 hops a tick, so news outruns light, as on G (1.44/1.61). The verdict is fails.
+   - **Fix:**
+     - choose a dark way, and assert the edit changed the state;
+     - use 8 or more seeds;
+     - drop the seeds where nothing differs, and count them.
+   - **The identical XOR and XOR+XOR says:** these are not the same world run twice (see 6).
+3. **gravity.gauss G v7 on the card: "unchecked" is right, but the says misreads the fall.**
+   - **The card is not the cause:** the CPU cross-check gives max |Δ| 3.8e-6 over 20 ticks. That covers only the first 20 of 240 ticks, so extend it into the read window.
+   - **The open-box twin isn't stationary:**
+     - with no body, the outward flux through the shells grows as about R^3.2 (0.066 at R 4.3 → 8.8 at R 19.8);
+     - it rises 11–25% between the two windows, while the lit density is flat;
+     - the open box's vacuum acts as a uniform net ray source drained through the ends, and that source is still growing at t 240.
+   - **The body's excess, which is what Gauss judges:**
+     - in the open box it fits Q − sR³ with Q ≈ .0159 and s ≈ 5.5e-7: .0150 at R 11.3, .0124 at R 18.4;
+     - Q matches the wrapped box's .0161, where "images off" took out a uniform sink;
+     - **so both boxes show the same thing:** a volume-distributed sink of the body's excess. That's the vacuum's regulation of extra rays, not the card and not a weight error.
+     - For Gauss this is a real, physical violation (a screening-like volume term), not "unsettled noise".
+   - **Asks:**
+     - fit Q − sR³ and Q·e^(−R/λ) in both boxes;
+     - read s against b (it should be linear) and against box size;
+     - the clean, stationary check is the wrapped box (window ratio 1.000).
+4. **em.signs.**
+   - **XOR "partial" is right:**
+     - the odd part is 4.08e-8 with Coulomb's sign, settled to 0.6%, linear at 2.04;
+     - the even part, toward A at 4.7 times the odd, sets the direction;
+     - in XOR the polarity-blind part is the bodies' gravity-like pull, so it also says the electric part is not ≫ the gravity part (em.hierarchy).
+   - **XOR+XOR "unchecked" is right, and the failed check is the plateau:** the odd part moved 4.84e-8 → 6.51e-8, 29.6% between windows, against a 10% bar. Run to 240 or more ticks.
+   - **Notable: the XOR+XOR even part is AWAY, +7.9e-7, 14 times the odd. In XOR it is toward A.**
+     - A charged ray doesn't annihilate with the vacuum's opposite-polarity charge-0 rays (1 + 0 ≠ 0). It bounces, so a charged body's sends act as a pressure that pushes every other body away.
+     - **Test:** a charged A against a neutral B. If the even push stays, it's a charge-blind pressure of charged emission.
+   - **One radius only:** D 10 is at the near zone's edge (W9). Add D 14.
+5. **tsirelson v2: the paired count is in the says, and it's decisive.**
+   - **The joins do carry the far setting at K 1:**
+
+     | | joined, Alice / Bob | not joined |
+     |---|---|---|
+     | G | 4/10 of 192 | 0/0 |
+     | XOR | 4/2 | 0/0 |
+     | XOR+XOR | 4/28 | 0/0 |
+
+     That's influence through the joins. The binarised marginals stay under their 0.43 floor, so partial (|S| ≤ 2, no signalling detected) stands as stated.
+   - **Full power, ask:** use the paired mean of the raw counts, Alice(a, b=1, seed) − Alice(a, b=0, seed), with its paired SE. That's the signalling test at full power. The floor of the sign means is far weaker than it needs to be.
+   - **Lattice arrival:** without joins the far setting arrives by K 2–3 across 6 hops (14/192 at K 2, 140/192 at K 3), at 2–3 hops a tick. That's relativity.c's news faster than light, seen again.
+6. **XOR+XOR without charge or a nucleus duplicates XOR, digit for digit.** These runs give identical values on both:
+   - matter.vacuum .214779;
+   - masses .336838;
+   - bunching .571877;
+   - antibunching .593198;
+   - ballistic 1.125285;
+   - relativity.c .912059;
+   - tsirelson's unjoined counts.
+
+   With charge 0 everywhere, /M.1's gate 0 + 0 = 0 annihilates as XOR does, /M.2 has no joined ways (k = 0), and /c has nothing to steer. So **none of these tests XOR+XOR** (W13). Mark XOR+XOR's results "as XOR, no charge or closed space in the setup" until a proper configuration runs: a nucleus, charged sends, joined ways.
+7. **gravity.hubble v1 "fails" on all three theories:** per W32 and its amendment it must be judged on radar distance. The hub contraction (−5) isn't the verdict. Hold it at not measurable until the radar version runs.
+8. **Minor:**
+   - masses XOR's dim pairs are off by 34% while the bright pairs are off by 0.6%, the reverse of G. That's suspicious, so check the plateau and seeds: polarity's odd part could load the dim pairs.
+   - mass-energy's "holds" is still the lowering's own size relation (W1/W10). Label it as circular in the says.
+   - heading and angular on XOR "fail" through /c's landing, which is a lowering reading. The says already says so, so it's fine.
