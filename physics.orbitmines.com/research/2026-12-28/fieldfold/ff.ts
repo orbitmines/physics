@@ -69,7 +69,7 @@ const mem = new Float64Array(P)
 const gl = (l: number) => l > 1e-9 ? (1 - Math.exp(-l)) / l : 1
 const pc = new Float64Array(P * W * K)
 let fE0 = new Float64Array(f.length), g = new Float64Array(f.length)
-const out: number[] = []; let folds = 0, unf = 0
+const out: number[] = []; let folds = 0, unf = 0, fstat = [0, 0, 0]
 for (let tick = 0; tick < TT; tick++) {
   fE0.set(f)
   // E: block, then edges
@@ -86,13 +86,14 @@ for (let tick = 0; tick < TT; tick++) {
   if (HUB) { // the folds at E's end: offers, each hub its best (mutual), no other edge between the two carrying, and the hubs merged
     const off = new Float64Array(P); for (let n = 0; n < P; n++) { let o = 0, sp = 0, sg = 1; for (let d = 0; d < W; d++) { const r = n * W + d; o += (1 - phi[r]) * Mf[r]; sp += phi[r]; sg *= 1 - phi[r] } Sz[n] = 1 + (sg < 1 - 1e-9 ? sp / (1 - sg) : 0) }
     for (let n = 0; n < P; n++) { let o = 0; for (let d = 0; d < W; d++) { const r = n * W + d, x = across[r]; if (x >= 0) o += (1 - phi[r]) * Mf[r] * (1 - mem[n]) * (1 - mem[Math.floor(x / W)]) } off[n] = o }
-    const carry = (r: number) => 1 - (1 - sum(f, r)) * (1 - sum(f, across[r]))
+    const cnd = (r: number) => Math.min(1, sum(f, r) / Math.max(1e-9, 1 - phi[r])), carry = (r: number) => 1 - (1 - cnd(r)) * (1 - cnd(across[r]))
     const F = new Float64Array(P * W)
     for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < r) continue; const n = Math.floor(r / W), m = Math.floor(o / W), base = (1 - phi[r]) * Mf[r] * (1 - mem[n]) * (1 - mem[m]); if (base < 1e-12) continue
       let nc = 1; for (const e of nbr[n].get(m)!) if (e !== r) nc *= 1 - (1 - phi[e]) * carry(e)
       for (const [x, ws] of nbr[n]) { if (x === m) continue; const ex = nbr[x].get(m); if (!ex) continue; const pin = phi[ws[0]]; for (const e of ex) nc *= 1 - pin * (1 - phi[e]) * carry(e) }
       for (const [x, ws] of nbr[m]) { if (x === n) continue; const ex = nbr[x].get(n); if (!ex) continue; const pin = phi[ws[0]]; for (const e of ex) nc *= 1 - pin * (1 - phi[e]) * carry(e) }
-      F[r] = base * gl(Math.max(0, off[n] + off[m] - 2 * Mf[r])) * nc }
+      if (process.env.XY !== '0') for (const [x, wx] of nbr[n]) { if (x === m) continue; const px = phi[wx[0]]; if (px < 1e-6) continue; for (const [y, wy] of nbr[m]) { if (y === n || y === x) continue; const py = phi[wy[0]]; if (py < 1e-6) continue; const ex = nbr[x].get(y); if (!ex) continue; for (const e of ex) nc *= 1 - px * py * (1 - phi[e]) * carry(e) } }
+      F[r] = base * gl(Math.max(0, off[n] + off[m] - 2 * base)) * nc }
     const add = new Float64Array(P * W)
     for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < r || F[r] < 1e-12) continue; mem[Math.floor(r / W)] += F[r] / 2; mem[Math.floor(o / W)] += F[r] / 2 }
     for (let n = 0; n < P; n++) mem[n] = Math.min(1, mem[n])
@@ -100,6 +101,7 @@ for (let tick = 0; tick < TT; tick++) {
       for (const e of nbr[n].get(m)!) add[e] += F[r]
       for (const [x, ws] of nbr[n]) { if (x === m) continue; const ex = nbr[x].get(m); if (!ex) continue; for (const e of ex) add[e] += phi[ws[0]] * F[r] }
       for (const [x, ws] of nbr[m]) { if (x === n) continue; const ex = nbr[x].get(n); if (!ex) continue; for (const e of ex) add[e] += phi[ws[0]] * F[r] } }
+    { let sf = 0, sb = 0, so = 0; for (let r = 0; r < P * W; r++) if (across[r] > r) { sf += F[r]; sb += (1 - phi[r]) * Mf[r] * (1 - mem[Math.floor(r / W)]) * (1 - mem[Math.floor(across[r] / W)]); so += (1 - phi[r]) * Mf[r] } fstat = [so / P, sb / P, sf / P] }
     folds = 0; for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < r) continue; const a = Math.min(1 - phi[r], add[r] + (o !== r ? add[o] : 0)); phi[r] += a; if (o !== r) phi[o] = phi[r]; folds += a }
   }
   // P: the quiet, mixed over the tags
@@ -152,6 +154,6 @@ for (let tick = 0; tick < TT; tick++) {
   if (tick === TT - 1 && !KM) { let qa = 0; for (let n = 0; n < P; n++) qa += dark[n]; console.log('quiet/pt', (qa / P).toFixed(5)) }
   let lit = 0, live = 0; for (let r = 0; r < P * W; r++) if (across[r] >= 0) { live++; lit += sum(f, r) }
   if (tick >= TT - 100) out.push(lit / live)
-  if (tick % 50 === 0) { let ph = 0, sg = 0; for (let r = 0; r < P * W; r++) ph += phi[r]; for (let n = 0; n < P; n++) { let v = 1; for (let d = 0; d < W; d++) v *= 1 - phi[n * W + d]; sg += v } let qq = 0; for (let n = 0; n < P; n++) qq += dark[n]; console.log('t', tick, 'rho', (lit / live).toFixed(5), 'phi', (ph / P / W).toFixed(4), 'single', (sg / P).toFixed(4), 'member', (mem.reduce((a, b) => a + b, 0) / P).toFixed(4), 'quiet', (qq / P).toFixed(5), 'folds/pt', (folds / P).toFixed(5), 'unf', (unf / P).toFixed(5)) }
+  if (tick % 50 === 0) { let ph = 0, sg = 0; for (let r = 0; r < P * W; r++) ph += phi[r]; for (let n = 0; n < P; n++) { let v = 1; for (let d = 0; d < W; d++) v *= 1 - phi[n * W + d]; sg += v } let qq = 0; for (let n = 0; n < P; n++) qq += dark[n]; console.log('t', tick, 'rho', (lit / live).toFixed(5), 'phi', (ph / P / W).toFixed(4), 'single', (sg / P).toFixed(4), 'member', (mem.reduce((a, b) => a + b, 0) / P).toFixed(4), 'quiet', (qq / P).toFixed(5), 'folds/pt', (folds / P).toFixed(5), 'unf', (unf / P).toFixed(5), 'meet/offer/fold per pt', fstat.map(x => x.toFixed(4)).join(' ')) }
 }
 console.log(TH, 'TAGS', KM, 'D', D, 'rho (last 100)', (out.reduce((a, b) => a + b, 0) / out.length).toFixed(5))

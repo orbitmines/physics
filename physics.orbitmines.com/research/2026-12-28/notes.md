@@ -846,3 +846,32 @@ The loss is the alike bounce's. Steering adds nothing measurable.
   - the hand-back.
   - With TAGS 4: ρ .0955 against the rays' .1242, φ .157 against .077, single .016 against .099, member .62 against .72. Inner edges are made 4× too often, .05 against .0115 a point a tick.
   - So the fold layer as built does not close. Next to fix are the merge spill-over and the offer rate, against vs4's numbers, before anything is ported to Field.two().
+
+**§23 continued: the fold layer, for a successor (2026-12-28).** The researcher's context filled here. The state:
+
+Rays vs field (prototype `fieldfold/ff.ts`, HUB=1, TAGS=0, t 150), per point a tick:
+
+| | rays | field |
+|---|---|---|
+| meetings on outer edges | .180 | .116 |
+| offers (meetings between standing points) | .0174 | .021 |
+| folds | .0058 | .0094 |
+| fold / offer | .33 | .45 |
+| new inner edges | .0115 | .040 (4.2 a fold, against the rays' 2) |
+| inner edges lost (hand-backs) | .0112 | .037 |
+| φ | .077 | .153 |
+| single | .099 | .018 |
+| member | .72 | .56 |
+| ρ | .1242 | .091 |
+
+- **Fixes already in:**
+  - the carry is read conditional on the edge being outer;
+  - no-carry also counts member–member edges between the two hubs (XY=1);
+  - the mutual-best λ subtracts the edge's own offer.
+  - None of them moved the result much.
+- **The turnover is 3× the rays'.** Hand-backs are too frequent and so are folds. Suspects, in order:
+  1. The hand-back rate `hb` uses the point's own quiet and 1/(S − 1) as proxies for the root's events, and lowers φ on every inner edge of a handed-back point by hb/(1 − single). Check it against the rays' hand-backs split by cause: member alone, hub quiet, root alone.
+  2. The spill-over at a merge adds φ(n,x)·F to every edge x–m. Since φ is 2× too high, this feeds back. Read the rays' new inner edges per fold split by type: the edge itself, parallel edges, one-hop.
+  3. Meetings are .116 on the field against .18: the field has too few rays on outer ways. The routing scan through hubs may lose rays: its depth is 8, and its weights are φ, not "the next edge is inner given this one was".
+- **The creation-history layer (TAGS)** is kept. It is independent of hubs, and it added +.005 to .01 of ρ in every configuration.
+- The successor's first step: a rays harness for the hand-back causes and the merge's edge types, beside vs4.ts.
