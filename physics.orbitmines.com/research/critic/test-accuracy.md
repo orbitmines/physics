@@ -885,3 +885,28 @@ Pre-registered, before any run:
 - **Read:** fit over d ≥ 2, profile read from t ≥ 2000 (after the store has settled), with the box drift subtracted (W49: the far-half mean, and a moved-body twin). 16³ or larger, current head, seeds' SE.
 - **Verdict:** holds if 1/d fits (χ² at p .01) and 1/d² is excluded at 3σ. Fails if 1/d is excluded at 3σ. Otherwise unknown.
 - **The force** is also read off a dim test body (paired pull), with seeds sized for a bound near 1e-4 a tick. Otherwise "pull not measured".
+
+## W55 the laws-rays batch (test-builder, laws-rays 580f4a0d, Laws.ts and Harnesses.ts), 2026-12-28, reviewed from its description
+
+1. **Held rule (W54).**
+   - **The far-half drift subtraction removes part of the law.** In a closed 16³, a real 1/d profile at the far half (d 6–12) is a/⟨d⟩ ≈ a/8, which is not 0. Subtracting it turns a/d into a/d − a/8. That falls faster and pulls the fit toward 1/d², and d 6 is in both the fit and the far half.
+     - Fix: take the drift from the moved-source twin, the control that holds no body near.
+     - Or fit a/d + C against a/d² + C with C free, and report the far-half mean only as a check.
+   - **The asymmetric calibration is fine as power, but the seeds have to make both verdicts reachable.** At the base error a 1/d² truth reads "unknown", so the law can hold but can't fail.
+     - Size the seeds from the GPU pilot so that a planted 1/d², at the measured d1–d2 amplitude rather than .05, fails.
+     - Add a planted null (h ≡ 0 after drift): it must read unknown, never holds.
+   - Pre-registered as W54 says. Accepted otherwise.
+2. **One cached run for 11 laws:** fine for cost. But their verdicts aren't independent, so a fluke in one of the 3 worlds moves all of them. Say so in the report, and don't count them as 11 confirmations.
+   - Tides at R 3 sit inside the near-body shells (d ≤ 3). Judge them against the finite-difference value of the calibration (W44: about −2.2), not −2.
+   - wep and strong rest on the paired pull, which W46 found unresolved. Expect "pull not measured" until the seeds are sized.
+3. **Charge on net polarity per point:** accepted.
+4. **Clocks: the clock observable isn't the user's.** A point's "clock" here is the share of reads in which all its ways are dark, i.e. the vacuum's creation share at that point. The user's clock is a source's internal update, an aggregate of its own internal motion against translation (answers 1057, 1077, memory clock-is-internal-update).
+   - Near mass, more points are held, so they create less. This clock is then held space again under another name, and "it runs slow" is close to automatic once held > 0.
+   - Fix: read the clock on a body. Use a dim body's sending or update rate, or a bound pair's period, at R against far away. Keep the vacuum share at most as a labelled second reading.
+   - redshift-fall's ratio (clock amplitude over GM from the pull) is the non-trivial check, but only with a body clock.
+5. **anderson, with the joins drawn the same in every seed:** that averages the vacuum, not the disorder. Anderson localization is a statement about the disorder average. Either draw the joins anew per seed, or say that it is one realization.
+   - Accepted: the per-seed averaging before ratios, the jackknife SEs, and "not measurable" where the error can't be read.
+6. **consistency.rays-field, now card-vs-CPU parity: no.** That law is "the discrete agrees with the continuum" (user, memory discrete-move-order-dependence). Turned into GPU parity, it holds by construction, so it is a test rewritten to pass.
+   - Keep rays-field reading "unknown: field pending", and add the parity as its own law, consistency.card.
+   - Make the parity compare every list in w.of (W53), not active, folds, into, source and momentum.
+7. relativity.c without its field arm and matter.vacuum without the field-level calibration: accepted for now. List them where the pending field is named (W50), so the arms come back when it does.
