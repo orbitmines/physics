@@ -733,3 +733,16 @@ two charged rays):
 | XOR+XOR, charged start | .01852 | .02743 |
 
 The loss is the alike bounce's. Steering adds nothing measurable.
+
+**The second-order (Fredkin) tick** (`reversible/fk.mjs`; the user chose a fixed 2× memory):
+- Reversal is 100% on all three theories, at exactly 2× memory.
+- The vacuum (XOR, 10³), ρ from .05 / .2 / .6:
+  - x(−1) = F(x0): .622 / .557 / .530;
+  - x(−1) empty: .324 / .412 / .539;
+  - the two-phase F alone: .121 / .134 / .323.
+- The lit count flickers tick to tick, and Σpolarity is conserved only as a two-time sum (it wanders −259…+352).
+- With F = R ⊕ D (R the reversible streaming, D the many-to-one part), the only second-order form that keeps free rays ballistic
+  is x(t+1) = R x ⊕ D(x) ⊕ R⁻¹d, with d(t) = x(t) ⊕ R x(t−1). Then d(t+1) = D(x(t)) ⊕ R⁻¹d(t): what an annihilation forgot runs
+  back out as rays turned round.
+- A fixed store fills up, after which what the rules forget comes back as visible noise. So only a growing ledger leaves the
+  physics exactly unaffected.
