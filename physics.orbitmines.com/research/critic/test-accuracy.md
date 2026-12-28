@@ -653,3 +653,9 @@ first-law and rays-field.
 - XOR+XOR with charge 0: ρ .098, held .63, sumq 0.
 - Σpolarity wanders −92…+121 over 1000 ticks on 8³ (about √rays). In the real XOR is Σpolarity exact? If yes, pe2's creation must make ± pairs, and the wander is a prototype bug. Asked.
 - Not yet seen: the measured front (front.mjs), and the order hash for XOR and XOR+XOR.
+
+**W40 addendum: same-way meetings on XOR are counted.** Perf agent, scratchpad bench/anntag.ts; settled XOR, wrapped 16³, 100 ticks, per point a tick:
+- Every two-ray landing is one bounced ray plus one straight-stepped ray.
+- Opposite pairs, annihilated: .0439. Alike pairs, landed by darkc: .0437.
+- Step + step, bounce + bounce, and three or more arrivals: 0.
+- Both kinds are /1 meetings held back by the order inside /c. Under the two-phase tick they become edge meetings: the opposite pairs annihilate under /1, and the alike pairs bounce again rather than being placed on a dark way. Compare regressions knowing that about 16% of XOR's annihilations, and the darkc placements, move there.
