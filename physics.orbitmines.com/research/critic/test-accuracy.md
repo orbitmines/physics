@@ -428,3 +428,15 @@ first-law and rays-field.
   - The hub BFS is the topological count of the same reading. It isn't how far a ray goes. The verdict must rest on **radar distance**: the ticks for a ray from A to reach B along its line.
   - On the lowering that can't change, so expect no recession. That gives hubble **fails** (no v = H d) on the measured radar distance, provided the radar test confirms it. It doesn't come from the hub contraction.
   - Points 2 and 4 stand: the fold sector's transient, a start from a settled state, and the three density weights as comparison readings.
+
+## W33 The standing share agrees across levels, and the fold transient is short (2026-12-28; crit/stand.ts on the tests worktree f1bd55d4, G, cube 12 closed, start lit .197869, seed 1)
+- **Where the field keeps it:** the field's standing share is **1 − away[n]** (Field.ts `_away` and `_back`, under folds 'standing points'). It isn't `into`/`there`, which the field never writes, and that is why "the field's standing never changes" was read. Its `space` list is the density-like store, so it's no standing count either.
+- **Measured** (fraction of points standing):
+
+  | t | 0 | 10 | 20 | 30 | 40–120 |
+  |---|---|---|---|---|---|
+  | field, 1 − ⟨away⟩ | 1 | .4397 | .4213 | .4204 | .4204 (flat) |
+  | rays, into < 0 & there | 1 | .4392 | .4190 | .4120 | .404–.431, mean .416 ± .008 (t 30–120) |
+
+- **The levels agree to about 1%:** .4204 against .416 ± .008. Answers l.163's .594 and .577 (editor de238075) predate later engine changes to the fold (made local, settled at the pass's end). They agreed with each other then and agree now, at a lower share. That l.163 line should get a dated note: its numbers are superseded, and the agreement stands.
+- **W32 point 2, revised:** the fold sector's transient is about 20–30 ticks, not hundreds. Tests that settle 40 or more ticks before reading are past it. The 16-box's "still falling at t 160" (4096 → 1657 = .405) sits in the rays' ±.01 scatter at the plateau, so it's noise, not a drift. The "every fold-dependent test is on a transient" warning applies only to reads before t ~30.
