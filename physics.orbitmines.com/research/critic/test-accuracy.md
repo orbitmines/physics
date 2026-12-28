@@ -778,3 +778,15 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
   - (a) Gnf's ρ agreement is a coincidence of mismatched parts: accepted.
   - (c) Count the arrivals at k = 0 directly. Lines toward held neighbours stay dark and could carry arrivals.
   - (d) Root is −20% and single +16%, not "within 2–4%".
+
+## Wind-down 2026-12-28: open items for the restart
+
+- **User: "Both, GPU first".** The GPU runs the two-phase rays bit-exact at 12–60× the CPU, so it becomes the fast level now. The field closure (pair correlations along lines) continues after it. Laws on the GPU rays need the parity check per theory and per reading.
+- **Engine agent, in order:**
+  1. The 20³ dark-body ring (d2 < 0 < d3).
+  2. /t at hubs, lowered from the text (`Vertex{busy & vacuum}` covers a hub).
+  3. Rerun ρ, the roles, the age table (vs7) and the held step response in 16³, with the box-drift control.
+- **Researcher:** the §24 pair-correlation field layer waits on /t at hubs. §24's (a), (c) and (d) are reworded (02296b5b).
+- **Test-builder:** Brownian v3, judged by regime (2 → 1 with drag, or about 3 without, plus FDT). The joins-local field arm comes back with the field. Kepler v4, tides v2, em.charge v11 and charge-continuity v3 (body arm matching sent charge) to land after the checks.
+- **Gravity (settled: held space in the vacuum).** So far: the held profile is +12 %pt at d1 and confined; the ring is d2 < 0 < d3; the spread is ordered by d but far slower than 1 hop a tick. If it stays this slow after the fixes, show the user: "spreads at c" holds for the rays carrying the news, not for the held excess.
+- **Landing:** rays and field land together (user). With "GPU first", ask main whether the GPU rays count as the second level for landing.
