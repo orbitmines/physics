@@ -391,7 +391,7 @@ const pullAt: Test = {
   calibrate: [
     { name: 'half the source, half the pull', world: { sources: [S('.025'), ...probeSources] }, twin: { sources: probeSources },
     expect: (a, b) => { if (!a.track || !b?.track) return { ok: false, says: 'no pulls followed', value: NaN }
-      const y = pullsOf(a, b, W1[0], W2[1]); return { ok: y.some(Number.isFinite), says: 'read at half the source', value: 0, hand: { y } } } }],
+      const y = pullsOf(a, b, W1[0], W2[1]), f = y.filter(Number.isFinite); return { ok: f.length > 0, says: `read at half the source at ${f.length} R (the ratio is the judge's linearity check)`, value: f.length ? f.reduce((u, v) => u + v, 0) / f.length : NaN, hand: { y } } } }],
   judge(m, t, _theory, _more, cal) {
     if (!m.track || !t?.track || m.track.length < 6) return { state: 'unknown', says: 'no pulls followed' }
     const early = pullsOf(m, t, ...W1), late = pullsOf(m, t, ...W2), y = early.map((v, b) => (v + late[b]) / 2), R2F = y.map((v, b) => v * PROBES[b].R ** 2)
@@ -429,7 +429,7 @@ const pullAt: Test = {
     const vsG = _theory === 'G' ? mean / (G_EFF * massOf(.05) * massOf(.01)) : NaN
     const from = PROBES[far[0]].R, span = PROBES[far.at(-1)!].R / from
     const state = linOk === false ? 'unchecked' : dev < .1 ? (pushed.length ? 'partial' : 'holds') : dev < .3 ? 'partial' : 'fails'
-    return { state, says: `Newton from R ${from}: R²F = ${far.map(b => R2F[b].toPrecision(3)).join(', ')} at R ${far.map(b => PROBES[b].R).join(', ')}, one value within ${pct(dev)} (windows' noise ${pct(noise)}), slope ${slope.toFixed(2)} against -2 over a factor ${span.toFixed(1)} in R${pushed.length ? `; inside R ${PROBES[ax[last + 1]].R} not: R²F = ${ax.slice(0, last + 2).map(b => R2F[b].toPrecision(3)).join(', ')}` : ''}${push}; ${isoC.says}; judged past R ${iso0 ? iso0.toFixed(1) : "-"}, the last diagonal off the axis by more than 5% (the near zone), to R ${MOST}: R 16 is 9-10 steps from the open end, not judged until a box of 64 agrees (R²F there ${(() => { const b = ax.find(q => PROBES[q].R === 16); return b === undefined ? '?' : R2F[b].toPrecision(3) })()})${Number.isFinite(vsG) ? `; consistency with the derive's Ḡ (not an independent check): R²F is ${vsG.toFixed(3)} of Ḡ_eff·m_S·m_T, with m = 24·b and Ḡ_eff = Ḡ(1 − ρ)κ = ${G_EFF.toExponential(3)}` : ''}${linOk === false ? `; calibration failed: ${linC.says}` : ''}`,
+    return { state, says: `Newton from R ${from}: R²F = ${far.map(b => R2F[b].toPrecision(3)).join(', ')} at R ${far.map(b => PROBES[b].R).join(', ')}, one value within ${pct(dev)} (windows' noise ${pct(noise)}), ${span >= 1.5 ? `slope ${slope.toFixed(2)} against -2 over a factor ${span.toFixed(1)} in R` : `no slope read: R spans a factor ${span.toFixed(1)} only (a box of 64 widens it)`}${pushed.length ? `; inside R ${PROBES[ax[last + 1]].R} not: R²F = ${ax.slice(0, last + 2).map(b => R2F[b].toPrecision(3)).join(', ')}` : ''}${push}; ${isoC.says}; judged past R ${iso0 ? iso0.toFixed(1) : "-"}, the last diagonal off the axis by more than 5% (the near zone), to R ${MOST}: R 16 is 9-10 steps from the open end, not judged until a box of 64 agrees (R²F there ${(() => { const b = ax.find(q => PROBES[q].R === 16); return b === undefined ? '?' : R2F[b].toPrecision(3) })()})${Number.isFinite(vsG) ? `; consistency with the derive's Ḡ (not an independent check): R²F is ${vsG.toFixed(3)} of Ḡ_eff·m_S·m_T, with m = 24·b and Ḡ_eff = Ḡ(1 − ρ)κ = ${G_EFF.toExponential(3)}` : ''}${linOk === false ? `; calibration failed: ${linC.says}` : ''}`,
       checks: [settled, floorC, isoC, linC], overlay }
   },
 }
@@ -1179,45 +1179,105 @@ const andersonTest: Test = {
   },
 }
 /**
- * Recession between bodies (gravity.hubble; the critic's test-accuracy.md W27): a settled box of 16 with its ends joined, two free dim
- * bodies (b .01) 8 apart on x, and two marked points 8 apart off their line. Every 4 ticks for 160: the graph distance in links
- * between the two bodies and between the two marks, on the space as it stands (a folded point counted as its hub: a fold joins them);
- * how many points stand; and the room grown in all (Σ density over the hubs). If room were a length the links would lengthen with it
- * and the bodies recede as L ∝ t (coasting, H₀t₀ 1); if a volume, a ∝ t^(1/3); a room that adds no point and lengthens no link adds no
- * distance at all. Beside it the same world with no creation (/2, /M.2), so only annihilation's grow is left. Room is Σ density over
- * the hubs, which holds what folds took in as well as what grew.
- * Calibrated: /c alone (nothing folds, nothing grows): the graph distance stays what it was, exactly.
+ * Recession between bodies (gravity.hubble; the critic's test-accuracy.md W27, W32): a box of 16 with its ends joined, two free dim
+ * bodies (b .01) 8 apart on x and two marks 8 apart off their line, read every 20 ticks to 600 (the fold sector settles slowly: a
+ * lit-settled start begins it at zero). A fold's hub takes over the folded point's edges and none is cut (spec/answers.md §7), so a
+ * ray keeps its line through a hub, and the distance is RADAR's: a ray lit at one mark, the ticks until the other mark first differs
+ * from the same world without it, both ways, at four times. The verdict is radar's; beside it, as readings to compare:
+ *  - room as a link's length: hops weighted by the two ends' mean density; room as a volume: by density^(1/3);
+ *  - room as parallel ways: the effective resistance between the marks, each link's conductance its ends' mean density;
+ *  - hops on the graph with each folded point counted as its hub (a topological count);
+ *  - how many points stand, how much is lit, and the density in shells around a body.
+ * Beside it the same world with no creation (/2, /M.2), so only annihilation's grow is left. Calibrated: /c alone keeps every distance.
  */
+const HUB = { ticks: 600, every: 20, radar: [20, 200, 400, 580] }
 function hops(setup0: Setup, ask: Ask): Measured {
   const without = (setup0.readings as { without?: string[] }).without ?? [], setup = without.length ? { ...setup0, theory: { ...setup0.theory, rules: setup0.theory.rules.filter(r => !without.includes(r.id)) } } : setup0
-  const t0 = Date.now(), w = made(setup, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, rows: Row[] = [], marks = ['-4,4,0', '4,4,0'].map(k => s.index(k))
+  const t0 = Date.now(), w = made(setup, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, rows: Row[] = [], marks = ['-4,4,0', '4,4,0'].map(k => s.index(k)), ticks = ask.ticks, every = ask.every ?? HUB.every
+  const nb = (n: number) => { const out: number[] = []; for (let e = 0; e < W; e++) { const o = s.across[n * W + e]; if (o >= 0) out.push(Math.floor(o / W)) } return out }
   const root = (n: number) => { let k = n; for (let i = 0; i < 64 && w.of.into[k] >= 0; i++) k = w.of.into[k]; return k }
-  const dist = (from: number[], to: number[]) => { if (!from.length || !to.length) return NaN; const d = new Int32Array(P).fill(-1), goal = new Set(to.map(root)), q: number[] = []
-    for (const n of from) { const r = root(n); if (d[r] < 0) { d[r] = 0; q.push(r) } }
-    // a hub stands for every point folded into it: its links are theirs too
-    const members = new Map<number, number[]>(); for (let n = 0; n < P; n++) { const r = root(n); if (r !== n) { const m = members.get(r); if (m) m.push(n); else members.set(r, [n]) } }
-    for (let i = 0; i < q.length; i++) { const r = q[i]; if (goal.has(r)) return d[r]
-      for (const n of [r, ...(members.get(r) ?? [])]) for (let e = 0; e < W; e++) { const o = s.across[n * W + e]; if (o < 0) continue; const m = root(Math.floor(o / W)); if (w.of.there && w.of.there[m] !== 1) continue; if (d[m] < 0) { d[m] = d[r] + 1; q.push(m) } } }
-    return NaN }
-  const bodies = (b: number) => { const out: number[] = []; for (let n = 0; n < P; n++) if (w.of.source[n] === b) out.push(n); return out }
-  const read = () => { let standing = 0, room = 0; for (let n = 0; n < P; n++) if (w.of.into[n] < 0 && (!w.of.there || w.of.there[n] === 1)) { standing++; room += w.of.density[n] }
-    const A = bodies(0), B = bodies(1), c = (x: number[]) => x.reduce((u, n) => u + s.at[n * 3], 0) / Math.max(1, x.length)
-    rows.push({ tick: w.tick, bodies: dist(A, B), marks: dist([marks[0]], [marks[1]]), standing, room, apart: c(B) - c(A) }) }
-  read(); for (let t = 0; t < ask.ticks; t += ask.every ?? 4) { w.run(ask.every ?? 4); read() }
+  const dens = (n: number) => w.of.into[n] >= 0 ? 0 : w.of.density[n]
+  const weighted = (a: number, b: number, f: (u: number, v: number) => number) => { const d = new Float64Array(P).fill(Infinity), done = new Uint8Array(P); d[a] = 0
+    for (;;) { let u = -1, best = Infinity; for (let n = 0; n < P; n++) if (!done[n] && d[n] < best) { best = d[n]; u = n } if (u < 0 || u === b) return d[b]; done[u] = 1; for (const v of nb(u)) { const x = d[u] + f(u, v); if (x < d[v]) d[v] = x } } }
+  const resistance = (a: number, b: number) => { const g = (u: number, v: number) => (dens(u) + dens(v)) / 2, L = (x: Float64Array) => { const y = new Float64Array(P); for (let u = 0; u < P; u++) { if (u === b) continue; let acc = 0; for (const v of nb(u)) acc += g(u, v) * (x[u] - (v === b ? 0 : x[v])); y[u] = acc } return y }
+    const x = new Float64Array(P), r = new Float64Array(P); r[a] = 1; const p = r.slice(); let rr = 1
+    for (let i = 0; i < 3000 && rr > 1e-20; i++) { const Ap = L(p); let pAp = 0; for (let k = 0; k < P; k++) pAp += p[k] * Ap[k]; if (!(pAp > 0)) break; const al = rr / pAp; let nr = 0; for (let k = 0; k < P; k++) { x[k] += al * p[k]; r[k] -= al * Ap[k]; nr += r[k] * r[k] } for (let k = 0; k < P; k++) p[k] = r[k] + nr / rr * p[k]; rr = nr }
+    return x[a] }
+  const hubHops = (a: number, b: number) => { const d = new Int32Array(P).fill(-1), members = new Map<number, number[]>(); for (let n = 0; n < P; n++) { const r = root(n); if (r !== n) { const m = members.get(r); if (m) m.push(n); else members.set(r, [n]) } }
+    const q = [root(a)]; d[q[0]] = 0; for (let i = 0; i < q.length; i++) { const r = q[i]; if (r === root(b)) return d[r]; for (const n of [r, ...(members.get(r) ?? [])]) for (const m0 of nb(n)) { const m = root(m0); if (d[m] < 0) { d[m] = d[r] + 1; q.push(m) } } } return NaN }
+  const bodyAt = (b: number) => { for (let n = 0; n < P; n++) if (w.of.source[n] === b) return n; return -1 }
+  const shells = (c: number) => { if (c < 0) return [NaN, NaN, NaN]; const sum = [0, 0, 0], cnt = [0, 0, 0]; for (let n = 0; n < P; n++) { const r = Math.hypot(...[0, 1, 2].map(i => { const v = s.at[n * 3 + i] - s.at[c * 3 + i], L = setup.space.size[i]; return v - L * Math.round(v / L) })), k = r < 2 ? 0 : r < 4 ? 1 : r < 6 ? 2 : -1; if (k >= 0) { sum[k] += dens(n); cnt[k]++ } } return sum.map((v, i) => v / Math.max(1, cnt[i])) }
+  const read = () => { let standing = 0, room = 0, lit = 0; for (let n = 0; n < P; n++) if (w.of.into[n] < 0) { standing++; room += w.of.density[n] } for (let r = 0; r < P * W; r++) lit += w.of.active[r]
+    const [a, b] = marks, A = shells(bodyAt(0))
+    rows.push({ tick: w.tick, standing, room, lit: lit / (P * W), lattice: weighted(a, b, () => 1), length: weighted(a, b, (u, v) => (dens(u) + dens(v)) / 2), volume: weighted(a, b, (u, v) => Math.cbrt((dens(u) + dens(v)) / 2)), resistance: resistance(a, b), hub: hubHops(a, b), near: A[0], mid: A[1], far: A[2] }) }
+  read(); while (w.tick < ticks) { w.run(Math.min(every, ticks - w.tick)); read() }
+  for (const at of HUB.radar.filter(t => t < ticks)) for (const [from, to] of [[0, 1], [1, 0]]) {
+    const x = made(setup, 'rays', false, { card: false }) as World, y = made(setup, 'rays', false, { card: false }) as World; x.run(at); y.run(at)
+    const m = marks[from]; let r = -1; for (let d = 0; d < W; d++) if (!y.of.active[m * W + d]) { r = m * W + d; break } if (r < 0) continue; y.of.active[r] = 1
+    let k = 0; for (; k < 40; k++) { x.run(1); y.run(1); let differs = false; for (let d = 0; d < W && !differs; d++) differs = x.of.active[marks[to] * W + d] !== y.of.active[marks[to] * W + d]; if (differs) break }
+    rows.push({ tick: at, radar: k + 1, from })
+  }
   return ran(rows, t0, 'rays')
 }
-const hopsOf = (m: Measured) => { const r = m.rows, a = r[0], z = r.at(-1)!, d = (k: string) => z[k] - a[k]
-  return { bodies: [a.bodies, z.bodies], marks: [a.marks, z.marks], standing: [a.standing, z.standing], room: [a.room, z.room], apart: [a.apart, z.apart], most: Math.max(...r.map(x => Math.abs(x.marks - a.marks))), dRoom: d('room'), dStanding: d('standing') } }
+const hopsOf = (m: Measured) => { const r = m.rows.filter(x => x.radar === undefined), a = r[0], z = r.at(-1)!, radar = m.rows.filter(x => x.radar !== undefined)
+  const tail = r.slice(-Math.max(3, Math.floor(r.length / 4))), lo = Math.min(...tail.map(x => x.standing)), hi = Math.max(...tail.map(x => x.standing))
+  const plateau = { settled: hi - lo <= .02 * hi, from: r.find(x => Math.abs(x.standing - z.standing) <= .02 * z.standing)?.tick }
+  const at = (t: number) => { const x = radar.filter(q => q.tick === t); return x.length ? x.reduce((u, q) => u + q.radar, 0) / x.length : NaN }
+  return { a, z, plateau, radar: [...new Set(radar.map(q => q.tick))].map(t => ({ t, ticks: at(t) })), series: r } }
 const hubbleTest: Test = {
-  version: 1, minutes: 5, world: { space: cube(16), start: { lit: '.197869' }, sources: [{ name: 'A', points: { at: ['-4,0,0'] }, bright: '.01', moves: true }, { name: 'B', points: { at: ['4,0,0'] }, bright: '.01', moves: true }] }, ask: { ticks: 160, every: 4 }, needs: [], measure: hops,
+  version: 2, minutes: 30, world: { space: cube(16), start: { lit: '.197869' }, sources: [{ name: 'A', points: { at: ['-4,0,0'] }, bright: '.01', moves: true }, { name: 'B', points: { at: ['4,0,0'] }, bright: '.01', moves: true }] }, ask: { ticks: HUB.ticks, every: HUB.every }, needs: [], measure: hops,
   also: { 'no creation': { readings: { without: ['/2', '/M.2'] } as unknown as Partial<Readings> } },
-  calibrate: [{ name: '/c alone keeps the graph', world: { rules: ['/c'], sources: [], ask: { ticks: 20 } }, expect: m => { const h = hopsOf(m); return { ok: h.most === 0 && Number.isFinite(h.marks[0]), says: `nothing folds or grows: the marks stay ${h.marks[0]} links apart (moved by ${h.most})`, value: h.marks[0] } } }],
+  calibrate: [{ name: '/c alone keeps every distance', world: { rules: ['/c'], sources: [], ask: { ticks: 40, every: 20 } }, expect: m => { const h = hopsOf(m), keys = ['lattice', 'length', 'volume', 'resistance', 'hub'], off = Math.max(...keys.map(k => Math.abs(h.z[k] - h.a[k]))); return { ok: off < 1e-6 && h.a.lattice > 0, says: `nothing folds or grows: the marks stay ${h.a.lattice} hops apart and every weighted distance where it was (off by ${off.toExponential(1)})`, value: h.a.lattice } } }],
   judge(m, _t, theory, more) {
-    const h = hopsOf(m), t = more['no creation'] ? hopsOf(more['no creation']) : undefined, grows = h.dRoom > 0, newPoints = h.dStanding > 0, farther = h.marks[1] > h.marks[0]
-    const state = !grows ? 'not measurable' : farther && h.bodies[1] > h.bodies[0] ? 'partial' : 'fails'
-    return { state, value: h.marks[1] - h.marks[0],
-      says: `${theory}, a settled box of 16 with its ends joined, ${m.rows.at(-1)!.tick} ticks: the room grew from ${h.room[0]} to ${h.room[1]} (${grows ? `+${pct(h.dRoom / h.room[0])}` : 'not at all'}); standing points ${h.standing[0]} → ${h.standing[1]} (${newPoints ? `${h.dStanding} more` : h.dStanding < 0 ? `${-h.dStanding} fewer, folded` : 'the same'}); the marks ${h.marks[0]} → ${h.marks[1]} links apart (at most ${h.most} off), the bodies ${h.bodies[0]} → ${h.bodies[1]} links${t ? `. Without creation (/2, /M.2 taken out; annihilation\'s own grow still grows): room ${t.room[0]} → ${t.room[1]}, standing ${t.standing[0]} → ${t.standing[1]}, marks ${t.marks[0]} → ${t.marks[1]}, bodies ${t.bodies[0]} → ${t.bodies[1]}` : ''}. ${!grows ? 'Nothing grows here: not measurable' : newPoints || farther ? 'Points appear between them' : `The room grows as a count on the points that stand, and adds no point and lengthens no link in a box already full: it adds no distance between bodies, as a length or as a volume, so there is no v = H d to read - neither coasting nor a ∝ t^(1/3)`}${h.dStanding < 0 ? '; folds take points out, which only shortens the way between' : ''}`,
-      overlay: { kind: 'curve', x: m.rows.map(r => r.tick), y: m.rows.map(r => r.marks), ys: [{ name: 'the bodies, links', y: m.rows.map(r => r.bodies) }], law: [{ name: 'coasting from the room: L ∝ the room\'s growth', x: m.rows.map(r => r.tick), y: m.rows.map(r => m.rows[0].marks * r.room / m.rows[0].room) }], xlabel: 'ticks', ylabel: 'links between the marks' } }
+    const h = hopsOf(m), t = more['no creation'] ? hopsOf(more['no creation']) : undefined, { a, z } = h, g = (k: string) => z[k] / a[k]
+    const radar = h.radar.filter(x => Number.isFinite(x.ticks)), recedes = radar.length > 1 && radar.at(-1)!.ticks > radar[0].ticks + 1
+    const line = (x: Row) => `t ${x.tick}: standing ${x.standing}, lit ${x.lit.toFixed(4)}, room ${x.room}, as-length ${x.length.toFixed(1)}, as-volume ${x.volume.toFixed(2)}, resistance ${x.resistance.toFixed(4)}, through hubs ${x.hub}`
+    const pick = h.series.filter((_, i) => i % 6 === 0 || i === h.series.length - 1)
+    return { state: radar.length < 2 ? 'unchecked' : recedes ? 'partial' : 'fails', value: radar.length ? radar.at(-1)!.ticks - radar[0].ticks : NaN,
+      says: `${theory}, a box of 16 with its ends joined, two free dim bodies and two marks 8 apart, to t ${z.tick}. Radar between the marks, the ticks to first news both ways: ${radar.map(x => `${x.ticks.toFixed(1)} at t ${x.t}`).join(', ')}${recedes ? ': it lengthens, the marks recede' : ': it does not lengthen, so there is no recession, and no v = H d'}. To compare (readings of what room might be, not the verdict): over the run room ×${g('room').toFixed(1)}; room as a link's length ×${g('length').toFixed(1)}, as a volume ×${g('volume').toFixed(2)}, as parallel ways (resistance) ×${g('resistance').toFixed(3)}; hops through hubs ${a.hub} → ${z.hub}. The standing count ${h.plateau.settled ? `settles, within 2% from t ${h.plateau.from}` : 'has not settled by the end: every fold-dependent reading is on a transient'}. Around body A, mean density at r < 2, 2–4, 4–6: ${[z.near, z.mid, z.far].map(v => v.toFixed(1)).join(', ')}. ${pick.map(line).join('; ')}${t ? `. Without creation: room ×${(t.z.room / t.a.room).toFixed(1)}, standing ${t.a.standing} → ${t.z.standing}, radar ${t.radar.map(x => x.ticks.toFixed(1)).join(', ')}` : ''}`,
+      overlay: { kind: 'curve', x: h.series.map(r => r.tick), y: h.series.map(r => r.length / a.length), ys: [{ name: 'as a volume', y: h.series.map(r => r.volume / a.volume) }, { name: 'resistance', y: h.series.map(r => r.resistance / a.resistance) }, { name: 'standing points', y: h.series.map(r => r.standing / a.standing) }], law: [{ name: 'radar', x: radar.map(x => x.t), y: radar.map(x => x.ticks / radar[0].ticks) }], xlabel: 'ticks', ylabel: 'distance between the marks, over its start' } }
+  },
+}
+/**
+ * Two slits with an alternating-polarity train (em.diffraction on the rays; the critic's test-accuracy.md W29): XOR's /M.1 takes
+ * opposite polarities that meet, which is the one way in the rules a wave could cancel. A box 60 × 48 × 4, open in x, joined in y and z,
+ * settled; from tick 20 the plane x = −28 (|y| < 20) lights its +x-leaning ways every tick, + for λ/2 ticks and − for λ/2 (period λ);
+ * a wall of two removed planes at x = −10, −9 with two slits of width 2 at y = ±4 (d = 8); the screen is x = 10 (L = 20). Read per
+ * y: the +x-leaning rays lit on the screen, ticks 60–140, against the same world with no beam (the same seed). Beside it the same
+ * train all alike. Fringes from the train would put minima at y_n = (n + ½)λL/d; the alternating train's profile less the alike one's
+ * is where they would show. Calibrated: /c alone (nothing meets), the alternating and the alike trains light the screen identically.
+ */
+const SLIT = { x0: -28, wall: -10, screen: 10, d: 8, w: 2, from: 60, to: 140, lambda: 8 }
+function slits(setup0: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), r = setup0.readings as { train?: 'alike' | 'none', lambda?: number }, lam = r.lambda ?? SLIT.lambda, rows: Row[] = []
+  const wall = { tick: 0, edit: { do: 'remove', points: { where: `step(x - ${SLIT.wall - .5}) * step(${SLIT.wall + 1.5} - x) * (1 - step(${SLIT.w / 2} - abs(y - ${SLIT.d / 2}))) * (1 - step(${SLIT.w / 2} - abs(y + ${SLIT.d / 2})))` } } } as Event
+  const beam = (pol: number, t: number): Event => ({ tick: t, edit: { do: 'light', points: { where: `step(.5 - abs(x - ${SLIT.x0})) * step(20 - abs(y))` }, ways: 'step(x - .1)', polarity: pol } })
+  const seeds = ask.seeds ?? 2
+  for (let k = 0; k < seeds; k++) {
+    const of = (train: 'alt' | 'alike' | 'none') => { const events: Event[] = [wall]; if (train !== 'none') for (let t = 20; t < SLIT.to; t++) events.push(beam(train === 'alike' || (t % lam) < lam / 2 ? 1 : -1, t))
+      return made({ ...setup0, events, seed: (setup0.seed + k * 7919) | 0 }, 'rays', false, { card: false }) as World }
+    const ws = { alt: of('alt'), alike: of('alike'), none: of('none') }, s = ws.alt.space, W = s.W, O = s.offset, ys = [...new Set([...Array(s.P).keys()].map(n => s.at[n * 3 + 1]))].sort((a, b) => a - b)
+    const prof = Object.fromEntries(Object.keys(ws).map(n => [n, new Map(ys.map(y => [y, 0]))])) as Record<'alt' | 'alike' | 'none', Map<number, number>>
+    for (let t = 0; t < SLIT.to; t++) for (const [n, w] of Object.entries(ws) as ['alt' | 'alike' | 'none', World][]) { w.run(1); if (w.tick < SLIT.from) continue
+      for (let p = 0; p < s.P; p++) { if (s.at[p * 3] !== SLIT.screen) continue; let c = 0; for (let d = 0; d < W; d++) if (O[d * 3] > 0) c += w.of.active[p * W + d]; const y = s.at[p * 3 + 1]; prof[n].set(y, prof[n].get(y)! + c) } }
+    for (const y of ys) rows.push({ seed: k, y, alt: prof.alt.get(y)! - prof.none.get(y)!, alike: prof.alike.get(y)! - prof.none.get(y)!, lambda: lam })
+  }
+  return ran(rows, t0, 'rays')
+}
+const slitsOf = (m: Measured) => { const ys = [...new Set(m.rows.map(r => r.y))].sort((a, b) => a - b), mean = (y: number, k: 'alt' | 'alike') => { const rs = m.rows.filter(r => r.y === y); return rs.reduce((u, r) => u + r[k], 0) / rs.length }
+  const alt = ys.map(y => mean(y, 'alt')), alike = ys.map(y => mean(y, 'alike')), diff = alt.map((v, i) => v - alike[i]), lam = m.rows[0]?.lambda ?? SLIT.lambda
+  const minima = [0, 1].map(n => (n + .5) * lam * (SLIT.screen - SLIT.wall - 1) / SLIT.d), at = (y0: number) => { const i = ys.findIndex(y => Math.abs(Math.abs(y) - y0) < .75); return i }
+  const total = alike.reduce((u, v) => u + Math.max(0, v), 0), spread = Math.sqrt(m.rows.reduce((u, r) => u + (r.alt - r.alike) ** 2, 0) / Math.max(1, m.rows.length))
+  return { ys, alt, alike, diff, minima, dips: minima.map(y0 => ({ y0, alt: ys.filter(y => Math.abs(Math.abs(y) - y0) < 1).reduce((u, y) => u + alt[ys.indexOf(y)], 0), alike: ys.filter(y => Math.abs(Math.abs(y) - y0) < 1).reduce((u, y) => u + alike[ys.indexOf(y)], 0) })), total, spread, at }
+}
+const slitsTest: Test = {
+  version: 1, minutes: 20, world: { space: { geometry: 'EVEN24', size: [60, 48, 4], ends: ['open', 'closed', 'closed'] }, start: { lit: '.197869' } }, ask: { ticks: SLIT.to, seeds: 2 }, needs: [], measure: slits,
+  calibrate: [{ name: '/c alone: the trains light the screen alike', world: { rules: ['/c'], start: {}, ask: { seeds: 1 } }, expect: m => { const s = slitsOf(m), off = Math.max(...s.diff.map(Math.abs)); return { ok: off === 0 && s.total > 0, says: `nothing meets: the alternating train's screen differs from the alike one's by at most ${off} (of ${s.total.toFixed(0)} lit)`, value: off } } }],
+  judge(m, _t, theory) {
+    const s = slitsOf(m), cut = s.dips.map(d => d.alike > 0 ? 1 - d.alt / d.alike : NaN), dark = cut.some(c => c > .5), big = Math.max(...s.diff.map(Math.abs))
+    return { state: dark ? 'partial' : 'fails', value: Math.max(...cut.filter(Number.isFinite), 0),
+      says: `${theory} on the rays, two slits ${SLIT.d} apart, the screen ${SLIT.screen - SLIT.wall - 1} on, a train of period ${s.minima.length ? m.rows[0].lambda : SLIT.lambda} against the same train all alike, ${[...new Set(m.rows.map(r => r.seed))].length} seeds, screen lit over ticks ${SLIT.from}–${SLIT.to} less the no-beam world's: ${s.dips.map((d, i) => `at |y| ${d.y0.toFixed(1)} (the ${i ? 'second' : 'first'} minimum the train would make) the alternating train lights ${d.alt.toFixed(0)}, the alike ${d.alike.toFixed(0)}${Number.isFinite(cut[i]) ? `: ${pct(cut[i])} darker` : ''}`).join('; ')}; the two profiles differ by at most ${big.toFixed(0)} at any y, against a seed spread of about ${s.spread.toFixed(0)}. ${dark ? 'Dark where the train would put them' : 'No dark bands: every +x-leaning way advances x by one a tick, so rays from the two slits reach a screen point together, from one emission tick, at one polarity - none meet opposite, and /M.1 takes only head-on pairs. The alternation could only show through the vacuum\'s rays they meet'}`,
+      overlay: { kind: 'curve', x: s.ys, y: s.alt, ys: [{ name: 'all alike', y: s.alike }], law: [{ name: 'the train\'s minima', x: s.minima.flatMap(y => [-y, y]), y: s.minima.flatMap(() => [0, 0]) }], xlabel: 'y on the screen', ylabel: 'rays lit, less the no-beam world' } }
   },
 }
 // ---- The catalogue ----
@@ -1485,6 +1545,8 @@ export const LAWS: Law[] = [
     picture: { shows: 'ghost: a beam bouncing at equal angles. Live: the measured trains.', expect: { kind: 'catalogue', line: 'a beam bouncing at equal angles' } } },
   { id: 'em.diffraction', area: 'electromagnetism', name: 'Waves bend round edges', physics: 'waves bend round edges. A single slit gives sinc² fringes, and a disc\'s shadow has a bright centre (Fresnel 1818; Arago 1818).', ref: 'Fresnel 1818; Arago 1818', known: { G: k('fails', 'on G\'s field two slits give exactly the sum of two singles, to 0.2–2.3% (§10.17): intensities add, with no amplitude to cancel, so no interference. The one route in the rules that can cancel is XOR\'s /M.1 (opposite polarities annihilate), on the rays, with an alternating-polarity train through two slits: untested (the critic\'s test-accuracy.md W29, 2026-12-28)', 'loop2/research.md §10.17; the critic\'s test-accuracy.md W29') }, priority: 2,
     picture: { shows: 'ghost: a fringe pattern behind a slit. Live: the measured flux per row.', expect: { kind: 'catalogue', line: 'a fringe pattern behind a slit' } } },
+  { id: 'em.two-slit', area: 'electromagnetism', needs: ['polarity'], priority: 1, name: 'Two slits make fringes', physics: 'two slits give dark bands where the paths differ by half a wavelength, y_n = (n + ½)λL/d (Young 1804); single particles too (Jönsson 1961; Tonomura et al. 1989)', ref: 'Young 1804; Jönsson 1961; Tonomura et al. 1989', test: slitsTest,
+    picture: { test: true, measure: 'curve', companion: { kind: 'graph', type: 'curve', why: 'the screen\'s rays against y for the alternating train and the alike one, with where the dark bands would be' }, shows: 'a train of + and − packets through two slits onto a screen', expect: { kind: 'even-churn', line: 'dark bands where the paths differ by half a period' } } },
   { id: 'em.aharonov-bohm', area: 'electromagnetism', needs: ['charge'], name: 'An enclosed flux shifts interference with no local field', physics: 'an enclosed flux shifts interference with no local field (Aharonov & Bohm 1959; Tonomura et al. 1986).', ref: 'Aharonov & Bohm 1959; Tonomura et al. 1986', known: { 'XOR+XOR': k('not measurable', 'not posed', 'research/catalogue.md (em.aharonov-bohm)') }, priority: 3,
     picture: { shows: 'ghost: fringes shifting round a hidden core. Live: none yet.', expect: { kind: 'catalogue', line: 'fringes shifting round a hidden core' } } },
   { id: 'em.monopoles', area: 'electromagnetism', needs: ['charge'], name: 'No magnetic monopoles have been found', physics: 'no magnetic monopoles have been found (Cabrera 1982 candidate unconfirmed; MoEDAL 2016 onward).', ref: 'Cabrera 1982 candidate unconfirmed; MoEDAL 2016 onward', known: { 'XOR+XOR': k('not measurable', 'not posed', 'research/catalogue.md (em.monopoles)') }, priority: 3,
