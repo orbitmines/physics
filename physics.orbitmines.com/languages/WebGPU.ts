@@ -4,13 +4,14 @@ import { Language, tab, type Kind, type Run } from './Language.ts'
 import type { Kernel } from '../physics/Kernel.ts'
 import type { Node } from '../ray/Program.ts'
 
-export type Places = Record<string, { buffer: 'S' | 'C' | 'F' | 'H', at: number }>
+/** Where each list is: its buffer and where in it it starts. `wide`: a list of 64-bit reals, held as two 32-bit ones each (WebGPUDouble). */
+export type Places = Record<string, { buffer: 'S' | 'C' | 'F' | 'H', at: number, wide?: boolean }>
 export class WebGPU extends Language {
   readonly id = 'wgsl'; readonly name = 'WebGPU'; readonly extension = 'wgsl'; readonly how = 'In a browser, or Deno with --unstable-webgpu'
   places: Places = {}
   /** Threads in a group, for each kernel by name: 64 where it is not said. What a kernel does does not depend on it. */
   sizes: Record<string, number> = {}
-  private spot(list: string, i: string) { const p = this.places[list]; if (!p) throw new Error(`Nowhere is "${list}"`); return `${p.buffer}[${p.at} + ${i}]` }
+  protected spot(list: string, i: string) { const p = this.places[list]; if (!p) throw new Error(`Nowhere is "${list}"`); return `${p.buffer}[${p.at} + ${i}]` }
   protected at(list: string, i: string) { return this.locals.has(list) ? `${list}[${i}]` : this.places[list]?.buffer === 'S' ? `atomicLoad(&${this.spot(list, i)})` : this.spot(list, i) }
   protected put(list: string, i: string, v: string) { return this.locals.has(list) ? `${list}[${i}] = ${v};` : this.places[list]?.buffer === 'S' ? `atomicStore(&${this.spot(list, i)}, ${v});` : `${this.spot(list, i)} = ${v};` }
   protected add(list: string, i: string, v: string, o: string) { return this.places[list]?.buffer === 'S' && !this.locals.has(list) ? `atomic${o === '+' ? 'Add' : 'Sub'}(&${this.spot(list, i)}, ${v});` : this.put(list, i, `${this.at(list, i)} ${o} ${v}`) }
@@ -57,3 +58,90 @@ fn root(x: i32) -> i32 { if (x < 2) { return x; } var a = x; var b = x / 2 + 1; 
 export const FIXED = /^(across|opposite|unit|offset|bright|mass|moves|choose_\w+)$/
 /** A dispatch is at most 65535 groups wide: `ROW` groups to a row, so `WIDE` threads in a row of groups of 64. */
 export const ROW = 65535, WIDE = ROW * 64
+
+/**
+ * WGSL WITH 64-BIT REALS, FOR THE FIELD. The processor works each step of the field out in 64 bits and keeps what it holds in 32; the
+ * card's own reals are 32 bits, and the field read off it differed from the processor's by more than the laws allow
+ * (research/card-field-precision.md). Here every real a kernel works with is a double-float: two 32-bit reals whose sum is the
+ * number, so it is worked out to about 48 bits, near enough to the processor's 53 that what is kept, rounded to 32, is the same.
+ * Kept lists stay 32-bit as on the processor (the upper half is kept, which is the number rounded); a list the processor keeps in
+ * 64 bits (`wide`) is kept as both halves. Sums are error-free sums (Knuth's two-sum), products error-free with `fma`, and the
+ * quotient, the square root and `exp` are worked out to the double-float's precision.
+ */
+export class WebGPUDouble extends WebGPU {
+  /** A list of reals that is not the kernel's own. */
+  private kept(list: string) { return !this.locals.has(list) && (this.places[list]?.buffer === 'F' || this.places[list]?.buffer === 'H') }
+  private realList(list: string) { return this.kept(list) || this.kinds.get(list) === 'real' }
+  protected at(list: string, i: string) {
+    if (!this.kept(list)) return super.at(list, i)
+    const p = this.places[list]!; return p.wide ? `df(${p.buffer}[${p.at} + 2 * (${i})], ${p.buffer}[${p.at} + 2 * (${i}) + 1])` : `df(${this.spot(list, i)}, 0.0)`
+  }
+  protected put(list: string, i: string, v: string) {
+    if (!this.kept(list)) return super.put(list, i, v)
+    const p = this.places[list]!; return p.wide ? `{ let v_ = ${v}; ${p.buffer}[${p.at} + 2 * (${i})] = v_.x; ${p.buffer}[${p.at} + 2 * (${i}) + 1] = v_.y; }` : `${this.spot(list, i)} = (${v}).x;`
+  }
+  protected add(list: string, i: string, v: string, o: string) { return this.realList(list) ? this.put(list, i, `${o === '+' ? 'd_add' : 'd_sub'}(${this.at(list, i)}, ${v})`) : super.add(list, i, v, o) }
+  protected most(list: string, i: string, v: string) { return this.realList(list) ? this.put(list, i, `d_max(${this.at(list, i)}, ${v})`) : super.most(list, i, v) }
+  /** A real as written: the nearest 32-bit real and what is left, each exact. */
+  private literal(v: number) { const hi = Math.fround(v), lo = Math.fround(v - hi), w = (x: number) => Object.is(x, -0) || x === 0 ? '0.0' : Number.isInteger(x) ? `${x}.0` : String(x); return `df(${w(hi)}, ${w(lo)})` }
+  protected real(x: Node) { return x.construct === 'number' ? this.literal(x.value) : `d_i(${this.expression(x)})` }
+  protected filled(name: string, length: string, value: string) { return this.kinds.get(name) === 'real' ? `var ${name}: array<df, ${length}>;\nfor (var i_: i32 = 0; i_ < ${length}; i_++) { ${name}[i_] = ${value}; }` : super.filled(name, length, value) }
+  protected define(name: string, value: string, kind: Kind) { return kind === 'real' ? `var ${name}: df = ${value};` : super.define(name, value, kind) }
+  expression(x: Node): string {
+    if (x.construct === 'number' && !Number.isInteger(x.value)) return this.literal(x.value)
+    if (x.construct === 'binary' && !['&', '|'].includes(x.operator) && [x.left, x.right].some(y => this.kind(y) === 'real')) {
+      const o = x.operator
+      if (o === '+') { const terms: Node[] = []; let y: Node = x; while (y.construct === 'binary' && y.operator === '+') { terms.unshift(y.right); y = y.left } terms.unshift(y)
+        const tree = (a: number, b: number): string => b - a === 1 ? this.as(terms[a], 'real') : `d_add(${tree(a, (a + b) >> 1)}, ${tree((a + b) >> 1, b)})`; return tree(0, terms.length) }
+      const f = { '-': 'd_sub', '*': 'd_mul', '/': 'd_div', '<': 'd_lt', '>': 'd_gt', '<=': 'd_le', '>=': 'd_ge', '==': 'd_eq', '!=': 'd_ne' }[o]
+      if (!f) this.no(x)
+      return `${f}(${this.as(x.left, 'real')}, ${this.as(x.right, 'real')})`
+    }
+    if (x.construct === 'call' && x.of.construct === 'name') {
+      const f = x.of.name, k = this.kind(x)
+      if (f === 'real') return x.arguments[0] && this.kind(x.arguments[0]) === 'real' ? this.expression(x.arguments[0]) : this.real(x.arguments[0])
+      if (['sqrt', 'exp'].includes(f) || (['min', 'max', 'abs'].includes(f) && k === 'real')) return `d_${f}(${x.arguments.map(y => this.as(y, 'real')).join(', ')})`
+    }
+    return super.expression(x)
+  }
+  head(c: { P: number, W: number, S: number, WAYS: number, FINE?: number }, real = false, more = false) { return super.head(c, real, more) + DF64 }
+}
+/** The double-float's arithmetic (Dekker; Knuth; Bailey's QD), in WGSL. Every step of it must be done as written: WGSL keeps the order. */
+const DF64 = `alias df = vec2<f32>;
+fn d_fin(a: f32) -> bool { return (bitcast<u32>(a) & 0x7f800000u) != 0x7f800000u; }
+// A card's compiler may treat reals as if their sums were exact and reorder them (no WGSL real is \`precise\`): (b - (s - a)) taken as
+// (a + b) - s is nought, the very part kept here. So each step's result goes through o_, which keeps its bits (an exclusive or with
+// U.b, which is nought, Device.ts) but is nothing the compiler can reorder through: the steps are done as written.
+fn o_(x: f32) -> f32 { return bitcast<f32>(bitcast<u32>(x) ^ u32(U.b)); }
+fn qts(a: f32, b: f32) -> df { let s = o_(a + b); return df(s, b - o_(s - a)); }
+fn tsum(a: f32, b: f32) -> df { let s = o_(a + b); let v = o_(s - a); return df(s, o_(a - o_(s - v)) + o_(b - v)); }
+fn tprod(a: f32, b: f32) -> df { let p = o_(a * b); return df(p, fma(a, b, -p)); }
+fn d_add(a: df, b: df) -> df { let s = tsum(a.x, b.x); if (!d_fin(s.x)) { return df(s.x, 0.0); } let t = tsum(a.y, b.y); let u = qts(s.x, s.y + t.x); return qts(u.x, u.y + t.y); }
+fn d_sub(a: df, b: df) -> df { return d_add(a, -b); }
+fn d_mul(a: df, b: df) -> df { let p = tprod(a.x, b.x); if (!d_fin(p.x)) { return df(p.x, 0.0); } return qts(p.x, p.y + (a.x * b.y + a.y * b.x)); }
+fn d_div(a: df, b: df) -> df { let q1 = a.x / b.x; if (!d_fin(q1) || b.x == 0.0) { return df(q1, 0.0); } let r = d_sub(a, d_mul(b, df(q1, 0.0))); let q2 = r.x / b.x; let r2 = d_sub(r, d_mul(b, df(q2, 0.0))); let q3 = r2.x / b.x; return d_add(qts(q1, q2), df(q3, 0.0)); }
+fn d_lt(a: df, b: df) -> bool { return a.x < b.x || (a.x == b.x && a.y < b.y); }
+fn d_gt(a: df, b: df) -> bool { return d_lt(b, a); }
+fn d_le(a: df, b: df) -> bool { return !d_lt(b, a); }
+fn d_ge(a: df, b: df) -> bool { return !d_lt(a, b); }
+fn d_eq(a: df, b: df) -> bool { return a.x == b.x && a.y == b.y; }
+fn d_ne(a: df, b: df) -> bool { return !d_eq(a, b); }
+fn d_min(a: df, b: df) -> df { return select(a, b, d_lt(b, a)); }
+fn d_max(a: df, b: df) -> df { return select(a, b, d_lt(a, b)); }
+fn d_abs(a: df) -> df { return select(a, -a, a.x < 0.0 || (a.x == 0.0 && a.y < 0.0)); }
+fn d_i(i: i32) -> df { let h = f32(i); return df(h, f32(i - i32(h))); }
+fn d_sqrt(a: df) -> df { if (a.x <= 0.0) { return df(sqrt(a.x), 0.0); } let s = sqrt(a.x); let p = tprod(s, s); return qts(s, (o_(o_(a.x - p.x) - p.y) + a.y) * (0.5 / s)); }
+fn d_exp(a: df) -> df {
+  if (a.x > 88.7) { return df(a.x * 3.0e38, 0.0); }
+  if (a.x < -103.0) { return df(0.0, 0.0); }
+  // e^a = 2^k e^r, |r| <= ln 2 / 2; e^r = (e^(r / 512))^512, e^s - 1 from its series, squared nine times as t -> 2t + t^2
+  let k = round(a.x * 1.4426950408889634);
+  let r = d_mul(d_sub(a, d_mul(df(k, 0.0), df(0.6931471824645996, -1.9046542121259336e-9))), df(0.001953125, 0.0));
+  var t = r;
+  var term = r;
+  for (var n: i32 = 2; n <= 7; n++) { term = d_div(d_mul(term, r), d_i(n)); t = d_add(t, term); }
+  for (var n: i32 = 0; n < 9; n++) { t = d_add(d_mul(t, df(2.0, 0.0)), d_mul(t, t)); }
+  let e = d_add(t, df(1.0, 0.0));
+  return df(ldexp(e.x, i32(k)), ldexp(e.y, i32(k)));
+}
+`
