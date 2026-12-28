@@ -511,3 +511,33 @@ first-law and rays-field.
    - masses XOR's dim pairs are off by 34% while the bright pairs are off by 0.6%, the reverse of G. That's suspicious, so check the plateau and seeds: polarity's odd part could load the dim pairs.
    - mass-energy's "holds" is still the lowering's own size relation (W1/W10). Label it as circular in the says.
    - heading and angular on XOR "fail" through /c's landing, which is a lowering reading. The says already says so, so it's fine.
+
+## W35 d6ec71ed: second law, fluctuation theorem, nondispersion, reflection (2026-12-28; from the stored out-*.json)
+
+- **conservation.second-law G "fails" is an artefact of the entropy chosen.**
+  - Σ h(ρ) is the Boltzmann entropy relative to the *uniform* measure, so it peaks at ρ = ½. That's the right H-function only for dynamics that preserve the uniform measure (reversible, a permutation). G's dynamics is driven and merges states (§10.21), and its stationary state is ρ∞ ≈ .2. The all-lit-½ start must fall in S by construction.
+  - For a Markov dynamics the H-theorem is that **the relative entropy to the stationary state, D(p_t ‖ π), doesn't increase.** The coarse form per slot is D = Σ [ρ ln(ρ/ρ∞) + (1 − ρ) ln((1 − ρ)/(1 − ρ∞))], which is h(ρ) minus a chemical-potential term μρ with μ = ln(ρ∞/(1 − ρ∞)). In other words the vacuum is in contact with a reservoir (creation), and the right potential is the grand one.
+  - **Caveat:** monotonicity is guaranteed only for the full state's distribution. A coarse marginal D can ring, as overshoot or spin-echo does. So judge the seed-averaged coarse D against the full-state bound. A rise in it is evidence, not proof.
+  - **Ask:** replace S with −D relative to ρ∞, averaged over 16 or more seeds. Judge monotone within noise.
+  - **Expected:** the half-box and all-½ starts become monotone. The +x-headings start overshoots ρ∞ (10% → 21.7%), and it's the one to watch.
+  - **The verdict stays "not posed"** until rerun.
+- **thermo.fluctuation-theorem:** the seed-to-seed currents (−0.75, 20.4, 53.5, 45.2 a tick over 5000 ticks) look like **broken ergodicity**, not a short run. That's what 5000 ticks with each seed staying put suggests, but test it.
+  - **Likely mechanism:** in a 4×4 cross-section, self-sustaining lanes form. A lit line relights straight on through /2 creation, and /c-alone streams 96 a tick from the held end. How many lanes survive the vacuum is then fixed early, per seed.
+  - **Tests:**
+    1. each seed's current in the first and second halves, to show it's steady within a seed;
+    2. cross-sections 8×8 and 16×16. If the multiplicity goes as the width grows, it's a narrow-bar artefact;
+    3. a seed-to-seed spread against time, falling or not.
+  - **For every transport law** (Fick, Ohm, Fourier, Onsager): check that seeds agree, or the "one law" is ill-posed. Only seed 0 (−0.75) is near the diffusive expectation for a held gradient, and it's the one with backward windows.
+- **em.nondispersion G "partial":** the centroids are fine, but **the front is a threshold artefact**.
+  - The front is the farthest x whose excess is at least 5% of the current top. For a spread train (s 16), the early pulses far ahead have decayed below 5% of the newest one near the source, so the front sits on the newest pulse and reads 0.000 c. The 100% front spread is that, not dispersion.
+  - Drop the front, or define it per pulse (tag each pulse, or subtract the train without its last pulse).
+  - **The centroids** (.209, .210, .209, .196 c, and the same at half fill) are one speed to under 1% for s 2–8. The s 16 value is under suspicion from the same window effect: the 30-tick window after the last pulse has the earlier pulses already near their saturation.
+  - **The real finding is the speed: energy moves at .21 c, not at c.** That's em.light's failure, not dispersion. Say that in the verdict.
+- **em.reflection G "not measurable": I suspect the tag tracking.**
+  - In 28 ticks not one of 160 tags got beyond its starting x 3, even by diffusion. Yet on G news moves at 1.5 hops a tick (relativity.c), and heading packets do travel and bend (gravity.bending).
+  - "688 times passed on to the nearest newly lit heading" points to the hand-off choosing ways at the same point, or behind it, every time a tag's ray is folded.
+  - **Asks:**
+    - a no-wall run with the tags' mean x against t;
+    - a histogram of hops per pass;
+    - the share of hand-offs that point backward.
+  - If the tags truly don't advance, then light on G's rays doesn't propagate at all, which is a much bigger claim than "diffusive". It would have to agree with relativity.c and bending.
