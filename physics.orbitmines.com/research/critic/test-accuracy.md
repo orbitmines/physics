@@ -736,3 +736,10 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
   - Residual over 4 seeds (8 dark bodies, 600 ticks) is a mean of (−1.0, 1.0, 0.8), mean/SE (−1.41, 0.34, 0.17), against √pushes of 6–8 per axis. That is unbiased.
   - G ρ .1171, held .67. Visit order: one hash per theory.
 - **Field level held.** G is .0973 against the rays' .1175 (17%). It stays off the landing, and field runs are marked "closure pending" until the quiet-cluster closure reaches the 5–8% correlation tolerance.
+
+## W46 the pull on the two-phase rays, and the hole profile (002e50e6, c1793183), 2026-12-28
+
+- **Paired pull at b .1** (G EVEN24 12³, 32 seeds): R 2/4/6 at −0.8σ, 0.0σ, −1.3σ, so |pull| < .05 a tick at 2σ. Pairing can't cancel the churn: the two-phase vacuum is chaotic, and B's news spreads through the box within a few hub hops. The expected pull (≈ 1e-4 a tick) is about 500× below the bound, so the pull is to be judged on the field once its closure lands.
+- **Hole profile around a fixed dark body** (16 seeds, ticks 100–400): d0 −9.7 ± 4.1%; d1–d7 within 1–2% of 0, with d4 +1.07 ± .61 and d5 +.98 ± .40. On the new tick a dark body makes no extended hole. The old settled vacuum's 5-step deficit came from creation correlations that the two-phase tick doesn't keep.
+- **Next, the hole around a dim *sending* body** (b .05 and .1), with the same design. Mass = emission is the best-supported reading (memory: straight rays, many ways). If a sending body makes an extended profile, the field closure has to reproduce it shell by shell.
+- **Bright 1 (black-hole reading):** paired pull R2 +185 ± 96 (1.9σ toward B), R4 +53 ± 115. It leans toward attraction but isn't resolved.
