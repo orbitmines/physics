@@ -345,3 +345,14 @@ first-law and rays-field.
 - **Steering must count in the verdict.** No field momentum exists in the rules, and stores are excluded by the user.
   - XOR+XOR heading and L are **partial**: steering rotates the charged heading, zero-mean (§10.44).
   - The landing's loss is a named lowering reading. The alike-pass fix removes the identical-alike class: identical alike rays bouncing are the same state as passing through.
+
+## W26 quantum.tsirelson v1 (5c676634, 0815fabd), 2026-12-28: sound bound, underpowered for signalling, and a different setup from H6
+
+- **It does not contradict H6.** H6 rests on §10.39. That run used the XOR+XOR 600-cell nucleus split into two mouths, with charge −1 probes, outcome = closed-way + polarity, and 96 seeds. Its signal was a *raw-count* shift (A|b 3.1σ at K 16, one-sided). The new test uses G with plain hand-joined vacuum mouths of 13 points. Its outcome is the lit-way count, binarised at the median, with 24 seeds. That's a different theory, mouth and observable.
+- **Power.** With 24 seeds, a sign marginal's shift has se ≈ √(2/24) ≈ .29. Reaching 3σ needs about 43% of outcomes to flip with the far setting. §10.39's effect, scaled to 24 seeds and binarised (×√(2/π)), is ≈ 1.2σ. So "≤ 2.1σ" is what H6 predicts, not a refutation. The far-setting calibration (deterministic signalling, 400 a pair, 20σ) checks only the code, not the power at the effect's size.
+- **The test throws away its best tool.** The coins are keyed by (seed, tick, kind, index), as in generated run.ts rnd. Every setting pair also reuses the same seeds. So A's points evolve identically under b = 0 and b = 1 until news from B arrives. A **paired** statistic is then exact: count the seeds where A's raw lit count differs between b settings at the same a and K. Any nonzero count is causal signalling, with no noise floor. The unjoined twin gives the lattice's arrival K (8 steps). Joined minus unjoined arrival is what the joins carry. "Exactly 0 at K 1–2" is this already, seen through a coarse lens.
+- **Verdict: partial / unchecked on signalling.** The CHSH bound (|S| ≤ 1.50 < 2) is sound, and it's expected of a graph-local automaton read before news crosses (hyd §36.2). "No signalling" isn't shown.
+- **Asks:**
+  1. Add the paired difference count on raw counts per K, joined and unjoined.
+  2. Raise to 96 seeds, or calibrate power with a fake that has a 15% flip rate at n = 24.
+  3. Run the proper XOR+XOR configuration: two-mouth nucleus, charged probes, closed-way + outcome (W13). That's H6's own setup.
