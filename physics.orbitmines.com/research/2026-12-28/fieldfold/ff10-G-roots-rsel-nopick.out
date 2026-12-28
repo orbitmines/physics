@@ -1,0 +1,43 @@
+keep_N 1.000 1.000 0.842 0.652 0.516 0.430 0.370 0.327
+  kap of pair 0 1.0003
+  J: both age 0 over the product 1.000
+t 0 rho 0.16007 phi 0.0220 single 0.5856 member 0.1871 quiet 0.00007 folds/pt 0.18714 unf 0.00002 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0891
+  J: both age 0 over the product 1.017
+t 50 rho 0.09917 phi 0.1046 single 0.0703 member 0.6737 quiet 0.01365 folds/pt 0.00947 unf 0.02617 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0875
+  J: both age 0 over the product 1.015
+t 100 rho 0.09937 phi 0.0987 single 0.0823 member 0.6880 quiet 0.01341 folds/pt 0.00892 unf 0.02427 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0863
+  J: both age 0 over the product 1.014
+t 150 rho 0.09950 phi 0.0943 single 0.0926 member 0.6937 quiet 0.01324 folds/pt 0.00865 unf 0.02253 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0858
+  J: both age 0 over the product 1.013
+t 200 rho 0.09956 phi 0.0922 single 0.0979 member 0.6962 quiet 0.01316 folds/pt 0.00852 unf 0.02170 meet/offer/fold per pt 0.0000 0.0000 0.0000
+quiet/pt 0.01312 Q1 0.048 (w 0.0131) Q2 0.000 (w 0.0125) Q3 0.070 (w 0.0125) Q4 0.009 (w 0.0116)
+  adjMem*standing            0.30957
+  annihilated (E)            0.26199
+  back:hub-quiet             0.00019
+  back:member-alone          0.00792
+  back:root-alone            0.00035
+  created (P)                0.26201
+  fold:single-single         0.00243
+  fold:size-sum              0.03095
+  folds                      0.00849
+  inner                      1.10020
+  innerPairs*member          1.25783
+  innerPairs*root            0.30957
+  lost:all                   0.02149
+  members                    0.69685
+  new:mem-mem                0.00187
+  new:one-hop                0.00733
+  new:root-root              0.01207
+  quiet                      0.01314
+  rays/pt                    2.38976
+  root->single               0.00062
+  roots                      0.15411
+  roots:members              0.69328
+  roots:tail                 0.00007
+  single                     0.14903
+  standing                   0.30315
+G TAGS 4 D 4 rho (last 100) 0.09955

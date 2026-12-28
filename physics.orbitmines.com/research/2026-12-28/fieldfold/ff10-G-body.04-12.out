@@ -1,0 +1,56 @@
+keep_N 1.000 1.000 0.842 0.652 0.516 0.430 0.370 0.327
+  kap of pair 0 1.0003
+  J: both age 0 over the product 0.999
+t 0 rho 0.16009 phi 0.0220 single 0.5858 member 0.1870 quiet 0.00007 folds/pt 0.18703 unf 0.00002 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0889
+  J: both age 0 over the product 1.015
+t 50 rho 0.09921 phi 0.1038 single 0.0718 member 0.6712 quiet 0.01360 folds/pt 0.00963 unf 0.02656 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0873
+  J: both age 0 over the product 1.013
+t 100 rho 0.09940 phi 0.0977 single 0.0845 member 0.6848 quiet 0.01336 folds/pt 0.00911 unf 0.02460 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0861
+  J: both age 0 over the product 1.012
+t 150 rho 0.09953 phi 0.0934 single 0.0948 member 0.6903 quiet 0.01319 folds/pt 0.00884 unf 0.02287 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.0856
+  J: both age 0 over the product 1.012
+t 200 rho 0.09959 phi 0.0914 single 0.0999 member 0.6927 quiet 0.01311 folds/pt 0.00872 unf 0.02206 meet/offer/fold per pt 0.0000 0.0000 0.0000
+quiet/pt 0.01308 Q1 0.048 (w 0.0131) Q2 0.000 (w 0.0124) Q3 0.070 (w 0.0124) Q4 0.009 (w 0.0116)
+profile: BODY .04 L 12 read the last 50 ticks
+r   points  held    member  rho     quiet
+0        1 0.9580 0.0000 0.1078 0.00000
+1       18 0.8586 0.7332 0.0999 0.01220
+2       62 0.8484 0.6907 0.0996 0.01309
+3       98 0.8501 0.6937 0.0996 0.01309
+4      210 0.8499 0.6933 0.0996 0.01311
+5      350 0.8498 0.6932 0.0996 0.01311
+6      387 0.8499 0.6933 0.0996 0.01311
+7      332 0.8499 0.6934 0.0996 0.01311
+8      195 0.8498 0.6932 0.0996 0.01311
+9       68 0.8498 0.6932 0.0996 0.01311
+10       7 0.8497 0.6930 0.0996 0.01312
+  adjMem*standing            0.31119
+  annihilated (E)            0.26195
+  back:hub-quiet             0.00020
+  back:member-alone          0.00785
+  back:root-alone            0.00062
+  created (P)                0.26196
+  fold:single-single         0.00247
+  fold:size-sum              0.03126
+  folds                      0.00869
+  inner                      1.09169
+  innerPairs*member          1.24377
+  innerPairs*root            0.31119
+  lost:all                   0.02187
+  members                    0.69324
+  new:mem-mem                0.00188
+  new:one-hop                0.00744
+  new:root-root              0.01235
+  quiet                      0.01309
+  rays/pt                    2.39050
+  root->single               0.00059
+  roots                      0.15675
+  roots:members              0.69048
+  roots:tail                 0.00007
+  single                     0.15001
+  standing                   0.30676
+G TAGS 4 D 4 rho (last 100) 0.09959

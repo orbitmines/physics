@@ -1122,3 +1122,46 @@ Held (1 − single), by shell r:
   3. Bodies in the prototype, then the held profile against the rays with enough seeds.
   4. Port into Field.ts only once (1) to (3) are within the rays' noise.
 - Worktree /tmp/claude-1000/s/682900924797/scratchpad/ffwt (twophase 4f07dfe7, Gnf.ray copied in) is still there for these runs.
+
+## 30. Roles carried per point, and bodies in the field: the first held profile (2026-12-29, `fieldfold/ff10.ts`)
+
+**ROOTS** (ff10). Each point carries its role as its own variable: P(single) and P(root holding k members), k = 1..24 (24 = 24 or more).
+- A fold of hubs sized a and b makes one root holding a + b + 1. The other end becomes a member; which end is the edge's flip, half each.
+- A hand-back thins a root's members binomially, by its adjacent members' own chance of being handed back alone. The root's own event (root alone, or hub quiet) then takes one more member.
+- A root left with no members stands alone. single = P(size 0), root = the rest of the standing share.
+- **ROOTA.** A quiet root hands back its newest member with no ray that is not quiet, out of all its hub's members (nqnew in Tick.ts), not only the adjacent ones. With k members that is 1 − (1 − p)^k, where p is the chance for one member (the mean over its adjacent members).
+- **RSEL.** The sizes are taken given the fold, by the no-carry veto: P(a | fold) ∝ P(a) · V^(a/ā), where V is the members' veto factor at that end.
+- **PICK=0.** Offers are written only between standing points (Kernel.ts `folds: 'standing points'`), so a hub's offers are its root's alone. FSEL's members'-offers term (offH) was mis-derived and is off under PICK=0.
+
+G 10³, t 250, the last 50 read; rays at 4f07dfe7:
+
+| | rays | ff9 FSEL | ROOTS | ROOTS RSEL PICK=0 | + ROOTA |
+|---|---|---|---|---|---|
+| ρ | .1010 | .0996 | .0996 | .0996 | .0996 |
+| quiet | .0132 | .0131 | .0131 | .0131 | .0131 |
+| folds | .0088 | .0084 | .0084 | .0085 | .0087 |
+| single / root / member | .137 / .203 / .660 | .195 / .111 / .694 | .165 / .141 / .694 | .149 / .154 / .697 | .150 / .157 / .693 |
+| root-alone hand-backs | .0008 | .0004 | .0004 | .0004 | .0006 |
+| members a root | 3.3 | 6.3 | 4.9 | 4.5 | 4.4 |
+
+- Σ k·P(root, k) tracks the members to within 0.4%, so the bookkeeping is consistent.
+- Still open: members are +5%, and a member's hand-back chance is .0123 a tick against the rays' .0138.
+
+**Bodies** (ff10 BODY=b, a fixed one-point body at 0,0,0):
+- /S.1: after routing, the body lights each way that leads out of its hub and is dark, on a coin of b. A fixed body always stands (stand 1024).
+- The body is never folded into another hub ('is pushed': free = 0). So half the fold flips with a body end fail, and when it does fold the body is the root.
+- The body makes no creation and is never quiet. BODY=0 is a dark body.
+
+Held (1 − single) by shell (Euclidean torus distance rounded, as vs16), 12³, t 250, the last 50 read, minus the far shells' .8498, in %pt:
+
+| b | r1 | r2 | r3 | r4 | r5-10 |
+|---|---|---|---|---|---|
+| .1 | +1.97 | −.27 | +.11 | +.02 | ±.03 |
+| .04 | +.88 | −.14 | +.03 | 0 | ±.01 |
+| 0 (dark) | +.12 | −.04 | −.03 | 0 | 0 |
+
+- Members at r1: +6.3 (b .1), +4.0 (b .04), +2.4 (dark). The body is always a root.
+- Quiet at r1: .0109, .0122 and .0131, against .0131 far.
+- Past r2 the profile is a damped oscillation that falls faster than a power law, with no 1/r or 1/r² tail at the 1e-4 level.
+- Against the rays: at b .04, d1 is +1.9 ± 1.2 (main's GPU pilot) against the field's +.9. At b .1, 12³, main quotes +12 and vs16 gave −2.8 (one seed). The definitions are to be checked.
+- 16³ at b .1 is running.
