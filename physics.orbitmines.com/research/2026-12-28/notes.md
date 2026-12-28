@@ -651,3 +651,56 @@ Reruns on XOR+XOR:
 - conservation.heading partial as before (/c's steering).
 - matter.vacuum: rays .22511 ± .00024 against the stored .21698, field .23884 against .21396; the levels are 6% apart under
   own-ways.
+
+## 21. The levels' gap, momentum on XOR, the pairing readings, Σpolarity in pe2, and a reversible tick (2026-12-28)
+
+**The gap between rays and field under own-ways creation is not in creation's reading** (`levels/gap.mjs`, `levels/pass.mjs`; res4, 12³ closed, settled). The change in ρ a pass, a way a tick:
+
+| | ρ | /1 | /c | /2 |
+|---|---|---|---|---|
+| G rays | .1960 | −.04259 | 0 | +.04255 |
+| G field | .2015 | −.04060 | 0 | +.04060 |
+| XOR rays | .2201 | −.02588 | −.01004 | +.03589 |
+| XOR field | .2388 | −.02852 | −.00519 | +.03371 |
+
+- Creation's formula, fed the rays' own global densities, gives the share of points that fire within 2% (G: .1163 against .1187) and 5% (XOR: .1240 against .1182).
+- G: the rays meet head-on 11% more than ρ² (.0426 against .0384). Neighbours fire in one tick, which a mean field can't hold without a pair closure.
+- XOR: the rays lose twice the field's rays at /c's landing. An alike bounce sends a ray back onto a way that is already lit, and darkc scatters the extra ray.
+
+**conservation.momentum on XOR (the test-builder)** (`levels/mom.mjs`, a +x stream on 12³, px 3355 at the start):
+
+| Arm | px at t 200 |
+|---|---|
+| XOR | ≈ 0 |
+| alike annihilating as G's | 3342 |
+| bounce without grow | identical to XOR |
+| LAND=merge | 45 |
+
+- Per pass, /c takes px −2928 and 8634 rays over 60 ticks. /1 changes px by 0.
+- The cause is the same landing as above: the alike bounce puts two rays on one way, and the landing thermalises one. The symmetric grow changes nothing (identical to the digit).
+- pe2 keeps px within 0.7%: 3293 → 3300 (XOR), 3317 (XOR+XOR) and 3304 (G). There an alike meeting is no swap, and the point maps arrivals to departures one to one.
+
+**Pairing, the critic's two readings** (`levels/pq.mjs`, XOR+XOR, res4):
+
+| Reading | em.charge, Σ+ over 120 ticks | vacuum rays / field |
+|---|---|---|
+| A (charge made 0) | .0986 → .0043 | .2251 / .2388 |
+| B (−1, 0, 1 alike often) | .0986 → .0964 | .2901 / .3098 |
+| B1 (±1 only) | .0986 → .0786 | .2996 / .3097 |
+
+- Σq is exact in every reading.
+- B and B1 make charge from a neutral start, so XOR+XOR at charge 0 is not XOR. That breaks G ⊂ XOR ⊂ XOR+XOR. A is the only reading that survives.
+
+**pe2's Σpolarity leak, fixed.** A hub nothing came into lit both out-ends of one hub line with independent signs. It now lights them as one opposite pair. Σpolarity and Σq are exact over 1000 ticks from .02, .2 and .8 on XOR and XOR+XOR. ρ is .111 to .113, unchanged.
+
+**A whole-tick reversible prototype** (`reversible/rv.mjs`):
+- State:
+  - per cell, the lit bit, polarity and charge;
+  - per edge, one fold bit. Hubs are the components of folded edges, so into and foldT are gone.
+- E and P are each an involution:
+  - E: a crossing swaps. An annihilating meeting on an open edge folds it and keeps the two rays in its cells as the record. A folded edge with an exposed record unfolds.
+  - P: routing along hub lines, and a state-chosen trade equivariant under opp. Where C holds, records flip between exposed and hidden.
+- Turning every ray is reading the cells as arrivals, so the reverse run is P, E, ... with no change of data.
+- Exact reversal is 100% on G, XOR and XOR+XOR (8³, 40 + 40 ticks).
+- But a record lives 1 tick (C quiet or never) or 2 (C busy), so a meeting is a delayed bounce. ρ stays where it started.
+- Kac's lemma bounds every such design: a record's mean life is 1 over the share of its states that are exposed. A slow release needs many states per record, such as a hub-level store.

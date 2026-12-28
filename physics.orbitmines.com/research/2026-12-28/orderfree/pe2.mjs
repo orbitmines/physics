@@ -18,7 +18,8 @@ const order = (n, t, salt) => { const o = Array.from({ length: n }, (_, i) => i)
 const ptOf = r => Math.floor(r / W)
 export function run(start, T, flip = -1, hook = null, flipAt = 0) {
   const blocked = new Uint8Array(P), pl = new Int8Array(N), ch = new Int8Array(N), a = new Uint8Array(N), into = new Int32Array(P).fill(-1), foldT = new Int32Array(P)
-  for (let r = 0; r < N; r++) if (across[r] >= 0 && (h32(1, r, 999) / 4294967296) < start) { a[r] = 1; pl[r] = h32(2, r, 998) & 1 ? 1 : -1; if (CH) ch[r] = (h32(4, r, 997) % 3) - 1 }
+  const STREAM = +(process.env.STREAM ?? 0) // a +x stream: only ways leaning +x lit, at `start` (conservation.momentum's moving start)
+  for (let r = 0; r < N; r++) if (across[r] >= 0 && (!STREAM || s.offset[(r % W) * 3] > 0) && (h32(1, r, 999) / 4294967296) < start) { a[r] = 1; pl[r] = h32(2, r, 998) & 1 ? 1 : -1; if (CH) ch[r] = (h32(4, r, 997) % 3) - 1 }
   const root = n => into[n] < 0 ? n : into[n]
   const edges = []; for (let r = 0; r < N; r++) if (across[r] > r) edges.push(r)
   const rows = [], lit0 = []
@@ -53,7 +54,10 @@ export function run(start, T, flip = -1, hook = null, flipAt = 0) {
     const hubs = [...members.keys()], unfolds = []
     const hubSum = (ms) => { let x = 0; for (const m of ms) for (let d = 0; d < W; d++) x += pl[m * W + d]; return x }
     for (const i of order(hubs.length, t, 2)) { const h = hubs[i], ms = members.get(h); const s0_ = process.env.DBG ? hubSum(ms) : 0; try { let k = 0; for (const m of ms) for (let d = 0; d < W; d++) k += a[m * W + d]
-      if (k === 0 && !blocked[h]) { made++; for (const m of ms) for (let d = 0; d < W; d++) { const r = m * W + d, q = across[r]; if (q >= 0 && root(ptOf(q)) !== h) { a[r] = 1; const o = opp[r], lo = Math.min(r, o); pl[r] = POL ? ((h32(7, t, lo) & 1 ? 1 : -1) * (r === lo ? 1 : -1)) : 0; ch[r] = 0 } }
+      // a hub's line is its ways joined through inner edges (line identity kept): its two ends out of the hub are one line's two
+      // ways, so they are lit as one opposite pair (a lone end, whose line runs into a wall, lights alone, as G's /2 has it)
+      const endOf = r => { let x = opp[r], hops = 0; while (true) { const y = across[x]; if (y < 0 || root(ptOf(y)) !== h || hops > ms.length * W) break; x = opp[y]; hops++ } return x }
+      if (k === 0 && !blocked[h]) { made++; for (const m of ms) for (let d = 0; d < W; d++) { const r = m * W + d, q = across[r]; if (q >= 0 && root(ptOf(q)) !== h) { const o = endOf(r), qo = across[o], lo = Math.min(r, o); if (o !== r && qo >= 0 && root(ptOf(qo)) !== h) { if (r !== lo) continue; a[r] = a[o] = 1; const sg = POL ? (h32(7, t, lo) & 1 ? 1 : -1) : 0; pl[r] = sg; pl[o] = -sg; ch[r] = ch[o] = 0 } else if (!POL) { a[r] = 1; ch[r] = 0 } } }
         if (ms.length > 1) { let best = -1; for (const m of ms) if (m !== h && (best < 0 || foldT[m] > foldT[best] || (foldT[m] === foldT[best] && m > best))) best = m; unfolds.push(best) } ; continue }
       if (ms.length === 1) { const n = h, out = new Uint8Array(W), op = new Int8Array(W), oc = new Int8Array(W); for (let d = 0; d < W; d++) { out[d] = a[opp[n * W + d]]; op[d] = pl[opp[n * W + d]]; oc[d] = ch[opp[n * W + d]] }
         // REV (the user's 'state-chosen, reversible' /t): one trade, chosen from what every trade keeps - the count and the heading
