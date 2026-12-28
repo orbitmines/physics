@@ -64,6 +64,7 @@ const UNBUILT = new Set([
   'quantum.uncertainty',
   'quantum.dispersion',
   'quantum.bell',
+  'quantum.tsirelson', // new 2026-12-28, the same dial as quantum.bell
   'quantum.no-signalling',
   'quantum.bunching',
   'quantum.exclusion',
