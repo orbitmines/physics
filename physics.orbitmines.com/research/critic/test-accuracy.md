@@ -714,3 +714,17 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
   - The block only stops creation where a neighbour's ray was lit, so a box that is dark everywhere at E's start creates everywhere and annihilates everywhere. An all-dark start does the same after one tick.
   - "One vacuum from every start" (pe2 §19–21) covered only random starts from .02 to .8.
   - Asked for 1000 ticks from all-dark and all-lit on all three theories and two lattices, with blink amplitude. If it decays, the law is "settles from every start", with its time. If it persists, it's a second attractor: a rule question, to be confirmed in pe2.
+
+## W44 kepler v3, tides, blink flips, the two-phase rewording, 2026-12-28
+
+- **kepler v3 (613963c8), four changes asked:**
+  - Judge the fall-time slope on real arrivals only. A fall time derived from the measured pull is circular whenever a ∝ R⁻², so run long enough for at least two arrivals, or mark that slope "not measured".
+  - R 8 is 4 from an open end, so use a 40-box, or show a(8) the same in boxes 24 and 32.
+  - Read R as A's mean R over the 60–200 window.
+  - Four seeds.
+- **tides:** with finite Δ, the exact −r̂/R² ratio is about −2.2. Judge against the calibration's own value.
+- **The blink is measure zero, confirmed.** In all 12 flips (one ray, one point, 0.1% of ways; EVEN24 and BCC8), the box escapes to ρ .106–.123 / .198–.229 within 10–20 ticks. The orbit is unstable. The table: G .12 / .21, XOR .11 / .215 (EVEN24 / BCC8).
+- **Rewording 2483bd6d matches the answers.**
+  - Postfix `unless` isn't in implementation/README.md, so write it as `a.vertex.fold(b.vertex) if !a.vertex.carries(b.vertex)`.
+  - `carries` needs a row in README.
+  - The charge gate with `| a.charge == 0 | b.charge == 0` means Σq is bounded, not exact. em.charge, charge-continuity and the ledger's Σq row need their judges changed and their versions raised.
