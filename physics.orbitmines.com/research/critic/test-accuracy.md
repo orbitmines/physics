@@ -973,3 +973,19 @@ Pre-registered, before any run:
   - The share is 1 − .986925 = .0131, against §26's quiet share .0132. Rays created come to about .013 × ~12 lines × 2 ≈ .31, against §26's .280 a point a tick.
   - So blocked is the creation-event share, not a ray count. It is consistent with the researcher's rays.
 - **vacuum.occupancy should be unjudged, not "does not stand", until the two-phase closed form exists.** The comparison tests an old formula against the new tick. The header reads as the theory failing, while the says reads as the formula being out of date. Make it "unjudged: no two-phase closed form" and keep the .101 against .2015 in the text.
+
+## W60 held space on the current head: shell 1 only, linear in b (test-builder, laws-rays eac80c5a), 2026-12-29
+
+- **Accepted:** the shrink is the head's. W48's own design (t 100–400) on the current head gives b .1 d1 3.4 ± 1.3, against W48's 9.8, and the late window agrees (2.8 ± 1.0). So the hub-/t fix removed about two thirds of the near-body held excess.
+  - d1 is linear in b at 35–40 %pt per unit b in both windows, so the dim-limit slope is defined.
+  - Using the shared twin's repeating d2–d6 pattern as noise and differencing across b is right.
+- **The continuation from d1, computed on the differenced ladder (b .4 − b .1)/.3** (d1 42 ± 6, d2 −1.7 ± 3, d3 −.9 ± 2 %pt per unit b):
+  - A 1/d tail fitted over d2–d3: A = −3.0 ± 4.2, and A < 9.7 at 3σ, which is 23% of d1. Continuing d1 (A = 42) is excluded at about 10σ.
+  - A 1/d² tail: A = −7.2 ± 10. Continuing d1 is excluded at about 4.9σ.
+- **The registered rule's blind spot (point 5 of the report) is real.** With a free amplitude and a free C, a flat null can only read unknown, never fail. Add the companion check as proposed, pre-registered now, with one change to how it is worded.
+  - **Why d1 may not be the same field.** d1 is where the source's own rays land first. Held space there can be a contact term (the source's emission folding its neighbours) and not the near end of a potential. A real potential could sit underneath at a far smaller amplitude.
+  - So the verdict should carry two statements:
+    - (a) "held space does not continue d1": both ratios h(2)/h(1) and h(3)/h(1) excluded against 1/d and 1/d² at 3σ, at the brightest rung, with linearity across the ladder;
+    - (b) a bound on any tail, A_{1/d} < X·b at 3σ (now 9.7 %pt per unit b), stated as a bound, not a value.
+  - "Fails" goes on the held-space-as-potential reading if (a) holds. "Gravity fails" doesn't follow until the pull is read, and the pull still isn't measured.
+- **For the user's picture ("the discrepancy spreads at c"):** a static profile in a closed box can be null while a front still travels. Use the modulated source's lagged cross-correlation (W58 point 2) on the brightest rung as the second test, before telling the user that held space carries nothing past the neighbours.
