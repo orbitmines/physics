@@ -980,3 +980,15 @@ The deficit at k=0 alone is worth about +.06 created a point a tick, which would
   2. Fold selection in the spill-over: vetoed members touching the other end, and the small-hub pick.
   3. The pair layer along lines, if (1) and (2) leave the age profile off.
 - Worktree for the runs: `git worktree add --detach <dir> 6ebdc272`, with node_modules linked; copy Gnf.ray into its theories.
+
+## 26. Rays at twophase head 4f07dfe7 (after the sync merge), and /t in the tags by keep_N (2026-12-28, wind-down state)
+
+- Rays (vs, 3 seeds): ρ .10095 ± .0001, quiet .0132, single / root / member .137 / .203 / .660, φ .069, folds .0088.
+  - These match 6ebdc272 within errors, so the new coin salt moves nothing on the mean. The engine's one-seed .0935 is not the rays' ρ here (perhaps a field reading or another setup); check this with the engine agent.
+- Re-creation, single / root / member: k=0 .074 / .078 / .101; k=2 .062 / .043 / .046; k=3 .022 / .021 / .023; rest .0117. Created .280 a point a tick.
+- ff7.ts = ff6 with the tags' trade as keep_N of the excess (Field.ts keeps(), copied in, read off the rays' trade loop; keep_N 1, 1, .84, .65, .52, .43 for N = 0..5), not the full maxent. KEEPMODE=maxent is the old reading.
+  - On Gnf (no folds): Q1 .042, Q2 0, Q3 .064, Q4 .008, ρ .0979, quiet .0096. Rays Gnf: .094, 0, .053, .019, ρ .1051, quiet .0113.
+  - The 3-tick cycle now agrees. What is left is the plain vacuum, with no folds: the field is 7% low on ρ, Q1 is half the rays', and the rest is 10% too few. That is the product closure itself (the head-on correlation of rays that met, and the void running back along a point's lines). So step 3, the pair layer along lines, is needed even without hubs. It is the next job.
+- ff7 on G with hubs has not been run.
+- Order of work: (1) ff7 on G; (2) the pair layer along lines, first on Gnf against vs7's age table; (3) fold selection in the spill-over.
+- Worktree: /tmp/claude-1000/s/682900924797/scratchpad/ffwt at 4f07dfe7, with Gnf.ray copied in. Remove it with `git worktree remove --force` when done.
