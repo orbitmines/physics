@@ -1091,3 +1091,4 @@ one which is dynamic, since this thing is actually dynamic right?"
 - **The law's simulation must be useful too (2026-12-27):** "the simulatino shown must be useful as well, right now it's not. Perhaps alterenate visualization of the simulation makes sense"
 - **Law views (2026-12-27):** orbitals use the existing counted rendering; pull shells and doppler crests are the useful ones but must look better; "they need to not be so hazy" - crisp lines, no glow or blur.
 - **Reference theories as colours (2026-12-28):** "Have a consistent color for GR/Newton in all the graphs instead of different patterns of the graph. They should be colors."
+- **Autonomous from here (2026-12-28):** "work atonomously from here make sure the tests keep running" - performance agent (massive gains only), test-builder, critic+researcher pair (missing tests and data, minimal rule changes, non-trivial space, the electron cloud's polarity, XOR+XOR configurations).
