@@ -659,3 +659,14 @@ first-law and rays-field.
 - Opposite pairs, annihilated: .0439. Alike pairs, landed by darkc: .0437.
 - Step + step, bounce + bounce, and three or more arrivals: 0.
 - Both kinds are /1 meetings held back by the order inside /c. Under the two-phase tick they become edge meetings: the opposite pairs annihilate under /1, and the alike pairs bounce again rather than being placed on a dark way. Compare regressions knowing that about 16% of XOR's annihilations, and the darkc placements, move there.
+
+**W40 addendum 2: today's XOR+XOR steering, counted** (scratchpad crit/steertag.ts, from the perf agent's anntag.ts; wrapped 12³, ρ .2, 100 ticks settled + 100 tagged, per point a tick; a straight step lands on `opposite[across[s]]`).
+
+| start charge | bounce + step | involving a steer | of which steer + step | two or more steers |
+|---|---|---|---|---|
+| none (= XOR) | .088 | 0 | 0 | 0 |
+| ±1 by x parity | .093 | .029 | .025 | .0005 |
+| + and 0 by x parity | .135 | .316 | .176 | .051 |
+
+- Steering puts two rays on one way at up to .32 a point a tick when charged and neutral rays mix, against .088 for the bounce.
+- Under "steer only if free" (spec 236ad402) these become straight steps, and in the two-phase tick they become ordinary meetings on edges. Expect XOR+XOR's charged regressions to move the most: em.signs, the nucleus cloud, conductors.
