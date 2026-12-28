@@ -841,3 +841,13 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
   - Measure C(r) of the heading density in the settled vacuum, seed-averaged, on 16³ to 20³ GPU rays. An algebraic tail would be the vacuum's own long-range structure. That bears on gravity (held space, W47–49) and on how far a field of nearest-pair layers can reach.
 - **For brownian (W51):** the ring theory also gives the tagged particle's velocity autocorrelation beyond Boltzmann (Ernst and Brito, PRA 1992), with long-time tails ~ t^{−D/2}, not exponentials. A Langevin γ fitted to R(t) or to 1 − a assumes exponential decay. Check R(t) and the momentum autocorrelation for a power-law tail before the transient FDT form is fitted.
 - References for the article (Physics.tsx), per the user's rule that every reference given goes there.
+
+**W51 addendum (the same stored tracks, a light check):**
+- The kicks k = p(t+1) − p(t) are white. Their autocorrelation at lags 1–40 is within ±.015 of 0 at 1σ, with σ² .310.
+- So the heat deficit has to be kicks set against p. The mean kick along p̂, binned by |p|:
+  - 0–3: −.001 ± .032;
+  - 3–6: −.005 ± .010;
+  - 6–9: −.026 ± .014;
+  - 9+: −.023 ± .046.
+- At |p| ~ 7.5 that is γ ≈ .0035, which agrees with 1 − a. It is weak (about 2σ in the one bin) and grows with |p|, which is where the speed nears its cap at c. That is a Doppler-like head-on drag, not a Stokes drag.
+- The longer, pushed GPU runs should bin the drag by speed. If the drag is nonlinear in p, a single Langevin γ can't hold, and the FDT has to be judged at each speed.
