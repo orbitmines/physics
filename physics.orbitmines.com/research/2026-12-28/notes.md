@@ -551,3 +551,43 @@ priority.
   the same 65% of points create every tick and their rays meet head-on in the next E. Today's G avoids that with creation's
   block, which reads past the edge, so it has no place in this ownership; G also folds every meeting. Next: folds, unfolds and
   hubs in the prototype.
+
+## 18. The owner-per-phase prototype with folds, hubs and creation's block (`orderfree/pe2.mjs`, G, no bodies)
+
+**Hubs.** A hub is a set of points (`into` = its root, flat), and it owns all its members' ways in P. An edge inside a hub is no
+edge: a ray reaching a member goes on by its own line's partner, across inner edges in the same P, until a way leads out (the
+user 2026-12-28: line identity kept). This is a bijection, so no two rays leave by one way.
+
+**Folds.** E records each meeting on an edge between two hubs as an offer. At the phase's end each hub takes its least-coin
+offer (the coin keyed by tick, the two roots and the edge), and two hubs fold where each took the other: G's mutual best, one
+pass. Unfolds also take effect at the phase's end: a member nothing came into lights its ways out and is handed back (at the
+root, the newest member, by `foldT`).
+- **Folding every meeting (a union, no matching) collapses all of space into one hub by t 10 (99% held).** G's mutual-best
+  rule is necessary.
+- The first version keyed the fold coin by an offer's place in a list, and the visit order leaked (4 shuffles, 4 hashes).
+  Keyed by the edge, all shuffles give one hash (909dc198604c).
+
+**Vacuum without a block** (8³, 600 ticks, second half; ρ / meetings / creations a point a tick / held):
+- start .02: .769 / 15.1 / .517 / .239
+- .1: .482 / 6.30 / .246 / .592
+- .2: .520 / 8.93 / .332 / .583
+- .4: .488 / 8.55 / .319 / .624
+- .8: .482 / 8.47 / .318 / .633
+
+There are two attractors. A 3³ patch emptied inside the settled vacuum (10³, t 200) goes to .97 lit at once and stays there
+to t 399, so the blink is a stable domain inside the vacuum, not only a state an empty start reaches.
+
+**Creation's block as one bit a point.** "None where a ray a step on was lit as the tick began" reads h(n+d, d), which sits
+on an edge not incident to n. So at E's start every lit end h(m, d) ORs `blocked[n]` for the point n behind m on its line. The
+OR is idempotent, so it is the same in any order, and the owner clears the bit in P. Visit orders give one hash (1f4566360d1e).
+- **One vacuum from every start:** ρ .1002 (.02), .1002 (.2), .0995 (.8); held .77; meetings .32 and creations .024 a point a
+  tick.
+- That is half of today's ρ .196, and standing .23 against .42.
+- Caveat: /t acts only at single points in the prototype, and 77% of points are held, so /t barely acts.
+
+**Memory.** Per way: G 1 bit, XOR 2 (polarity), XOR+XOR 4 (charge, 2 bits). Bounce needs no `bounced`: an alike meeting is no
+swap, so each ray stays on its own end and P sends it straight back. Per point: `into`, `foldT` and the block bit. Today holds
+besides, per way, was, arriving, gave, took, offer, put_*, wrote_*, x_* and bounced.
+
+**Same-way meetings can't happen here.** Each way-end takes in only from across its own edge. So the user's "a same-way
+meeting does all of /M.1" has nothing to apply to, consistently.
