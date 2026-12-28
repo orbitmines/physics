@@ -223,7 +223,7 @@ const boundedOf = (xs: number[], ways: number) => { const q = Math.max(2, Math.f
   return { early, late, bounded: Math.abs(late) <= Math.max(.1 * Math.abs(early), 3 * noise), max: Math.max(...xs.map(Math.abs)) } }
 const kept = (sign: 'polarity' | 'charge'): Test => ({
   // as written (no carried reading: with no body it changes nothing), beside the darkc landing for the reading that loses it
-  version: 8, exact: true, world: { space: cube(10), start: { lit: '.2', [sign]: NEUTRAL } }, ask: { ticks: 120, every: 2, signs: true }, needs: ['matched', 'edges', ...(sign === 'polarity' ? ['active' as const] : [])],
+  version: 9, exact: true, world: { space: cube(10), start: { lit: '.2', [sign]: NEUTRAL } }, ask: { ticks: 120, every: 2, signs: true }, needs: ['matched', 'edges', ...(sign === 'polarity' ? ['active' as const] : [])],
   also: { 'darkc landing': { readings: { land: 'darkc' } as Partial<Readings> }, 'a known net': { start: { lit: '.2', [sign]: NET } },
     // the same start with every sign the other way: rules with no preferred sign give Σ+ and Σ- swapped, tick by tick
     mirrored: { start: { lit: '.2', [sign]: `-(${NEUTRAL})` } },
@@ -259,7 +259,7 @@ const kept = (sign: 'polarity' | 'charge'): Test => ({
     // with a body sending it: is the sum kept where something sends a sign? (/S.1 lights a way with the body's sign, nothing debited)
     const src = more['a body sending it'], ss = src ? series(src, sign) : [], pumped = ss.length ? ss.at(-1)! - ss[0] : NaN, pump = Number.isFinite(pumped) && Math.abs(pumped) > 1e-6
     const bb = ss.length ? boundedOf(ss, ways) : undefined, pumping = pump && !bb!.bounded
-    const body = !ss.length ? '' : pump ? `; one held dim body sending + (b .02) makes it locally, as the user allows (a body makes rays; its sign is a region's imbalance, taken elsewhere): over ${BODY_T} ticks Σ ${sign} went ${ss[0]} to ${ss.at(-1)} a way (most ${bb!.max.toPrecision(3)}), ${(bb!.early * ways / 20).toFixed(2)} a tick in the first quarter and ${(bb!.late * ways / 20).toFixed(2)} in the last: ${bb!.bounded ? 'it saturates, what the body makes is annihilated elsewhere' : 'still pumped, not taken elsewhere: the law fails where a body is'}` : `; with one held dim body sending + it is kept too (Σ ${ss[0]} to ${ss.at(-1)})`
+    const body = !ss.length ? '' : pump ? `; one held dim body sending + (b .02) makes it locally, as the user allows (a body makes rays; its sign is a region's imbalance, taken elsewhere): over ${BODY_T} ticks Σ ${sign} went ${ss[0]} to ${ss.at(-1)} a way (most ${bb!.max.toPrecision(3)}), ${(bb!.early * ways / 20).toFixed(2)} a tick in the first quarter and ${(bb!.late * ways / 20).toFixed(2)} in the last: ${bb!.bounded ? 'it saturates, what the body makes is annihilated elsewhere' : `still pumped, not taken elsewhere: the law fails where a body is${!made ? ` - and the vacuum never makes ${sign} in pairs here (no pair creation of it written in the rules yet), so nothing of the opposite ${sign} meets what the body sends` : ''}`}` : `; with one held dim body sending + it is kept too (Σ ${ss[0]} to ${ss.at(-1)})`
     const nb = more['a neutral body'], ns2 = nb ? series(nb, sign) : [], nOff2 = ns2.length ? Math.max(...ns2.map(x => Math.abs(x - ns2[0]))) : NaN
     const control = !ns2.length ? '' : `; the control, the same body sending + on half its ways and − on the opposite half: Σ ${sign} ${nOff2 <= 1e-6 ? `kept (${ns2[0]} throughout), so it is a net-signed body that makes it, not any body` : `went ${ns2[0]} to ${ns2.at(-1)} (most off ${nOff2.toPrecision(3)}${Number.isFinite(pumped) && pumped ? `, ${pct(nOff2 / Math.abs(pumped))} of what the + body made` : ''}): a neutral body changes it too - it sends only onto dark ways, so its + and − sends are not made in pairs and their difference walks`}`
     const both = held && netHeld
@@ -1636,7 +1636,7 @@ const polScreenTest: Test = {
  * within their 100-tick-block errors of one another.
  */
 type End = { rho: number, polarity?: 'mixed' | 1 | -1, charge?: 1 | -1 | 0 }
-const BAR = { settle: 300, T: 1500, seeds: 4, block: 100, rho: .197869, delta: .1 }
+const BAR = { settle: 300, T: 1500, seeds: 8, block: 100, rho: .197869, delta: .1 }
 function bar(setup0: Setup, ask: Ask): Measured {
   const t0 = Date.now(), r0 = setup0.readings as { left?: End, right?: End }, left = r0.left ?? { rho: BAR.rho + BAR.delta, polarity: 'mixed' }, right = r0.right ?? { rho: BAR.rho - BAR.delta, polarity: 'mixed' }, rows: Row[] = [], T = ask.ticks ?? BAR.T, settle = ask.settle ?? BAR.settle
   for (let k = 0; k < (ask.seeds ?? BAR.seeds); k++) {
@@ -1648,19 +1648,26 @@ function bar(setup0: Setup, ask: Ask): Measured {
     let h = (2166136261 ^ (k * 977)) >>> 0; const coin = () => { h ^= h << 13; h >>>= 0; h ^= h >>> 17; h ^= h << 5; h >>>= 0; return h / 4294967296 }
     const refill = () => { for (const [pts, e] of ends) for (const n of pts) for (let d = 0; d < W; d++) { const r = n * W + d, on = coin() < e.rho; w.of.active[r] = on ? 1 : 0
       if (pol) pol[r] = on ? (e.polarity === 'mixed' || e.polarity === undefined ? (coin() < .5 ? 1 : -1) : e.polarity) : 0; if (chg) chg[r] = on ? (e.charge ?? 0) : 0 } }
-    for (let t = 0; t < settle; t++) { refill(); w.run(1) }
+    // the ends re-imposed AFTER the rules run each tick (the coordinator 2026-12-28: before, a tick's rules moved them off their target), so
+    // what the interior sees at each tick's start is the reservoir's density and isotropy
+    refill(); for (let t = 0; t < settle; t++) { w.run(1); refill() }
     // the lit share a way along the bar, plane by plane (the reservoirs' own planes first and last), read every 10 ticks: whether the ends sit at ρ∞ ± δ
-    const xsSorted = [...xs].sort((u, v) => u - v), planeOf = new Map(xsSorted.map((x, i) => [x, i])), prof = new Float64Array(xsSorted.length), cnt = new Float64Array(xsSorted.length); let reads = 0
-    for (let t = 0; t < T; t++) { refill(); w.run(1); let j = 0, jp = 0, jq = 0
+    // and plane by plane the net rays leaning +x (the current there) and /2's creation at its points (World made), a point a tick: in a steady
+    // bar a plane's current less the one before it is what the slab between makes less what it takes (the reaction-current reading, tested)
+    const xsSorted = [...xs].sort((u, v) => u - v), planeOf = new Map(xsSorted.map((x, i) => [x, i])), NP = xsSorted.length, prof = new Float64Array(NP), cnt = new Float64Array(NP), jx = new Float64Array(NP), cx = new Float64Array(NP), pts = new Float64Array(NP); let reads = 0
+    const made0 = Float64Array.from(w.of.made as ArrayLike<number>); for (let n = 0; n < P; n++) pts[planeOf.get(s.at[n * 3])!]++
+    for (let t = 0; t < T; t++) { w.run(1); refill(); let j = 0, jp = 0, jq = 0
+      for (let n = 0; n < P; n++) { const i = planeOf.get(s.at[n * 3])!; for (let d = 0; d < W; d++) if (w.of.active[n * W + d]) jx[i] += Math.sign(O[d * 3]) }
       for (const n of plane) for (let d = 0; d < W; d++) { const r = n * W + d; if (!w.of.active[r]) continue; const sg = Math.sign(O[d * 3]); j += sg; if (pol) jp += sg * pol[r]; if (chg) jq += sg * chg[r] }
       if (t % 10 === 0) { reads++; for (let n = 0; n < P; n++) { const i = planeOf.get(s.at[n * 3])!; let a = 0; for (let d = 0; d < W; d++) a += w.of.active[n * W + d] ? 1 : 0; prof[i] += a / W; cnt[i]++ } }
       rows.push({ seed: k, tick: t, j, jp, jq, points: plane.length }) }
-    rows.push({ seed: k, tick: -1, profile: 1, ...Object.fromEntries([...prof].map((v, i) => [`n${i}`, v / Math.max(1, cnt[i])])), planes: prof.length } as unknown as Row)
+    for (let n = 0; n < P; n++) cx[planeOf.get(s.at[n * 3])!] += (w.of.made[n] as number) - made0[n]
+    rows.push({ seed: k, tick: -1, profile: 1, ...Object.fromEntries([...prof].map((v, i) => [`n${i}`, v / Math.max(1, cnt[i])])), ...Object.fromEntries([...jx].map((v, i) => [`j${i}`, v / pts[i] / T])), ...Object.fromEntries([...cx].map((v, i) => [`c${i}`, v / pts[i] / T])), planes: NP } as unknown as Row)
   }
   return ran(rows, t0, 'rays')
 }
 /** A current's mean a tick through the middle plane, per point of it, seed by seed with its 100-tick-block error, and whether the seeds agree. */
-const profOf = (m: Measured) => { const ps = m.rows.filter(r => r.profile), n = ps[0]?.planes ?? 0; return Array.from({ length: n }, (_, i) => ps.reduce((u, r) => u + r[`n${i}`], 0) / Math.max(1, ps.length)) }
+const profOf = (m: Measured, key = 'n') => { const ps = m.rows.filter(r => r.profile), n = ps[0]?.planes ?? 0; return Array.from({ length: n }, (_, i) => ps.reduce((u, r) => u + (r[`${key}${i}`] ?? NaN), 0) / Math.max(1, ps.length)) }
 const barOf = (m: Measured, key: 'j' | 'jp' | 'jq') => { const seeds = [...new Set(m.rows.filter(r => !r.profile).map(r => r.seed))], per = seeds.map(k => { const xs = m.rows.filter(r => r.seed === k && !r.profile).map(r => r[key] / r.points), B = Math.floor(xs.length / BAR.block)
     const bm = Array.from({ length: B }, (_, b) => xs.slice(b * BAR.block, (b + 1) * BAR.block).reduce((u, v) => u + v, 0) / BAR.block), mu = bm.reduce((u, v) => u + v, 0) / Math.max(1, B)
     return { mu, se: B > 1 ? Math.sqrt(bm.reduce((u, v) => u + (v - mu) ** 2, 0) / (B - 1) / B) : NaN } })
@@ -1674,22 +1681,32 @@ const barCal = (key: 'j' | 'jq', want: (l: End, r: End) => number, what: string,
   expect: m => { const x = barOf(m, key), l = ends?.left ?? { rho: BAR.rho + BAR.delta, polarity: 'mixed' as const }, r = ends?.right ?? { rho: BAR.rho - BAR.delta, polarity: 'mixed' as const }, w = want(l, r)
     return { ok: Math.abs(x.mu - w) <= 3 * Math.max(x.per[0]?.se ?? 0, 1e-3), says: `${what} per point a tick ${x.mu.toFixed(4)} ± ${(x.per[0]?.se ?? NaN).toFixed(4)} (${w.toFixed(4)} wanted: the reservoirs' +x- and −x-leaning ways carried straight, 6 (ρ_left − ρ_right))`, value: x.mu } } })
 /** Fick: a bar between reservoirs at ρ∞ ± δ, at L 16 and 32: J = D Δn / L, so the shorter bar carries twice the current. */
+const POL_ENDS = { left: { rho: BAR.rho, polarity: 1 }, right: { rho: BAR.rho, polarity: -1 } } as unknown as Partial<Readings>
 const fickTest: Test = {
-  version: 3, minutes: 30, world: { ...barWorld(32), start: { lit: '.197869' } },
-  also: { short: barWorld(16) }, ask: { ticks: BAR.T, settle: BAR.settle, seeds: BAR.seeds } as Ask, needs: ['seeds' as CheckName], measure: bar,
+  // Fick needs a conserved density (the critic's W40): where the rays carry polarity, its current between reservoirs at ρ∞ held + and −;
+  // the rays themselves are made and taken (/1, /2), so their gradient is screened by reaction: read as the vacuum's screening length ℓ
+  version: 5, minutes: 90, world: { ...barWorld(32), start: { lit: '.197869' } },
+  also: { short: barWorld(16), polarity: { readings: POL_ENDS }, 'polarity short': { ...barWorld(16), readings: POL_ENDS } }, ask: { ticks: BAR.T, settle: BAR.settle, seeds: BAR.seeds } as Ask, needs: ['seeds' as CheckName], measure: bar,
   calibrate: [barCal('j', (l, r) => 6 * (l.rho - r.rho), 'net rays')],
   judge(m, _t, theory, more) {
     const a = barOf(m, 'j'), b = more.short ? barOf(more.short, 'j') : undefined; if (!b) return { state: 'unknown', says: 'no short bar' }
-    // G's lit density is not conserved (/1 and /2 heal it to ρ∞): a gradient decays by reaction as well, J ∝ Δn e^(−L/ℓ), so ℓ = 16 / ln(ratio) said beside 1/L (W38)
-    const ratio = b.mu / a.mu, rse = Math.abs(ratio) * Math.hypot(a.se / a.mu, b.se / b.mu), ok = Math.abs(ratio - 2) <= Math.max(.2 * 2, 2 * rse), ell = ratio > 1 ? 16 / Math.log(ratio) : NaN
-    return { state: !(a.mu > 0 && b.mu > 0) ? 'fails' : ok ? 'holds' : 'partial', value: ratio, checks: [seedsAgree('the net rays', [a, b])],
-      says: `${theory} on the rays, a bar 8 × 8 across between reservoirs at ρ∞ ± ${BAR.delta} (each tick re-lit at that chance, headings uniform: no current imposed): the net rays through its middle, per point a tick, ${a.mu.toFixed(4)} ± ${a.se.toFixed(4)} at L 32 and ${b.mu.toFixed(4)} ± ${b.se.toFixed(4)} at L 16, ratio ${ratio.toFixed(2)} ± ${rse.toFixed(2)} (Fick's J = D Δn/L: 2)${ok ? '' : Number.isFinite(ell) ? `; as a reaction-diffusion, J ∝ Δn e^(−L/ℓ), the healing length ℓ is ${ell.toFixed(1)}: the vacuum heals a density gradient back to ρ∞ (creation and annihilation) as well as carrying it` : ''}. The lit share a way, plane by plane at L 32: ${profOf(m).map(v => v.toFixed(3)).filter((_, i, a) => i < 3 || i >= a.length - 3 || i === a.length >> 1).join(', ')} (the reservoirs' planes first and last, ${(BAR.rho + BAR.delta).toFixed(3)} and ${(BAR.rho - BAR.delta).toFixed(3)} set; the rest as the vacuum settles them). The excess heading's own spreading is diffusive (quantum.ballistic-spread: σ² ≈ .27 t on the field), which is Fick's for what is conserved`,
-      overlay: { kind: 'bars', names: ['L 32', 'L 16'], y: [a.mu, b.mu], expect: [a.mu, 2 * a.mu], ylabel: 'net rays through the middle, per point a tick' } }
+    const pr = profOf(m), endOff = Math.max(Math.abs(pr[0] / (BAR.rho + BAR.delta) - 1), Math.abs(pr.at(-1)! / (BAR.rho - BAR.delta) - 1))
+    const held: Check = { name: 'seeds' as CheckName, ok: endOff <= .01, says: `the reservoirs hold: their planes read ${pr[0].toFixed(4)} and ${pr.at(-1)!.toFixed(4)} a way after each tick's re-imposing (${(BAR.rho + BAR.delta).toFixed(4)} and ${(BAR.rho - BAR.delta).toFixed(4)} set, ${pct(endOff)} off; 1% wanted)`, value: endOff }
+    // the screening length: how fast the reservoir's excess falls into the bar, from each end over its first four planes (log |n − n_mid| against the plane)
+    const mid = pr[pr.length >> 1], fall = (xs: number[]) => { const d = xs.map(v => v - mid), ok0 = d.every(v => Math.sign(v) === Math.sign(d[0]) && v !== 0); const k = ok0 ? slopeOf(d.map((_, i) => i), d.map(v => Math.log(Math.abs(v)))) : NaN; return k < 0 ? -1 / k : NaN }
+    const ellL = fall(pr.slice(0, 4)), ellR = fall(pr.slice(-4).reverse()), J = profOf(m, 'j'), C = profOf(m, 'c'), div = J.slice(1).map((v, i) => v - J[i]), pick = (xs: number[]) => xs.filter((_, i, a0) => i < 3 || i >= a0.length - 3 || i === a0.length >> 1).map(v => v.toFixed(3)).join(', ')
+    const rays = `the rays between reservoirs at ρ∞ ± ${BAR.delta} (re-lit after each tick, headings uniform): through the middle ${a.mu.toFixed(4)} ± ${a.se.toFixed(4)} a point a tick at L 32 and ${b.mu.toFixed(4)} ± ${b.se.toFixed(4)} at L 16; the lit share plane by plane ${pick(pr)}, the reservoirs' excess falling into the bar over ℓ ${Number.isFinite(ellL) ? ellL.toFixed(2) : '-'} planes from the dense end and ${Number.isFinite(ellR) ? ellR.toFixed(2) : '-'} from the sparse (the vacuum's density screening length: creation and annihilation heal a density back to ρ∞); plane by plane the current ${pick(J)}, its rise across each slab ${pick(div)}, and /2's creation a point a tick ${pick(C)}`
+    const p = more.polarity, q = more['polarity short']
+    if (!carries(theory, 'polarity') || !p || !q) return { state: 'not measurable', value: Number.isFinite(ellL) ? ellL : NaN, checks: [held], says: `${theory} carries no conserved density for Fick's law: its rays are made and taken. Read instead, ${rays}` }
+    const pa = barOf(p, 'jp'), pb = barOf(q, 'jp'), ratio = pb.mu / pa.mu, rse = Math.abs(ratio) * Math.hypot(pa.se / pa.mu, pb.se / pb.mu), ok = Math.abs(ratio - 2) <= Math.max(.4, 2 * rse), carried = pa.mu > 3 * pa.se && pb.mu > 3 * pb.se
+    return { state: !carried ? 'fails' : ok ? 'holds' : Math.abs(ratio - 2) <= 1 ? 'partial' : 'fails', value: ratio, checks: [seedsAgree('the polarity current', [pa, pb]), held],
+      says: `${theory} on the rays, polarity (kept by every rule) between reservoirs at ρ∞ held + at one end and − at the other: its net current through the middle ${pa.mu.toFixed(4)} ± ${pa.se.toFixed(4)} a point a tick at L 32 and ${pb.mu.toFixed(4)} ± ${pb.se.toFixed(4)} at L 16, ratio ${ratio.toFixed(2)} ± ${rse.toFixed(2)} (Fick's J = D Δp/L: 2). Beside it, ${rays}`,
+      overlay: { kind: 'bars', names: ['L 32', 'L 16'], y: [pa.mu, pb.mu], expect: [pa.mu, 2 * pa.mu], ylabel: 'net polarity through the middle, per point a tick' } }
   },
 }
 /** Ohm: a bar between reservoirs at ρ∞, charge + at the −x end and − at the +x end, at L 16 and 32: J_q = σ ΔV / L. */
 const ohmTest: Test = {
-  version: 3, minutes: 30, world: { ...barWorld(32), start: { lit: '.197869', charge: 'sign(mod(x, 2) - .5)' }, readings: { left: { rho: BAR.rho, polarity: 'mixed', charge: 1 }, right: { rho: BAR.rho, polarity: 'mixed', charge: -1 } } as unknown as Partial<Readings> },
+  version: 4, minutes: 45, world: { ...barWorld(32), start: { lit: '.197869', charge: 'sign(mod(x, 2) - .5)' }, readings: { left: { rho: BAR.rho, polarity: 'mixed', charge: 1 }, right: { rho: BAR.rho, polarity: 'mixed', charge: -1 } } as unknown as Partial<Readings> },
   also: { short: barWorld(16) }, ask: { ticks: BAR.T, settle: BAR.settle, seeds: BAR.seeds } as Ask, needs: ['seeds' as CheckName], measure: bar,
   // charged rays are steered by the polarities about them even under /c alone, so the harness is calibrated on uncharged reservoirs: the rays stream straight and carry no charge
   calibrate: [(c => ({ ...c, expect: (m: Measured, _t?: Measured) => { const r = (c.expect as (a: Measured, b?: Measured) => unknown)(m) as { ok: boolean, says: string, value: number }, q = Math.max(...m.rows.filter(x => !x.profile).map(x => Math.abs(x.jq))); return { ...r, ok: r.ok && q === 0, says: `${r.says}; the charge they carry through the middle at most ${q} (0 wanted)` } } }))(barCal('j', (l, r) => 6 * (l.rho - r.rho), 'uncharged, net rays', { left: { rho: BAR.rho + BAR.delta, polarity: 'mixed', charge: 0 }, right: { rho: BAR.rho - BAR.delta, polarity: 'mixed', charge: 0 } }))],
@@ -1704,7 +1721,7 @@ const ohmTest: Test = {
 /** Onsager: the cross coefficients. A density gradient (reservoirs at ρ∞ ± δ, polarity either at even odds) drives a polarity current L_pn;
  *  a polarity gradient (both at ρ∞, + at one and − at the other) drives a ray current L_np. Each over its own force. */
 const onsagerTest: Test = {
-  version: 3, minutes: 30, world: { ...barWorld(32), start: { lit: '.197869' } },
+  version: 4, minutes: 45, world: { ...barWorld(32), start: { lit: '.197869' } },
   also: { 'polarity gradient': { readings: { left: { rho: BAR.rho, polarity: 1 }, right: { rho: BAR.rho, polarity: -1 } } as unknown as Partial<Readings> } },
   ask: { ticks: BAR.T, settle: BAR.settle, seeds: BAR.seeds } as Ask, needs: ['seeds' as CheckName], measure: bar,
   calibrate: [barCal('j', (l, r) => 6 * (l.rho - r.rho), 'net rays')],
