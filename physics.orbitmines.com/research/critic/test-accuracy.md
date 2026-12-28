@@ -875,3 +875,13 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
   - Judge on a fit over d ≥ 2 only (d1 is the body's own neighbours), with SE from the seeds, and with the box-drift control of W49.
 - **The force must also be read off bodies, not only inferred from the slope.** A dim test body's mean step toward S (W46's paired pull) is the observable that closes "slope = force".
   - On the CPU it was bounded at |pull| < .05 a tick, about 500× above the expected signal. On card rays at 12–60×, size the seeds so the bound reaches 1e-4, or say the pull is not measured.
+
+**W54 correction (pre-registered test, not a result).** The ~8σ exclusion of h ∝ 1/R doesn't stand, for two reasons:
+- W47's profile was read at t 100–400. By W49's step response, d1 keeps creeping until 1400–2000 and d3–d5 arrive only after 300–800+ ticks, so beyond d1 that window isn't settled.
+- W47 was measured before the hub-/t fix (6ebdc272), which moved the vacuum: ρ .12 → .10, held .73 → .66.
+
+Pre-registered, before any run:
+- **Law:** h(d) ∝ 1/d. **Alternative:** h ∝ 1/d².
+- **Read:** fit over d ≥ 2, profile read from t ≥ 2000 (after the store has settled), with the box drift subtracted (W49: the far-half mean, and a moved-body twin). 16³ or larger, current head, seeds' SE.
+- **Verdict:** holds if 1/d fits (χ² at p .01) and 1/d² is excluded at 3σ. Fails if 1/d is excluded at 3σ. Otherwise unknown.
+- **The force** is also read off a dim test body (paired pull), with seeds sized for a bound near 1e-4 a tick. Otherwise "pull not measured".
