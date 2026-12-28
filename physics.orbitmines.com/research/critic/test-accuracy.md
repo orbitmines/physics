@@ -910,3 +910,18 @@ Pre-registered, before any run:
    - Keep rays-field reading "unknown: field pending", and add the parity as its own law, consistency.card.
    - Make the parity compare every list in w.of (W53), not active, folds, into, source and momentum.
 7. relativity.c without its field arm and matter.vacuum without the field-level calibration: accepted for now. List them where the pending field is named (W50), so the arms come back when it does.
+
+## W56 W55's fixes (laws-rays dfb0279f, 00de9676), 2026-12-28, from the test-builder's report
+
+- **Accepted:**
+  - fits A·f(d) + C with C free (dof n − 2), the moved-source twin still reported, and masses and constants on fitted amplitudes;
+  - heldPower with a planted 1/d, a planted 1/d² and a null, the null never holding;
+  - rays-field restored and reading "field pending";
+  - consistency.card on every list, with joins, XOR charge and a 2000-tick arm;
+  - tides against the stencil on 1/d, Anderson redrawn per seed, pending arms named, and wep and strong saying "pull not measured".
+- **The power has a cost.** 1/d against 1/d² is separable only at a per-point error of .0025, from .02 at 16 seeds, which needs (.02/.0025)² = 64× the seeds: about 1000 seeds on 16³.
+  - Unless the GPU pilot's real error is far below .02, every held verdict will read unknown at affordable seeds. Size this from the pilot first, before building more held laws on it.
+  - A larger box widens the fit range (d 2–6 now), which separates the shapes for less than more seeds.
+- **The body clock is a reading, and it should be labelled.** It is the ways at the body's points that light from dark, a tick. Sending only happens onto dark ways, so this rate also falls where more rays arrive. Near S it partly measures the local ray density, not only the body's internal update.
+  - Put the same clock's reading in a vacuum with ρ raised by hand (no S) beside it. The part of Δrate/rate that this explains is the occupancy, not gravity.
+  - redshift is read at one R (4), so it is the sign and size, not the 1/R shape, as the says states.
