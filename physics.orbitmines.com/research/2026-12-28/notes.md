@@ -776,3 +776,14 @@ The loss is the alike bounce's. Steering adds nothing measurable.
   - Plus each neighbour's last-tick creation lighting both ends of its line through the point: → .1012.
   - A single-point departure chain reproduces no-arrival (.1089 against .1106) but not quiet (.0085 against .0151).
 - Residual: the field is 14% low. The rest is the persistence of dark regions, multi-point and multi-tick, strongest at hub roots and singles.
+- **Split by fold role** (every way clear, against the product of marginals):
+
+| role | share | all clear | product | ratio |
+|---|---|---|---|---|
+| singles | .131 | .0474 | .0030 | 16× |
+| roots | .190 | .0143 | .0049 | 2.95× |
+| members | .680 | .0091 | .0055 | 1.67× |
+
+  - Singles carry 41% of quiet.
+  - Ruled out: two-time persistence (P(clear | clear last) .113 is the burst shadow), static lumps (.0057), inner ways (.0066).
+  - So the field has to follow folds: points as single and folded species.
