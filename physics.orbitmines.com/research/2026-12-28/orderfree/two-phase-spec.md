@@ -94,3 +94,21 @@ with no buffer and no priority.
 | XOR+XOR | Σq exact; from ρ .8 with random charge it jams (the charge wind, fix-ranking 4) |
 | front | ≤ 1 hub hop a tick |
 | +x stream, 12³, 200 ticks | px kept within ±0.7% |
+
+## 5. The user's answers (2026-12-28, spec/answers.md) and the readings since
+
+- **Separate points.** /2 is `ν (x: Vertex{neutral})` and /t is `ν (x: Vertex{busy & vacuum})`, so the guards partition P.
+- **/S.v** is settled at P's end, as a fold is.
+- **No-carry is written into /1** with a new word (the user: "New word carries"). /1 ends with
+  `a.vertex.fold(b.vertex) unless a.vertex.carries(b.vertex)`. `a.carries(b)` is true where another edge between a's hub and
+  b's hub carries a ray (has a lit end), read at E's end.
+- **Steer only if free** (the user: "valid as written"). XOR+XOR's /c is
+  `s := x.steered; x.hand(x.bounced == 1 ? x.behind.steps : (!(s.active) & !(s.behind.active) ? s.steps : x.steps))`:
+  it steers only where the target line is dark at both ends, else it goes straight.
+  - Measured today: steering adds nothing measurable to /c's landing loss. That loss is .01918 a ray a tick on XOR and
+    .01852 on XOR+XOR from a charged start, and it is the alike bounce's.
+- **Grow at a meeting** (`a.behind.leaving.grow if !(a.behind.active)`). The condition is read in E's opening pass, the same
+  read-only pass that ORs the block bits: a meeting-to-be reads `opposite[a]` before any swap, and adds the grow as an
+  increment. It needs no `was` list and gives the same result in any order.
+- **Field checks.** P's creation weight leaves out the head-on correlation, so G's ~2.5% gap between rays and field is
+  expected to stay (critic).
