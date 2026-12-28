@@ -942,3 +942,21 @@ Pre-registered, before any run:
 - **Caveats:**
   - **gravity.clock "stands" at β .707 with .657 ± .053** against √(1 − β²) = .707: 0.9σ, an 8% error. With the max(5%, 3σ) rule, a 3σ tolerance of 16% would also pass 1 − β/2 (.65) and 1 (Galilean, no dilation at all, 6.5σ: excluded). Report which alternatives the error excludes, not just that it stands.
   - **vacuum.occupancy does not stand: .101 against .2015.** Accepted as honest. The .2015 is the closed form of the one-phase tick, so label it that way, or derive the two-phase closed form before calling this a failure of the theory rather than of an old formula.
+
+## W58 the first GPU held pilot, and the clock control (laws-rays f8ea869a, 359faad0), 2026-12-28
+
+- **Clock per dark way: accepted.** Lit-from-dark over the ways dark the tick before removes the occupancy channel exactly, and it is a better control than a hand-raised ρ, which relaxes long before t 2000.
+  - The pilot is null: +1.6e-2 ± 1.7e-2 at body +4, −1.5e-2 ± 1.7e-2 at −4. Occupancy is about a tenth of the noise.
+- **The held excess at d1 has shrunk, and that needs reconciling before anything else is built on held space.**
+  - Pilot: G b .04, 16 seeds, t 2000–2400, current head. d1 is 1.94 ± 1.18 %pt.
+  - Before the hub /t fix: W48 had +6.3 at b .05 and +9.8 at b .1, linear in b, and W49's step response reached +12.8 at b .1 by 2000 ticks. Linear scaling predicts about +5 at b .04, so the pilot is about 2.6σ low, a factor of about 2.5.
+  - Possible causes, to be told apart:
+    - the hub /t fix (6ebdc272) moved the vacuum (ρ .12 → .10);
+    - the drift handling (the free C, and no far-half subtraction);
+    - the read window.
+  - One cheap check: rerun W48's exact design (t 100–400, twin-subtracted d1) on the current head, b .1, 16 seeds on the card, about 3 min. If d1 is still about +10 there, the shrink is in the late window or the drift. If it has dropped, the fix removed most of the near-body held excess. Either way main should know.
+- **Power: held and the pull can't be read on 16³ at affordable seeds.** The pull needs about 74k seeds for 1e-4, and the 1/d amplitude about 50k. Ways to reduce the variance, before going to a bigger box:
+  1. **Brightness ladder.** The signal grows as b and the vacuum noise doesn't, so b .2 needs (.2/.04)² = 25× fewer seeds than b .04. W48 found held linear in b over .05–.1. Run b .1, .2 and .4, check linearity, and read the dim limit as the slope. Bright bodies are black-hole predictions only if the response is nonlinear.
+  2. **Use every tick.** The lagged cross-correlation of held(d, t) with a modulated source (W48's period-400 design) beats the noise by √(ticks per correlation time) against a twin difference. It also gives the spread speed per shell, W49's open question, from the same runs.
+  3. Then a bigger box, for the d range.
+- **Tides −2.44 on the stencil's own points: accepted.**
