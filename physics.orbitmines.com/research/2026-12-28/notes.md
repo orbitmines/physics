@@ -948,3 +948,21 @@ The deficit at k=0 alone is worth about +.06 created a point a tick, which would
 
 **Critic review of §24 (2026-12-28).** (b): in Tick.ts p1 only standing-alone points trade, but /t is `ν (x: Vertex{busy & vacuum})` and a hub is one Vertex. So by the rule text a busy hub should trade over its out-ends as one owner (pe2 HUBT, cb970a04f803). This is a lowering gap; it was sent to the engine agent. The rays' age table and roles must be retaken after that fix, before any more of the field layer is built; the pair-correlation layer waits on it.
 **User decision (2026-12-28, "Both, GPU first").** The two-phase tick lands with the GPU rays as the fast level. The field is swapped in once it matches the rays on every observable. The researcher's state: waiting on the engine agent's hub /t commit (in progress, uncommitted in perf-wt Tick.ts `tradeAt(hub)`). Then: retake vs5-vs8 on it, and build the pair-correlation layer along lines (§24).
+
+## 25. Rays retaken with /t at hubs (twophase 6ebdc272, G 10³ wrapped, settle 200, read 100, 3 seeds; vs, vs5-vs8)
+
+- ρ .10145 ± .0002 (was .1242); quiet .0132; single / root / member .137 / .200 / .663; hub size .. root 4.22; φ .0718.
+- Quiet by role is now nearly even: single .0167, root .0143, member .0122. Singles' share of quiet is .17 (was .50).
+- Created .264, annihilated .267, rays .2.43 a point a tick.
+- Re-creation, P(makes | made k ago) for single / root / member:
+  - k=0: .092 / .087 / .086;
+  - k=2: .082 / .050 / .048;
+  - k=3: .012 / .009 / .010;
+  - rest .0116.
+  - The strong cycle of §24 (.70) was the hubs not trading. The profile is now close to Gnf's (.094, 0, .053, .019, rest .0101).
+- Folds .0091. A fold's new edges: root-root 1.31, one-hop .65, member-member .14.
+- Hand-backs: member alone .0082, root alone .0008, hub .0001. Lost edges 2.11 a hand-back.
+- Geometry: inner pairs .. member 1.42, .. root 1.70; members adjacent .. standing .99.
+- Fold selection (vs8): adjacent members per fold 1.36 against 1.90 for any standing pair. Of those, touching the other end .40 against .75, and not touching .96 against 1.15.
+- Against ff5 (no /t, measured before the fix): ρ .0988 and quiet .0137 are now within 3% and 4% of the rays. Roles are off: single .115 against .137, root .145 against .200, member .740 against .663. Folds .0062 against .0091.
+- Next: /t in the field at every point not quiet (out-ways only), in the global field and in the tags, and fold selection in the spill-over. Then compare by age and role again.
