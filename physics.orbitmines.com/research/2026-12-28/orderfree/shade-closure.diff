@@ -1,0 +1,52 @@
+diff --git a/physics.orbitmines.com/physics/Field.ts b/physics.orbitmines.com/physics/Field.ts
+index 62f0cbd2..7b7441b0 100644
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -664,7 +664,7 @@ ${HELPERS}\n${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) {
+     ;(this as any).species = every.map((kind, i) => ({ name: `f${i}`, kind }))
+     // what P does to a ray alone at a point (its line, its marks cleared): route[k][j], read off P's kernels
+     const route = t.route
+-    const lists: [string, number][] = [...K1.flatMap((i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['nb', P], ['dark', P], ['space', P]]
++    const lists: [string, number][] = [...K1.flatMap((i): [string, number][] => [[`f${i}`, P * W], [`g${i}`, P * W]]), ['nb', P], ['dark', P], ['shade', P], ['space', P]]
+     let at = 0; for (const [n, length] of lists) { at = Math.ceil(at / 64) * 64; this.layout[n] = { at, length }; at += length }
+     const many = typeof SharedArrayBuffer !== 'undefined' && world.state.buffer instanceof SharedArrayBuffer ? threads() : 1
+     ;(this as any).reals = many > 1 ? sharedOf(Float32Array, Math.ceil(at / 64) * 64) : new Float32Array(Math.ceil(at / 64) * 64); for (const [n, l] of Object.entries(this.layout)) this.of[n] = this.reals.subarray(l.at, l.at + l.length)
+@@ -673,13 +673,37 @@ ${HELPERS}\n${order.map(x => js.kernel(x.kernel)).join('\n')}\nreturn { set(t) {
+     const terms = (rows: [string, number][]) => rows.filter(([, w]) => Math.abs(w) > 1e-12).map(([x, w]) => `${x} * ${num(w)}`).join(' + ') || 'real(0)'
+     const kernels: { name: string, over: 'rays' | 'points', text: string, rule: number }[] = []
+     kernels.push({ name: 'fe_block', over: 'points', rule: 0, text: `nb_ := real(1)\nArray.range(W).for(d => {\no := across[n * W + d]\nif o >= 0 {\nx := opposite[o]\nnb_ = nb_ * max(real(0), 1 - (${sum('x')}))\n}\n})\nnb[n] = nb_` })
++    // THE BURST'S SHADOW (the closure of a point's own departures; research/2026-12-28/closure.md): a ray a point sends on a way
++    // takes that way's arrival with it (it meets the one coming, or crosses and leaves its end empty), so a point's arrivals hang on
++    // its own departures, and those are not independent: a point that lit every line last tick (/2, so often as dark[n] said) sends on
++    // every way at once. Nothing came into it, after E, as often as  c Π_e (1 - a_e(made)) + (1 - c) Π_e (1 - a_e(rest)), with c
++    // last tick's dark[n], a_e(x) the chance the end holds an arrival once E is over when it began as x (edge[x][y], over what faces
++    // it), 'made' the kinds /2 lights there (pair or lone, as fp_lit has them) and 'rest' the way's kinds with that taken off.
++    const arr = (x: number, y: number) => { let v = 0; for (let u = 1; u <= K; u++) for (let w = 0; w <= K; w++) v += t.edge[x][y][u * (K + 1) + w]; return v }
++    const aOf = (x: number) => terms([...Array(K + 1).keys()].map((y): [string, number] => [`q${y}`, arr(x, y)]))
++    kernels.push({ name: 'fe_shade', over: 'points', rule: 0, text: (() => {
++      const L = (j: number) => `(kk == 1 ? (ozz == 1 ? ${num(t.pair[j + 1])} : ${num(t.lone[j + 1])}) : real(0))`
++      // what n's end holds (s), what faces it (i): the chance n's end holds an arrival once E is over
++      const A = (sv: (x: number) => string, iv: (y: number) => string) => [...Array(K + 1).keys()].flatMap(x => [...Array(K + 1).keys()].map(y => [x, y])).filter(([x, y]) => arr(x, y) > 1e-12).map(([x, y]) => `${sv(x)} * ${iv(y)} * ${num(arr(x, y))}`).join(' + ') || 'real(0)'
++      return `c_ := min(real(0.999), max(real(0), dark[n]))\nm_ := real(1)\nz_ := real(1)\nArray.range(W).for(d => {\nr := n * W + d\no := across[r]\nif o >= 0 {\nmm := quotient(o, W)\ncm := min(real(0.999), max(real(0), dark[mm]))\nx := opposite[o]
++zz := opposite[r]\nozz := zz != r & across[zz] >= 0 ? (there[quotient(max(across[zz], 0), W)] == 1 ? 1 : 0) : 0\nkk := there[mm] == 1 ? 1 : 0
++${K1.map(j => `l${j} := ${L(j)}`).join('\n')}\nlz := 1 - (${K1.map(j => `l${j}`).join(' + ')})
++${K1.map(j => `h${j} := max(real(0), (f${j}[r] - c_ * l${j}) / (1 - c_))`).join('\n')}\nhz := max(real(0), 1 - (${K1.map(j => `h${j}`).join(' + ')}))
++oz2 := x != o & across[x] >= 0 ? (there[quotient(max(across[x], 0), W)] == 1 ? 1 : 0) : 0
++${K1.map(j => `e${j} := (oz2 == 1 ? ${num(t.pair[j + 1])} : ${num(t.lone[j + 1])})`).join('\n')}\nez := 1 - (${K1.map(j => `e${j}`).join(' + ')})
++${K1.map(j => `g${j}_ := max(real(0), (f${j}[o] - cm * e${j}) / (1 - cm))`).join('\n')}\ngz_ := max(real(0), 1 - (${K1.map(j => `g${j}_`).join(' + ')}))
++xb := x >= 0 & x != o ? 1 - (${K1.map(j => `e${j}`).join(' + ')}) : real(1)
++xr := x >= 0 & x != o ? max(real(0), 1 - (${K1.map(j => `max(real(0), (f${j}[x] - cm * e${j}) / (1 - cm))`).join(' + ')})) : real(1)
++m_ = m_ * (cm * xb * max(real(0), 1 - (${A(x => x ? `l${x - 1}` : 'lz', y => y ? `e${y - 1}` : 'ez')})) + (1 - cm) * xr * max(real(0), 1 - (${A(x => x ? `l${x - 1}` : 'lz', y => y ? `g${y - 1}_` : 'gz_')})))
++z_ = z_ * (cm * xb * max(real(0), 1 - (${A(x => x ? `h${x - 1}` : 'hz', y => y ? `e${y - 1}` : 'ez')})) + (1 - cm) * xr * max(real(0), 1 - (${A(x => x ? `h${x - 1}` : 'hz', y => y ? `g${y - 1}_` : 'gz_')})))
++}\n})\nshade[n] = c_ * m_ + (1 - c_) * z_` })() })
+     // the first end's kind after E, from both ends' kinds before: edge[x][y] summed over the second end's
+     const first = (x: number, y: number, u: number) => { let v = 0; for (let w = 0; w <= K; w++) v += t.edge[x][y][u * (K + 1) + w]; return v }
+     kernels.push({ name: 'fe_edge', over: 'rays', rule: 0, text: `o := across[r]\n${K1.map(i => `g${i}[r] = real(0)`).join('\n')}\nif o >= 0 {\n${pr('p', 'r')}\n${pr('q', 'o')}\n${K1.map(i => {
+       const rows: [string, number][] = []; for (let x = 0; x <= K; x++) for (let y = 0; y <= K; y++) rows.push([`p${x} * q${y}`, first(x, y, i + 1)])
+       return `g${i}[r] = ${terms(rows)}` }).join('\n')}\n}` })
+     kernels.push({ name: 'fe_done', over: 'rays', rule: 0, text: K1.map(i => `f${i}[r] = min(real(1), max(real(0), g${i}[r]))`).join('\n') })
+-    kernels.push({ name: 'fp_dark', over: 'points', rule: 1, text: `dk_ := there[n] == 1 & source[n] < 0 ? nb[n] : real(0)\nArray.range(W).for(d => {\nr := n * W + d\ndk_ = dk_ * max(real(0), 1 - (${sum('r')}))\n})\ndark[n] = dk_ < 0.000000001 ? real(0) : dk_` })
++    kernels.push({ name: 'fp_dark', over: 'points', rule: 1, text: process.env.SHADE === '0' ? `dk_ := there[n] == 1 & source[n] < 0 ? nb[n] : real(0)\nArray.range(W).for(d => {\nr := n * W + d\ndk_ = dk_ * max(real(0), 1 - (${sum('r')}))\n})\ndark[n] = dk_ < 0.000000001 ? real(0) : dk_` : `dk_ := there[n] == 1 & source[n] < 0 ? shade[n] : real(0)\ndark[n] = dk_ < 0.000000001 ? real(0) : dk_` })
+     kernels.push({ name: 'fp_route', over: 'rays', rule: 1, text: `b := opposite[r]\n${K1.map(j => `g${j}[r] = ${terms(K1.map((k): [string, number] => [`f${k}[b]`, route[k][j]]))}`).join('\n')}` })
+     const lit = (on: number[], j: number) => num(on[j + 1])
+     kernels.push({ name: 'fp_lit', over: 'rays', rule: 1, text: `n := quotient(r, W)\nz := opposite[r]\no := across[r]\nk := o >= 0 ? (there[quotient(max(o, 0), W)] == 1 ? 1 : 0) : 0\noz := z != r & across[z] >= 0 ? (there[quotient(max(across[z], 0), W)] == 1 ? 1 : 0) : 0\ndk := k == 1 ? dark[n] : real(0)\n${K1.map(j => `f${j}[r] = min(real(1), max(real(0), g${j}[r] + dk * (oz == 1 ? ${lit(t.pair, j)} : ${lit(t.lone, j)})))`).join('\n')}` })

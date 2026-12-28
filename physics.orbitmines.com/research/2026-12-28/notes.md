@@ -761,3 +761,18 @@ The loss is the alike bounce's. Steering adds nothing measurable.
 - Heading plane modes damp at γ .03 / .33 / .57 at k .16 / .31 / .47.
 - So /t doesn't shape light on G. Annihilation with the vacuum does.
 - Hubs reach 10 points (mean 3.2), so lattice x is only roughly the graph's metric.
+
+**The two-phase field's quiet closure (G; rays .1175, field .0973)** (`orderfree/qc.ts`, `qc2.ts`, `shade-closure.diff` on twophase c1793183):
+- Quiet means no arrival and not blocked. On the rays it is .0151 a point a tick, against .0094 independent (1.56×).
+  - No arrival: 11.1% against 7.4%.
+  - Not blocked: 8.5% overall, but 17.7% among points with no arrival.
+- Per way, there's no correlation: P(no arrival on a way & the way a step on dark) is 1.01× the product, and an edge's two ends are 1.03×.
+- **The excess sits across a point's ways.** Every way clear is 3.06× the product of the per-way marginals.
+  - By hub role: members 1.67×, roots and singles 6.99×.
+  - By the point's own departures last tick (D): D=0 36.9×, D=2 2.25×, D=5+ 2.44×.
+  - So it isn't the point's own history: dark neighbourhoods persist.
+- **Derived closures tried, in the field's creation weight:**
+  - The burst's own shadow: a creator sends on every way, so next tick its arrivals are gone (P(no arrival | made) .89 on the rays). Field ρ .0973 → .0981.
+  - Plus each neighbour's last-tick creation lighting both ends of its line through the point: → .1012.
+  - A single-point departure chain reproduces no-arrival (.1089 against .1106) but not quiet (.0085 against .0151).
+- Residual: the field is 14% low. The rest is the persistence of dark regions, multi-point and multi-tick, strongest at hub roots and singles.
