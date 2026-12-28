@@ -706,3 +706,11 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
 **For the GPU and field gates:** several end-of-phase writes are many-to-one: `best[u] = max`, `pick[u] = max`, `density[h] -= density[n]`, `newest[k] = max`, `hubk[h] +=`. They commute, so they are order-free, but on the GPU they need atomic max and add. Keep them as such rather than turning them into a loop over members.
 
 **Still the random /t** (rnd % 2 per trade). That is expected until the researcher's state-chosen /t lands. Keep the harness "before" runs on this commit.
+
+## W43 gate 1 fixes (54b5623a) and the global blink, 2026-12-28
+
+- **Accepted.** Steering now decides every target first, and only a target wanted by exactly one ray is taken; free = the line dark at both ends of the point. PHYSICS_VISIT shuffles loops inside an owner. The twin join test is the same outside the light cone on all three theories (W41 closed).
+- **Open: the global blink.** All-lit G on BCC8 12³ goes 1 → 0 → .938 → 0 → .93…, period 2.
+  - The block only stops creation where a neighbour's ray was lit, so a box that is dark everywhere at E's start creates everywhere and annihilates everywhere. An all-dark start does the same after one tick.
+  - "One vacuum from every start" (pe2 §19–21) covered only random starts from .02 to .8.
+  - Asked for 1000 ticks from all-dark and all-lit on all three theories and two lattices, with blink amplitude. If it decays, the law is "settles from every start", with its time. If it persists, it's a second attractor: a rule question, to be confirmed in pe2.
