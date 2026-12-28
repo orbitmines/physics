@@ -851,3 +851,15 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
   - 9+: −.023 ± .046.
 - At |p| ~ 7.5 that is γ ≈ .0035, which agrees with 1 − a. It is weak (about 2σ in the one bin) and grows with |p|, which is where the speed nears its cap at c. That is a Doppler-like head-on drag, not a Stokes drag.
 - The longer, pushed GPU runs should bin the drag by speed. If the drag is nonlinear in p, a single Langevin γ can't hold, and the FDT has to be judged at each speed.
+
+## W53 GPU parity covers less than the GPU laws will read (twophase test/gpu.ts, World.hash), 2026-12-28
+
+- **What "bit-exact" compares.** test/gpu.ts compares `World.hash()`, and HASHED = active, folds, into, source. It adds momentum, and hold_p and owed_p in one case.
+- **What it leaves out.** Tick.ts also writes density (hub sizes), follow (the line pairings kept through folds), quiet, made_at and last (ages), newest, returning, hubk and block. The carried fields polarity and charge aren't compared either.
+  - Folds and hand-backs, the held step response, the age table and the roles all read those arrays.
+  - A card bug in polarity, charge or the pairings shows only once it feeds back into `active`. Over the parity runs' 40 ticks it can stay hidden.
+- **Not covered:** joins (JOIN=line and coupled, both kept per answers), and runs as long as the laws use. Brownian, the held step and the ring need 1000–2000 ticks; the parity runs are 40 ticks, with one 300-tick case on G.
+- **Fix (cheap):**
+  - Compare every list in `w.of` after the run, as time-reversal v2's stateHash already does.
+  - Add one join case per reading and one 2000-tick EVEN24 case per theory.
+  - Until then, the parity claim stands for active, folds, into, source and momentum only. Laws on GPU rays that read ages, hub sizes, charge or polarity aren't yet shown to be the CPU's.
