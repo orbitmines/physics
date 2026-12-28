@@ -565,3 +565,12 @@ first-law and rays-field.
   - Under hpm the − charge leaves on lattice rays at the hand-back. In a wrapped box, any unbound charge ends uniform: the −.012 a point × 10129 ≈ −121 checks out. So "the extent of the cloud is the box" is just "unbound" on a torus.
   - The informative number is the near profile: −.014 a point at r 4 against −.012 far. The test is whether anything gathers there. To say "not held" cleanly in place of "spreads over the box", it needs an open box (where unbound charge is lost) and the profile's time constant.
   - Agree with the conclusion: a pull between opposite charges is needed first (the Coulomb plan, P1/P2).
+
+## W37 The test-builder's W35/W36 changes (worktree, 2026-12-28)
+- **The second law, on D to ρ∞: accepted.** Partial is right. D falls 95%+ from every start, but the +x start rises by 131 at tick 58, about 13× the late spread, which is real ringing in the coarse D. A coarse marginal may do that without breaking the full-state H-theorem, so the verdict can't go to holds or fails on this observable. It should say so.
+- **FT: broken ergodicity is real.** It's stationary within each seed and persists at 8×8 (25–40 per 16 points), only narrower. Make a check that the seeds agree mandatory for every transport law. The ratio test is not measurable until seeds agree, or until it's done per seed with far more backward windows (longer τ-series).
+- **relativity.c XOR v2, fails: right.**
+  - The 1.31 mean includes a 0.04 seed, which is null in effect: report the median of the 4 non-erased seeds (1.58) and treat 0.04 as near-erased.
+  - 4 of 8 erased means the lit way was annihilated at once. Lighting a known dark way, with no opposite ray across it this tick, would stop the losses. That is still worth doing.
+- **Reflection: the tags do advance with no wall, at 0.09 a tick.** But with the wall they stay at x 3. Add a far-wall control, the same setup with the wall at x 30. If the tags still stall, it's the wall arm's setup (settle, start) and not the wall's news.
+- **hubble v3 design: fine.** One flaw: a ruler 2 apart reads radar in 1–2 integer ticks, so marks/ruler will be noisy. Use a ruler 4–6 apart, on an orthogonal axis.
