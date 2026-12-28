@@ -1032,6 +1032,62 @@ const tsirelsonTest: Test = {
       overlay: { kind: 'curve', x: by.map(x => x.K), y: by.map(x => x.S), ys: [{ name: 'most marginal shift, σ', y: by.map(x => x.signals) }], law: [{ name: '2√2 (quantum)', x: BELL_K, y: BELL_K.map(() => 2 * Math.SQRT2) }, { name: '2 (local)', x: BELL_K, y: BELL_K.map(() => 2) }], xlabel: 'ticks after the settings', ylabel: '|S|' } }
   },
 }
+/**
+ * A free packet spreads (quantum.ballistic-spread; the critic's missing-tests.md A12, from §10.36): on the field (the ensemble mean,
+ * exact; on the rays packet − twin decorrelates in ~10 ticks), a box 32 × 20 × 20 with its ends joined, settled 40 ticks; then the
+ * +x ways' shares are raised by (1 + 3 e^{−r²/2σ₀²}) about the middle, against an unraised twin, and the excess's transverse width
+ * σ⊥² (mean of y² and z² over the excess) read every tick for 30 ticks, for σ₀ 1 and 2.5. Fitted σ⊥² − σ⊥²(0) = a t + b t²:
+ * Schrödinger's (and a lattice quantum walk's) packet spreads ballistically, b t² dominant late, at a rate falling as 1/σ₀²; plain
+ * diffusion is linear, at a rate independent of σ₀. Calibrated on /c alone: rays fanning out from a point on the four +x-leaning
+ * diagonal ways spread exactly ballistically (read 8 ticks, before they wrap), and rays on the +x ways alone do not spread at all.
+ * What is followed is the excess heading along x (Σ share × u_x a point), which is kept; the excess of rays the vacuum takes back.
+ */
+const SPREAD_SETTLE = 40, SPREAD_T = 30, SIGMAS = [1, 2.5]
+const fitAB = (t: number[], y: number[]) => { // least squares y = a t + b t², through the origin
+  let s2 = 0, s3 = 0, s4 = 0, y1 = 0, y2 = 0; for (let i = 0; i < t.length; i++) { s2 += t[i] ** 2; s3 += t[i] ** 3; s4 += t[i] ** 4; y1 += y[i] * t[i]; y2 += y[i] * t[i] ** 2 }
+  const det = s2 * s4 - s3 * s3; return { a: (y1 * s4 - y2 * s3) / det, b: (s2 * y2 - s3 * y1) / det } }
+function spread(setup: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), rows: Row[] = [], fan = (setup.readings as { fan?: 'diagonal' | 'axis' }).fan, sigmas = fan ? [0] : SIGMAS
+  const twin = fan ? undefined : made(setup, 'field', false, { card: false }) as Field
+  twin?.run(SPREAD_SETTLE)
+  const tw: Float64Array[] = []
+  for (const s0 of sigmas) {
+    const f = made(setup, 'field', false, { card: false }) as Field, sp = f.world.space, W = sp.W, P = sp.P, O = sp.offset, o = sp.index('0,0,0'), names = f.species.map(x => x.name)
+    const L = setup.space.size, near = (v: number, i: number) => setup.space.ends[i] === 'open' ? v : v - L[i] * Math.round(v / L[i])
+    const ways = [...Array(W).keys()].filter(d => fan === 'diagonal' ? O[d * 3] > 0 && O[d * 3 + 1] ** 2 + O[d * 3 + 2] ** 2 === 1 : O[d * 3] > 0 && O[d * 3 + 1] === 0 && O[d * 3 + 2] === 0)
+    // what is followed is the packet's heading along x, a point's Σ share × u_x (kept, §10.36), not its rays (the vacuum takes an excess of those back)
+    const dens = (x: Field) => { const out = new Float64Array(P); for (const nm of names) { const a = x.of[nm]; for (let r = 0; r < P * W; r++) out[Math.floor(r / W)] += a[r] * O[(r % W) * 3] } return out }
+    if (!fan) f.run(SPREAD_SETTLE)
+    for (let n = 0; n < P; n++) { const dx = sp.at[n * 3] - sp.at[o * 3], dy = sp.at[n * 3 + 1] - sp.at[o * 3 + 1], dz = sp.at[n * 3 + 2] - sp.at[o * 3 + 2], r2 = dx * dx + dy * dy + dz * dz
+      const g = fan ? (r2 === 0 ? 1 : 0) : 3 * Math.exp(-r2 / (2 * s0 * s0)); if (g < 1e-6) continue
+      for (const d of ways) for (const nm of names) { const a = f.of[nm], r = n * W + d; a[r] = fan ? .5 / names.length : a[r] * (1 + g) } }
+    for (let t = 0; t <= (fan ? 8 : SPREAD_T); t++) {
+      if (t > 0) { f.run(1); if (twin && s0 === sigmas[0]) twin.run(1) }
+      if (twin && s0 === sigmas[0]) tw[t] = dens(twin)
+      const a = dens(f), b = tw[t]; let m = 0, mx = 0, myz = 0
+      for (let n = 0; n < P; n++) { const e = a[n] - (b ? b[n] : 0); if (!e) continue; const dx = sp.at[n * 3] - sp.at[o * 3], dy = near(sp.at[n * 3 + 1] - sp.at[o * 3 + 1], 1), dz = near(sp.at[n * 3 + 2] - sp.at[o * 3 + 2], 2); m += e; mx += e * dx; myz += e * (dy * dy + dz * dz) / 2 }
+      rows.push({ tick: t, sigma0: s0, excess: m, x: mx / m, perp: myz / m })
+    }
+  }
+  return ran(rows, t0, 'field')
+}
+const spreadOf = (m: Measured) => [...new Set(m.rows.map(r => r.sigma0))].map(s0 => { const rs = m.rows.filter(r => r.sigma0 === s0), t = rs.map(r => r.tick).slice(1), y = rs.slice(1).map(r => r.perp - rs[0].perp)
+  const { a, b } = fitAB(t, y), late = t.at(-1)!, half = rs[Math.floor(rs.length / 2)]
+  return { s0, a, b, ballistic: b * late * late / Math.max(1e-12, Math.abs(a * late) + Math.abs(b * late * late)), rateLate: (rs.at(-1)!.perp - half.perp) / (rs.at(-1)!.tick - half.tick), speed: (rs.at(-1)!.x - rs[0].x) / late, kept: rs.at(-1)!.excess / rs[0].excess } })
+const spreadTest: Test = {
+  version: 1, minutes: 20, world: { space: { geometry: 'EVEN24', size: [32, 20, 20], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' } }, ask: { ticks: SPREAD_SETTLE + SPREAD_T, level: 'field' }, needs: [], measure: spread,
+  calibrate: [
+    { name: 'rays fanning, straight on', world: { rules: ['/c'], start: {}, readings: { fan: 'diagonal' } as unknown as Partial<Readings> }, expect: m => { const [x] = spreadOf(m); return { ok: x.ballistic > .99, says: `/c alone, a point lit on the four +x-leaning diagonals: σ⊥² = ${x.a.toFixed(3)} t + ${x.b.toFixed(3)} t², ballistic share ${pct(x.ballistic)}`, value: x.ballistic } } },
+    { name: 'rays on one axis, straight on', world: { rules: ['/c'], start: {}, readings: { fan: 'axis' } as unknown as Partial<Readings> }, expect: m => { const [x] = spreadOf(m); return { ok: Math.abs(x.a) + Math.abs(x.b) < 1e-9, says: `/c alone, a point lit on the +x ways: σ⊥² moves by ${(x.a * SPREAD_T + x.b * SPREAD_T ** 2).toExponential(1)} over ${SPREAD_T} ticks`, value: x.a } } },
+  ],
+  judge(m, _t, theory) {
+    const by = spreadOf(m), [p, q] = by, ratio = p.rateLate / q.rateLate, qm = (q.s0 / p.s0) ** 2
+    const ballistic = by.every(x => x.ballistic > .5), diffusive = by.every(x => x.ballistic < .2) && Math.abs(ratio - 1) < .3
+    return { state: ballistic && ratio > qm / 2 ? 'holds' : ballistic ? 'partial' : 'fails', value: ratio,
+      says: `${theory} on the field, settled ${SPREAD_SETTLE} ticks, a heading packet on the +x ways against an unraised twin, ${SPREAD_T} ticks: ${by.map(x => `σ₀ ${x.s0}: σ⊥² − σ⊥²(0) = ${x.a.toFixed(3)} t + ${x.b.toFixed(4)} t² (ballistic share at the end ${pct(Math.max(0, x.ballistic))}), late rate ${x.rateLate.toFixed(3)} a tick, centre moving at ${x.speed.toFixed(2)} c, excess kept ${pct(x.kept)}`).join('; ')}. The late rates' ratio σ₀ ${p.s0} to ${q.s0} is ${ratio.toFixed(2)}, against Schrödinger's (σ₀ ${q.s0}/${p.s0})² = ${qm.toFixed(1)} and diffusion's 1. ${diffusive ? 'Plain diffusion: no wave spreading (§10.36)' : ballistic ? 'Ballistic' : 'Mostly linear: diffusion, not a free wave'}`,
+      overlay: { kind: 'curve', x: m.rows.filter(r => r.sigma0 === p.s0).map(r => r.tick), y: m.rows.filter(r => r.sigma0 === p.s0).map(r => r.perp), ys: by.slice(1).map(x => ({ name: `σ₀ ${x.s0}`, y: m.rows.filter(r => r.sigma0 === x.s0).map(r => r.perp) })), law: [{ name: `ballistic from σ₀ ${p.s0}, ∝ 1/σ₀²`, x: m.rows.filter(r => r.sigma0 === p.s0).map(r => r.tick), y: m.rows.filter(r => r.sigma0 === p.s0).map(r => m.rows.find(z => z.sigma0 === p.s0)!.perp + p.rateLate * r.tick ** 2 / (2 * SPREAD_T)) }], xlabel: 'ticks', ylabel: 'σ⊥² of the excess' } }
+  },
+}
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -1109,6 +1165,8 @@ export const LAWS: Law[] = [
     picture: { shows: 'two far detectors whose clicks agree more than any local plan allows', expect: { kind: 'chsh-dial', line: 'the dial at 2√2, past the classical 2' } } },
   { id: 'quantum.tsirelson', area: 'quantum', priority: 1, name: 'Correlations across joins stay within 2√2', physics: 'CHSH |S| ≤ 2√2 (Cirel\'son 1980); no signalling alone allows 4 (Popescu, Rohrlich 1994)', ref: 'Cirel\'son 1980; Popescu, Rohrlich 1994; Hensen et al. 2015', test: tsirelsonTest,
     picture: { test: true, measure: 'curve', companion: { kind: 'graph', type: 'curve', why: '|S| by ticks after the settings, against 2 (local) and 2√2 (quantum)' }, shows: 'two mouths joined by hand, each set one of two ways, their outcomes compared', expect: { kind: 'chsh-dial', line: 'the dial between 2 and 2√2, never past it, and neither side\'s rate moved by the other\'s setting' } } },
+  { id: 'quantum.ballistic-spread', area: 'quantum', priority: 1, name: 'A free packet spreads ballistically', physics: 'σ² = σ₀² + (ħt/2mσ₀)²: linear in t late, faster for narrower packets; lattice quantum walks too', ref: 'Schrödinger 1926; Aharonov, Davidovich, Zagury 1993', test: spreadTest,
+    picture: { test: true, measure: 'curve', companion: { kind: 'graph', type: 'curve', why: 'the packet\'s width² against time for two starting widths, against a ballistic t² from the narrow one' }, shows: 'a packet of heading let go in the settled vacuum, its width growing', expect: { kind: 'loglog-slope', line: 'width² against time: slope 2 late, the narrow packet spreading faster' } } },
   { id: 'quantum.no-signalling', area: 'quantum', priority: 2, name: 'No signalling', physics: 'what is seen here does not depend on the setting there', ref: 'Ghirardi, Rimini, Weber 1980' ,
     picture: { shows: 'one detector\'s clicks unchanged whatever is set at the other', expect: { kind: 'steady-clicks', line: 'one side\'s click rate the same whatever the other is set to' } } },
   { id: 'quantum.bunching', area: 'quantum', priority: 1, name: 'Thermal light bunches (g² = 2)', physics: 'g²(0) = 2 for thermal light, 1 for a laser', ref: 'Hanbury Brown, Twiss 1956',
