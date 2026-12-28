@@ -11,7 +11,7 @@
  * The engine is deterministic on the processor: the same fingerprint and setup give the same numbers to the bit (`replay`).
  */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import type { Measured } from '../session/Measure.ts'
@@ -25,22 +25,31 @@ const dirOf = (folder: string, law: string, theory: string) => join(runsDir(fold
 export type Meta = { law: string, theory: string, key: string, version?: number, engine?: string, measure: string, theoryText: string, theoryHash: string, threads?: string, card?: boolean, node: string, seconds: number, at: string }
 export type Entry = { id: string, at: string, key: string, version?: number, engine?: string, state: string, says: string, seconds: number, kept: ('raw' | 'state')[], superseded?: boolean }
 type KeptState = { setup: unknown, run: number, tick: number, pass: number, state: Int32Array, reals?: Float64Array | Float32Array }
+/** A state already written away (`spill`): its arrays' kinds and lengths, and a file of their bytes as gzip members, state then reals. */
+export type SpiltState = { setup: unknown, run: number, tick: number, pass: number, state: number, reals?: { kind: 'f32' | 'f64', length: number }, file: string }
+/** Writes a state's arrays away as gzip members (concatenated members are one gzip stream: keepRun puts them after its header). */
+export function spill(s: KeptState, file: string): SpiltState {
+  writeFileSync(file, gzipSync(Buffer.from(s.state.buffer, s.state.byteOffset, s.state.byteLength))); if (s.reals) appendFileSync(file, gzipSync(Buffer.from(s.reals.buffer, s.reals.byteOffset, s.reals.byteLength)))
+  return { setup: s.setup, run: s.run, tick: s.tick, pass: s.pass, state: s.state.length, reals: s.reals ? { kind: s.reals instanceof Float32Array ? 'f32' : 'f64', length: s.reals.length } : undefined, file }
+}
 
 /** A measurement without its per-tick series (those are in the raw file). */
 const lean = (m?: Measured) => { if (!m) return m; const { series: _, ...rest } = m; return rest }
 export const hashOf = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 16)
 
 /** Keep one run; returns its id (`<law>/<theory>/<file stem>`). */
-export function keepRun(folder: string, meta: Meta, v: Verdict, states: KeptState[] = [], log: (s: string) => void = () => {}): string {
+export function keepRun(folder: string, meta: Meta, v: Verdict, states: (KeptState | SpiltState)[] = [], log: (s: string) => void = () => {}): string {
   const dir = dirOf(folder, meta.law, meta.theory); mkdirSync(dir, { recursive: true })
   const stem = `${meta.at.replace(/[:.]/g, '-')}-${meta.key}`, id = `${safe(meta.law)}/${safe(meta.theory)}/${stem}`, { raw, ...verdict } = v
   const kept: Entry['kept'] = []
   if (raw) { writeFileSync(join(dir, `${stem}.raw.json.gz`), gzipSync(JSON.stringify(raw))); kept.push('raw') }
   if (states.length) {
     // a header line of JSON (each array's kind, length and place), then the arrays' bytes one after the other
-    const parts: Buffer[] = [], heads = states.map(s => { const a = { setup: s.setup, run: s.run, tick: s.tick, pass: s.pass, state: s.state.length, reals: s.reals ? { kind: s.reals instanceof Float32Array ? 'f32' : 'f64', length: s.reals.length } : undefined }
-      parts.push(Buffer.from(s.state.buffer, s.state.byteOffset, s.state.byteLength)); if (s.reals) parts.push(Buffer.from(s.reals.buffer, s.reals.byteOffset, s.reals.byteLength)); return a })
-    writeFileSync(join(dir, `${stem}.state.gz`), gzipSync(Buffer.concat([Buffer.from(JSON.stringify(heads) + '\n'), ...parts]))); kept.push('state')
+    // one array at a time: a state written away is read back one file at a time, never all of them at once
+    const parts: (Buffer | string)[] = [], heads = states.map(s => { if ('file' in s) { const { file, ...a } = s; parts.push(file); return a }
+      const a = { setup: s.setup, run: s.run, tick: s.tick, pass: s.pass, state: s.state.length, reals: s.reals ? { kind: s.reals instanceof Float32Array ? 'f32' : 'f64', length: s.reals.length } : undefined }
+      parts.push(gzipSync(Buffer.from(s.state.buffer, s.state.byteOffset, s.state.byteLength))); if (s.reals) parts.push(gzipSync(Buffer.from(s.reals.buffer, s.reals.byteOffset, s.reals.byteLength))); return a })
+    const out = join(dir, `${stem}.state.gz`); writeFileSync(out, gzipSync(Buffer.from(JSON.stringify(heads) + '\n'))); for (const x of parts) appendFileSync(out, typeof x === 'string' ? readFileSync(x) : x); kept.push('state')
   }
   writeFileSync(join(dir, `${stem}.json`), JSON.stringify({ id, meta, verdict: { ...verdict, m: lean(verdict.m) }, worlds: raw?.worlds.map(w => ({ name: w.name, setup: w.setup, ask: w.ask })) ?? [] }))
   const index = indexOf(folder, meta.law, meta.theory)

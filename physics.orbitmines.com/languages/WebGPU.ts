@@ -134,14 +134,25 @@ fn d_sqrt(a: df) -> df { if (a.x <= 0.0) { return df(sqrt(a.x), 0.0); } let s = 
 fn d_exp(a: df) -> df {
   if (a.x > 88.7) { return df(a.x * 3.0e38, 0.0); }
   if (a.x < -103.0) { return df(0.0, 0.0); }
-  // e^a = 2^k e^r, |r| <= ln 2 / 2; e^r = (e^(r / 512))^512, e^s - 1 from its series, squared nine times as t -> 2t + t^2
+  // e^a = 2^k e^r, |r| <= ln 2 / 2
   let k = round(a.x * 1.4426950408889634);
-  let r = d_mul(d_sub(a, d_mul(df(k, 0.0), df(0.6931471824645996, -1.9046542121259336e-9))), df(0.001953125, 0.0));
-  var t = r;
-  var term = r;
-  for (var n: i32 = 2; n <= 7; n++) { term = d_div(d_mul(term, r), d_i(n)); t = d_add(t, term); }
-  for (var n: i32 = 0; n < 9; n++) { t = d_add(d_mul(t, df(2.0, 0.0)), d_mul(t, t)); }
-  let e = d_add(t, df(1.0, 0.0));
+  let r = d_sub(a, d_mul(df(k, 0.0), df(0.6931471824645996, -1.9046542121259336e-9)));
+  // e^r by its series to r^13 (|r| <= ln 2 / 2: what is left is below 2^-58 of it), in Horner's order: no division, no squaring
+  var t = df(1.6059044372074283e-10, -5.352526511562726e-18);
+  t = d_add(d_mul(t, r), df(2.0876755879584152e-09, 1.1082839147459852e-16));
+  t = d_add(d_mul(t, r), df(2.5052107943679403e-08, 4.4176230446483665e-16));
+  t = d_add(d_mul(t, r), df(2.755731998149713e-07, -7.575112209051195e-15));
+  t = d_add(d_mul(t, r), df(2.7557318844628753e-06, 3.793571224297229e-14));
+  t = d_add(d_mul(t, r), df(2.4801587642286904e-05, -3.40699609366682e-13));
+  t = d_add(d_mul(t, r), df(0.00019841270113829523, -2.725596874933456e-12));
+  t = d_add(d_mul(t, r), df(0.0013888889225199819, -3.3631094437103215e-11));
+  t = d_add(d_mul(t, r), df(0.008333333767950535, -4.34617203337595e-10));
+  t = d_add(d_mul(t, r), df(0.0416666679084301, -1.2417634698280722e-09));
+  t = d_add(d_mul(t, r), df(0.1666666716337204, -4.967053879312289e-09));
+  t = d_add(d_mul(t, r), df(0.5, 0.0));
+  t = d_add(d_mul(t, r), df(1.0, 0.0));
+  t = d_add(d_mul(t, r), df(1.0, 0.0));
+  let e = t;
   return df(ldexp(e.x, i32(k)), ldexp(e.y, i32(k)));
 }
 `

@@ -1,11 +1,11 @@
 // Numbers out of a run, for whoever would rather have those than a picture. The same for a page, a script and a model.
 import { World, type Setup } from '../physics/World.ts'
 import { Field } from '../physics/Field.ts'
-import { deviceOf, made } from '../physics/Card.ts'
+import { deviceOf, made, release } from '../physics/Card.ts'
 import type { Level } from './Session.ts'
 import type { Space } from '../physics/Space.ts'
 
-export type Ask = { /** Ticks run before the first read (the fold sector settles in ~30, critic W33): what is read starts there. */ settle?: number, /** Every tick's row too (`series`), run by run: on the processor only, as the card hands a run back whole (its runs are the processor's to the bit: a replay on the processor gives them); `false` to skip. */ full?: boolean, /** The row quantities the law's judge reads: only these must have settled (the plateau check). Where left out, how much is lit, and each sign's sum where signs are carried: never what the judge does not read (G's space grows ~0.8 a point a tick, research §10.47, and is no judge's). */ reads?: string[], /** The field on the graphics card (physics/Card.ts made): `field` wherever it can, `false` never (a law that must stay on the processor); left out, where it is large and the card is this job's */ card?: 'field' | false, ticks: number, /** Detectors: at each of these points (`x,y,z`; `x,y,z@w` for its way w alone, one slot; `x,y,z@6+7` for ways 6 and 7 together: on EVEN24 the two parallel +x slots, one whole mode), every tick, how many of its ways are lit (a click each): what two detectors see, for g²(τ) (`clicks`, run by run). */ clicks?: string[], every?: number, level?: 'rays' | 'field', /** How many runs with other draws are averaged, and spread over. */ seeds?: number, /** Shells around a point: `true` for the middle, or where. */ around?: string | true, /** From which tick the shells are averaged. */ from?: number, /** The shells' averaging split in this many windows one after the other, each given (`windows`): whether what crosses them has settled. */ windows?: number, /** Each body's place and pull (momentum + push), every `every` ticks (`track`). */ track?: boolean,/** The space cut in cubes this many steps wide, and how much is lit in each at the last tick (`cells`): whether the vacuum is the same everywhere. */ cells?: number, /** Each sign's sum apart (`polarity+`, `polarity-`, `charge+`, `charge-`): a sum kept is only a test where both signs come and go. */ signs?: boolean, /** The field's bodies take in only what they are sent (Field's `sent`: what Newton's G is read on). */ sent?: boolean }
+export type Ask = { /** On the field on the processor: after the first tick, every nonzero real moved one ulp (alternately up and down) - the field's own chaos, read against the unmoved run. */ nudge?: boolean, /** Ticks run before the first read (the fold sector settles in ~30, critic W33): what is read starts there. */ settle?: number, /** Every tick's row too (`series`), run by run: on the processor only, as the card hands a run back whole (its runs are the processor's to the bit: a replay on the processor gives them); `false` to skip. */ full?: boolean, /** The row quantities the law's judge reads: only these must have settled (the plateau check). Where left out, how much is lit, and each sign's sum where signs are carried: never what the judge does not read (G's space grows ~0.8 a point a tick, research §10.47, and is no judge's). */ reads?: string[], /** The field on the graphics card (physics/Card.ts made): `field` wherever it can, `false` never (a law that must stay on the processor); left out, where it is large and the card is this job's */ card?: 'field' | false, ticks: number, /** Detectors: at each of these points (`x,y,z`; `x,y,z@w` for its way w alone, one slot; `x,y,z@6+7` for ways 6 and 7 together: on EVEN24 the two parallel +x slots, one whole mode), every tick, how many of its ways are lit (a click each): what two detectors see, for g²(τ) (`clicks`, run by run). */ clicks?: string[], every?: number, level?: 'rays' | 'field', /** How many runs with other draws are averaged, and spread over. */ seeds?: number, /** Shells around a point: `true` for the middle, or where. */ around?: string | true, /** From which tick the shells are averaged. */ from?: number, /** The shells' averaging split in this many windows one after the other, each given (`windows`): whether what crosses them has settled. */ windows?: number, /** Each body's place and pull (momentum + push), every `every` ticks (`track`). */ track?: boolean,/** The space cut in cubes this many steps wide, and how much is lit in each at the last tick (`cells`): whether the vacuum is the same everywhere. */ cells?: number, /** Each sign's sum apart (`polarity+`, `polarity-`, `charge+`, `charge-`): a sum kept is only a test where both signs come and go. */ signs?: boolean, /** The field's bodies take in only what they are sent (Field's `sent`: what Newton's G is read on). */ sent?: boolean }
 export type Row = Record<string, number>
 export type Measured = { /** Ask.full: every tick's row, run by run (on the processor) */ series?: Row[][], /** Ask.clicks: per run, per detector, the lit ways at it each tick from the first */ clicks?: number[][][], ticks: number, points: number, ways: number, level: 'rays' | 'field', /** where it ran (physics/Card.ts made): the processor, or the graphics card */ device?: 'cpu' | 'card', /** a field run on the card, checked against the processor: the same world run CROSS ticks on both, the share of its reals the same to the bit and the largest difference */ cross?: { ticks: number, same: number, far: number }, rows: Row[], shells?: Row[], bodies: { source: number, points: number, at: number[], momentum: number[] }[], hash?: number, seconds: number, runs: number, /** what was checked of these numbers before they were given (above) */ checks?: Check[], /** what crossed each shell outward, window by window (Ask.windows): r and out·points */ windows?: { r: number, flux: number }[][], /** where the shells are round, as the space places it */ centre?: number[], /** Ask.cells: the lit share of every cube at the last tick, run by run one after the other, and how many ways each holds */ cells?: { lit: number, ways: number }[], /** Ask.track: per look, the tick and each body's place (its points' middle) and pull (momentum + push) */ track?: { tick: number, at: number[][], pull: number[][] }[], /** how long a step is in the numbers of `at`: a ray's way in one tick */ step?: number }
 const centre = (s: Space) => { let best = -1, d = Infinity; for (let n = 0; n < s.P; n++) { const r = Math.hypot(...s.key(n).split(',').map(Number)); if (r < d) { d = r; best = n } } return best }
@@ -31,13 +31,15 @@ function measureRun(setup: Setup, ask: Ask, until: number): Measured {
   const series: Row[][] = []
   let cross: Measured['cross']
   const all: Row[][] = [], shells = new Map<number, Row>(); let looked = 0, last!: World, lastField: Field | undefined, track: NonNullable<Measured['track']> = [], cells: NonNullable<Measured['cells']> = []
+  let before: World | Field | undefined
   for (let k = 0; k < runs; k++) {
+    if (before) release(before)
     const what = made({ ...setup, seed: (setup.seed + k * 7919) | 0 }, level, !!ask.sent, { card: ask.card }), world = what instanceof Field ? what.world : what, { P, W, at, unit, extra, step } = world.space, rows: Row[] = []; last = world; lastField = what instanceof Field ? what : undefined
     // THE CROSS-CHECK. A field on the card is worked out in double-floats, the processor's but for the last bit of a few numbers: the
     // first run of each measurement says how near, the same world run its first ticks on both (kept with what is measured)
     if (k === 0 && what instanceof Field && deviceOf(what) === 'card') { const T = Math.min(ticks, CROSS), a = made({ ...setup, seed: setup.seed | 0 }, 'field', !!ask.sent, { card: 'field' }) as Field, b = made({ ...setup, seed: setup.seed | 0 }, 'field', !!ask.sent, { card: false }) as Field
       a.run(T); b.run(T); const x = a.reals, y = b.reals; let same = 0, far = 0; for (let i = 0; i < y.length; i++) { if (Object.is(x[i], y[i])) same++; else far = Math.max(far, Math.abs(x[i] - y[i])) }
-      cross = { ticks: T, same: round(same / Math.max(1, y.length)), far: round(far) } }
+      cross = { ticks: T, same: round(same / Math.max(1, y.length)), far: round(far) }; release(a) }
     const middle = typeof ask.around === 'string' ? world.space.index(ask.around) : -1, o = middle >= 0 ? [...at.subarray(middle * 3, middle * 3 + 3)] : [0, 0, 0]; if (typeof ask.around === 'string' && middle < 0) throw new Error(`There is no point ${ask.around}`)
     const lit = (r: number, sign?: 'polarity' | 'charge') => { if (what instanceof Field) { let a = 0; for (const s of what.species) a += what.of[s.name][r] * (sign ? s.kind[sign] ?? 0 : 1); return a } return world.of.active[r] * (sign ? world.of[sign]?.[r] ?? 0 : 1) }
     const folds = what instanceof Field ? what.of.held : world.of.folds, field = (f: string) => setup.theory.carried.includes(f)
@@ -57,6 +59,7 @@ function measureRun(setup: Setup, ask: Ask, until: number): Measured {
     const full = ask.full !== false && deviceOf(what) === 'cpu', each: Row[] = []
         if (ask.settle) what.run(Math.max(0, Math.round(ask.settle)))
         rows.push(row()); if (ask.track && k === 0) track.push(look()); click(); if (full) each.push(row())
+        if (ask.nudge && what instanceof Field && deviceOf(what) === 'cpu') { what.run(1); const u = new Uint32Array(what.reals.buffer, what.reals.byteOffset, what.reals.length); for (let i = 0; i < u.length; i++) if (what.reals[i] !== 0 && Number.isFinite(what.reals[i])) u[i] += i % 2 ? 1 : -1 }
     while (what.tick < ticks) {
       if (performance.now() - started > until) throw new Error(`This takes longer than ${Math.round(until / 1000)} seconds: fewer ticks, fewer points, or fewer runs`)
       // as many ticks at once as nothing is read between (on the graphics card each run comes back whole, physics/Card.ts)
@@ -77,7 +80,7 @@ function measureRun(setup: Setup, ask: Ask, until: number): Measured {
       for (const x of cs.values()) if (x.n >= W * 4) cells.push({ lit: round(x.a / x.n), ways: x.n }) }
     if (dets.length) clicks.push(run)
     if (full) series.push(each)
-    keep(setup, k, what)
+    keep(setup, k, what); before = what
     all.push(rows)
   }
   const rows = all[0].map((first, i) => Object.fromEntries(Object.keys(first).flatMap(k => { const xs = all.map(r => r[i][k]), mean = xs.reduce((a, x) => a + x, 0) / runs; return k === 'tick' || runs === 1 ? [[k, first[k]]] : [[k, round(mean)], [`${k}±`, round(Math.sqrt(xs.reduce((a, x) => a + (x - mean) ** 2, 0) / (runs - 1) / runs))]] })))
@@ -102,22 +105,26 @@ function measureRun(setup: Setup, ask: Ask, until: number): Measured {
     // 'one a point' the rays spread headings 1.4 times what the field does, enough to turn theorems. Not to be read as the rule's.
     ...(level === 'field' && setup.readings.trades && setup.readings.trades !== 'every match' ? [{ name: 'form', ok: false, says: `field form approximate: under /t ${setup.readings.trades} the field stands in a share for the rays' relaxing (the rays spread headings 1.4 times as much under 'one a point'); read it on the rays` } as Check] : []),
     runs > 1 ? floor(lits.at(-1) ?? 0, { seeds: all.map(r => r.at(-1)!.lit) }) : { name: 'floor', ok: null, says: level === 'field' ? 'the field draws nothing: a floor is a mirror read' : 'one run: no seed spread' }]
-  return {
+  const out: Measured = {
     ...(around >= 0 ? { centre: [0, 1, 2].map(i => last.space.drawn[around * 3 + i]) } : {}), checks, ticks, points: P, ways: W, level, device: deviceOf(lastField ?? last), rows, bodies, runs, seconds: round((performance.now() - started) / 1000), ...(level === 'rays' && runs === 1 ? { hash: last.hash() } : {}),
     ...(cross ? { cross } : {}), ...(ask.track ? { track, step: last.space.step } : {}), ...(ask.clicks?.length ? { clicks } : {}), ...(series.length ? { series } : {}), ...(ask.cells ? { cells } : {}),
     ...(nw > 1 ? { windows: wins.map(m => [...m.entries()].sort((a, b) => a[0] - b[0]).map(([, x]) => ({ r: round(x.r / x.points), flux: round(x.out / x.looks.size) }))) } : {}),
     ...(ask.around ? { shells: [...shells.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => ({ r: round(s.r / s.points), points: Math.round(s.points / Math.max(1, looked)), lit: round(s.lit / s.points), out: round(s.out / s.points), ...(setup.theory.carried.includes('polarity') ? { polarity: round(s.polarity / s.points) } : {}), ...(setup.theory.carried.includes('charge') ? { charge: round(s.charge / s.points) } : {}), folds: round(s.folds / s.points) })) } : {}),
   }
+  if (before) release(before)
+  return out
 }
 // ---- The checks every reading goes through ----
 // A number read off a run is said only with these beside it. Each is a flag: passed, failed (and why), or not asked of this reading
 // (null, with why not). `checked` puts a value and its checks together, and what it says lists every check that failed: no verdict
 // can be read off a failed check unlabelled.
-export type CheckName = 'folds' | 'plateau' | 'edges' | 'active' | 'matched' | 'identity' | 'twin' | 'floor' | 'form' | 'calibrated'
+/** Ask.nudge is read (the chaos check, session/Laws.ts, runs only where it is). */
+export const NUDGES = true
+export type CheckName = 'chaos' | 'folds' | 'plateau' | 'edges' | 'active' | 'matched' | 'identity' | 'twin' | 'floor' | 'form' | 'calibrated'
 export type Check = { name: CheckName, ok: boolean | null, says: string, value?: number }
 export type Checked<T> = { value: T, checks: Check[], ok: boolean, failed: CheckName[], says: string }
 const fmt = (x: number) => Number.isFinite(x) ? String(+x.toPrecision(3)) : String(x)
-export const SAYS_CHECK: Record<CheckName, string> = { folds: 'the folds settled', plateau: 'settled', edges: 'far from the ends', active: 'the switch acts', matched: 'on the points asked', identity: 'rays followed', twin: 'against its twin', floor: 'above the noise', calibrated: 'the kit reads a known answer right', form: 'the field form is faithful'}
+export const SAYS_CHECK: Record<CheckName, string> = { chaos: 'outside its own chaos', folds: 'the folds settled', plateau: 'settled', edges: 'far from the ends', active: 'the switch acts', matched: 'on the points asked', identity: 'rays followed', twin: 'against its twin', floor: 'above the noise', calibrated: 'the kit reads a known answer right', form: 'the field form is faithful'}
 export function checked<T>(value: T, checks: Check[]): Checked<T> {
   const failed = checks.filter(c => c.ok === false).map(c => c.name), ok = failed.length === 0
   const v = typeof value === 'number' ? fmt(value) : JSON.stringify(value)
@@ -212,10 +219,12 @@ export type { Level }
  * run again. Off unless asked (`keepStates(true)`); `takeStates` hands what was kept and forgets it.
  */
 type Kept = { setup: Omit<Setup, 'theory'>, run: number, tick: number, pass: number, state: Int32Array, reals?: Float64Array | Float32Array }
-let keeping = false, kept: Kept[] = []
-export function keepStates(on: boolean) { keeping = on; kept = [] }
+let keeping = false, kept: Kept[] = [], sink: ((k: Kept) => void) | undefined
+/** `true`: each last state kept here until taken; a function: each handed to it as it comes (a world of 48³ holds ~1 GB: a measurement
+ * of fifteen worlds held whole is more than the computer has, so the laws' worker writes each away at once). */
+export function keepStates(on: boolean | ((k: Kept) => void)) { keeping = !!on; sink = typeof on === 'function' ? on : undefined; kept = [] }
 export function takeStates(): Kept[] { const k = kept; kept = []; return k }
 function keep(setup: Setup, run: number, what: World | Field) {
   if (!keeping) return; const { theory: _, ...rest } = setup, s = what.save() as { tick: number, pass: number, state: Int32Array, reals?: Float64Array | Float32Array }
-  kept.push({ setup: rest, run, tick: s.tick, pass: s.pass, state: s.state, ...(s.reals ? { reals: s.reals } : {}) })
+  const k: Kept = { setup: rest, run, tick: s.tick, pass: s.pass, state: s.state, ...(s.reals ? { reals: s.reals } : {}) }; if (sink) sink(k); else kept.push(k)
 }

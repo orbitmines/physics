@@ -145,10 +145,16 @@ export function onCard(what: World | Field, level: 'rays' | 'field', sent = fals
     else { for (const k of Object.keys(w.layout)) behind.add(`w:${k}`); if (field) for (const k of Object.keys(field.layout)) behind.add(`f:${k}`); fetch([...watched].filter(k => behind.has(k)), ticks) }
     what.tick += ticks; if (field) w.tick = what.tick
   }
-  registry.register(what, () => { try { c.call('close', { id }) } catch { /* gone */ } })
+  const close = () => { try { c.call('close', { id }) } catch { /* gone */ } }
+  registry.register(what, close, what); closers.set(what, () => { registry.unregister(what); close() })
   onIt.add(what); return true
 }
-const registry = new FinalizationRegistry<() => void>(f => f())
+const registry = new FinalizationRegistry<() => void>(f => f()), closers = new WeakMap<object, () => void>()
+/**
+ * Lets go of its copy on the card now, not whenever this process next collects it (a field of 48³ is ~1 GB there: a measurement of
+ * fifteen worlds left to the collector holds them all). What it holds here stays; it is not to be run again.
+ */
+export function release(what: World | Field) { const f = closers.get(what); if (f) { closers.delete(what); f() } }
 
 /** Where it runs: `card` once `onCard` put it there, else `cpu` (to be kept with what is measured on it). */
 export function deviceOf(what: World | Field): 'card' | 'cpu' { return onIt.has(what) ? 'card' : 'cpu' }
