@@ -834,19 +834,43 @@ const signsTest: Test = {
  * over the run: a rule that keeps heading changes it by exactly 0 at every pass. Under XOR+XOR the start carries charge (+ and − on
  * alternate columns), so /c's steering by charge is in it. Calibrated: open ends lose heading as rays leave.
  */
+/**
+ * /c's change split by what each ray was handed onto (Kernel.ts `went`, a measurement's hook): for each ray lit before the pass, its
+ * old way, the way it was handed onto (intended: straight on, behind it where it bounced, or steered), and what the landing then made
+ * of all of them (final). Δ = Σ(intended − old) + Σ(final − intended): the first by kind - straight (0 for heading and L, a check),
+ * bounce (0 over each pair, a check; a bounce whose partner left at an open end is an end term), steered - the second is the landing alone; rays handed onto nothing left at an open end.
+ */
+function moveParts(w: World, before: Uint8Array, add: (r: number, into: number[], k: number) => void) {
+  const s = w.space, W = s.W, O = s.offset, PW = s.P * W, part = () => [0, 0, 0], out = { straight: part(), bounce: part(), steer: part(), land: part(), left: part(), bounces: 0 }
+  for (let r = 0; r < PW; r++) {
+    if (w.of.active[r]) add(r, out.land, 1)
+    if (!before[r]) continue; const g = w.of.went[r]; if (!g) { add(r, out.left, -1); continue }
+    const to = g - 1, d = r % W, e = to % W; add(to, out.land, -1)
+    const kind = e === d ? out.straight : O[d * 3] === -O[e * 3] && O[d * 3 + 1] === -O[e * 3 + 1] && O[d * 3 + 2] === -O[e * 3 + 2] ? out.bounce : out.steer
+    // a bounce whose partner across the edge was handed off the box (an open end) has nothing to cancel it: an end term
+    const p = s.across[r], end = kind === out.bounce && p >= 0 && before[p] && !w.of.went[p]
+    if (kind === out.bounce) out.bounces++; add(to, end ? out.left : kind, 1); add(r, end ? out.left : kind, -1)
+  }
+  return out
+}
 function ledger(setup: Setup, ask: Ask): Measured {
-  const t0 = Date.now(), w = made(setup, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, rules = setup.theory.rules, rows: Row[] = []
-  // the heading of all rays, and of the charged ones apart (steering by charge turns only those: its part, beside the landing's)
-  const q = w.of.charge, sum = () => { const h = [0, 0, 0], hq = [0, 0, 0]; let n = 0; for (let r = 0; r < P * W; r++) if (w.of.active[r]) { const d = r % W; n++; for (let i = 0; i < 3; i++) { h[i] += s.offset[d * 3 + i]; if (q?.[r]) hq[i] += s.offset[d * 3 + i] } } return { h, hq, n } }
+  const t0 = Date.now(), w = made({ ...setup, follow: true }, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, rules = setup.theory.rules, rows: Row[] = [], before = new Uint8Array(P * W)
+  const sum = () => { const h = [0, 0, 0]; let n = 0; for (let r = 0; r < P * W; r++) if (w.of.active[r]) { const d = r % W; n++; for (let i = 0; i < 3; i++) h[i] += s.offset[d * 3 + i] } return { h, n } }
+  const u = (r: number, into: number[], k: number) => { const d = r % W; for (let i = 0; i < 3; i++) into[i] += k * s.offset[d * 3 + i] }
   let was = sum()
   for (let t = 0; t < ask.ticks; t++) for (let p = 0; p < rules.length; p++) {
-    const id = rules[w.pass].id; w.step(); const now = sum()
-    rows.push({ tick: w.tick, pass: p, dx: now.h[0] - was.h[0], dy: now.h[1] - was.h[1], dz: now.h[2] - was.h[2], qx: now.hq[0] - was.hq[0], qy: now.hq[1] - was.hq[1], qz: now.hq[2] - was.hq[2], dn: now.n - was.n, rays: now.n, ...{ [`rule ${id}`]: 1 } }); was = now
+    const id = rules[w.pass].id; before.set(w.of.active.subarray(0, P * W)); w.of.went.fill(0); w.step(); const now = sum(), c = id === '/c' ? moveParts(w, before, u) : undefined
+    rows.push({ tick: w.tick, pass: p, dx: now.h[0] - was.h[0], dy: now.h[1] - was.h[1], dz: now.h[2] - was.h[2], ...(c ? partsRow(c) : {}), dn: now.n - was.n, rays: now.n, ...{ [`rule ${id}`]: 1 } }); was = now
   }
   const m = ran(rows, t0, 'rays'); (m as Measured & { ids?: string[] }).ids = rules.map(r => r.id); return m
 }
+const PARTS = ['straight', 'bounce', 'steer', 'land', 'left'] as const
+const partsRow = (c: ReturnType<typeof moveParts>) => Object.fromEntries([...PARTS.map(k => [k, Math.hypot(...c[k])]), ['bounces', c.bounces]])
+const partsOf = (rs: Row[]) => Object.fromEntries(PARTS.map(k => [k, Math.max(0, ...rs.map(r => r[k] ?? 0))])) as Record<(typeof PARTS)[number], number>
+/** /c's parts said: what each changes at most in one pass, the two checks first. */
+const partsSaid = (b: { most: number } & Record<string, number>, what: string, bounces: number) => `/c split ray by ray: straight on ${b.straight ? `${b.straight.toFixed(1)} (should be 0)` : '0'}, bounces ${b.bounce ? `${b.bounce.toFixed(1)} (should be 0)` : `0 over ${bounces} bounces`}, steered up to ${b.steer.toFixed(1)}, the landing up to ${b.land.toFixed(1)}${b.left ? `, left at the ends up to ${b.left.toFixed(1)}` : ''} a pass of ${what}`
 const headingOf = (m: Measured) => { const ids = (m as Measured & { ids?: string[] }).ids ?? [], by = ids.map((id, p) => { const rs = m.rows.filter(r => r.pass === p)
-  return { id, most: Math.max(0, ...rs.map(r => Math.hypot(r.dx, r.dy, r.dz))), charged: Math.max(0, ...rs.map(r => Math.hypot(r.qx ?? 0, r.qy ?? 0, r.qz ?? 0))), rest: Math.max(0, ...rs.map(r => Math.hypot(r.dx - (r.qx ?? 0), r.dy - (r.qy ?? 0), r.dz - (r.qz ?? 0)))), net: [rs.reduce((u, r) => u + r.dx, 0), rs.reduce((u, r) => u + r.dy, 0), rs.reduce((u, r) => u + r.dz, 0)], rays: rs.reduce((u, r) => u + Math.abs(r.dn), 0) / Math.max(1, rs.length) } })
+  return { id, most: Math.max(0, ...rs.map(r => Math.hypot(r.dx, r.dy, r.dz))), ...partsOf(rs), net: [rs.reduce((u, r) => u + r.dx, 0), rs.reduce((u, r) => u + r.dy, 0), rs.reduce((u, r) => u + r.dz, 0)], rays: rs.reduce((u, r) => u + Math.abs(r.dn), 0) / Math.max(1, rs.length) } })
   return { by, total: Math.max(0, ...by.map(b => b.most)), rays: m.rows.at(-1)?.rays ?? 0 } }
 const headingTest: Test = {
   version: 3, minutes: 20, exact: true, world: { space: cube(12), start: { lit: '.2', charge: NEUTRAL } }, ask: { ticks: 40 }, needs: [], measure: ledger,
@@ -855,10 +879,11 @@ const headingTest: Test = {
     // under XOR+XOR /c's change on the charged rays is steering's (a Lorentz-like turn: the charges' mechanical heading alone, the field's
     // momentum not counted - no such momentum, a polarity current × B, is defined in the rules or the engine) and is not judged here
     const h = headingOf(m), off = h.by.filter(b => b.most > 0)
-    const steer = theory === 'XOR+XOR' ? h.by.find(b => b.id === '/c') : undefined
+    const c = h.by.find(b => b.id === '/c') as (typeof h.by)[0] & Record<string, number> | undefined, bounces = m.rows.reduce((u, r) => u + (r.bounces ?? 0), 0)
+    const kit = !c || (c.straight === 0 && c.bounce === 0), steer = c && c.steer > 0 ? c : undefined, onlyC = off.every(b => b.id === '/c')
     const each = h.by.map(b => `${b.id} ${b.most > 0 ? `changes it by up to ${b.most.toFixed(1)} a pass (net ${b.net.map(x => x.toFixed(0)).join(', ')} over the run)` : 'keeps it exactly'}`).join('; ')
-    return { state: !off.length ? 'holds' : steer && off.every(b => b.id === '/c') ? 'partial' : 'fails', value: h.total,
-      says: `${theory}, the ends joined, no body, ${m.rows.length / Math.max(1, h.by.length)} ticks (${h.rays} rays lit at the end; ${theory === 'XOR+XOR' ? 'charge + and − on alternate columns' : 'no charge'}): Σ heading over every lit way, before and after each pass: ${each}${off.length ? `. Heading is not kept by ${off.map(b => b.id).join(', ')}` : '. Every rule keeps Σ heading, exactly'}${off.some(b => b.id === '/c') && theory !== 'G' ? ': where turned-back rays and others come onto one way, the landing settles them, and it loses heading under every landing reading (darkc, the theory\'s; merge; bounce: up to 39, 40 and 52 a pass on XOR, measured 2026-12-28) - the lowering\'s landing, not a rule\'s words' : ''}${steer ? '; under XOR+XOR /c also steers by charge, which rotates the charged rays\' heading (zero-mean over a set, §10.44): XOR+XOR does not keep momentum by steering - no rule or store holds a field\'s momentum - so partial at best; the landing\'s part is a lowering reading (the alike-pass fix: two identical alike rays bouncing are the same state as passing). Bounce, steering and landing are not yet split pass by pass: that needs a per-ray record of /c\'s old, intended and final ways in the lowering' : ''}; what a body sends (/S.1) is not in this world`,
+    return { state: !kit ? 'unchecked' : !off.length ? 'holds' : onlyC ? 'partial' : 'fails', value: h.total,
+      says: `${theory}, the ends joined, no body, ${m.rows.length / Math.max(1, h.by.length)} ticks (${h.rays} rays lit at the end; ${theory === 'XOR+XOR' ? 'charge + and − on alternate columns' : 'no charge'}): Σ heading over every lit way, before and after each pass: ${each}${off.length ? `. Heading is not kept by ${off.map(b => b.id).join(', ')}` : '. Every rule keeps Σ heading, exactly'}${off.some(b => b.id === '/c') && theory !== 'G' ? ': where turned-back rays and others come onto one way, the landing settles them, and it loses heading under every landing reading (darkc, the theory\'s; merge; bounce: up to 39, 40 and 52 a pass on XOR, measured 2026-12-28) - the lowering\'s landing, not a rule\'s words' : ''}${c ? `. ${partsSaid(c, 'heading', bounces)}${!kit ? ': a check is off, so the kit is wrong here' : ''}${steer ? `. Steering by charge rotates the charged rays\' heading (zero-mean over a set, §10.44): ${theory} does not keep momentum by steering - no rule or store holds a field\'s momentum` : ''}${c.land ? '. The landing\'s loss is a lowering reading, not the rules\' words (the alike-pass fix: two identical alike rays bouncing are the same state as passing)' : ''}${onlyC && off.length ? '; partial: only /c changes it' : ''}` : ''}; what a body sends (/S.1) is not in this world`,
       overlay: { kind: 'bars', names: h.by.map(b => b.id), y: h.by.map(b => b.most), expect: h.by.map(() => 0), ylabel: 'most Σ heading changes in one pass' } }
   },
 }
@@ -904,29 +929,32 @@ const zerothTest: Test = {
  * Calibrated: the open ends' terms are real (left in, the kit reads them), and a box with its ends joined has seam terms the kit sees.
  */
 function angular(setup: Setup, ask: Ask): Measured {
-  const t0 = Date.now(), w = made(setup, 'rays', false, { card: false }) as World, s = w.space, W = s.W, PW = s.P * W, rules = setup.theory.rules, rows: Row[] = [], raw = !!(setup.readings as { endsLeftIn?: boolean }).endsLeftIn
+  const t0 = Date.now(), w = made({ ...setup, follow: true }, 'rays', false, { card: false }) as World, s = w.space, W = s.W, PW = s.P * W, rules = setup.theory.rules, rows: Row[] = [], raw = !!(setup.readings as { endsLeftIn?: boolean }).endsLeftIn
   const Lr = (r: number, l: number[], k = 1) => { const n = Math.floor(r / W), d = r % W, x = s.at[n * 3], y = s.at[n * 3 + 1], z = s.at[n * 3 + 2], u0 = s.offset[d * 3], u1 = s.offset[d * 3 + 1], u2 = s.offset[d * 3 + 2]; l[0] += k * (y * u2 - z * u1); l[1] += k * (z * u0 - x * u2); l[2] += k * (x * u1 - y * u0) }
-  const before = new Uint8Array(PW), bounced = new Uint8Array(PW), q0 = new Int8Array(PW), q = w.of.charge
+  const before = new Uint8Array(PW)
   for (let t = 0; t < ask.ticks; t++) for (let p = 0; p < rules.length; p++) {
-    const id = rules[w.pass].id, across = Int32Array.from(s.across); before.set(w.of.active.subarray(0, PW)); if (w.of.bounced) bounced.set(w.of.bounced.subarray(0, PW)); if (q) q0.set(q.subarray(0, PW))
-    w.step(); const d = [0, 0, 0], dq = [0, 0, 0]; let ends = 0
-    if (id === '/c') { const a = [0, 0, 0], b = [0, 0, 0], aq = [0, 0, 0], bq = [0, 0, 0]; for (let r = 0; r < PW; r++) { if (before[r]) { if (raw || across[r] >= 0 || bounced[r]) { Lr(r, a); if (q0[r]) Lr(r, aq) } else ends++ } if (w.of.active[r]) { Lr(r, b); if (q?.[r]) Lr(r, bq) } } for (let i = 0; i < 3; i++) { d[i] = b[i] - a[i]; dq[i] = bq[i] - aq[i] } }
+    const id = rules[w.pass].id, across = Int32Array.from(s.across); before.set(w.of.active.subarray(0, PW)); w.of.went.fill(0)
+    w.step(); const d = [0, 0, 0]; let ends = 0, lit = 0, c: ReturnType<typeof moveParts> | undefined
+    // /c: a ray keeps r × u straight on; what is left is bounce, steering and the landing, and the rays that left at an end (taken off)
+    if (id === '/c') { c = moveParts(w, before, Lr); for (const k of ['straight', 'bounce', 'steer', 'land', ...(raw ? ['left'] as const : [])] as const) for (let i = 0; i < 3; i++) d[i] += c[k][i]; for (let r = 0; r < PW; r++) if (before[r]) { lit++; if (!w.of.went[r]) ends++ } }
     else for (let r = 0; r < PW; r++) { const a = before[r], b = w.of.active[r]; if (a === b) continue; Lr(r, d, b - a)
       if (!raw && b > a && /^\/(2|M\.2)$/.test(id)) { const back = across[s.opposite[r]]; if (back >= 0 && across[Math.floor(back / W) * W + (s.opposite[r] % W)] < 0) { ends++; Lr(r, d, -1) } } }
-    rows.push({ tick: w.tick, pass: p, lx: d[0], ly: d[1], lz: d[2], qx: dq[0], qy: dq[1], qz: dq[2], ends })
+    rows.push({ tick: w.tick, pass: p, lx: d[0], ly: d[1], lz: d[2], ...(c ? partsRow(c) : {}), ends, lit })
   }
   const m = ran(rows, t0, 'rays'); (m as Measured & { ids?: string[] }).ids = rules.map(r => r.id); return m
 }
 const angularOf = (m: Measured) => { const ids = (m as Measured & { ids?: string[] }).ids ?? []
-  return ids.map((id, p) => { const rs = m.rows.filter(r => r.pass === p); return { id, most: Math.max(0, ...rs.map(r => Math.hypot(r.lx, r.ly, r.lz))), charged: Math.max(0, ...rs.map(r => Math.hypot(r.qx, r.qy, r.qz))), rest: Math.max(0, ...rs.map(r => Math.hypot(r.lx - r.qx, r.ly - r.qy, r.lz - r.qz))), net: [rs.reduce((u, r) => u + r.lx, 0), rs.reduce((u, r) => u + r.ly, 0), rs.reduce((u, r) => u + r.lz, 0)], ends: rs.reduce((u, r) => u + r.ends, 0) } }) }
+  return ids.map((id, p) => { const rs = m.rows.filter(r => r.pass === p); return { id, most: Math.max(0, ...rs.map(r => Math.hypot(r.lx, r.ly, r.lz))), ...partsOf(rs), net: [rs.reduce((u, r) => u + r.lx, 0), rs.reduce((u, r) => u + r.ly, 0), rs.reduce((u, r) => u + r.lz, 0)], ends: rs.reduce((u, r) => u + r.ends, 0) } }) }
 const angularTest: Test = {
-  version: 3, minutes: 20, exact: true, world: { space: cube(16, 'open'), start: { lit: '.2', charge: NEUTRAL } }, ask: { ticks: 20 }, needs: [], measure: angular,
+  version: 4, minutes: 30, exact: true, world: { space: cube(16, 'open'), start: { lit: '.2', charge: NEUTRAL } }, ask: { ticks: 20 }, needs: [], measure: angular,
+  also: { 'a box of 24, 40 ticks': { space: cube(24, 'open'), ask: { ticks: 40 } } },
   calibrate: [{ name: 'the open ends\' terms, left in', world: { readings: { endsLeftIn: true } as unknown as Partial<Readings>, ask: { ticks: 4 } }, expect: m => { const a = angularOf(m), off = a.filter(x => x.most > 0)
     return { ok: off.length > 0, says: off.length ? `with the ends' terms left in the kit reads L change under ${off.map(x => `${x.id} (up to ${x.most.toFixed(0)} a pass)`).join(', ')}` : 'the ends\' terms left in and yet no change read: the kit cannot see one', value: Math.max(0, ...a.map(x => x.most)) } } }],
-  judge(m, _t, theory) {
-    const a = angularOf(m), off = a.filter(x => x.most > 0), steer = theory === 'XOR+XOR' ? a.find(x => x.id === '/c') : undefined, each = a.map(x => `${x.id} ${x.most > 0 ? `changes it by up to ${x.most.toFixed(1)} a pass (net ${x.net.map(v => v.toFixed(0)).join(', ')})` : 'keeps it exactly'}${x.ends ? ` (${x.ends} end terms counted)` : ''}`).join('; ')
-    return { state: !off.length ? 'holds' : steer && off.every(x => x.id === '/c') ? 'partial' : 'fails', value: Math.max(0, ...a.map(x => x.most)),
-      says: `${theory}, an open box of 16, no body, ${m.rows.length / Math.max(1, a.length)} ticks: L = Σ r × u over every lit way, each pass's change with the open ends' terms counted exactly (rays leaving under /c, lone rays lit at the ends by creation): ${each}${off.length ? `. L is not kept by ${off.map(x => x.id).join(', ')}${off.some(x => x.id === '/c') ? `: the landing that settles two rays onto one way, as for heading (conservation.heading)` : ''}${steer ? '; under XOR+XOR /c also steers by charge, which rotates the charged rays (zero-mean over a set, §10.44): L is not kept by steering - no rule or store holds a field\'s momentum - so partial at best; the landing\'s part is a lowering reading. Bounce, steering and landing are not yet split: that needs the per-ray /c record in the lowering' : ''}` : '. Every rule keeps L exactly in the bulk: the vortex ring\'s loss (§39) is a loss of coherence, not of L'}; folds and space growing change no ray's place here`,
+  judge(m0, _t, theory, more) {
+    // judged on both boxes: past the start's transients, and with the ends farther off
+    const big = more['a box of 24, 40 ticks'], m = m0, a = angularOf(m).map((x, i) => { const y = big ? angularOf(big)[i] : undefined; return y ? { ...x, most: Math.max(x.most, y.most), ...Object.fromEntries(PARTS.map(k => [k, Math.max((x as unknown as Record<string, number>)[k] ?? 0, (y as unknown as Record<string, number>)[k] ?? 0)])) } : x }), off = a.filter(x => x.most > 0), c = a.find(x => x.id === '/c') as (typeof a)[0] & Record<string, number> | undefined, bounces = m.rows.reduce((u, r) => u + (r.bounces ?? 0), 0), kit = !c || (c.straight === 0 && c.bounce === 0), steer = c && c.steer > 0 ? c : undefined, onlyC = off.every(x => x.id === '/c'), endShare = (() => { const rs = m.rows.filter(r => r.lit), lit = rs.reduce((u, r) => u + r.lit, 0); return lit ? rs.reduce((u, r) => u + r.ends, 0) / lit : NaN })(), each = a.map(x => `${x.id} ${x.most > 0 ? `changes it by up to ${x.most.toFixed(1)} a pass (net ${x.net.map(v => v.toFixed(0)).join(', ')})` : 'keeps it exactly'}${x.ends ? ` (${x.ends} end terms counted)` : ''}`).join('; ')
+    return { state: !kit ? 'unchecked' : !off.length ? 'holds' : onlyC ? 'partial' : 'fails', value: Math.max(0, ...a.map(x => x.most)),
+      says: `${theory}, an open box of 16, no body, ${m.rows.length / Math.max(1, a.length)} ticks: L = Σ r × u over every lit way, each pass's change with the open ends' terms counted exactly (rays leaving under /c, lone rays lit at the ends by creation): ${each}${off.length ? `. L is not kept by ${off.map(x => x.id).join(', ')}${off.some(x => x.id === '/c') ? `: the landing that settles two rays onto one way, as for heading (conservation.heading)` : ''}${c ? `. ${partsSaid(c, 'L', bounces)}${!kit ? ': a check is off, so the kit is wrong here' : ''}${steer ? `. Steering by charge rotates the charged rays (zero-mean over a set, §10.44): ${theory} does not keep L by steering - no rule or store holds a field\'s momentum` : ''}${c.land ? '. The landing\'s loss is a lowering reading, not the rules\' words' : ''}${onlyC && off.length ? '; partial: only /c changes it' : ''}` : ''}` : '. Every rule keeps L exactly in the bulk: the vortex ring\'s loss (§39) is a loss of coherence, not of L'}${Number.isFinite(endShare) ? `; rays leaving at the ends: ${pct(endShare)} of those /c moved` : ''}${big ? `; judged on this and a box of 24 for 40 ticks (most there: ${angularOf(big).map(x => `${x.id} ${x.most.toFixed(1)}`).join(', ')})` : ''}; folds and space growing change no ray's place here`,
       overlay: { kind: 'bars', names: a.map(x => x.id), y: a.map(x => x.most), expect: a.map(() => 0), ylabel: 'most L changes in one pass, ends counted' } }
   },
 }
@@ -935,19 +963,21 @@ const angularTest: Test = {
  * pass, on XOR+XOR's rays in a box with its ends joined. q is the charge on a point's lit ways; j is what rays carry across edges:
  * under /c each lit ray came from the point behind it along its way, and under /M.1 a pair taken across an edge carries one's charge
  * to the other. The residual is what is left at a point, per rule: 0 where the rule keeps charge there. Two worlds: no body, and one
- * held dim body (b .02) sending charge +: where the residual sits says where charge is made. A ray the landing puts on another way of
- * its point (darkc) has its origin misread by this j, so /c's residual is said apart: its sum over the box is 0 (nothing made).
+ * held dim body (b .02) sending charge +: where the residual sits says where charge is made; and a start of charges + and 0, whose
+ * unequal pairs bounce. Under /c j follows each ray to the way it was handed onto (Kernel.ts `went`), so the landing's part is in the point.
  * Calibrated: with the body, what /S.1 leaves at the body's point is the whole rise of Σ q.
  */
 function continuity(setup: Setup, ask: Ask): Measured {
-  const t0 = Date.now(), w = made(setup, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, PW = P * W, rules = setup.theory.rules, rows: Row[] = []
+  const t0 = Date.now(), w = made({ ...setup, follow: true }, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, PW = P * W, rules = setup.theory.rules, rows: Row[] = []
   if (!w.of.charge) return ran([], t0, 'rays')
   const src = setup.sources.flatMap(x => x.points.at ?? []).map(k => s.index(k))
   const qOf = () => { const q = new Float64Array(P); for (let r = 0; r < PW; r++) if (w.of.active[r]) q[Math.floor(r / W)] += w.of.charge[r]; return q }
   for (let t = 0; t < ask.ticks; t++) for (let p = 0; p < rules.length; p++) {
     const id = rules[w.pass].id, q0 = qOf(), act0 = Uint8Array.from(w.of.active.subarray(0, PW)), ch0 = Int8Array.from(w.of.charge.subarray(0, PW)), across = Int32Array.from(s.across)
-    w.step(); const q1 = qOf(), div = new Float64Array(P)
-    if (id === '/c') for (let r = 0; r < PW; r++) { if (!w.of.active[r] || !w.of.charge[r]) continue; const b = across[s.opposite[r]]; if (b < 0) continue; div[Math.floor(b / W)] += w.of.charge[r]; div[Math.floor(r / W)] -= w.of.charge[r] }
+    w.of.went.fill(0); w.step(); const q1 = qOf(), div = new Float64Array(P)
+    // /c: each ray's charge carried from its point to the point of the way it was handed onto (Kernel.ts `went`); what the landing
+    // then does stays within that point, so a residual left is the landing making or losing charge there
+    if (id === '/c') for (let r = 0; r < PW; r++) { if (!act0[r] || !ch0[r]) continue; const g = w.of.went[r]; if (!g) continue; div[Math.floor(r / W)] += ch0[r]; div[Math.floor((g - 1) / W)] -= ch0[r] }
     if (id === '/M.1') for (let r = 0; r < PW; r++) { if (!act0[r] || w.of.active[r] || !ch0[r]) continue; const a = across[r]; if (a < 0 || !act0[a] || w.of.active[a] || ch0[a] !== -ch0[r]) continue; div[Math.floor(r / W)] += ch0[r] / 2; div[Math.floor(a / W)] -= ch0[r] / 2 }
     let most = 0, sum = 0, n = 0, atBody = 0, total = 0
     for (let k = 0; k < P; k++) { const e = q1[k] - q0[k] + div[k]; total += q1[k] - q0[k]; if (Math.abs(e) < 1e-9) continue; n++; sum += e; most = Math.max(most, Math.abs(e)); if (src.includes(k)) atBody += e }
@@ -958,19 +988,19 @@ function continuity(setup: Setup, ask: Ask): Measured {
 const continuityOf = (m: Measured) => { const ids = (m as Measured & { ids?: string[] }).ids ?? []
   return ids.map((id, p) => { const rs = m.rows.filter(r => r.pass === p); return { id, most: Math.max(0, ...rs.map(r => r.most)), sum: rs.reduce((u, r) => u + r.sum, 0), n: rs.reduce((u, r) => u + r.n, 0), atBody: rs.reduce((u, r) => u + r.atBody, 0), total: rs.reduce((u, r) => u + r.total, 0) } }) }
 const continuityTest: Test = {
-  version: 1, minutes: 20, exact: true, world: { space: cube(10), start: { lit: '.2', charge: NEUTRAL } }, ask: { ticks: 30 }, needs: [], measure: continuity,
-  also: { 'a body sending charge': { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', charge: '1' }] } },
+  version: 2, minutes: 20, exact: true, world: { space: cube(10), start: { lit: '.2', charge: NEUTRAL } }, ask: { ticks: 30 }, needs: [], measure: continuity,
+  also: { 'a body sending charge': { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', charge: '1' }] }, 'charges + and 0': { start: { lit: '.2', charge: 'step(mod(x, 2) - .5)' } } },
   calibrate: [{ name: 'the body\'s sends, at its point', world: { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', charge: '1' }], ask: { ticks: 10 } }, expect: m => { const c = continuityOf(m), s1 = c.find(x => x.id === '/S.1'), all = c.reduce((u, x) => u + x.total, 0)
     return { ok: !!s1 && s1.atBody > 0 && Math.abs(s1.atBody - all) < 1e-9, says: s1 ? `the kit finds what the body makes where it is: /S.1 leaves ${s1.atBody} at the body's point, the whole rise of Σ q (${all})` : 'no /S.1 read', value: s1?.atBody ?? NaN } } }],
   judge(m, _t, theory, more) {
     if (!m.rows.length) return { state: 'not measurable', says: `${theory}'s rays carry no charge` }
     const line = (c: ReturnType<typeof continuityOf>) => c.map(x => `${x.id} ${x.most ? `${x.n} residuals, up to ${x.most} at a point, ${x.sum} over the box${x.atBody ? ` (${x.atBody} at the body)` : ''}` : 'none'}`).join('; ')
     const a = continuityOf(m), b = more['a body sending charge'] ? continuityOf(more['a body sending charge']) : undefined
-    const bad = (c: typeof a) => c.filter(x => x.id !== '/c' && x.most > 0), cOff = (c: typeof a) => c.find(x => x.id === '/c')
-    const made = b ? b.filter(x => x.sum !== 0) : [], none = bad(a).length === 0 && (cOff(a)?.sum ?? 0) === 0
+    const mixed = more['charges + and 0'] ? continuityOf(more['charges + and 0']) : undefined
+    const made = b ? b.filter(x => x.sum !== 0) : [], none = [a, ...(mixed ? [mixed] : [])].every(c => c.every(x => x.most === 0))
     const state = !none ? 'fails' : made.length ? 'fails' : 'holds'
     return { state, value: b ? b.reduce((u, x) => u + x.sum, 0) : 0,
-      says: `${theory}, ends joined, ${a.length ? m.rows.length / a.length : 0} ticks, ∂q/∂t + ∇·j at every point, pass by pass. No body: ${line(a)}${none ? ' - charge kept at every point by every rule but /c, whose residual sums to 0 (the landing puts a ray on another way of its point, so this j misreads its origin: nothing made over the box, but how local it is is not resolved without following each ray through /c)' : ''}.${b ? ` With one held dim body sending charge + (b .02): ${line(b)}${made.length ? ` - charge is made by ${made.map(x => x.id).join(', ')}${made.some(x => x.id === '/S.1') ? `, all of it at the body's point: the body is a source of charge with nothing debited (what a body's charge is, is the user's open decision)` : ''}` : ''}` : ''}`,
+      says: `${theory}, ends joined, ${a.length ? m.rows.length / a.length : 0} ticks, ∂q/∂t + ∇·j at every point, pass by pass. No body: ${line(a)}${none ? ' - charge kept at every point by every rule, /c with j followed ray by ray to the way each was handed onto (its landing keeps charge within the point)' : ''}${mixed ? `. Charges + and 0 (pairs of unequal charge bounce): ${line(mixed)}` : ''}.${b ? ` With one held dim body sending charge + (b .02): ${line(b)}${made.length ? ` - charge is made by ${made.map(x => x.id).join(', ')}${made.some(x => x.id === '/S.1') ? `, all of it at the body's point: the body is a source of charge with nothing debited (what a body's charge is, is the user's open decision)` : ''}` : ''}` : ''}`,
       overlay: { kind: 'bars', names: [...a.map(x => x.id), ...(b ? b.map(x => `${x.id}, body`) : [])], y: [...a.map(x => x.sum), ...(b ? b.map(x => x.sum) : [])], expect: [...a.map(() => 0), ...(b ? b.map(() => 0) : [])], ylabel: 'charge made, summed over the box and the run' } }
   },
 }
