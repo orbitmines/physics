@@ -591,3 +591,26 @@ besides, per way, was, arriving, gave, took, offer, put_*, wrote_*, x_* and boun
 
 **Same-way meetings can't happen here.** Each way-end takes in only from across its own edge. So the user's "a same-way
 meeting does all of /M.1" has nothing to apply to, consistently.
+
+## 19. pe2 checks (2026-12-28): the healed patch, the front, XOR and XOR+XOR, and a leak at hubs
+
+- **The blink heals with the block.** A 3³ patch emptied at t 200 in the settled vacuum (10³) returns to the vacuum's level.
+  G: patch .36 at t 200, .14 at t 201, .10-.13 to t 399, global ρ .101-.115. XOR: .28, then .18, then .09-.13.
+- **Visit order, one hash each over shuffles** (6³, 40 ticks, block on): G 99871d61e8e6, XOR 8179fc021341, XOR+XOR with a
+  random ±1/0 charge start (R1: opposite polarities annihilate only where the charges cancel, else no swap) cc1721716aaa; the
+  state-chosen /t (REV) 2c4acb85acd0; /t at hub members (HUBT) cb970a04f803, with REV 446ba83276bc.
+- **XOR's vacuum** (8³, 1000 ticks, second half): ρ .098 / .0975 / .097 from .02 / .2 / .8, held .62-.64, alike no-swap
+  bounces .023 a point a tick. From .02 it holds near .2 until t ~300 before it falls to .10.
+- **The front** (`orderfree/front.mjs`, 12³, block on, one point's ways flipped at t 150 against an unflipped twin). The
+  farthest differing point, in lattice hops, at ticks 1-10: 2, 4, 4, 6, 6, 7, 6, 7, 7, 8. In hops with a hub's inner edges
+  free: 1-2 throughout.
+  - More than one lattice hop a tick is the user's "that's the whole point of a fold": a ray crosses a hub in one P.
+  - But the hubs percolate: one hub holds 40-48% of all points (10³; 395-479 points, then 159, 58, ...). So hub hops can't
+    test the speed, since the whole box is within 2. Without the block the front is 2, 3, 3, ... and dies out by t 3.
+- **Σ polarity wanders** (−92..+138 over 1000 ticks; Σ charge too under XOR+XOR). Located: every change is in P at a hub of
+  more than one point, never in E, at single points, or at unfolds.
+  - The cause: a fold makes an edge between two multi-point hubs inner while rays sit on it. Two rays then lie on one hub line
+    heading alike and route to one way out, and one is overwritten.
+  - Routing rays on inner ways (instead of dropping them) and letting the one behind wait did not close it: the waiting ray's
+    way can be another's exit.
+  - Needs a rule for two rays on one line of one hub (they are one point's way twice). Open.
