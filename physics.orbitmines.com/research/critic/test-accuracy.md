@@ -312,3 +312,14 @@ first-law and rays-field.
 - This is small, and of the size of the known correlation residual (consistency.discrete-continuum). It should be stated
   as a measured rays–field offset, not hidden by a per-run 3 SE bar.
 - The single start (.02) still stands (W11).
+
+### W24. Checked after d60c78e8 (the test builder took W1, W3, W5, W20, W21 and W22)
+
+- **kept v6:** em.charge and em.polarity now "fail where a body is". One held b .02 body sending + makes charge (+0.45 a tick) and polarity (+0.42 a tick), with nothing debited. "active" now tells pairs made from pairs taken. This is correct, and the user's decision on what a body's charge is stays open (H5, H12).
+  - In the polarity case the body sends + on every way. A body whose polarity is the engine's coin per way would be the neutral-body control. Add it beside the + body, so that "fails" is shown to come from a net-signed body, not from any body.
+- **pull@R v5:** judged from the first isotropic R and only to R 12. It reports Ḡ_eff as consistency with the derive, not as an independent check. Correct.
+- **flux v7:** R ≥ 10, box 56 against 52, b .05, and a /c + /S.1 + /t calibration. Correct.
+  - One caveat: /t on its own (with no /1 or /2) may not keep the count when trades act on beams. The calibration's own "2% off one value" will show whether it does.
+- **news (relativity.c):** two copies on one seed. The coins are keyed by (seed, tick, rule, index), so a difference spreads only causally. Calibrated by /c alone. Correct.
+  - On the field, any difference counts, so it will read the field's 3√2 front (kit finding 4). That is the levels' disagreement, and it should be reported as such, not as the speed of news.
+- **matter.viscosity holds:** "a viscous fluid" holds (ν ≈ .15 for every shear). But the law's sharp claim is that a gas's viscosity doesn't depend on pressure (Maxwell 1860). It can't be tested, because the vacuum has one density, ρ .198, and no knob. Mark that clause "not posed".
