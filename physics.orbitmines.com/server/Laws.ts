@@ -70,10 +70,12 @@ const before = (a: Job, b: Job) => priorityOf(a.id) - priorityOf(b.id) || minute
 const best = (ok: (j: Job) => boolean = () => true) => { let at = -1; queue.forEach((j, i) => { if (ok(j) && (at < 0 || before(j, queue[at]) < 0)) at = i }); return at }
 /**
  * The theories whose field runs on the card where the card job has it (physics/Card.ts made): those whose pull@R at 36³ over 300
- * ticks on the card in double-floats is within the bar of the processor's (G: every body within 0.94%, the bar 2%; 2026-12-28).
- * XOR and XOR+XOR stay on the processor until judged against their own 1-ulp spread. LAWS_CARD_FIELD=G,XOR to say otherwise.
+ * ticks on the card in double-floats is within the bar of the processor's (G: every body within 0.94%, the bar 2%, and at 52³
+ * within 0.68%; 2026-12-28). XOR: card df64, within the CPU's own chaos (card worst 2.84% against the CPU's own 3.15% under a
+ * 1-ulp nudge of every real; mean offset -0.55%; research/perf-next.md). XOR+XOR stays on the processor until its bar is read.
+ * LAWS_CARD_FIELD=G to say otherwise.
  */
-const CARD_FIELD = new Set((process.env.LAWS_CARD_FIELD ?? 'G').split(',').filter(Boolean))
+const CARD_FIELD = new Set((process.env.LAWS_CARD_FIELD ?? 'G,XOR').split(',').filter(Boolean))
 const levelOf = (id: string) => { const t = lawOf(id)?.test as { ask?: { level?: string }, world?: { level?: string } } | undefined; return t?.ask?.level ?? t?.world?.level ?? 'rays' }
 /** Told when a result lands (the report is written again). */
 export const landed: (() => void)[] = []
