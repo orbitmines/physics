@@ -226,3 +226,31 @@ is worth adding to the article. Markopoulou & Smolin's disordered locality (arXi
 Smolin (arXiv:0903.5303) get an acceleration scale tied to H₀ from a small density of non-local links. That is a concrete
 form of "arbitrary connections" producing an a₀ ~ cH₀ without a count. **Test:** the a₀ harness with a sparse random set of
 joins at density f. Does a constant-acceleration tail appear, and does it scale with f?
+
+## H10. Le Sage's three classic failures: one mechanism
+
+G's gravity is withheld creation, a shadow in the vacuum's churn. That is Le Sage's pushing gravity in automaton form.
+Le Sage theories have three textbook problems:
+- shielding (Majorana);
+- drag or aberration on moving bodies (Laplace, Poincaré 1908);
+- heating of bodies by what they absorb (Maxwell 1875, "Atom", *Encyclopaedia Britannica*, 9th ed.).
+
+This theory has all three:
+- **gravity.no-shielding:** s ≈ .52·b;
+- **a velocity-dependent force:** here an anti-drag (§10.19);
+- **matter.brownian / thermo.equipartition:** bodies heat without bound (§10.15).
+
+They should be treated as one problem with one cause: the body's interaction with the churn is not reciprocal between
+what arrives and what it takes in. Literature: Edwards (ed.), *Pushing Gravity* (Apeiron 2002), which collects the modern
+attempts. Poincaré's estimate is the standard sizing argument.
+
+A fix for any one of the three should be checked against the other two in the same run.
+
+## H11. The proton wears down under its own electron
+
+See test-accuracy.md W18. The intact closed space is the only stable state, and an arriving − steps it down and it stays.
+
+Smallest reading to permute: the nucleus's level change is *reversible*. "Hand-back refills" already exists (quantum.lines:
+"hand-back refills; nothing from outside lifts it"). The fix is not a new rule. It is to find whether some arriving +
+pattern, light as a packet of + polarity, lifts it back. That is the line process run backwards: absorption. Test it with
+the bombardment harness in W18, alternating − regions and + trains, and count intact time.

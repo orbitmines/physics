@@ -205,3 +205,67 @@ first-law and rays-field.
    That would have caught W3.
 4. **Bright bodies:** a test whose bodies are above b .04 must say "bright: a prediction" in its verdict, as `massesTest`
    does. Today the Coulomb (b .1), Doppler (b .5) and coasting (b .1) runs don't.
+
+## Second pass (2026-12-28, later): the areas covered thinnest
+
+### W15. nuclear.range (partial, "~R⁻³") and E2's attraction are box-dominated
+
+- §37 and §45(c) read the intact nucleus's pull in a **wrapped L 32** box.
+- Without trades, R 10 pulls harder than R 7. With trades, R 7 → 10 falls only 1.26×.
+- The researcher's own note says no R law can be read from either. So "~R⁻³" is not a measured range.
+- **Verdict:** unknown. The open L ≥ 48 run is needed. It was 3.7 GB and 97 s a tick on the field, so it waits for the
+  card, or for the perf agent's ways-48 Field memory fix.
+
+### W16. chemistry.h2 and nuclear.deuteron "fail" from §10.33: that is an upper bound
+
+- §10.33 gives |pull| < 2.7 a tick at R 8 (2σ), < 0.6% of a nucleus's sending, on 3–5 seeds.
+- The note itself says it "can't show" whether closed spaces fall by 1/R² or per mass. No expected binding force in the
+  theory's units is set against that bound.
+- **Verdict:** unresolved, with an upper bound. Not "fails".
+- **To make it a test:** compare the bound with the same kit's reading of a known force between the same two objects, for
+  example the even (mass) pull scaled from a label body. Without that comparison, "nothing at 1%" has no meaning.
+
+### W17. atoms.degeneracy and atoms.madelung "hold": they hold for the chosen space, not yet by the dynamics
+
+- n² comes from the 3-sphere's harmonics (Fock 1935), and the n + l order from the shape (the Rumer–Fet / SO(4,2) result).
+- Both are properties of the 600-cell geometry that was chosen as the nucleus. The report's own words are "holds (shape);
+  partial (dynamics)", and spin's 2 is an input.
+- **Verdict:** the registry should carry **partial**. A space that was picked holding a symmetry isn't the rules giving it.
+  It becomes "holds" if a closed space formed by the dynamics settles into a 3-sphere-like graph, or if the levels'
+  *energy order* comes out of the rays on it (elements round 7: "another reading" still open).
+- Literature for the article: Fock 1935 (doi:10.1007/BF01336768); Barut & Kleinert 1967 (doi:10.1103/PhysRev.156.1541);
+  Kibler 2004, "On the use of the group SO(4,2) in atomic and molecular physics", arXiv:quant-ph/0409108.
+
+### W18. particles.baryon-number "holds": only in isolation
+
+- "An intact nucleus holds jw 1440 in every seed" is over 120 ticks with no probe.
+- But every perturbed mode falls onto *one broken attractor within 10–20 ticks* (§45a), and "each electron steps the nucleus
+  down one rung and the rung holds" (quantum.lines).
+- So the "proton" changes irreversibly whenever an electron reaches it. Hydrogen would wear its own proton down. Physical
+  protons survive any electron below GeV energies.
+- **Verdict:** partial. The test should bombard an intact nucleus with − regions ("added once") at the rate a hydrogen
+  cloud supplies them, and count the fraction intact over ≥ 1000 ticks. Judge baryon number by whether the closed way
+  count (jw) or the joins are kept, not by the lit pattern. If the rung change is a level change and is reversible, it is
+  an excitation, not a decay. Say which.
+
+### W19. gravity.no-shielding: a prediction, consistent only if ordinary b is tiny
+
+- The catalogue already does this the right way: s ≈ .52–.55·b, with lunar ranging bounding the Earth at b ≲ 8×10⁻¹⁴.
+- A second, dimensionless check: the theory's black-hole limit is b → 1. If b tracks compactness (b ≈ 2GM/Rc², 1 at a
+  horizon), the Earth has b ≈ 1.4×10⁻⁹, and the shielding fraction would be ≈ 7×10⁻¹⁰. That is above the lunar-ranging
+  bound of ~5×10⁻¹¹ (h < 10⁻²¹ m²/kg × the Earth's column of ~5×10¹⁰ kg/m²).
+- Whether b tracks compactness is derivable inside the theory: the horizon theorem's b_c and r_s against b. **Test:** read
+  r_s(b)/R_body across b ≤ .1. If it is linear in b with the horizon at b ≈ 1, shielding is excluded by about 10×.
+- This needs no SI link, only the theory's own compactness.
+
+### W20. Kit check on the new kept v5 (57f8c6c7)
+
+- The neutral start, the known net and the mirrored start are good additions. The mirror checks for a preferred sign
+  directly.
+- Still open:
+  - (a) the world still has no source, so W5 stands;
+  - (b) `active` still passes on Σ+ moving in either direction. Require that both Σ+ and Σ− rise at some point, so that
+    pairs are *made*. Under XOR+XOR "what the vacuum makes has no charge", so for charge this check should say "pairs are
+    only taken";
+  - (c) the neutral start puts every ray on a column at the same sign. `sign(mod(x, 2) − .5)` makes polarity domains one
+    column wide. Fine for a ledger, but don't reuse it for screening or force tests.
