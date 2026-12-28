@@ -65,9 +65,9 @@ export function sharedField(theory: Theory, rho = .25, K = 60000): Shared {
       if (along > best || (along === best && over > side)) { best = along; side = over; to = e; ties = 1 } else if (along === best && over === side && Math.floor(coin() * ++ties) === 0) to = e } return to }
   const sample = () => Array.from({ length: W }, () => { if (coin() >= rho) return null; const p = coin() < .5 ? 1 : -1, u = coin(); return { p, q: u < .25 ? -1 : u < .75 ? 0 : 1 } })
   const Bof = (cfg: ReturnType<typeof sample>, d: number) => { const B = [0, 0, 0]; for (let e = 0; e < W; e++) { const x = cfg[e]; if (e !== d && x) { const u = U(e); for (let i = 0; i < 3; i++) B[i] += x.p * u[i] } } return B }
-  // what a landing loses of n rays come onto one way: merge keeps one; the landing that keeps charge (Kernel.ts landOf, LANDQ) keeps
-  // the fewest that carry what came, m ≥ |Σp|, |Σq|, as odd or even as Σp
-  const keeps = landOf(theory) !== 'merge' && theory.carried.includes('polarity') && theory.carried.includes('charge')
+  // what a landing loses of n rays come onto one way: merge keeps one; the one landing (Kernel.ts landOf) keeps the fewest that
+  // carry what came, m ≥ |Σp|, |Σq|, as odd or even as Σp (the rest are put on dark ways, not lost to the landing)
+  const keeps = landOf(theory) !== 'merge' && theory.carried.includes('polarity')
   const lose = (n: number, p: number, q: number) => { if (!keeps) return Math.max(0, n - 1); let m = Math.max(Math.abs(p), Math.abs(q)); if ((m - Math.abs(p)) % 2) m++; return n - m }
   let a = 0, b = 0, lit = 0
   for (let k = 0; k < K; k++) { const cfg = sample(), oa = new Array(W).fill(0), ob = new Array(W).fill(0), pa = new Array(W).fill(0), pb = new Array(W).fill(0), qa = new Array(W).fill(0), qb = new Array(W).fill(0)

@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { lawOf, testLaw, type Calibrated } from '../session/Laws.ts'
-import { keepStates, memoize } from '../session/Measure.ts'
+import { crossed, keepStates, memoize } from '../session/Measure.ts'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { mkdirSync, rmSync } from 'node:fs'
 import { write } from '../ray/Program.ts'
@@ -36,7 +36,7 @@ else try {
   const v = testLaw(id, text, name, {}, cache), seconds = (Date.now() - t0) / 1000; keepStates(false)
   let run: string | undefined
   if (folder && key && !/^(no measurement yet|the measurement (stopped|failed))/.test(v.says)) try {
-    run = keepRun(folder, { law: id, theory: name, key, version, engine, measure: hashOf(readFileSync(join(here, 'session/Measure.ts'), 'utf8')), theoryText: text, theoryHash: hashOf(text), threads: process.env.PHYSICS_THREADS, card, node: process.version, seconds, at: new Date(t0).toISOString() }, v, lawOf(id)?.test?.keep === 'state' || seconds > 600 ? states : [], s => process.stdout.write(`engine: ${s}\n`))
+    run = keepRun(folder, { law: id, theory: name, key, version, engine, measure: hashOf(readFileSync(join(here, 'session/Measure.ts'), 'utf8')), theoryText: text, theoryHash: hashOf(text), threads: process.env.PHYSICS_THREADS, card, crossed: { ...crossed }, node: process.version, seconds, at: new Date(t0).toISOString() }, v, lawOf(id)?.test?.keep === 'state' || seconds > 600 ? states : [], s => process.stdout.write(`engine: ${s}\n`))
   } catch (e) { process.stdout.write(`engine: the run could not be kept: ${(e as Error).message}\n`) }
   const { raw: _, ...said } = v; if (said.m) { const { series: __, ...m } = said.m; said.m = m }
   process.stdout.write(`${JSON.stringify({ ...said, ...(run ? { run } : {}) })}\n`); finished = true

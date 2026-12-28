@@ -22,7 +22,7 @@ const safe = (s: string) => s.replace(/[^\w.+-]/g, '_')
 export const runsDir = (folder: string) => join(folder, 'runs')
 const dirOf = (folder: string, law: string, theory: string) => join(runsDir(folder), safe(law), safe(theory))
 
-export type Meta = { law: string, theory: string, key: string, version?: number, engine?: string, measure: string, theoryText: string, theoryHash: string, threads?: string, card?: boolean, node: string, seconds: number, at: string }
+export type Meta = { law: string, theory: string, key: string, version?: number, engine?: string, measure: string, theoryText: string, theoryHash: string, threads?: string, card?: boolean, /** fields checked on the card against the processor, and of those run on the processor instead (Measure.ts cross) */ crossed?: { checked: number, fellBack: number }, node: string, seconds: number, at: string }
 export type Entry = { id: string, at: string, key: string, version?: number, engine?: string, state: string, says: string, seconds: number, kept: ('raw' | 'state')[], superseded?: boolean }
 type KeptState = { setup: unknown, run: number, tick: number, pass: number, state: Int32Array, reals?: Float64Array | Float32Array }
 /** A state already written away (`spill`): its arrays' kinds and lengths, and a file of their bytes as gzip members, state then reals. */

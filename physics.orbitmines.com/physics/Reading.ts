@@ -183,13 +183,16 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
       // What it puts aside (x_n rays carrying x_polarity, x_charge) goes onto the point's dark ways one by one, each ±1 toward what is
       // left of the polarity and the charge, as the landing's `_xland` does.
       let bySum: number[][][] | undefined, putSum: number[][][] | undefined
-      if (X && theory.carried.includes('polarity') && theory.carried.includes('charge') && landOf(theory) !== 'merge') {
+      const Q = theory.carried.includes('charge')
+      if (X && theory.carried.includes('polarity') && landOf(theory) !== 'merge') {
         bySum = []; putSum = []
         for (let a = -SUM; a <= SUM; a++) { const rows: number[][] = [], puts: number[][] = []
           for (let b = -SUM; b <= SUM; b++) { const row = zero(K + 1), put = zero(K + 1)
-            p.eachRun(2, () => { l.arriving[r] = 4 * SUM; l.arriving_polarity[r] = a; l.arriving_charge[r] = b }, land, share => {
+            // with no charge the sums never leave b = 0 (Field.ts: no kind moves it): the other rows stay nought
+            if (!Q && b !== 0) { rows.push(row); puts.push(put); continue }
+            p.eachRun(2, () => { l.arriving[r] = 4 * SUM; l.arriving_polarity[r] = a; if (Q) l.arriving_charge[r] = b }, land, share => {
               row[of(p.got(r))] += share
-              let left = l.x_n[r], pr = l.x_polarity[r], qr = l.x_charge[r]
+              let left = l.x_n[r], pr = l.x_polarity[r], qr = Q ? l.x_charge[r] : 0
               while (left-- > 0) { const pol = pr < 0 ? -1 : 1, ch = qr > 0 ? 1 : qr < 0 ? -1 : 0; pr -= pol; qr -= ch; put[of(Object.fromEntries(theory.fields.map(f => [f.name, f.name === 'polarity' ? pol : f.name === 'charge' ? ch : 0])))] += share } })
             rows.push(row); puts.push(put) }
           bySum.push(rows); putSum.push(puts) }

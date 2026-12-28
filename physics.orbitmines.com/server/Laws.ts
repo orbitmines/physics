@@ -15,7 +15,7 @@ import type { Stored } from './Store.ts'
 import { DERIVED, RUN_PICTURE, THEOREM_PICTURE, LAWS, AREAS, THEORY_NAMES, asked, lacks, lawOf, ofLaw, setups, type Verdict } from '../session/Laws.ts'
 import { config, log } from './config.ts'
 import * as thms from './Theorems.ts'
-import { fingerprintKept, fingerprintLater, sources } from '../physics/Fingerprint.ts'
+import { fingerprintKept, fingerprintLater, fingerprintOf, sources } from '../physics/Fingerprint.ts'
 import * as runsOf from './Runs.ts'
 
 const folder = join(config.data, 'laws'), here = config.here
@@ -28,7 +28,22 @@ const folder = join(config.data, 'laws'), here = config.here
 let engine = process.env.LAWS_ENGINE || fingerprintKept() || ''
 const ready: Promise<void> = engine ? Promise.resolve() : fingerprintLater().then(e => { engine = e; log(`laws: the engine's fingerprint is ${e}`) }, e => { engine = sources(); log(`laws: ${(e as Error).message}; keyed by the engine's sources instead`) })
 const named = Object.fromEntries(THEORY_NAMES.map(n => [n, write.theory(read.theory(THEORIES[n]))]))
-const keyOf = (id: string, text: string) => { const l = lawOf(id)!; return createHash('sha256').update(JSON.stringify([id, l.test!.version, text, setups(l, text).map(s => ({ ...s, theory: undefined })), engine])).digest('hex').slice(0, 20) }
+/**
+ * The engine a law's job is keyed by: only what it runs (Fingerprint.ts fingerprintOf) - the worlds of the theory tested (and of G where
+ * a calibration fixes G), the field's only where it reads a field - so a change to one theory's or one level's lowering measures again
+ * only the laws that run it (the user 2026-12-28: "barely any speed improvement": every change of the engine measured every law again).
+ * A theory of the user's own, not one of the named, is keyed by the whole fingerprint.
+ */
+const parts = new Map<string, string>()
+const engineOf = (l: NonNullable<ReturnType<typeof lawOf>>, text: string) => {
+  if (process.env.LAWS_ENGINE) return engine
+  let mine: string; try { mine = write.theory(read.theory(text)) } catch { return engine }
+  const name = THEORY_NAMES.find(n => named[n] === mine); if (!name) return engine
+  const says = JSON.stringify(l.test), uses = [...new Set([name, ...(says.includes('"theory":"G"') ? ['G'] : [])])].sort(), field = says.includes('"level":"field"'), k = `${engine} ${uses} ${field}`
+  if (!parts.has(k)) { const p = fingerprintOf(uses, field); if (!p) return engine; parts.set(k, p) }
+  return parts.get(k)!
+}
+const keyOf = (id: string, text: string) => { const l = lawOf(id)!; return createHash('sha256').update(JSON.stringify([id, l.test!.version, text, setups(l, text).map(s => ({ ...s, theory: undefined })), engineOf(l, text)])).digest('hex').slice(0, 20) }
 type Kept = Verdict & { at: number, seconds: number, /** the worker's peak resident memory (VmHWM), GB */ peakGB?: number }
 const cache = new Map<string, Kept>()
 const kept = (k: string): Kept | undefined => { if (cache.has(k)) return cache.get(k); const f = join(folder, `${k}.json`); if (!existsSync(f)) return; try { const v = JSON.parse(readFileSync(f, 'utf8')) as Kept; cache.set(k, v); return v } catch { return } }
@@ -80,19 +95,11 @@ const before = (a: Job, b: Job) => Number(fresh(b)) - Number(fresh(a)) || priori
 /** The queue's next job: the first in that order, among those `ok` takes (−1 where none is). */
 const best = (ok: (j: Job) => boolean = () => true) => { let at = -1; queue.forEach((j, i) => { if (ok(j) && (at < 0 || before(j, queue[at]) < 0)) at = i }); return at }
 /**
- * The theories whose field runs on the card where the card job has it (physics/Card.ts made): those whose pull@R at 36³ over 300
- * ticks on the card in double-floats is within the bar of the processor's (G: every body within 0.94%, the bar 2%, and at 52³
- * within 0.68%; 2026-12-28). XOR: card df64, within the CPU's own chaos (card worst 2.84% against the CPU's own 3.15% under a
- * 1-ulp nudge of every real; mean offset -0.55%; research/perf-next.md). XOR+XOR stays on the processor until its bar is read.
- * LAWS_CARD_FIELD=G to say otherwise.
- */
-/**
  * A second browser on the card, for a rays job only (the rays on the card are the processor's to the bit; a world of 48³ holds ~1 GB
  * there and as much here), while the first has a job of its own: only where this much of the computer's memory is free, so at least
  * 4 GB stays free with it open.
  */
 const CARD_TWO = 6 * 2 ** 30
-const CARD_FIELD = new Set((process.env.LAWS_CARD_FIELD ?? 'G,XOR').split(',').filter(Boolean))
 const levelOf = (id: string) => { const t = lawOf(id)?.test as { ask?: { level?: string }, world?: { level?: string } } | undefined; return t?.ask?.level ?? t?.world?.level ?? 'rays' }
 /** Told when a result lands (the report is written again). */
 export const landed: (() => void)[] = []
@@ -110,9 +117,9 @@ function next() {
   const lane = full && !running.some(j => j.lane) && laneRoom() && best(fast) >= 0
   if (full && !lane) return
   // one job holds the graphics card (one browser for the server), a second only for the rays where memory allows (CARD_TWO): a field
-  // job of a CARD_FIELD theory first where one waits (the
+  // job first where one waits, whatever its theory (each measurement checks the card against the processor itself, Measure.ts cross; the
   // field gains most there, ~100x at 36³ in double-floats against ~37x for the rays), then a rays job; the others run on the processor
-  const holders = running.filter(j => j.card).length, one = holders === 0, two = holders === 1 && freemem() >= CARD_TWO, ok = lane ? fast : () => true, field = best(j => ok(j) && levelOf(j.id) === 'field' && CARD_FIELD.has(j.name)), rays = best(j => ok(j) && levelOf(j.id) === 'rays'), at = one && field >= 0 ? field : (one || two) && rays >= 0 ? rays : best(ok), card = one || two && at === rays
+  const holders = running.filter(j => j.card).length, one = holders === 0, two = holders === 1 && freemem() >= CARD_TWO, ok = lane ? fast : () => true, field = best(j => ok(j) && levelOf(j.id) === 'field'), rays = best(j => ok(j) && levelOf(j.id) === 'rays'), at = one && field >= 0 ? field : (one || two) && rays >= 0 ? rays : best(ok), card = one || two && at === rays
   const threads = lane ? Math.max(1, Math.min(2, CORES - 2)) : Math.max(1, Math.min(left, Math.floor(budget() / spread()))), started = Date.now(), job: (typeof running)[number] = { ...queue.splice(at, 1)[0], card, threads, lane, started }; running.push(job)
   log(`laws: ${job.id} on ${job.name} starts${lane ? ' in the fast lane' : ''}: ${running.length} running (at most ${K} and the lane), ${threads} thread(s), ${card ? 'the card and the processor' : 'the processor'}, ${(freemem() / 2 ** 30).toFixed(1)} GB free, ${busy.toFixed(1)} cores busy above it`)
   if (queue.length) setTimeout(next, 2000)
@@ -120,7 +127,7 @@ function next() {
   // own, says what it says into a file beside it, and the next server takes it on (adopt) - a restart (--watch, any edit to a
   // file it watches) must not throw away a measurement half an hour in
   mkdirSync(jobs, { recursive: true }); const outFile = join(jobs, `${job.key}.out`); rmSync(outFile, { force: true }); const fd = openSync(outFile, 'a')
-  const c = spawn('nice', ['-n', '10', process.execPath, '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { detached: true, stdio: ['ignore', fd, fd], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? { PHYSICS_CARD_LEAST: String(16 ** 3 * 24), PHYSICS_CARD_FIELD: CARD_FIELD.has(job.name) ? '1' : '0' } : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version, key: job.key, card }) } })
+  const c = spawn('nice', ['-n', '10', process.execPath, '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { detached: true, stdio: ['ignore', fd, fd], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? { PHYSICS_CARD_LEAST: String(16 ** 3 * 24), PHYSICS_CARD_FIELD: '1' } : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version, key: job.key, card }) } })
   closeSync(fd); c.unref(); c.on('error', e => { log(`laws: ${e.message}`) })
   if (!c.pid) return
   writeFileSync(join(jobs, `${job.key}.json`), JSON.stringify({ pid: c.pid, key: job.key, id: job.id, name: job.name, text: job.text, card, threads, started, lane }))
