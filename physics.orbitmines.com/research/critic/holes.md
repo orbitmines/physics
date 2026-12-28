@@ -254,3 +254,17 @@ Smallest reading to permute: the nucleus's level change is *reversible*. "Hand-b
 "hand-back refills; nothing from outside lifts it"). The fix is not a new rule. It is to find whether some arriving +
 pattern, light as a packet of + polarity, lifts it back. That is the line process run backwards: absorption. Test it with
 the bombardment harness in W18, alternating − regions and + trains, and count intact time.
+
+## H12. In the proper hydrogen configuration, charge is either absent or it annihilates the nucleus (2026-12-28, with the researcher)
+
+- **Configuration:** the user's nucleus (closed space, no source rules) and electron (− polarity, added once). Hand-back and creation give charge 0, so nothing in the atom carries charge.
+  - XOR+XOR's only attraction mechanism, /c's steering, acts on charge, so it is inert.
+  - The − leaves through the open ends. The researcher's run (L 32) lost ~270 by t 20.
+- **With charged hand-back** (hyd §34, wording 3), the electron (polarity −, charge −1) meets closed rays (polarity +, charge +1). They are opposite polarities with cancelling charges, so R1 annihilates them. The hits eat the nucleus: jw goes 1433 → 201.
+  - §34.1's "charge made at a broken nucleus" contradicts /M.2's balanced k = min(closed, lattice). Check whether the scratch engine's landing merged −. If it did, that fail is a lowering artefact.
+- **The conflict:** with these sign assignments, R1 lets no charge assignment give "nucleus + charged, electron held, nucleus intact".
+- **Options (user decision):**
+  1. Carry the nucleus's charge on rays of the electron's polarity.
+  2. Reword R1 so that charged opposite-polarity rays bounce, and only uncharged pairs annihilate. This is a rule change. It also stops e⁺e⁻ annihilation, which physics has.
+  3. The nucleus's charge is not on rays: it is the asymmetry of what it sends (holes.md H5's pair-sending applied to the closed space).
+- **Literature:** positronium and the e⁺e⁻ → γγ annihilation pin what (2) would lose (Deutsch 1951, doi:10.1103/PhysRev.82.455). (3) is Wheeler's charge as flux (H3a).
