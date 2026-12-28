@@ -18,7 +18,7 @@ const THEORIES = ['G', 'XOR', 'XOR+XOR']
 
 /** Every world of the fingerprint, by name, and what it holds after its ticks: a hash each. */
 /** A world's lists as hashed: without the scratch a pass empties again before it ends (`fired`, the hand-back's marks, Kernel.ts), so that adding one changes no behaviour's hash. */
-const SCRATCH = ['fired']
+const SCRATCH = ['fired', 'dropped']
 function kept(w: World | undefined): Int32Array | undefined {
   if (!w) return undefined
   const cut = SCRATCH.map(n => w.layout[n]).filter(Boolean).sort((a, b) => a!.at - b!.at) as { at: number, length: number }[]

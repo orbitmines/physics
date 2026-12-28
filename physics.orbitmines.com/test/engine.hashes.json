@@ -73,12 +73,12 @@
  "XOR+XOR joined one a point rays": "b26f614c905e9fad",
  "XOR+XOR open every match rays": "61a6604da85de611",
  "XOR+XOR open one a point rays": "bbcbe4dd4b5f5f73",
- "XOR+XOR bcc {\"holds\":\"many\"} rays": "8f954cd2c7eca980",
- "XOR+XOR bcc {\"holds\":\"xor\"} rays": "8f954cd2c7eca980",
- "XOR+XOR bcc {\"carried\":\"goes along\"} rays": "70dac0bff79fb06d",
- "XOR+XOR bcc {\"carried\":\"goes along and keeps going\"} rays": "2576eef8ab519d13",
+ "XOR+XOR bcc {\"holds\":\"many\"} rays": "c4c1297fbf9a273d",
+ "XOR+XOR bcc {\"holds\":\"xor\"} rays": "c4c1297fbf9a273d",
+ "XOR+XOR bcc {\"carried\":\"goes along\"} rays": "8cc229e00c56d5fc",
+ "XOR+XOR bcc {\"carried\":\"goes along and keeps going\"} rays": "05de765492338fe5",
  "XOR+XOR bcc {\"folds\":\"all it holds\",\"lights\":\"all it holds\"} rays": "9e947cab7740f022",
  "XOR+XOR bcc {\"meets\":\"on a point too\"} rays": "b9c2bc16ee4ada34",
- "XOR+XOR bcc {\"grows\":\"no\"} rays": "8f954cd2c7eca980",
- "XOR+XOR bcc {\"keeps\":\"nothing\"} rays": "1d8284f144db0ed7"
+ "XOR+XOR bcc {\"grows\":\"no\"} rays": "c4c1297fbf9a273d",
+ "XOR+XOR bcc {\"keeps\":\"nothing\"} rays": "ff0d250df68d3958"
 }
