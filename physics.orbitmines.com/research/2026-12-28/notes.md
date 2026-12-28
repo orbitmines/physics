@@ -312,3 +312,62 @@ The critic and main reviewed §7 and made two calls.
    - Field.ts's `_hset` reads the sets after the lights, as the rays do, so the order of the lowering is no longer one of the candidates.
 
 Until this closes, nucleus numbers on the field are 10-15% brighter than the rays. Read them after t 150, never at t 30.
+
+## 10. The charge-pairing permutation on the fixed engine: nothing holds an added charge (secondary; `cloud/perm2/`)
+
+**Setup.**
+- Rays, main 1e4b7cc1, L 24 open ends, the nucleus lit by the rules, a dark start (LIT 0).
+- At t 60 an electron is added: the shell r 4-5 lit with polarity − and charge ±1.
+- The hand-back's charges vary: h00 is main as written; hpm gives + on joined ways and − on lattice ways; hmp is the reverse.
+- R1 is main's annihilation. R2 is "charged opposite rays bounce, only uncharged pairs annihilate".
+- Columns: the charge left in r < 8 at t 61, 80, 120 and 159, and jl averaged over t ≥ 100.
+
+| | e − | e + | no electron |
+|---|---|---|---|
+| R1 h00 (main) | −5616 → −364, jl 454 | +5616 → +348, jl 448 | 0, jl 489 |
+| R1 hpm | −5505 → −254, jl 429 | +5724 → +484, jl 449 | +95 → +127, jl 429 |
+| R1 hmp | −5724 → −485, jl 457 | +5506 → +217, jl 431 | −102 → −124, jl 437 |
+| R2 h00 | the same bits as R1 h00 | the same bits | the same bits |
+| R2 hpm | −5519 → −159, jl 444 | +5713 → +490, jl 470 | +98 → +124, jl 458 |
+| R2 hmp | −5726 → −472, jl 479 | +5506 → +238, jl 460 | −106 → −145, jl 460 |
+
+- **R2 is R1 here.** An electron's rays all carry one charge, and the vacuum's carry none, so no two charged opposite rays ever meet.
+- **The nucleus's charge has no effect on the electron.**
+  - A charged hand-back gives the nucleus about ±125 of its own, held in r < 8.
+  - Subtract that, and the electron's remainder at t 159 is the same in every row: −364 ± 20 and +348 ± 15.
+  - That holds whatever the sign of the nucleus.
+- **Charge is conserved** apart from what leaves through the open ends.
+- **Verdict on H12:** none of the three readings holds an added charge (in the coordinator's numbering: 1 = the nucleus's charge on its rays, 2 = R2).
+  - Option 1 survives on conservation and on jw (jl 429-449 against 454).
+  - It fails on Q_enc: the electron isn't held. That is the measure secondary to §11.
+  - Option 3, Wheeler's flux asymmetry, has no reading on these rules yet and isn't run.
+
+## 11. The nucleus's own cloud (primary): its opposite charge spreads over the whole box (`cloud/induced/`)
+
+This follows the user's picture: the electron is the cloud the nucleus's sending forms in the vacuum, not an added body.
+
+**Setup.**
+- Rays, main 1e4b7cc1, L 24 wrapped, lit .2, the nucleus lit by the rules.
+- The vacuum's rays carry charge ±1 at random from the start (`SCH=sign(random(...) − .5)`).
+- Averages over t 150-300, set against the same box with an uncharged nucleus (main's h00).
+- Both runs share one space and start, so the start's charge offset of −336 cancels.
+
+**The charged hand-back (hpm)** gives the nucleus +1 a joined way and −1 a lattice way:
+
+| r | 0-2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | the rest (10129 points) |
+|---|---|---|---|---|---|---|---|---|---|
+| Q_enc(r), hpm − h00 | +82 | +115 | +112 | +111 | +111 | +113 | +118 | +120 | 0 |
+| charge a point, hpm − h00 | ~+1 | +.34 | −.014 | −.004 | +.001 | +.004 | +.006 | +.002 | −.012 |
+
+- **The nucleus holds +115 and the opposite charge isn't held near it.** All but about 4 of the −115 goes to the far box, uniformly, at −.012 a point.
+- **The cloud's extent is the box.** A trace of −0.014 a point lies at r 4, just outside the ball (r ≈ 3).
+- **Polarity, main (h00) against its twin with no nucleus:**
+  - inside the ball, +3.4 to +3.6 a point at r ≤ 2 and +1.4 at r 3, from the joined ways lit +;
+  - outside, about −.03 a point against the twin, flat out to the box's edge.
+  - So the hand-back's − polarity also spreads over the whole box, with no profile.
+- **So on these rules the nucleus has no cloud:**
+  - the opposite charge and polarity it makes leave it and fill the box evenly;
+  - with no Coulomb-like pull on a charge, as §10 and the critic's em.signs found, nothing gathers them;
+  - the steering by charge is a magnetic-like turn (§6, §8).
+  - Recovering "the electron is the cloud" needs a pull of opposite charges first. It isn't a configuration question.
+- **The field level** (L 20, same setup) will be added below.
