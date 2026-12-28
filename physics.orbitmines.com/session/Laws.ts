@@ -182,22 +182,42 @@ const vacuum: Test = {
 const landed = (setup: Setup, ask: Ask) => { const land = (setup.readings as { land?: string }).land, env = (globalThis as any).process?.env, was = env?.LAND
   if (!land || !env) return measure(setup, ask); env.LAND = land; try { return measure(setup, ask) } finally { if (was === undefined) delete env.LAND; else env.LAND = was } }
 const sumOff = (m: Measured, sign: string) => { const xs = series(m, sign); return xs.length ? Math.max(...xs.map(x => Math.abs(x - xs[0]))) / Math.max(...xs.map(Math.abs), 1e-9) : NaN }
+// The starts (cube(10) closed: x runs -5 to 4, ten columns of 100 points): neutral is + on the even columns and - on the odd (five
+// each, well mixed, so the net is the lighting's noise alone: ±√(lit)/ways); a known net is + on six columns and - on four. The
+// first version's start, sign(sin(τx/7) + .1), leaned + by .044 a way: a bias of the setup, not of the rules (2026-12-28).
+const NEUTRAL = 'sign(mod(x, 2) - .5)', NET = 'sign(x + 1.5)'
 const kept = (sign: 'polarity' | 'charge'): Test => ({
   // as written (no carried reading: with no body it changes nothing), beside the darkc landing for the reading that loses it
-  version: 4, exact: true, world: { space: cube(10), start: { lit: '.2', [sign]: 'sign(sin(tau * x / 7) + .1)' } }, ask: { ticks: 60, every: 2, signs: true }, needs: ['matched', 'edges', 'active'],
-  also: { 'darkc landing': { readings: { land: 'darkc' } as Partial<Readings> } }, measure: landed,
+  version: 5, exact: true, world: { space: cube(10), start: { lit: '.2', [sign]: NEUTRAL } }, ask: { ticks: 120, every: 2, signs: true }, needs: ['matched', 'edges', 'active'],
+  also: { 'darkc landing': { readings: { land: 'darkc' } as Partial<Readings> }, 'a known net': { start: { lit: '.2', [sign]: NET } },
+    // the same start with every sign the other way: rules with no preferred sign give Σ+ and Σ- swapped, tick by tick
+    mirrored: { start: { lit: '.2', [sign]: `-(${NEUTRAL})` } } },
+  measure: landed,
   // the known violation: open ends, where signed rays leave the box - the kit must see a sum that is not kept
   calibrate: [{ name: 'open ends lose it', world: { space: cube(10, 'open') }, expect: m => { const off = sumOff(m, sign); return Number.isNaN(off) ? { ok: true, says: `no ${sign} carried: nothing to lose`, value: 0 } : { ok: off > 1e-3, says: off > 1e-3 ? `the kit reads the loss: Σ ${sign} moved ${(off * 100).toFixed(1)}% as rays left` : `open ends and yet Σ ${sign} stood still: the kit cannot see a loss`, value: off } } }],
   judge(m, _t, theory, more) {
     const xs = series(m, sign); if (!xs.length) return { state: 'not measurable', says: `${theory}'s rays carry no ${sign}` }
-    const off = Math.max(...xs.map(x => Math.abs(x - xs[0]))), scale = Math.max(...xs.map(Math.abs), 1e-9)
+    const ways = m.points * m.ways, off = Math.max(...xs.map(x => Math.abs(x - xs[0]))), scale = Math.max(...xs.map(Math.abs), 1e-9)
     // kept is only a test where the signs come and go: + and - each changing (pairs made and taken), their difference not
     const up = series(m, `${sign}+`), down = series(m, `${sign}-`), swing = up.length ? Math.max(...up.map(x => Math.abs(x - up[0]))) : 0
-    const pairs: Check = { name: 'active', ok: swing > 1e-6 * scale, says: swing > 1e-6 * scale ? `pairs came and went: Σ+ went ${up[0]} to ${up.at(-1)}, Σ- ${down[0]} to ${down.at(-1)}` : 'no pair made or taken: Σ+ and Σ- each stood still, so being kept says nothing' }
+    const pairs: Check = { name: 'active', ok: swing > 1e-6, says: swing > 1e-6 ? `pairs came and went: Σ+ went ${up[0]} to ${up.at(-1)}, Σ- ${down[0]} to ${down.at(-1)}` : 'no pair made or taken: Σ+ and Σ- each stood still, so being kept says nothing' }
+    // the start is neutral: its net inside 3 of the lighting's noise (√ of the signed rays, of every way)
+    const noise = Math.sqrt((up[0] + down[0]) * ways) / ways, neutral = Math.abs(xs[0]) <= 3 * noise
+    const net = more['a known net'], ns = net ? series(net, sign) : [], nOff = ns.length ? Math.max(...ns.map(x => Math.abs(x - ns[0]))) : NaN, nUp = net ? series(net, `${sign}+`) : [], nDown = net ? series(net, `${sign}-`) : []
+    const netHeld = ns.length > 0 && nOff <= 1e-6 * Math.max(...ns.map(Math.abs), 1e-9)
+    // no preferred sign: the mirrored start's Σ+ runs as this one's Σ-, within the counts' noise (4σ at every read). Not to the bit:
+    // creation lays its pair one way round on the lattice, so a sign flip alone is no exact symmetry of a run (measured 2026-12-28)
+    const mi = more.mirrored, mUp = mi ? series(mi, `${sign}+`) : [], zs = mUp.length === down.length ? mUp.map((x, i) => Math.abs(x - down[i]) * ways / Math.sqrt(Math.max(1, (x + down[i]) * ways))) : [], mir = zs.length ? Math.max(...zs) : NaN
+    const mirror: Check = { name: 'identity', ok: Number.isFinite(mir) ? mir <= 4 : null, says: Number.isFinite(mir) ? `${mir <= 4 ? 'no preferred sign' : 'a preferred sign'}: with every ${sign} the other way, Σ+ runs as Σ- did within ${mir.toFixed(1)}σ of the counts at every read (4 wanted; ${mUp.at(-1)} against ${down.at(-1)} at the end)` : 'not run mirrored', value: mir }
     const held = off <= 1e-6 * scale, d = more['darkc landing'], dOff = d ? sumOff(d, sign) : NaN
     // where it is lost, by what: the lowering's merge landing (a reading of how two rays onto one way are settled), not a rule's text
     const why = held ? '' : dOff <= 1e-6 ? `; lost by the lowering's merge landing (two alike rays onto one way become one: a reading of the lowering, not the rules' text) - with the darkc landing it is kept` : `; lost with the darkc landing too (most off ${(dOff * 100).toFixed(2)}%)`
-    return { state: held && !pairs.ok ? 'unchecked' : held ? 'holds' : 'fails', says: held ? `Σ ${sign} ${xs[0]} a way, kept every tick for ${m.ticks}; ${pairs.says}` : `Σ ${sign} went from ${xs[0]} to ${xs.at(-1)} a way (most off ${off.toPrecision(3)})${why}`, checks: [pairs], overlay: { kind: 'sum', series: xs, expect: xs[0], sign } }
+    const fell = (a: number[], b: number[]) => a.length ? `Σ+ ${a[0]} to ${a.at(-1)} and Σ- ${b[0]} to ${b.at(-1)}` : ''
+    const minority = net && nDown.length && nDown.at(-1)! < nDown[0] / 4 ? `: the minority annihilates away and the excess is what is left, as pairs taken leave a net (the rules have no preferred sign: ${mirror.ok ? 'the mirrored start runs mirrored' : 'see the mirror'})` : ''
+    const both = held && netHeld
+    return { state: both && !pairs.ok ? 'unchecked' : both ? 'holds' : 'fails',
+      says: `${held ? `from a neutral start (net ${xs[0]} a way, ${neutral ? 'inside' : 'outside'} 3 × the lighting's noise ${noise.toPrecision(2)}) Σ ${sign} is kept every tick for ${m.ticks}: ${fell(up, down)}` : `from a neutral start Σ ${sign} went from ${xs[0]} to ${xs.at(-1)} a way (most off ${off.toPrecision(3)})${why}`}; from a known net of ${ns[0] ?? '?'} a way ${netHeld ? `it is kept: ${fell(nUp, nDown)}${minority}` : `it is not kept (most off ${Number.isFinite(nOff) ? nOff.toPrecision(3) : '?'})`}; ${mirror.says}`,
+      checks: [pairs, mirror], overlay: { kind: 'sum', series: xs, expect: xs[0], sign } }
   },
 })
 /** Inverse square: what a dim body sends, against its twin without it, crosses every whole shell alike. */

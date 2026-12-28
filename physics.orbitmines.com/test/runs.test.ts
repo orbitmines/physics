@@ -18,7 +18,7 @@ test('a run is kept whole, never overwritten, and a replay from what it kept giv
     const a = keep('k1'), b = keep('k2'), ix = indexOf(folder, 'em.polarity', 'XOR')
     assert.deepEqual(ix.map(e => e.id), [a, b]); assert.equal(ix[0].superseded, true); assert.equal(ix[1].superseded, undefined)
     assert.equal(allRuns(folder)[0].runs, 2)
-    const raw = rawOf(folder, b)!; assert.ok(raw.worlds[0].m.series?.[0].length === 61, 'every tick kept on the processor')
+    const raw = rawOf(folder, b)!; assert.ok(raw.worlds[0].m.series?.[0].length === 121, 'every tick kept on the processor')
     assert.ok(statesOf(folder, b)!.length >= 1, 'the last states kept')
     const r = await replay(folder, b, 'e'); assert.ok(r.ok, JSON.stringify(r.worlds))
   } finally { rmSync(folder, { recursive: true, force: true }) }
