@@ -615,3 +615,41 @@ first-law and rays-field.
   - A dark way no ray faces, and 8 live seeds: 1.53–2.18, median 1.76, mean 1.81. The field gives 2.76 to tick 4.
   - The read windows are short (6–8 ticks before the edge), but they're consistent across seeds.
   - XOR's news (1.76) runs faster than G's (1.52). That's worth a line: the polarity bounce adds hops.
+
+## W40 batch 2, the landing commit, pe2's checks, 2026-12-28
+
+**Landing (7242e6ff): accepted, with one note.** `landOf` is darkc for every theory and the XOR+XOR field worlds are in the fingerprint.
+- On G it is vacuous: G rays, 10³, 60 ticks, are identical with LAND=merge and the default (lit 4774 … 4718 both, dropped 0). A way takes in only from across its own edge, so two rays never land on one way on G. The field's reals sum is identical too.
+- So the G field hash moves (8 worlds) come from the tables, not from behaviour. The perf agent should confirm with a reals diff, not only a sum.
+- Probe trap: `LAND=` (empty) is not unset (`??` only catches undefined), and it silently gives the old merge.
+
+**matter.diffusion G (reservoirs): mis-posed, not a Fick failure.**
+- J(L 32) = −.638, J(L 16) = −.375: the shorter bar carries less, ratio .59 against Fick's 2, and the sign is against the gradient. The seeds disagree (χ² 5.9).
+- The profile is .157 .198 .206 .206 .202 .177 .188: the interior is pinned at ρ∞ within about 2 planes of either reservoir.
+- G's ray count is not conserved. Creation and annihilation relax density locally, so this is a reaction-diffusion profile, J ∝ e^(−L/ℓ), and Fick's 1/L does not apply. The current at mid-bar measures heading bias, not a density flux.
+- Redesign: fit ℓ from the profile and report it, as the vacuum's screening length for density. Run Fick on a conserved quantity instead. XOR+XOR charge already passes Ohm: matter.conductors 1.99 ± .04. Run the same thing for XOR polarity.
+
+**thermo.onsager XOR:** honest as written ("symmetric only as + ↔ − makes them"). Seeds χ² 3.7 against 3: one seed off. Accept as unchecked.
+
+**conservation.time-reversal G fails (19.9% back = chance): expected.** Annihilation is many-to-one, and creation and /t draw coins. This is not a test bug. It is the reversibility question sent to the user (via main).
+
+**conservation.momentum: G keeps 99.8%, XOR+XOR loses the stream (69 of 3355 left).**
+- An alike bounce on an edge is head-on, so it keeps Σp pairwise. The loss has to come from charge steering in /c, or from the R1 gate's bounce of an opposite-polarity pair.
+- Missing control: XOR on the same setup. If XOR keeps it, the steering is the cause.
+
+**em.charge XOR+XOR fails on `active`.** Charged rays annihilate to 5% of the start in 120 ticks and the vacuum never makes charge. XOR+XOR then decays into XOR.
+- This is the missing pair creation (user 12-28: "Write pair creation in"). XOR+XOR.ray has not changed since f8ef4153.
+- Rerun once it is written in. Until then this failure says nothing about charge.
+
+**consistency.joins-local G: void.** Its calibration fails (/c alone), so 11.73 hops a tick is a measurement error (memory: few-step death is measurement). The distance must be graph distance including the join. Fix the calibration before any reading.
+
+**relativity.isotropy G (field, partial 5.4%):** the field's news runs 2.8–3.1 a tick. Isotropy of a front that is 3× too fast says little. Judge isotropy on the rays once own-ways creation is in (≤ 1 a tick).
+
+**homogeneity and chirality hold (2.3 and 3.1 SE against 3.5); unitarity XOR holds** (0 of 16 merge: necessary only, small n).
+
+**pe2 checks (researcher, scratch).**
+- The blink patch heals with the block on, on G and on XOR, inside one tick (patch .36 → .14).
+- XOR, from .02, .2 and .8: one vacuum, ρ .100, held .78.
+- XOR+XOR with charge 0: ρ .098, held .63, sumq 0.
+- Σpolarity wanders −92…+121 over 1000 ticks on 8³ (about √rays). In the real XOR is Σpolarity exact? If yes, pe2's creation must make ± pairs, and the wander is a prototype bug. Asked.
+- Not yet seen: the measured front (front.mjs), and the order hash for XOR and XOR+XOR.
