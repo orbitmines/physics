@@ -269,3 +269,24 @@ first-law and rays-field.
     only taken";
   - (c) the neutral start puts every ray on a column at the same sign. `sign(mod(x, 2) − .5)` makes polarity domains one
     column wide. Fine for a ledger, but don't reuse it for screening or force tests.
+
+### W21. gravity.inverse-square G, partial (run 2026-12-28T00-32, pull@R on the field, box 52): read the far points only, and the derive's Ḡ is off 1390×
+
+- **Good:**
+  - dim (b .05 source, b .01 test bodies);
+  - linear (2.054, 2.040, 2.048 and 2.008 at b .05 over .025);
+  - settled (windows within 1.1%);
+  - twin subtracted;
+  - noise 0.53%.
+- **The near zone reaches R 8.5.** The isotropy check fails, at a diagonal-over-axis ratio of 1.175 at R 8.5. "Newton from R 8" therefore includes a point the kit itself says is anisotropic.
+  - On the isotropic points, R 10 and 12, R²F is 3.43e-5 and 3.32e-5, which agree to 3%.
+- **R 16 is the point that makes it "partial", and it is probably the edge.** It reads 2.90e-5, 13% low, and drives the slope to −2.21.
+  - It sits at (0, 0, −16) in a box spanning ±26. The edges check reports the nearest read place at 9 steps from an open end, with a margin of 4 wanted.
+  - The audit found flux reads still moving at about 8 steps from the ends (+6% from box 24 to 30). In pull@R v1, R 12 at 6 steps from the end read 12% low.
+  - Box 64 (or 72) must agree at R 16 before it can be judged.
+- **The magnitude is off by 1390×.** "R²F is 1390.085 of Ḡ m̄ m̄′" with the derive's Ḡ = .000446, m̄ = .0162 and m̄′ = .00323, read as Φ₀ far out.
+  - The audit proposed this as a calibration ("R²F within 10% of Ḡ m_S m_T"). Here it is printed but not judged.
+  - Either the derive's Ḡ uses another mass unit, or the derive's "HOLDS" for the inverse square is wrong in size.
+  - There are now four different mass readings in use: hand mass, 24·b, 6.65·b in the bending judge, and Φ₀ far out. Until one is derived and used everywhere, every "fraction of GR", "a₀ in units of" or "Ḡ" number is unsupported.
+- **Only the field level was measured.** "All levels agree" isn't tested. Running the rays at b .05 needs about 100 seeds (audit), so use the card.
+- **Verdict:** Newton's shape holds at R 10–12 to 3%. R ≥ 14 is unresolved (edge). The 1390× magnitude is a fail of the derive's Ḡ, or of the mass units, and needs reconciling.
