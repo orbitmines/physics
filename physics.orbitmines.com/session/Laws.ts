@@ -923,6 +923,50 @@ const angularTest: Test = {
       overlay: { kind: 'bars', names: a.map(x => x.id), y: a.map(x => x.most), expect: a.map(() => 0), ylabel: 'most L changes in one pass, ends counted' } }
   },
 }
+/**
+ * Charge kept locally (conservation.charge-continuity; the critic's missing-tests.md A2): ∂q/∂t + ∇·j = 0 at every point, pass by
+ * pass, on XOR+XOR's rays in a box with its ends joined. q is the charge on a point's lit ways; j is what rays carry across edges:
+ * under /c each lit ray came from the point behind it along its way, and under /M.1 a pair taken across an edge carries one's charge
+ * to the other. The residual is what is left at a point, per rule: 0 where the rule keeps charge there. Two worlds: no body, and one
+ * held dim body (b .02) sending charge +: where the residual sits says where charge is made. A ray the landing puts on another way of
+ * its point (darkc) has its origin misread by this j, so /c's residual is said apart: its sum over the box is 0 (nothing made).
+ * Calibrated: with the body, what /S.1 leaves at the body's point is the whole rise of Σ q.
+ */
+function continuity(setup: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), w = made(setup, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, PW = P * W, rules = setup.theory.rules, rows: Row[] = []
+  if (!w.of.charge) return ran([], t0, 'rays')
+  const src = setup.sources.flatMap(x => x.points.at ?? []).map(k => s.index(k))
+  const qOf = () => { const q = new Float64Array(P); for (let r = 0; r < PW; r++) if (w.of.active[r]) q[Math.floor(r / W)] += w.of.charge[r]; return q }
+  for (let t = 0; t < ask.ticks; t++) for (let p = 0; p < rules.length; p++) {
+    const id = rules[w.pass].id, q0 = qOf(), act0 = Uint8Array.from(w.of.active.subarray(0, PW)), ch0 = Int8Array.from(w.of.charge.subarray(0, PW)), across = Int32Array.from(s.across)
+    w.step(); const q1 = qOf(), div = new Float64Array(P)
+    if (id === '/c') for (let r = 0; r < PW; r++) { if (!w.of.active[r] || !w.of.charge[r]) continue; const b = across[s.opposite[r]]; if (b < 0) continue; div[Math.floor(b / W)] += w.of.charge[r]; div[Math.floor(r / W)] -= w.of.charge[r] }
+    if (id === '/M.1') for (let r = 0; r < PW; r++) { if (!act0[r] || w.of.active[r] || !ch0[r]) continue; const a = across[r]; if (a < 0 || !act0[a] || w.of.active[a] || ch0[a] !== -ch0[r]) continue; div[Math.floor(r / W)] += ch0[r] / 2; div[Math.floor(a / W)] -= ch0[r] / 2 }
+    let most = 0, sum = 0, n = 0, atBody = 0, total = 0
+    for (let k = 0; k < P; k++) { const e = q1[k] - q0[k] + div[k]; total += q1[k] - q0[k]; if (Math.abs(e) < 1e-9) continue; n++; sum += e; most = Math.max(most, Math.abs(e)); if (src.includes(k)) atBody += e }
+    rows.push({ tick: w.tick, pass: p, most, sum, n, atBody, total })
+  }
+  const m = ran(rows, t0, 'rays'); (m as Measured & { ids?: string[] }).ids = rules.map(r => r.id); return m
+}
+const continuityOf = (m: Measured) => { const ids = (m as Measured & { ids?: string[] }).ids ?? []
+  return ids.map((id, p) => { const rs = m.rows.filter(r => r.pass === p); return { id, most: Math.max(0, ...rs.map(r => r.most)), sum: rs.reduce((u, r) => u + r.sum, 0), n: rs.reduce((u, r) => u + r.n, 0), atBody: rs.reduce((u, r) => u + r.atBody, 0), total: rs.reduce((u, r) => u + r.total, 0) } }) }
+const continuityTest: Test = {
+  version: 1, minutes: 20, exact: true, world: { space: cube(10), start: { lit: '.2', charge: NEUTRAL } }, ask: { ticks: 30 }, needs: [], measure: continuity,
+  also: { 'a body sending charge': { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', charge: '1' }] } },
+  calibrate: [{ name: 'the body\'s sends, at its point', world: { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', charge: '1' }], ask: { ticks: 10 } }, expect: m => { const c = continuityOf(m), s1 = c.find(x => x.id === '/S.1'), all = c.reduce((u, x) => u + x.total, 0)
+    return { ok: !!s1 && s1.atBody > 0 && Math.abs(s1.atBody - all) < 1e-9, says: s1 ? `the kit finds what the body makes where it is: /S.1 leaves ${s1.atBody} at the body's point, the whole rise of Σ q (${all})` : 'no /S.1 read', value: s1?.atBody ?? NaN } } }],
+  judge(m, _t, theory, more) {
+    if (!m.rows.length) return { state: 'not measurable', says: `${theory}'s rays carry no charge` }
+    const line = (c: ReturnType<typeof continuityOf>) => c.map(x => `${x.id} ${x.most ? `${x.n} residuals, up to ${x.most} at a point, ${x.sum} over the box${x.atBody ? ` (${x.atBody} at the body)` : ''}` : 'none'}`).join('; ')
+    const a = continuityOf(m), b = more['a body sending charge'] ? continuityOf(more['a body sending charge']) : undefined
+    const bad = (c: typeof a) => c.filter(x => x.id !== '/c' && x.most > 0), cOff = (c: typeof a) => c.find(x => x.id === '/c')
+    const made = b ? b.filter(x => x.sum !== 0) : [], none = bad(a).length === 0 && (cOff(a)?.sum ?? 0) === 0
+    const state = !none ? 'fails' : made.length ? 'fails' : 'holds'
+    return { state, value: b ? b.reduce((u, x) => u + x.sum, 0) : 0,
+      says: `${theory}, ends joined, ${a.length ? m.rows.length / a.length : 0} ticks, ∂q/∂t + ∇·j at every point, pass by pass. No body: ${line(a)}${none ? ' - charge kept at every point by every rule but /c, whose residual sums to 0 (the landing puts a ray on another way of its point, so this j misreads its origin: nothing made over the box, but how local it is is not resolved without following each ray through /c)' : ''}.${b ? ` With one held dim body sending charge + (b .02): ${line(b)}${made.length ? ` - charge is made by ${made.map(x => x.id).join(', ')}${made.some(x => x.id === '/S.1') ? `, all of it at the body's point: the body is a source of charge with nothing debited (what a body's charge is, is the user's open decision)` : ''}` : ''}` : ''}`,
+      overlay: { kind: 'bars', names: [...a.map(x => x.id), ...(b ? b.map(x => `${x.id}, body`) : [])], y: [...a.map(x => x.sum), ...(b ? b.map(x => x.sum) : [])], expect: [...a.map(() => 0), ...(b ? b.map(() => 0) : [])], ylabel: 'charge made, summed over the box and the run' } }
+  },
+}
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -972,6 +1016,8 @@ export const LAWS: Law[] = [
   { id: 'em.charge', area: 'electromagnetism', needs: ['charge'], priority: 1, name: 'Charge is conserved', physics: 'no violation seen: τ(e → νγ) > 6.6×10²⁸ yr', ref: 'Borexino 2015', test: kept('charge'),
     known: { 'XOR+XOR': k('holds', 'charge kept by every rule, on the rays exactly', 'test/field.test.ts') },
     picture: { companion: { kind: 'diagram', type: 'ledger', why: 'as polarity: + and − made together, their difference held' }, shows: 'one ring for the sum of every charge, staying whole while rays meet and part (its world for now: the rays meeting and parting)', test: true, expect: { kind: 'sum-ring', line: 'the sum of every charge: a ring that stays whole' }, measure: 'sum' }, configurable: true },
+  { id: 'conservation.charge-continuity', area: 'conservation', needs: ['charge'], priority: 1, name: 'Charge is kept locally', physics: '∂ρ_q/∂t + ∇·J_q = 0 in every volume, not only over the whole', ref: 'Maxwell 1865; Borexino 2015', test: continuityTest,
+    picture: { test: true, measure: 'bars', companion: { kind: 'graph', type: 'bars', why: 'one bar a rule, without and with a body: the charge each makes, 0 where it is kept; where it is made is the body\'s point' }, shows: 'the charge on each point and what crosses each edge, adding up everywhere but at a body sending charge', expect: { kind: 'sum-ring', line: 'what a place gains is what crossed into it' } } },
   { id: 'em.polarity', area: 'electromagnetism', needs: ['polarity'], priority: 1, name: 'What is made in pairs adds to nothing', physics: 'pair creation and annihilation keep every charge', ref: 'Dirac 1931; Anderson 1933', test: kept('polarity'),
     known: { XOR: k('holds', 'polarity conserved exactly on both levels under the coin-flip dark landing', 'REPORT-2026-12-26.md §1') },
     picture: { companion: { kind: 'diagram', type: 'ledger', why: 'pairs are made and annihilated while + less − stays where it began: the + and the − there, mirrored, swelling and shrinking together, with their difference held, is the mechanism; a flat line is not' }, shows: 'pairs made and annihilated, + and − always even', test: true, expect: { kind: 'sum-ring', line: 'the sum of + and −: a ring that stays whole' }, measure: 'sum' }, configurable: true },
