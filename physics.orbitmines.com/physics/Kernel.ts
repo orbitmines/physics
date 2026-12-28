@@ -86,7 +86,7 @@ export class Unknown extends Error {}
  * the point is full, one waits a way behind (`_xback`); what finds no room even there is counted (`dropped`), the one-ray-a-way limit
  * of a crowded point. (env LAND = merge | bounce | wait | darkc | dark, LANDQ = 0: the older readings, probes only)
  */
-export const landOf = (theory: Theory): string => (globalThis as any).process?.env?.LAND ?? 'darkc'
+export const landOf = (theory: Theory): string => (globalThis as any).process?.env?.LAND || 'darkc'
 /** The one landing (above): where the reading is as written, not a probe. */
 const landsAll = (theory: Theory) => ((globalThis as any).process?.env?.LANDQ ?? '1') !== '0' && landOf(theory) === 'darkc'
 /** Words some language keeps for itself, so no ray can have something of that name. */
@@ -688,7 +688,7 @@ came[n * W + d] = 0
       const put = (o: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[r] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
       const putd = (o: string, t: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[${t}] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
       if (LAND === 'bounce') out.push(K(`${name}_xland`, 'rays', `o := opposite[r]\nif x_n[o] > 0 & active[r] == 0 & across[r] >= 0 {\nactive[r] = 1\n${put('o')}\n}`))
-      if (LAND === 'wait') out.push(K(`${name}_xland`, 'rays', `x := across[r]\nif x >= 0 {\no := opposite[x]\nif x_n[o] > 0 & active[r] == 0 {\nactive[r] = 1\n${put('o')}\n}\n}`))
+      if (LAND === 'wait') out.push(K(`${name}_xland`, 'rays', `xb_ := across[r]\nif xb_ >= 0 {\no := opposite[xb_]\nif x_n[o] > 0 & active[r] == 0 {\nactive[r] = 1\n${put('o')}\n}\n}`))
       // each ray put aside onto a dark way of the point, one at a time, each ±1 toward what is left of the polarity and the charge
       if (all) out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\n${P_ ? 'pr_ := x_polarity[o]\n' : ''}${Q_ ? 'qr_ := x_charge[o]\n' : ''}left_ := x_n[o]\nArray.range(W).for(j => {\nif left_ > 0 {\nk := 0\nto := -1\nArray.range(W).for(e => {\nt := n * W + e\nif active[t] == 0 & across[t] >= 0 {\nk = k + 1\nif rnd(4093 + j, o * W + e) % k == 0 {\nto = t\n}\n}\n})\nif to >= 0 {\nactive[to] = 1\n${P_ ? 'polarity[to] = pr_ < 0 ? -1 : 1\npr_ = pr_ - polarity[to]\n' : ''}${Q_ ? 'charge[to] = qr_ > 0 ? 1 : (qr_ < 0 ? -1 : 0)\nqr_ = qr_ - charge[to]\n' : ''}left_ = left_ - 1\n}\n}\n})\nx_n[o] = left_\n${P_ ? 'x_polarity[o] = pr_\n' : ''}${Q_ ? 'x_charge[o] = qr_\n' : ''}}\n})`))
       else if (LAND === 'darkc') out.push(K(`${name}_xland`, 'points', `Array.range(W).for(d => {\no := n * W + d\nif x_n[o] > 0 {\nk := 0\nto := -1\nArray.range(W).for(e => {\nt := n * W + e\nif active[t] == 0 & across[t] >= 0 {\nk = k + 1\nif rnd(4093, o * W + e) % k == 0 {\nto = t\n}\n}\n})\nif to >= 0 {\nactive[to] = 1\n${putd('o', 'to')}\n}\n}\n})`))
@@ -696,7 +696,7 @@ came[n * W + d] = 0
       // A point full to its last way (only where rays crowd: a pull into a core) sends what is left back where it came from, the way
       // a step behind, if that is dark: the 'wait' reading, at saturation (2026-12-28). One ray goes back a way; what finds no room even
       // there (a second ray left over, or a way behind taken too) is counted (`dropped`), the one-ray-a-way limit of a crowded point.
-      if (all && ((globalThis as any).process?.env?.XBACK ?? '1') !== '0') out.push(K(`${name}_xback`, 'rays', `x := across[r]\nif x >= 0 {\no := opposite[x]\nif x_n[o] > 0 & active[r] == 0 {\nactive[r] = 1\n${P_ ? 'polarity[r] = x_polarity[o] < 0 ? -1 : 1\nx_polarity[o] = x_polarity[o] - polarity[r]\n' : ''}${Q_ ? 'charge[r] = x_charge[o] > 0 ? 1 : (x_charge[o] < 0 ? -1 : 0)\nx_charge[o] = x_charge[o] - charge[r]\n' : ''}x_n[o] = x_n[o] - 1\n}\n}`),
+      if (all && ((globalThis as any).process?.env?.XBACK ?? '1') !== '0') out.push(K(`${name}_xback`, 'rays', `xb_ := across[r]\nif xb_ >= 0 {\no := opposite[xb_]\nif x_n[o] > 0 & active[r] == 0 {\nactive[r] = 1\n${P_ ? 'polarity[r] = x_polarity[o] < 0 ? -1 : 1\nx_polarity[o] = x_polarity[o] - polarity[r]\n' : ''}${Q_ ? 'charge[r] = x_charge[o] > 0 ? 1 : (x_charge[o] < 0 ? -1 : 0)\nx_charge[o] = x_charge[o] - charge[r]\n' : ''}x_n[o] = x_n[o] - 1\n}\n}`),
         K(`${name}_xdrop`, 'rays', `if x_n[r] > 0 {\ndropped[r] = dropped[r] + x_n[r]\n}`))
       out.push(K(`${name}_xclear`, 'rays', `x_n[r] = 0\n${theory.carried.map(f => `x_${f}[r] = 0`).join('\n')}`))
     }
