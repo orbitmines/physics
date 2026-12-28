@@ -44,6 +44,12 @@ export type Test = {
   twin?: Partial<Preset>
   /** More worlds, each the world otherwise (as `twin` is), measured by the same ask and handed to the judge by name: a calibration, another box. */
   also?: Record<string, Partial<Preset> & { ask?: Partial<Ask> }>
+  /** Under a theory that carries charge (XOR+XOR), the world over the test's own (its start merged, not replaced): charged vacuum rays,
+   *  charged bodies, charged probes - so XOR+XOR is not XOR digit for digit (the critic's W13, W34). */
+  charged?: Partial<Preset> & { start?: Record<string, string> }
+  /** A theory measured the same as another, digit for digit, as nothing in the test reads what it adds (its charge): not run, the other's
+   *  verdict shown as its own, saying why. */
+  sameAs?: Record<string, { as: string, why: string }>
   /** A measurement of its own in place of Measure.ts's (a harness's reading, such as tags followed through the rules): given each world's setup and the ask. */
   measure?: (setup: Setup, ask: Ask) => Measured
   /** 'state': keep each run's last state with the result (server/Runs.ts), to go on from it; runs over 10 minutes keep it anyway. */
@@ -155,6 +161,8 @@ const ergodic = (runs: { lit: number }[][]) => { const n = Math.min(...runs.map(
   return Math.sqrt(space / time) }
 const vacuum: Test = {
   version: 7, world: { space: cube(12), start: { lit: '.02' }, seed: VAC_SEEDS[0] }, ask: { ticks: 160, every: 2, cells: 3 },
+  // XOR+XOR: its vacuum rays charged, + and − on alternate columns (else it is XOR's to the digit, the critic's W34)
+  charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, 
   // from any start (the critic's W11): lit .5 and .9 as well as .02 must come to the same value
   also: { 'seed 2': { seed: VAC_SEEDS[1] }, 'seed 3': { seed: VAC_SEEDS[2] }, 'from .5': { start: { lit: '.5' } }, 'from .9': { start: { lit: '.9' } } },
   calibrate: [
@@ -547,6 +555,7 @@ const G2_CAL = (ticks: number, rate: number): Calibration[] => [
  */
 const clicksTest = (one: boolean): Test => ({
   version: 3, minutes: 40, world: { space: cube(16), start: { lit: '.197869' }, ...(one ? { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.1' }] } : {}) },
+  charged: { start: { charge: 'sign(mod(x, 2) - .5)' }, ...(one ? { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.1', charge: '1' }] } : {}) },
   ask: { ticks: 480, every: 40, seeds: 4, clicks: one ? ['3,1,0@6+7', '3,1,0@6+7'] : ['0,0,0@6+7', '0,0,0@6+7'], reads: ['lit'] }, needs: ['matched'],
   calibrate: G2_CAL(4000, .2),
   judge(m, _t, _theory, _more, cal) {
@@ -623,6 +632,7 @@ const massEnergyTest: Test = {
 const MASS_DX = 8, MASS_PAIRS: [string, string][] = [['.01', '.04'], ['.02', '.04'], ['.04', '.1']]
 const massesTest: Test = {
   version: 3, minutes: 30, world: { space: cube(20, 'closed'), start: { lit: '.197869' }, level: 'field', sources: [{ name: 'A', points: { at: ['-4,0,0'] }, bright: '.02' }, { name: 'B', points: { at: ['4,0,0'] }, bright: '.04' }] }, ask: { ticks: 90, every: 30 }, needs: [],
+  sameAs: { 'XOR+XOR': { as: 'XOR', why: 'the pair is read by the derive (Derivation.ts pair), which sends no charge' } },
   measure: setup => { const t0 = Date.now(); return ran(MASS_PAIRS.map(([A, B]) => { const p = pairRun(setup.theory, 20, MASS_DX, A, B); return { a: Number(A), b: Number(B), onA: p.onA, onB: p.onB } }), t0) },
   calibrate: [{ name: 'two alike', analytic: setup => { const t0 = Date.now(), p = pairRun(setup.theory, 20, MASS_DX, '.04', '.04'); return ran([{ a: .04, b: .04, onA: p.onA, onB: p.onB }], t0) },
     expect: m => { const r = m.rows[0], off = Math.abs(r.onA / r.onB - 1); return { ok: off < .02 && r.onA !== 0, says: `two alike bodies are sent ${r.onA.toExponential(3)} and ${r.onB.toExponential(3)}: ${pct(off)} apart (by symmetry 0 wanted)`, value: off } } }],
@@ -774,7 +784,7 @@ const frontOf = (m: Measured) => { const by = new Map<number, Row[]>(); for (con
   const live = each.filter(e => !e.erased)
   return { each, erased: each.length - live.length, v: live.reduce((u, e) => u + e.v, 0) / Math.max(1, live.length), mean: live.reduce((u, e) => u + e.mean, 0) / Math.max(1, live.length) } }
 const newsTest: Test = {
-  version: 2, minutes: 60, world: { space: cube(48, 'open'), start: { lit: '.197869' } }, ask: { ticks: NEWS_T, seeds: 8, level: 'rays' }, needs: [], measure: news,
+  version: 2, minutes: 60, world: { space: cube(48, 'open'), start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(x, 2) - .5)' } },  ask: { ticks: NEWS_T, seeds: 8, level: 'rays' }, needs: [], measure: news,
   also: { field: { space: cube(40, 'open'), ask: { level: 'field', ticks: 6 } } },
   calibrate: [
     { name: '/c alone on the rays', world: { rules: ['/c'], theory: 'G', space: cube(24, 'open'), ask: { ticks: 6, seeds: 1 } }, expect: m => { const f = frontOf(m); return { ok: Math.abs(f.v - 1) < .02 && Math.abs(f.mean - 1) < .02, says: `a ray moved by /c alone: news at ${f.v.toFixed(3)} hops a tick (1 wanted)`, value: f.v } } },
@@ -797,11 +807,12 @@ const newsTest: Test = {
  * Like charges repel, unlike attract (em.signs; the critic's test-accuracy.md W3, missing-tests.md B2): two held dim bodies 10 apart
  * on the field, A at x −5 and B at +5 in an open 28-box (r8/coul/one.ts's set-up, dimmed to b .02), each sending + polarity; under
  * XOR+XOR A's charge is + (like) or − (unlike) and B's +, under XOR the same is A's polarity. B's pull along x (momentum + push) a
- * tick over ticks 60-90 and 90-120, net of its twin (B alone): + is away from A. Judged on the odd part, (like − unlike)/2, the part
+ * tick over ticks 120-180 and 180-240, net of its twin (B alone): + is away from A. Judged on the odd part, (like − unlike)/2, the part
  * that follows the sign; the even part, (like + unlike)/2, said apart (a box term in a fixed box, §10.25). Calibrated: A at half the
  * brightness must give half the odd part (odd ∝ b_A b_B).
  */
-const SIGN_ASK: Ask = { ticks: 120, every: 30, level: 'field', sent: true, track: true }
+// 240 ticks, judged over 120-180 and 180-240 (the critic's W34: at 120 the odd part still moved 29.6%)
+const SIGN_ASK: Ask = { ticks: 240, every: 30, level: 'field', sent: true, track: true }, SIGN_W = [[120, 180], [180, 240]] as const
 const signBody = (name: string, x: number, b: string, q: string) => ({ name, points: { at: [`${x},0,0`] }, bright: b, polarity: '1', charge: q })
 const SB = signBody('B', 5, '.02', '1'), likeA = (b: string) => signBody('A', -5, b, '1'), unlikeA = (b: string) => signBody('A', -5, b, '-1')
 /** Under a theory with no charge, A's sign is its polarity (B's stays +). */
@@ -809,27 +820,29 @@ const signed = (setup: Setup, ask: Ask) => measure(setup.theory.carried.includes
 /** B's pull along x a tick over ticks a..z, net of its twin (B alone: body 0 there). */
 const pullB = (m: Measured, t: Measured, a: number, z: number) => { const tr = m.track!, tw = t.track!, i = tr.findIndex(l => l.tick === a), j = tr.findIndex(l => l.tick === z), b = tr[0].at.length - 1
   return i < 0 || j < 0 ? NaN : (tr[j].pull[b][0] - tr[i].pull[b][0] - (tw[j].pull[0][0] - tw[i].pull[0][0])) / (z - a) }
-const oddOf = (like: Measured, unlike: Measured, twin: Measured) => { const w = [[60, 90], [90, 120]] as const, l = w.map(([a, z]) => pullB(like, twin, a, z)), u = w.map(([a, z]) => pullB(unlike, twin, a, z))
+const oddOf = (like: Measured, unlike: Measured, twin: Measured) => { const w = SIGN_W, l = w.map(([a, z]) => pullB(like, twin, a, z)), u = w.map(([a, z]) => pullB(unlike, twin, a, z))
   return { like: (l[0] + l[1]) / 2, unlike: (u[0] + u[1]) / 2, odd: ((l[0] - u[0]) / 2 + (l[1] - u[1]) / 2) / 2, oddW: [(l[0] - u[0]) / 2, (l[1] - u[1]) / 2], even: ((l[0] + u[0]) / 2 + (l[1] + u[1]) / 2) / 2 } }
 const signsTest: Test = {
-  version: 1, minutes: 300, world: { space: cube(28, 'open'), start: { lit: '.197869' }, level: 'field', sources: [likeA('.02'), SB] }, twin: { sources: [SB] },
-  also: { unlike: { sources: [unlikeA('.02'), SB] } }, ask: SIGN_ASK, measure: signed, needs: ['matched', 'edges', 'twin', 'plateau'],
+  version: 2, minutes: 720, world: { space: cube(28, 'open'), start: { lit: '.197869' }, level: 'field', sources: [likeA('.02'), SB] }, twin: { sources: [SB] },
+  // A charged, B neutral (charge 0, polarity +): the even part's own arm, a push from charged rays on charge-0 ones (the critic's W34)
+  also: { unlike: { sources: [unlikeA('.02'), SB] }, 'B neutral': { sources: [likeA('.02'), signBody('B', 5, '.02', '0')] } }, ask: SIGN_ASK, measure: signed, needs: ['matched', 'edges', 'twin', 'plateau'],
   calibrate: [{ name: 'A at half the brightness', world: { sources: [likeA('.01'), SB] }, twin: { sources: [unlikeA('.01'), SB] },
     expect: (a, b) => { if (!a.track || !b?.track) return { ok: false, says: 'no pulls followed', value: NaN }
-      const w = [[60, 90], [90, 120]] as const, own = (m: Measured, x: number, z: number) => { const tr = m.track!, i = tr.findIndex(l => l.tick === x), j = tr.findIndex(l => l.tick === z); return (tr[j].pull[1][0] - tr[i].pull[1][0]) / (z - x) }
+      const w = SIGN_W, own = (m: Measured, x: number, z: number) => { const tr = m.track!, i = tr.findIndex(l => l.tick === x), j = tr.findIndex(l => l.tick === z); return (tr[j].pull[1][0] - tr[i].pull[1][0]) / (z - x) }
       const odd = w.map(([x, z]) => (own(a, x, z) - own(b, x, z)) / 2).reduce((u, v) => u + v, 0) / 2
       return { ok: Number.isFinite(odd), says: `the odd part with A at b .01: ${odd.toExponential(3)}`, value: odd, hand: { odd } } } }],
   judge(m, t, theory, more, cal) {
     if (!m.track || !t?.track || !more.unlike?.track) return { state: 'unknown', says: 'no pulls followed' }
     const r = oddOf(m, more.unlike, t), sign = theory === 'XOR+XOR' ? 'charge' : 'polarity'
+    const nb = theory === 'XOR+XOR' && more['B neutral']?.track ? SIGN_W.map(([a, z]) => pullB(more['B neutral'], t, a, z)).reduce((u, v) => u + v, 0) / SIGN_W.length : NaN
     const moved = Math.abs(r.oddW[1] - r.oddW[0]) / Math.max(1e-30, Math.abs(r.odd))
-    const settled: Check = { name: 'plateau', ok: moved < .1, says: `the odd part ${r.oddW.map(x => x.toExponential(2)).join(' then ')} over ticks 60-90 and 90-120: ${moved < .1 ? 'settled' : 'still moving'} (${pct(moved)}; 10% wanted)`, value: moved }
+    const settled: Check = { name: 'plateau', ok: moved < .1, says: `the odd part ${r.oddW.map(x => x.toExponential(2)).join(' then ')} over ticks 120-180 and 180-240: ${moved < .1 ? 'settled' : 'still moving'} (${pct(moved)}; 10% wanted)`, value: moved }
     const half = cal['A at half the brightness']?.hand?.odd as number | undefined, lin = half ? r.odd / half : NaN
     const linC: Check = { name: 'calibrated', ok: Number.isFinite(lin) ? Math.abs(lin / 2 - 1) <= .15 : null, says: Number.isFinite(lin) ? `linear: the odd part at b_A .02 over b_A .01 is ${lin.toFixed(3)} (2 ± 15% wanted: odd ∝ b_A b_B)` : 'not read at half', value: lin }
     const coulomb = r.odd > 0, both = r.like > 0 && r.unlike < 0
     const state = linC.ok === false ? 'unchecked' : !coulomb ? 'fails' : both ? 'holds' : 'partial'
     return { state, value: r.odd, checks: [settled, linC],
-      says: `B (+ ${sign}) 10 from A, both dim (b .02), on the field: with A like it is pushed ${r.like.toExponential(2)} a tick, with A unlike ${r.unlike.toExponential(2)} (+ away from A, net of B alone); the odd part, (like − unlike)/2, is ${r.odd.toExponential(2)}: ${coulomb ? 'Coulomb\'s sign (like pushed away more than unlike)' : 'against Coulomb\'s sign'}; the even part, (like + unlike)/2, ${r.even.toExponential(2)} (${Math.abs(r.even / r.odd).toFixed(1)} times the odd, ${r.even < 0 ? 'toward A' : 'away'}: the part that does not follow the sign, said apart, not judged - in a fixed box it holds a box term, §10.25); ${both ? 'like pushed apart and unlike pulled together by sign alone' : 'not by sign alone: the even part decides the direction of both'}; ${linC.says}`,
+      says: `B (+ ${sign}) 10 from A, both dim (b .02), on the field: with A like it is pushed ${r.like.toExponential(2)} a tick, with A unlike ${r.unlike.toExponential(2)} (+ away from A, net of B alone); the odd part, (like − unlike)/2, is ${r.odd.toExponential(2)}: ${coulomb ? 'Coulomb\'s sign (like pushed away more than unlike)' : 'against Coulomb\'s sign'}; the even part, (like + unlike)/2, ${r.even.toExponential(2)} (${Math.abs(r.even / r.odd).toFixed(1)} times the odd, ${r.even < 0 ? 'toward A' : 'away'}: the part that does not follow the sign, said apart, not judged - in a fixed box it holds a box term, §10.25); ${both ? 'like pushed apart and unlike pulled together by sign alone' : 'not by sign alone: the even part decides the direction of both'}; ${linC.says}${Number.isFinite(nb) ? `. With B neutral (charge 0) and A charged +: B is pushed ${nb.toExponential(2)} a tick (net of B + alone), against the even part ${r.even.toExponential(2)}: ${Math.abs(nb - r.even) < Math.abs(r.even) / 2 ? 'the even part is there without B\'s charge - a push from charged rays on charge-0 ones, not Coulomb\'s' : 'not the even part'}` : ''}`,
       overlay: { kind: 'bars', names: ['like', 'unlike', 'odd', 'even'], y: [r.like, r.unlike, r.odd, r.even], expect: [Math.abs(r.odd), -Math.abs(r.odd), Math.abs(r.odd), 0], ylabel: 'B\'s push a tick, away from A (net of B alone)' } }
   },
 }
@@ -1023,11 +1036,11 @@ const SETTINGS = { a: ['step(z - .1)', 'step(y - .1)'], b: ['step(y + z - .1)', 
 const mouthPoints = () => { const out: string[] = []; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if ((x + y + z) % 2 === 0 && x * x + y * y + z * z <= 2) out.push(`${MOUTH[0] + x},${y},${z}`); return out }
 const twinOf = (k: string) => { const [x, y, z] = k.split(',').map(Number); return `${x + ACROSS},${y},${z}` }
 function bell(setup: Setup, ask: Ask): Measured {
-  const t0 = Date.now(), A = mouthPoints(), B = A.map(twinOf), seeds = ask.seeds ?? 24, joined = !(setup.readings as { unjoined?: boolean }).unjoined
+  const t0 = Date.now(), A = mouthPoints(), B = A.map(twinOf), seeds = ask.seeds ?? 24, joined = !(setup.readings as { unjoined?: boolean }).unjoined, probe = (setup.readings as { probeCharge?: number }).probeCharge
   const joins: Event[] = joined ? A.map((k, i) => ({ tick: 0, edit: { do: 'join', from: k, to: B[i] } as Edit })) : []
   const rows: Row[] = []
   for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let k = 0; k < seeds; k++) {
-    const events: Event[] = [...joins, { tick: BELL_SETTLE, edit: { do: 'light', points: { at: A }, ways: SETTINGS.a[a] } }, { tick: BELL_SETTLE, edit: { do: 'light', points: { at: B }, ways: SETTINGS.b[b] } }]
+    const events: Event[] = [...joins, { tick: BELL_SETTLE, edit: { do: 'light', points: { at: A }, ways: SETTINGS.a[a], ...(probe ? { charge: probe } : {}) } }, { tick: BELL_SETTLE, edit: { do: 'light', points: { at: B }, ways: SETTINGS.b[b], ...(probe ? { charge: probe } : {}) } }]
     const w = made({ ...setup, events, seed: (setup.seed + k * 7919) | 0 }, 'rays', false, { card: false }) as World, s = w.space, W = s.W
     const ia = A.map(p => s.index(p)), ib = B.map(p => s.index(p)), lit = (ix: number[]) => { let n = 0; for (const p of ix) for (let d = 0; d < W; d++) n += w.of.active[p * W + d]; return n }
     w.run(BELL_SETTLE); let at = 0
@@ -1062,7 +1075,7 @@ let FAKE_N = 400
 const BELL_SEEDS = 96
 const none = () => ({ rows: [] }) as unknown as Measured
 const tsirelsonTest: Test = {
-  version: 2, minutes: 120, world: { space: cube(16), start: { lit: '.197869' } }, ask: { ticks: BELL_SETTLE + 12, seeds: BELL_SEEDS }, needs: [], measure: bell,
+  version: 2, minutes: 120, world: { space: cube(16), start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(x, 2) - .5)' }, readings: { probeCharge: -1 } as unknown as Partial<Readings> }, ask: { ticks: BELL_SETTLE + 12, seeds: BELL_SEEDS }, needs: [], measure: bell,
   calibrate: [
     { name: 'a PR box reads 4', analytic: none, expect: () => { const c = fake((a, b, l) => [l ? 1 : -1, (l ^ (a & b)) ? 1 : -1]); return { ok: Math.abs(c.S - 4) < 1e-9 && c.signals < 3, says: `outcomes x = λ, y = λ ⊕ ab read |S| ${c.S.toFixed(2)}, signalling ${c.signals.toFixed(1)}σ`, value: c.S } } },
     { name: 'a shared coin reads 2', analytic: none, expect: () => { const c = fake((_a, _b, l) => [l ? 1 : -1, l ? 1 : -1]); return { ok: Math.abs(c.S - 2) < 1e-9 && c.signals < 3, says: `outcomes x = y = λ read |S| ${c.S.toFixed(2)}`, value: c.S } } },
@@ -1127,7 +1140,7 @@ const spreadOf = (m: Measured) => [...new Set(m.rows.map(r => r.sigma0))].map(s0
   const { a, b } = fitAB(t, y), late = t.at(-1)!, half = rs[Math.floor(rs.length / 2)]
   return { s0, a, b, ballistic: b * late * late / Math.max(1e-12, Math.abs(a * late) + Math.abs(b * late * late)), rateLate: (rs.at(-1)!.perp - half.perp) / (rs.at(-1)!.tick - half.tick), speed: (rs.at(-1)!.x - rs[0].x) / late, kept: rs.at(-1)!.excess / rs[0].excess } })
 const spreadTest: Test = {
-  version: 1, minutes: 20, world: { space: { geometry: 'EVEN24', size: [32, 20, 20], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' } }, ask: { ticks: SPREAD_SETTLE + SPREAD_T, level: 'field' }, needs: [], measure: spread,
+  version: 1, minutes: 20, world: { space: { geometry: 'EVEN24', size: [32, 20, 20], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, ask: { ticks: SPREAD_SETTLE + SPREAD_T, level: 'field' }, needs: [], measure: spread,
   calibrate: [
     { name: 'rays fanning, straight on', world: { rules: ['/c'], start: {}, readings: { fan: 'diagonal' } as unknown as Partial<Readings> }, expect: m => { const [x] = spreadOf(m); return { ok: x.ballistic > .99, says: `/c alone, a point lit on the four +x-leaning diagonals: σ⊥² = ${x.a.toFixed(3)} t + ${x.b.toFixed(3)} t², ballistic share ${pct(x.ballistic)}`, value: x.ballistic } } },
     { name: 'rays on one axis, straight on', world: { rules: ['/c'], start: {}, readings: { fan: 'axis' } as unknown as Partial<Readings> }, expect: m => { const [x] = spreadOf(m); return { ok: Math.abs(x.a) + Math.abs(x.b) < 1e-9, says: `/c alone, a point lit on the +x ways: σ⊥² moves by ${(x.a * SPREAD_T + x.b * SPREAD_T ** 2).toExponential(1)} over ${SPREAD_T} ticks`, value: x.a } } },
@@ -1281,10 +1294,9 @@ const slitsTest: Test = {
   version: 1, minutes: 10, world: { space: { geometry: 'EVEN24', size: [60, 48, 4], ends: ['open', 'closed', 'closed'] }, start: { lit: '.197869' } }, ask: { ticks: SLIT.to, seeds: 2 }, needs: [], measure: slits,
   calibrate: [{ name: '/c alone: the trains light the screen alike', world: { rules: ['/c'], start: {}, ask: { seeds: 1 } }, expect: m => { const s = slitsOf(m), off = Math.max(...s.diff.map(Math.abs)); return { ok: off === 0 && s.total > 0, says: `nothing meets: the alternating train's screen differs from the alike one's by at most ${off} (of ${s.total.toFixed(0)} lit)`, value: off } } }],
   judge(m, _t, theory) {
-    const s = slitsOf(m), cut = s.dips.map(d => d.alike > 0 ? 1 - d.alt / d.alike : NaN), dark = cut.some(c => c > .5), big = Math.max(...s.diff.map(Math.abs))
-    const weak = s.reach < s.floor
+    const s = slitsOf(m), weak = s.reach < s.floor, cut = s.dips.map(d => d.alike > 0 ? 1 - d.alt / d.alike : NaN), dark = !weak && cut.some(c => c > .5), big = Math.max(...s.diff.map(Math.abs))
     return { state: weak ? 'unchecked' : dark ? 'partial' : 'fails', value: Math.max(...cut.filter(Number.isFinite), 0),
-      says: `${theory} on the rays, two slits ${SLIT.d} apart, the screen ${SLIT.screen - SLIT.wall - 1} on, a train of period ${s.minima.length ? m.rows[0].lambda : SLIT.lambda} against the same train all alike, ${[...new Set(m.rows.map(r => r.seed))].length} seeds, screen lit over ticks ${SLIT.from}–${SLIT.to} less the no-beam world's: ${s.dips.map((d, i) => `at |y| ${d.y0.toFixed(1)} (the ${i ? 'second' : 'first'} minimum the train would make) the alternating train lights ${d.alt.toFixed(0)}, the alike ${d.alike.toFixed(0)}${Number.isFinite(cut[i]) ? `: ${pct(cut[i])} darker` : ''}`).join('; ')}; the two profiles differ by at most ${big.toFixed(0)} at any y, against a seed spread of about ${s.spread.toFixed(0)}. the alike train's excess over |y| < 12 is ${s.reach.toFixed(0)} against a noise floor of ${s.floor.toFixed(0)}${weak ? ' - the beam does not reach the screen above the vacuum\'s churn, so nothing is read (unchecked)' : ''}. ${dark ? 'Dark where the train would put them' : 'No dark bands: every +x-leaning way advances x by one a tick, so rays from the two slits reach a screen point together, from one emission tick, at one polarity - none meet opposite, and /M.1 takes only head-on pairs. The alternation could only show through the vacuum\'s rays they meet'}`,
+      says: `${theory} on the rays, two slits ${SLIT.d} apart, the screen ${SLIT.screen - SLIT.wall - 1} on, a train of period ${s.minima.length ? m.rows[0].lambda : SLIT.lambda} against the same train all alike, ${[...new Set(m.rows.map(r => r.seed))].length} seeds, screen lit over ticks ${SLIT.from}–${SLIT.to} less the no-beam world's: ${s.dips.map((d, i) => `at |y| ${d.y0.toFixed(1)} (the ${i ? 'second' : 'first'} minimum the train would make) the alternating train lights ${d.alt.toFixed(0)}, the alike ${d.alike.toFixed(0)}${Number.isFinite(cut[i]) && !weak ? `: ${pct(cut[i])} darker` : ''}`).join('; ')}; the two profiles differ by at most ${big.toFixed(0)} at any y, against a seed spread of about ${s.spread.toFixed(0)}. the alike train's excess over |y| < 12 is ${s.reach.toFixed(0)} against a noise floor of ${s.floor.toFixed(0)}${weak ? ' - the beam does not reach the screen above the vacuum\'s churn, so nothing is read (unchecked)' : ''}. ${weak ? 'More seeds or a nearer screen are needed. Expected either way: every +x-leaning way advances x by one a tick, so rays from both slits reach a screen point from one emission tick at one polarity, and /M.1 takes only head-on pairs' : dark ? 'Dark where the train would put them' : 'No dark bands: every +x-leaning way advances x by one a tick, so rays from the two slits reach a screen point together, from one emission tick, at one polarity - none meet opposite, and /M.1 takes only head-on pairs. The alternation could only show through the vacuum\'s rays they meet'}`,
       overlay: { kind: 'curve', x: s.ys, y: s.alt, ys: [{ name: 'all alike', y: s.alike }], law: [{ name: 'the train\'s minima', x: s.minima.flatMap(y => [-y, y]), y: s.minima.flatMap(() => [0, 0]) }], xlabel: 'y on the screen', ylabel: 'rays lit, less the no-beam world' } }
   },
 }
@@ -1846,7 +1858,9 @@ export const asked = (l: Law, theory: string) => ofLaw(l).includes(theory)
 /** The world a law is tested on, under one theory's rules, and its twin. */
 export function setups(l: Law, theoryText: string, readings: Partial<Readings> = {}): Setup[] {
   const t = l.test!, of = (p: Partial<Preset>): Setup => ({ theory: read.theory(theoryText), space: p.space!, sources: p.sources ?? [], events: p.events ?? [], start: p.start ?? {}, seed: p.seed ?? 1, readings: { ...AS_WRITTEN, ...readings, ...p.readings } })
-  return [of(t.world), ...(t.twin ? [of({ ...t.world, ...t.twin })] : []), ...Object.values(t.also ?? {}).map(x => of({ ...t.world, ...x }))]
+  const q = t.charged && read.theory(theoryText).carried.includes('charge') ? t.charged : undefined
+  const world = q ? { ...t.world, ...q, start: { ...(t.world.start ?? {}), ...(q.start ?? {}) }, readings: { ...(t.world.readings ?? {}), ...(q.readings ?? {}) } } as Preset : t.world
+  return [of(world), ...(t.twin ? [of({ ...world, ...t.twin })] : []), ...Object.values(t.also ?? {}).map(x => of({ ...world, ...x, ...(q && x.start ? { start: { ...(q.start ?? {}), ...x.start } } : {}), ...(q && x.readings ? { readings: { ...(world.readings ?? {}), ...x.readings } } : {}) }))]
 }
 /** The setup a calibration runs: the test's world with its own over it, its rules kept to those it names, its theory G where fixed. */
 export function calibrationSetups(l: Law, c: Calibration, theoryText: string, readings: Partial<Readings> = {}): Setup[] {

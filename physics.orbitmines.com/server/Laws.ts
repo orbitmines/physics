@@ -142,13 +142,15 @@ function adopt() {
 // Every named theory's laws, from a minute after the server starts.
 // most important first (research/catalogue.md's priority), each on every theory that has what it needs
 if (runs) void ready.then(() => { adopt(); setTimeout(next, 0) })
-if (runs) setTimeout(() => void ready.then(() => { for (const l of [...LAWS].sort((a, b) => (a.priority ?? 3) - (b.priority ?? 3))) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n)) want(l.id, named[n], n) }), 60_000).unref?.()
+if (runs) setTimeout(() => void ready.then(() => { for (const l of [...LAWS].sort((a, b) => (a.priority ?? 3) - (b.priority ?? 3))) if (l.test) for (const n of THEORY_NAMES) if (asked(l, n) && !l.test.sameAs?.[n]) want(l.id, named[n], n) }), 60_000).unref?.()
 
 type Row = { /** the kept run (server/Runs.ts) the verdict is */ run?: string, state: string, says: string, value?: number, checks?: Verdict['checks'], from: 'run' | 'research' | 'none' | 'derive', status?: 'cached' | 'running' | 'queued', research?: string, at?: number, /** false: the theory has not what the law needs */ applies?: false
   /** what the derive's theorem of this law answers for this theory; `alt`: the other source, where the two say other things */
   derive?: { theorem: string, state: string, says: string }, alt?: { from: string, state: string, says: string } }
 function rowOf(id: string, text: string, name: string, measure: boolean): Row {
-  const l = lawOf(id)!, known = l.known?.[name]
+  const l = lawOf(id)!, known = l.known?.[name], same = l.test?.sameAs?.[name]
+  // measured as another theory, digit for digit (nothing it adds is read): that one's verdict, said so
+  if (same && named[same.as]) { const r = rowOf(id, named[same.as], same.as, measure); return { ...r, says: `as ${same.as} (${same.why}): ${r.says}` } }
   if (l.test) {
     const key = measure && !l.test.held ? want(id, text, name) : keyOf(id, text), v = kept(key)
     if (v) return { state: v.state, says: v.says, value: v.value, checks: v.checks, from: 'run', status: 'cached', at: v.at, ...(v.run ? { run: v.run } : {}), ...(known ? { research: known.research, ...(known.state !== v.state ? { alt: { from: 'research', state: known.state, says: known.says } } : {}) } : {}) }
