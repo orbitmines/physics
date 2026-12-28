@@ -853,6 +853,37 @@ const headingTest: Test = {
       overlay: { kind: 'bars', names: h.by.map(b => b.id), y: h.by.map(b => b.most), expect: h.by.map(() => 0), ylabel: 'most Σ heading changes in one pass' } }
   },
 }
+/**
+ * The zeroth law, as the vacuum has it (thermo.zeroth; catalogue): two halves of a box with its ends joined, started apart - lit .05
+ * on x < 0 and .5 on x ≥ 0 - left to the rules. Tick by tick, how much of each half is lit. They must come to one value, the same
+ * as the vacuum settles at from an even start (matter.vacuum), within the seeds' spread. Calibrated: with no rules the halves stay
+ * apart (the kit sees two values where there are two).
+ */
+const HALF_SEEDS = 3
+function halves(setup: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), rows: Row[] = []
+  for (let k = 0; k < (ask.seeds ?? HALF_SEEDS); k++) {
+    const w = made({ ...setup, seed: (setup.seed + k * 7919) | 0 }, 'rays', false, { card: false }) as World, s = w.space, W = s.W
+    const read = () => { let a = 0, an = 0, b = 0, bn = 0; for (let n = 0; n < s.P; n++) { if (!w.of.there[n]) continue; let c = 0; for (let d = 0; d < W; d++) c += w.of.active[n * W + d]; if (s.at[n * 3] < 0) { a += c; an += W } else { b += c; bn += W } } return { lo: a / an, hi: b / bn } }
+    for (let t = 0; t <= ask.ticks; t += ask.every ?? 4) { if (t) w.run(ask.every ?? 4); const h = read(); rows.push({ seed: k, tick: w.tick, lo: h.lo, hi: h.hi }) }
+  }
+  return ran(rows, t0, 'rays')
+}
+const halvesOf = (m: Measured, from: number) => { const seeds = [...new Set(m.rows.map(r => r.seed))], late = (k: number, q: 'lo' | 'hi') => { const xs = m.rows.filter(r => r.seed === k && r.tick >= from).map(r => r[q]); return xs.reduce((u, v) => u + v, 0) / Math.max(1, xs.length) }
+  const lo = seeds.map(k => late(k, 'lo')), hi = seeds.map(k => late(k, 'hi')), d = lo.map((x, i) => hi[i] - x), mean = (xs: number[]) => xs.reduce((u, v) => u + v, 0) / xs.length, se = (xs: number[]) => Math.sqrt(xs.reduce((u, v) => u + (v - mean(xs)) ** 2, 0) / Math.max(1, xs.length - 1) / xs.length)
+  return { lo: mean(lo), hi: mean(hi), d: mean(d), dse: se(d), all: mean([...lo, ...hi]), allse: se(lo.map((x, i) => (x + hi[i]) / 2)) } }
+const zerothTest: Test = {
+  version: 1, minutes: 15, world: { space: cube(12), start: { lit: '.05 + .45 * step(x + .5)' } }, ask: { ticks: 160, every: 4 }, needs: [], measure: halves,
+  calibrate: [{ name: 'no rules, the halves stay apart', world: { rules: [], theory: 'G', ask: { ticks: 8, every: 4, seeds: 1 } }, expect: m => { const h = halvesOf(m, 0); return { ok: Math.abs(h.lo - .05) < .01 && Math.abs(h.hi - .5) < .02, says: `with no rules the halves read ${h.lo.toFixed(3)} and ${h.hi.toFixed(3)} (.05 and .5 wanted)`, value: h.hi - h.lo } } }],
+  judge(m, _t, theory) {
+    const h = halvesOf(m, 80), first = m.rows.filter(r => r.seed === 0), met = first.find(r => Math.abs(r.hi - r.lo) < .01)
+    const one = Math.abs(h.d) <= Math.max(3 * h.dse, .002), vac = theory === 'G' ? .197869 : NaN, atVac = Number.isFinite(vac) ? Math.abs(h.all - vac) <= Math.max(3 * h.allse, .003) : null
+    const settled: Check = { ...plateau(first.map(r => r.hi - r.lo), { scale: first.map(r => r.hi) }), name: 'plateau' }
+    return { state: one && atVac !== false ? 'holds' : one ? 'partial' : 'fails', value: h.d, checks: [settled],
+      says: `two halves started at lit .05 and .5, the ends joined, ${HALF_SEEDS} seeds: they ${met ? `meet within .01 by tick ${met.tick}` : 'do not meet within .01'}, and over ticks 80-160 read ${h.lo.toFixed(4)} and ${h.hi.toFixed(4)} (apart by ${h.d.toExponential(2)} ± ${h.dse.toExponential(1)}: ${one ? 'one value' : 'two values'}, within 3 SE or .002, 1% of lit; G's seeds differ only in how the lit is shared, so its spread is small)${Number.isFinite(vac) ? `; together ${h.all.toFixed(4)} ± ${h.allse.toFixed(4)}, ${atVac ? 'the vacuum\'s own value' : 'not the vacuum\'s'} (the derived ${vac}, within 3 SE or .003)` : `; together ${h.all.toFixed(4)}`}. What comes to one value is how much is lit; that it is a temperature is not shown: the vacuum is driven, not thermal (§10.29)`,
+      overlay: { kind: 'curve', x: first.map(r => r.tick), y: first.map(r => r.lo), ys: [{ name: 'x ≥ 0', y: first.map(r => r.hi) }], law: [], xlabel: 'tick', ylabel: 'lit, each half (x < 0 and x ≥ 0)' } }
+  },
+}
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -1285,7 +1316,8 @@ export const LAWS: Law[] = [
   { id: 'relativity.sagnac', area: 'relativity', name: 'Counter-rotating beams round a turning loop differ by 4AΩ/c²', physics: 'counter-rotating beams round a turning loop differ by 4AΩ/c² (Sagnac 1913).', ref: 'Sagnac 1913', known: { G: k('unknown', 'not measured', 'research/catalogue.md (relativity.sagnac)') }, priority: 2,
     picture: { shows: 'ghost: two beams round a turning ring, one arriving first. Live: the measured arrivals.', expect: { kind: 'catalogue', line: 'two beams round a turning ring, one arriving first' } } },
   { id: 'thermo.zeroth', area: 'thermodynamics', name: 'Systems in equilibrium with a third are in equilibrium with each…', physics: 'systems in equilibrium with a third are in equilibrium with each other, which defines temperature (Fowler 1939).', ref: 'Fowler 1939', known: { G: k('partial', 'partial. ρ∞ is unique (matter.vacuum), but the vacuum is driven rather than thermal (§10.29).', 'research/catalogue.md (thermo.zeroth); §10.29') }, priority: 1,
-    picture: { shows: 'ghost: two boxes coming to one shade. Live: the measured shades.', expect: { kind: 'catalogue', line: 'two boxes coming to one shade' } } },
+    test: zerothTest,
+    picture: { test: true, measure: 'curve', companion: { kind: 'graph', type: 'curve', why: 'how much each half is lit against ticks: two lines coming to one' }, shows: 'ghost: two boxes coming to one shade. Live: the measured shades.', expect: { kind: 'catalogue', line: 'two boxes coming to one shade' } } },
   { id: 'thermo.third-law', area: 'thermodynamics', name: 'Entropy goes to a constant as T → 0', physics: 'entropy goes to a constant as T → 0 (Nernst 1906).', ref: 'Nernst 1906', priority: 3,
     picture: { shows: 'ghost: entropy flattening at zero. Live: none yet.', expect: { kind: 'catalogue', line: 'entropy flattening at zero' } } },
   { id: 'thermo.equipartition', area: 'thermodynamics', name: 'Each quadratic degree of freedom holds ½kT', physics: 'each quadratic degree of freedom holds ½kT (Maxwell 1860; Boltzmann 1876).', ref: 'Maxwell 1860; Boltzmann 1876', known: { G: k('fails', 'fails as written. There is no relaxation: bodies heat without bound (§10.15). The "meets what it crosses" prototype gives drag ∝ β and equipartition, but it kills orbits and is not in the rules (`loop2/state.md` 27b, §10.24).', 'research/catalogue.md (thermo.equipartition); §10.15, loop2/state.md, §10.24') }, priority: 1,
