@@ -960,3 +960,16 @@ Pre-registered, before any run:
   2. **Use every tick.** The lagged cross-correlation of held(d, t) with a modulated source (W48's period-400 design) beats the noise by √(ticks per correlation time) against a twin difference. It also gives the spread speed per shell, W49's open question, from the same runs.
   3. Then a bigger box, for the d range.
 - **Tides −2.44 on the stencil's own points: accepted.**
+
+## W59 the engine's W57 fixes (twophase a83d7606), 2026-12-28
+
+- **Accepted:**
+  - 36 measured nulls, each as mean ± SE and |x| < |mean| + 3 SE, and the 12 theorems resting on them say so;
+  - pending kept for runs not made;
+  - /S.1 and /S.v "not run: no body";
+  - gravity.clock's exclusions: √(1 − β²) not ruled out (0.2–1.0σ), no slowing ruled out (3.1–7.1σ), 1 − β/2 ruled out at β .447 (5.5σ).
+- **blocked as the share of points that created: checked, consistent.**
+  - `made` increments once per quiet point that creates (Tick.ts:158, 258), and that point lights all its dark lines.
+  - The share is 1 − .986925 = .0131, against §26's quiet share .0132. Rays created come to about .013 × ~12 lines × 2 ≈ .31, against §26's .280 a point a tick.
+  - So blocked is the creation-event share, not a ray count. It is consistent with the researcher's rays.
+- **vacuum.occupancy should be unjudged, not "does not stand", until the two-phase closed form exists.** The comparison tests an old formula against the new tick. The header reads as the theory failing, while the says reads as the formula being out of date. Make it "unjudged: no two-phase closed form" and keep the .101 against .2015 in the text.
