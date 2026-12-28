@@ -787,3 +787,24 @@ The loss is the alike bounce's. Steering adds nothing measurable.
   - Singles carry 41% of quiet.
   - Ruled out: two-time persistence (P(clear | clear last) .113 is the burst shadow), static lumps (.0057), inner ways (.0066).
   - So the field has to follow folds: points as single and folded species.
+
+**A field that follows folds (design, after the user's 2026-12-28 "It needs to do anything the rays does but just faster")**
+- State per edge, beside the ways' kinds: φ_e, the chance the edge is folded. On the rays this is the fold bit; a hub is a component of
+  folded edges. Single: Π_e (1 − φ_e).
+- **E's end.**
+  - φ_e rises by P(meeting) × edge.fold[x][y] (phases() already reads it off /1) × P(no carry). No carry is P(no other edge between
+    the two points' hubs is lit), read along folded edges with the same messages as below.
+- **P, routing.**
+  - An arrival at n on line L leaves at the first point along L whose next edge is open. In expectation this is a scan along each
+    line, T(n, d) = arrival(n, d) + φ_behind · T(previous point, d), relaxed a few sweeps a phase (hubs are ≤ 10 points).
+- **P, a hub's quiet.**
+  - A hub makes rays only when no member has an arrival and its root isn't blocked.
+  - In expectation, messages along folded edges, as in belief propagation (exact on trees):
+    μ_{n→m} = P(the part of the hub behind n, away from m, is clear) = clear_n Π_{e ≠ (n,m)} [(1 − φ_e) + φ_e μ_{other→n}].
+  - Quiet_n = clear_n Π_e [(1 − φ_e) + φ_e μ_{e→n}].
+  - clear_n itself keeps the burst shadow and the neighbours' line pairs (`shade-closure.diff`).
+- **P's end.**
+  - The handed-back member's edges unfold: φ falls on the edges of a quiet hub's newest member, which in expectation is the
+    member whose fold is youngest. That needs a fold-age per edge (or a "newest" share) if the rays' choice is to be followed.
+- Bodies and held space follow from the same φ: held = 1 − single.
+- To check: ρ, held, quiet, singles share and the held profile round a body against the rays, after the engine's hand-back leak fix.
