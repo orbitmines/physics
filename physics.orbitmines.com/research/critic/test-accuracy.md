@@ -369,12 +369,16 @@ first-law and rays-field.
 
 ## Third pass: optics, thermodynamics, cosmology (2026-12-28)
 
-### W27 gravity.hubble "partial, coasts at L ∝ t, q = 0, H₀t₀ = 1" is wrong. It contradicts gravity.cosmology's "decelerates"
-- §9.5's L ∝ t is the **edge** of a cloud spreading from one point into an empty box at EVEN24's mean step, 1.17 a tick. That's the light front entering empty space, not a Hubble flow.
-- §10.26's bulk phase is the cosmological reading: a filled box, fixed points, and room growing by a constant amount per 10 ticks. If room is volume, V ∝ t gives a ∝ t^{1/3}, H = 1/(3t), q = +2. That's critic rounds 1 and 5 (§12, §8) and Physics.tsx l.484.
-- Physics.tsx also records that the growth "adds no distance between bodies". Without that, there is no v = H d at all.
-- **Verdict: gravity.hubble should read fails, or not measurable (no recession between bodies).** It isn't partial.
-- The proper test: two held-free dim bodies in a settled, wrapped box. Read their graph distance (the shortest path in hops) against t. Compare with H(t) from the room growth.
+### W27 gravity.hubble "partial, coasts at L ∝ t, q = 0, H₀t₀ = 1" rests on the edge reading (corrected 2026-12-28)
+- **Citation fixed.** The article (orbitmines.com/src/routes/Physics.tsx) does *not* say the growth adds no distance between bodies. That quote came from critic-round1 §12, which quoted an older fixer-round-1 draft. The live article's l.484 and l.561 both say "L ∝ t, q = 0, a world that coasts". I withdraw the "no v = H d" point as a citation. It is still unmeasured: no test reads the distance between two bodies.
+- **l.561 makes two claims, which need separating.**
+  1. **"Counting points … a steady 1.17 steps a tick: L ∝ t."** This is §9.5: the radius of a cloud spreading from one point into an empty box, r = (3n/4π)^{1/3}, moving at EVEN24's mean step. That's the light front entering empty space. It is not a scale factor, and it can't give q.
+  2. **"Once a box is full, room keeps being made everywhere inside it … each point makes room at a steady rate."** This is §10.26's bulk measurement, and it is real. But its conclusion, "so the world still coasts", doesn't follow. At fixed points, room ∝ t. §9.5 takes the size from a count as a volume, r ∝ n^{1/3}. On that same convention, room as a volume-like count gives a ∝ room^{1/3} ∝ t^{1/3}: H = 1/(3t), q = +2, which decelerates. That matches gravity.cosmology's "decelerates" and the older draft's "L ∝ t^{1/3}, q = +2".
+  - It would coast only if a point's room were a *length*, which nothing in §10.26 states. One of the two readings has to be named. Under either, the edge-front's L ∝ t is not evidence.
+- **Verdict: partial isn't supported.**
+  - If room is volume-like, gravity.hubble and gravity.cosmology agree on q = +2. That's a fail against q ≈ −0.55 and H₀t₀ ≈ 0.95, by 1/3.
+  - If room is length-like, it coasts, and H₀t₀ = 1 is partial.
+  - Ask the user or the rules which. Then the test: two free dim bodies in a settled wrapped box, their hop distance against t, beside the room's growth.
 
 ### W28 em.light "fails: the vacuum's response is damped" reads the wrong observable for this theory
 - Light here is aggregate packets (spec: light-is-aggregate). A damped linear density response doesn't exclude light. The test is a packet's group speed, spread and survival against distance in a settled vacuum.
