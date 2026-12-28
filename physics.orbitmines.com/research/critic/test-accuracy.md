@@ -863,3 +863,15 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
   - Compare every list in `w.of` after the run, as time-reversal v2's stateHash already does.
   - Add one join case per reading and one 2000-tick EVEN24 case per theory.
   - Until then, the parity claim stands for active, folds, into, source and momentum only. Laws on GPU rays that read ages, hub sizes, charge or polarity aren't yet shown to be the CPU's.
+
+## W54 gravity laws on held space as the potential (test-builder, per main), 2026-12-28
+
+- **The reading is fair:** h is the potential, its slope is the force, and Newton is h ∝ 1/R, from "the pull is the record's slope" in the Physics page.
+- **The current data already exclude it as a static profile.** W47 (G b .1, 16 seeds, the fixed unfold) has d1 at +12.3 ± 1.4 %pt and d2–d7 null within .3–.9 %pt, with d2 at −1.22 ± .89.
+  - h ∝ 1/R continued from d1 predicts d2 +6.2, d3 +4.1 and d4 +3.1. d2 alone excludes that at about 8σ, stronger than the 4.7σ against 1/R² there.
+  - So, unless the hub /t fix or the 16³/20³ reruns change the profile, the 1/R verdict is fails, and a "partial" read off d1 to d2 would be the box. Reading only the far shells (W21's rule) leaves nothing above noise.
+- **Fix the verdict before the runs.**
+  - Name h ∝ 1/R as the law and 1/R² on h as the alternative before any numbers come in. Reporting both is fine, but don't choose which one counts afterwards.
+  - Judge on a fit over d ≥ 2 only (d1 is the body's own neighbours), with SE from the seeds, and with the box-drift control of W49.
+- **The force must also be read off bodies, not only inferred from the slope.** A dim test body's mean step toward S (W46's paired pull) is the observable that closes "slope = force".
+  - On the CPU it was bounded at |pull| < .05 a tick, about 500× above the expected signal. On card rays at 12–60×, size the seeds so the bound reaches 1e-4, or say the pull is not measured.
