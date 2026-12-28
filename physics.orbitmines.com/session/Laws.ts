@@ -11,7 +11,8 @@ import type { Preset } from './Session.ts'
 import THEORIES from './theories.ts'
 import { doppler as dopplerRun, sends as sendsRun, pair as pairRun } from '../physics/Derivation.ts'
 import { made } from '../physics/Card.ts'
-import type { World } from '../physics/World.ts'
+import { World } from '../physics/World.ts'
+import { Field } from '../physics/Field.ts'
 
 export type Area = 'gravity' | 'electromagnetism' | 'quantum' | 'atoms' | 'chemistry' | 'matter' | 'nuclear' | 'particles' | 'relativity' | 'thermodynamics' | 'conservation' | 'consistency'
 export const AREAS: Area[] = ['gravity', 'electromagnetism', 'quantum', 'atoms', 'chemistry', 'matter', 'nuclear', 'particles', 'relativity', 'thermodynamics', 'conservation', 'consistency']
@@ -116,6 +117,14 @@ export type Law = {
 
 // ---- The tests ----
 /**
+ * One mass everywhere (the researcher, 2026-12-28): a body's mass is m = DEG·b (24·b on EVEN24), for inertia and for being pulled;
+ * what it pulls with is m(1 − ρ)κ, the vacuum's share the same for every body (derivations/G.md: ρ .197869, κ .346), folded into
+ * Ḡ_eff = Ḡ(1 − ρ)κ. The derive's numbers for G: a magnitude read against them is consistency with the derive, not an independent check.
+ */
+export const DEG = 24, RHO = .197869, KAPPA = .346, G_BAR = .000446, ACTIVE_SHARE = (1 - RHO) * KAPPA, G_EFF = G_BAR * ACTIVE_SHARE
+export const massOf = (b: number) => DEG * b
+
+/**
  * A sweep (research/visualizations.md §3): the same test at several values of one setting, each its own world, handed to the judge
  * as `more['<name> <value>']` (and its twin as `more['<name> <value> twin']` where `twin` gives one). One point of the graph each.
  */
@@ -188,10 +197,12 @@ const sumOff = (m: Measured, sign: string) => { const xs = series(m, sign); retu
 const NEUTRAL = 'sign(mod(x, 2) - .5)', NET = 'sign(x + 1.5)'
 const kept = (sign: 'polarity' | 'charge'): Test => ({
   // as written (no carried reading: with no body it changes nothing), beside the darkc landing for the reading that loses it
-  version: 5, exact: true, world: { space: cube(10), start: { lit: '.2', [sign]: NEUTRAL } }, ask: { ticks: 120, every: 2, signs: true }, needs: ['matched', 'edges', 'active'],
+  version: 6, exact: true, world: { space: cube(10), start: { lit: '.2', [sign]: NEUTRAL } }, ask: { ticks: 120, every: 2, signs: true }, needs: ['matched', 'edges', ...(sign === 'polarity' ? ['active' as const] : [])],
   also: { 'darkc landing': { readings: { land: 'darkc' } as Partial<Readings> }, 'a known net': { start: { lit: '.2', [sign]: NET } },
     // the same start with every sign the other way: rules with no preferred sign give Σ+ and Σ- swapped, tick by tick
-    mirrored: { start: { lit: '.2', [sign]: `-(${NEUTRAL})` } } },
+    mirrored: { start: { lit: '.2', [sign]: `-(${NEUTRAL})` } },
+    // the law's own world has bodies in it: one held dim body sending its sign (a + charge; its polarity the engine's coin a way)
+    'a body sending it': { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', [sign]: '1' }] } },
   measure: landed,
   // the known violation: open ends, where signed rays leave the box - the kit must see a sum that is not kept
   calibrate: [{ name: 'open ends lose it', world: { space: cube(10, 'open') }, expect: m => { const off = sumOff(m, sign); return Number.isNaN(off) ? { ok: true, says: `no ${sign} carried: nothing to lose`, value: 0 } : { ok: off > 1e-3, says: off > 1e-3 ? `the kit reads the loss: Σ ${sign} moved ${(off * 100).toFixed(1)}% as rays left` : `open ends and yet Σ ${sign} stood still: the kit cannot see a loss`, value: off } } }],
@@ -200,7 +211,9 @@ const kept = (sign: 'polarity' | 'charge'): Test => ({
     const ways = m.points * m.ways, off = Math.max(...xs.map(x => Math.abs(x - xs[0]))), scale = Math.max(...xs.map(Math.abs), 1e-9)
     // kept is only a test where the signs come and go: + and - each changing (pairs made and taken), their difference not
     const up = series(m, `${sign}+`), down = series(m, `${sign}-`), swing = up.length ? Math.max(...up.map(x => Math.abs(x - up[0]))) : 0
-    const pairs: Check = { name: 'active', ok: swing > 1e-6, says: swing > 1e-6 ? `pairs came and went: Σ+ went ${up[0]} to ${up.at(-1)}, Σ- ${down[0]} to ${down.at(-1)}` : 'no pair made or taken: Σ+ and Σ- each stood still, so being kept says nothing' }
+    // made: both signs rise over one read at least once (a pair made); taken: both fall. Kept is a test of the making only where pairs are made (the critic, 2026-12-28)
+    const made = up.some((x, i) => i > 0 && x > up[i - 1] && down[i] > down[i - 1]), taken = up.some((x, i) => i > 0 && x < up[i - 1] && down[i] < down[i - 1])
+    const pairs: Check = { name: 'active', ok: made, says: made ? `pairs made and taken: Σ+ went ${up[0]} to ${up.at(-1)}, Σ- ${down[0]} to ${down.at(-1)}` : swing > 1e-6 ? `pairs only taken, never made (both signs never rise together): Σ+ went ${up[0]} to ${up.at(-1)}, Σ- ${down[0]} to ${down.at(-1)}` : 'no pair made or taken: Σ+ and Σ- each stood still, so being kept says nothing' }
     // the start is neutral: its net inside 3 of the lighting's noise (√ of the signed rays, of every way)
     const noise = Math.sqrt((up[0] + down[0]) * ways) / ways, neutral = Math.abs(xs[0]) <= 3 * noise
     const net = more['a known net'], ns = net ? series(net, sign) : [], nOff = ns.length ? Math.max(...ns.map(x => Math.abs(x - ns[0]))) : NaN, nUp = net ? series(net, `${sign}+`) : [], nDown = net ? series(net, `${sign}-`) : []
@@ -214,9 +227,12 @@ const kept = (sign: 'polarity' | 'charge'): Test => ({
     const why = held ? '' : dOff <= 1e-6 ? `; lost by the lowering's merge landing (two alike rays onto one way become one: a reading of the lowering, not the rules' text) - with the darkc landing it is kept` : `; lost with the darkc landing too (most off ${(dOff * 100).toFixed(2)}%)`
     const fell = (a: number[], b: number[]) => a.length ? `Σ+ ${a[0]} to ${a.at(-1)} and Σ- ${b[0]} to ${b.at(-1)}` : ''
     const minority = net && nDown.length && nDown.at(-1)! < nDown[0] / 4 ? `: the minority annihilates away and the excess is what is left, as pairs taken leave a net (the rules have no preferred sign: ${mirror.ok ? 'the mirrored start runs mirrored' : 'see the mirror'})` : ''
+    // with a body sending it: is the sum kept where something sends a sign? (/S.1 lights a way with the body's sign, nothing debited)
+    const src = more['a body sending it'], ss = src ? series(src, sign) : [], pumped = ss.length ? ss.at(-1)! - ss[0] : NaN, pump = Number.isFinite(pumped) && Math.abs(pumped) > 1e-6
+    const body = !ss.length ? '' : pump ? `; but one held dim body sending + (b .02) makes it, so it fails where a body is (it holds without one): Σ ${sign} went ${ss[0]} to ${ss.at(-1)} a way in ${m.ticks} ticks, about ${(pumped * ways / m.ticks).toFixed(2)} a tick, nothing debited (a body sends its sign from nowhere: what a body\'s ${sign} is, is the user\'s decision, open)` : `; with one held dim body sending + it is kept too (Σ ${ss[0]} to ${ss.at(-1)})`
     const both = held && netHeld
-    return { state: both && !pairs.ok ? 'unchecked' : both ? 'holds' : 'fails',
-      says: `${held ? `from a neutral start (net ${xs[0]} a way, ${neutral ? 'inside' : 'outside'} 3 × the lighting's noise ${noise.toPrecision(2)}) Σ ${sign} is kept every tick for ${m.ticks}: ${fell(up, down)}` : `from a neutral start Σ ${sign} went from ${xs[0]} to ${xs.at(-1)} a way (most off ${off.toPrecision(3)})${why}`}; from a known net of ${ns[0] ?? '?'} a way ${netHeld ? `it is kept: ${fell(nUp, nDown)}${minority}` : `it is not kept (most off ${Number.isFinite(nOff) ? nOff.toPrecision(3) : '?'})`}; ${mirror.says}`,
+    return { state: !both || pump ? 'fails' : sign === 'polarity' && !pairs.ok ? 'unchecked' : sign === 'charge' && !made ? 'partial' : 'holds',
+      says: `${held ? `from a neutral start (net ${xs[0]} a way, ${neutral ? 'inside' : 'outside'} 3 × the lighting's noise ${noise.toPrecision(2)}) Σ ${sign} is kept every tick for ${m.ticks}: ${fell(up, down)}` : `from a neutral start Σ ${sign} went from ${xs[0]} to ${xs.at(-1)} a way (most off ${off.toPrecision(3)})${why}`}; from a known net of ${ns[0] ?? '?'} a way ${netHeld ? `it is kept: ${fell(nUp, nDown)}${minority}` : `it is not kept (most off ${Number.isFinite(nOff) ? nOff.toPrecision(3) : '?'})`}; ${mirror.says}${sign === 'charge' && !made ? '; no charge is ever made in pairs (what the vacuum makes has no charge): kept here is pairs taken, not made' : ''}${body}`,
       checks: [pairs, mirror], overlay: { kind: 'sum', series: xs, expect: xs[0], sign } }
   },
 })
@@ -360,15 +376,10 @@ const PULL_ASK: Ask = { ticks: 300, every: 60, level: 'field', sent: true, track
  *  - Beside it, R²F against Ḡ m̄ m̄′: G's derived Ḡ, the masses what crosses the shells far out (a calibration, on the theory tested).
  */
 const pullAt: Test = {
-  version: 4, minutes: 300, world: { space: cube(52, 'open'), start: { lit: '.197869' }, level: 'field', sources: [S('.05'), ...probeSources] },
+  version: 5, minutes: 300, world: { space: cube(52, 'open'), start: { lit: '.197869' }, level: 'field', sources: [S('.05'), ...probeSources] },
   twin: { sources: probeSources },
   ask: PULL_ASK, needs: ['matched', 'twin', 'edges'],
   calibrate: [
-    // the source's mass as the derive reads it (gravity.saturation): what crosses the shells far out, Φ₀, in a box with its ends
-    // joined and its images taken off - on the theory tested, so every factor is the rules'; a test body's in proportion (b .01)
-    { name: 'the mass far out', world: { space: cube(24, 'closed'), sources: [S('.05')], ask: { ticks: 240, around: '0,0,0', from: 120, windows: 2, level: 'field', track: false, sent: false } }, twin: { sources: [] },
-      expect: (a, b) => { const f = readFlux(a, b, cube(24, 'closed'), 0, true); if (!f) return { ok: false, says: 'too few whole shells read', value: NaN }
-        return { ok: f.dev < .05, says: `Φ₀ of the source (b .05) far out ${f.mean.toPrecision(4)} a tick, ${pct(f.dev)} off one value over R ${f.rs.map(r => r.toFixed(1)).join(', ')}`, value: f.mean, hand: { mS: f.mean, mT: f.mean * .01 / .05 } } } },
     { name: 'half the source, half the pull', world: { sources: [S('.025'), ...probeSources] }, twin: { sources: probeSources },
     expect: (a, b) => { if (!a.track || !b?.track) return { ok: false, says: 'no pulls followed', value: NaN }
       const y = pullsOf(a, b, W1[0], W2[1]); return { ok: y.some(Number.isFinite), says: 'read at half the source', value: 0, hand: { y } } } }],
@@ -379,10 +390,18 @@ const pullAt: Test = {
     const ax = PROBES.map((p, b) => b).filter(b => PROBES[b].axis), moved = Math.max(...ax.map(b => Math.abs(late[b] - early[b]) / Math.max(1e-12, Math.abs(y[b]))))
     const wl = `ticks ${W1.join('-')} and ${W2.join('-')}`
     const settled: Check = { name: 'plateau', ok: moved < .03, says: moved < .03 ? `settled: each pull within ${pct(moved)} between ${wl}` : `still moving: a pull changed ${pct(moved)} between ${wl} (3% wanted)`, value: moved }
-    const pushed = ax.filter(b => !(y[b] > 0)), last = Math.max(-1, ...ax.map((b, k) => y[b] > 0 ? -1 : k)), far = ax.filter((b, k) => k > last + 1 && y[b] > 0)
+    const pushed = ax.filter(b => !(y[b] > 0)), last = Math.max(-1, ...ax.map((b, k) => y[b] > 0 ? -1 : k))
+    // judged only where it is isotropic (the critic's W21: the near zone reaches about R 9, R 8.5's diagonal reads 1.175 of the axis):
+    // from the first R past which every diagonal within the judged range agrees with the axis within 5%; and only to R 12, as R 16 sits
+    // 9-10 steps from the open end, where reads are still moving with the box (it counts once a box of 64 or 72 agrees)
+    const MOST = 12, pos = ax.filter(b => y[b] > 0 && PROBES[b].R <= MOST), axR0 = pos.map(b => PROBES[b].R), axV0 = pos.map(b => R2F[b])
+    const at0 = (r: number) => { for (let k = 1; k < axR0.length; k++) if (r >= axR0[k - 1] && r <= axR0[k]) { const u = Math.log(r / axR0[k - 1]) / Math.log(axR0[k] / axR0[k - 1]); return axV0[k - 1] + u * (axV0[k] - axV0[k - 1]) } return NaN }
+    const diags = PROBES.map((p, b) => ({ R: p.R, b, axis: p.axis })).filter(x => !x.axis && x.R <= MOST).map(x => ({ R: x.R, ratio: R2F[x.b] / at0(x.R) })).filter(x => Number.isFinite(x.ratio)).sort((a, z) => a.R - z.R)
+    let iso0 = 0; for (const d of diags) if (Math.abs(d.ratio - 1) > .05) iso0 = Math.max(iso0, d.R + 1e-9)
+    const far = ax.filter((b, k) => k > last + 1 && y[b] > 0 && PROBES[b].R >= iso0 && PROBES[b].R <= MOST)
     const push = pushed.length ? `; pushed apart at R ${pushed.map(b => PROBES[b].R).join(', ')} (the short-range push, its own row)` : ''
     const overlay: Extract<Overlay, { kind: 'loglog' }> = { kind: 'loglog' as const, x: ax.map(b => PROBES[b].R), y: ax.map(b => Math.abs(y[b])), err: ax.map(b => Math.abs(late[b] - early[b]) / 2), ok: ax.map(b => y[b] > 0), slope: -2, at: far.length ? far.reduce((a, b) => a + R2F[b], 0) / far.length : 0, xlabel: 'R', ylabel: 'pull a tick', fit: far.map(b => ax.indexOf(b)) }
-    if (far.length < 3) return { state: pushed.length === ax.length ? 'fails' : 'unknown', says: `pulled toward the source at too few far points: R²F = ${ax.map(b => R2F[b].toPrecision(3)).join(', ')} at R ${ax.map(b => PROBES[b].R).join(', ')}${push}`, checks: [settled], overlay }
+    if (far.length < 2) return { state: pushed.length === ax.length ? 'fails' : 'unknown', says: `pulled toward the source at too few far points: R²F = ${ax.map(b => R2F[b].toPrecision(3)).join(', ')} at R ${ax.map(b => PROBES[b].R).join(', ')}${push}`, checks: [settled], overlay }
     const lx = far.map(b => Math.log(PROBES[b].R)), ly = far.map(b => Math.log(y[b])), mx = lx.reduce((a, b) => a + b, 0) / lx.length, my = ly.reduce((a, b) => a + b, 0) / ly.length
     const slope = lx.reduce((a, x, i) => a + (x - mx) * (ly[i] - my), 0) / lx.reduce((a, x) => a + (x - mx) ** 2, 0)
     const mean = overlay.at, dev = Math.max(...far.map(b => Math.abs(R2F[b] / mean - 1))), noise = Math.max(...far.map(b => Math.abs(late[b] - early[b]) / 2 / Math.abs(y[b])))
@@ -397,11 +416,11 @@ const pullAt: Test = {
     const linOk = lin.length ? lin.every(x => Math.abs(x / 2 - 1) <= .05) : null
     const linC: Check = { name: 'calibrated', ok: linOk, says: lin.length ? `linear: the pull at b .05 over b .025 at R ${far.map(b => PROBES[b].R).join(', ')}: ${lin.map(x => x.toFixed(3)).join(', ')} (2 ± 5%)` : 'not read at half the source', value: lin.length ? Math.max(...lin.map(x => Math.abs(x / 2 - 1))) : NaN }
     if (half) overlay.cal = { name: 'twice the pull at half the source (linearity)', y: ax.map(b => Math.abs(2 * half[b])) }
-    // against the derive's Ḡ (G's: derivations/G.md gravity.newton) with the masses read far out, as the derive reads them
-    const mS = cal['the mass far out']?.hand?.mS as number | undefined, mT = cal['the mass far out']?.hand?.mT as number | undefined, G = _theory === 'G' ? .000446 : NaN, vsG = mS && mT ? mean / (G * mS * mT) : NaN
+    // its size against the derive's: R²F over Ḡ_eff·m_S·m_T, one mass everywhere (24·b); consistency with the derive's Ḡ, not judged
+    const vsG = _theory === 'G' ? mean / (G_EFF * massOf(.05) * massOf(.01)) : NaN
     const from = PROBES[far[0]].R, span = PROBES[far.at(-1)!].R / from
     const state = linOk === false ? 'unchecked' : dev < .1 ? (pushed.length ? 'partial' : 'holds') : dev < .3 ? 'partial' : 'fails'
-    return { state, says: `Newton from R ${from}: R²F = ${far.map(b => R2F[b].toPrecision(3)).join(', ')} at R ${far.map(b => PROBES[b].R).join(', ')}, one value within ${pct(dev)} (windows' noise ${pct(noise)}), slope ${slope.toFixed(2)} against -2 over a factor ${span.toFixed(1)} in R${pushed.length ? `; inside R ${PROBES[ax[last + 1]].R} not: R²F = ${ax.slice(0, last + 2).map(b => R2F[b].toPrecision(3)).join(', ')}` : ''}${push}; ${isoC.says}${Number.isFinite(vsG) ? `; R²F is ${vsG.toFixed(3)} of Ḡ m̄ m̄′ (Ḡ .000446, the derive's; m̄ ${mS!.toPrecision(3)} and ${mT!.toPrecision(3)}, read far out)` : ''}${linOk === false ? `; calibration failed: ${linC.says}` : ''}`,
+    return { state, says: `Newton from R ${from}: R²F = ${far.map(b => R2F[b].toPrecision(3)).join(', ')} at R ${far.map(b => PROBES[b].R).join(', ')}, one value within ${pct(dev)} (windows' noise ${pct(noise)}), slope ${slope.toFixed(2)} against -2 over a factor ${span.toFixed(1)} in R${pushed.length ? `; inside R ${PROBES[ax[last + 1]].R} not: R²F = ${ax.slice(0, last + 2).map(b => R2F[b].toPrecision(3)).join(', ')}` : ''}${push}; ${isoC.says}; judged past R ${iso0 ? iso0.toFixed(1) : "-"}, the last diagonal off the axis by more than 5% (the near zone), to R ${MOST}: R 16 is 9-10 steps from the open end, not judged until a box of 64 agrees (R²F there ${(() => { const b = ax.find(q => PROBES[q].R === 16); return b === undefined ? '?' : R2F[b].toPrecision(3) })()})${Number.isFinite(vsG) ? `; consistency with the derive's Ḡ (not an independent check): R²F is ${vsG.toFixed(3)} of Ḡ_eff·m_S·m_T, with m = 24·b and Ḡ_eff = Ḡ(1 − ρ)κ = ${G_EFF.toExponential(3)}` : ''}${linOk === false ? `; calibration failed: ${linC.says}` : ''}`,
       checks: [settled, floorC, isoC, linC], overlay }
   },
 }
@@ -430,26 +449,28 @@ const weightAt = (sp: NonNullable<Preset['space']>, r: number) => { const ws = s
  * The rays can't be read to this: a shell's flux on the rays is noise of ~0.08 against 0.03 at 3 seeds (about 100 seeds are needed).
  */
 const flux = (field: boolean): Test => {
-  const level = field ? 'field' as const : 'rays' as const, A = { name: 'A', points: { at: ['0,0,0'] }, bright: '.1' }, n = 36, n2 = 30, margin = 8
+  const level = field ? 'field' as const : 'rays' as const, A = { name: 'A', points: { at: ['0,0,0'] }, bright: '.05' }, n = 56, n2 = 52, margin = 8, RMIN = 10
   const wrapped = { space: cube(24, 'closed') }, smaller = { space: cube(n2, 'open') }
   const ws = (k: number) => { const s = cube(k, 'open'); return [...shellWeights(s).values()] }
   return {
-    version: 6, minutes: 200, world: { space: cube(n, 'open'), start: { lit: '.197869' }, sources: [A], ...(field ? { level: 'field' } : {}) },
+    // the critic's W22 (2026-12-28): shells from R 10 only (R 4.3 to 8.5 are all in the near zone), a box of 56 against 52, the source dim (b .05)
+    version: 7, minutes: 720, world: { space: cube(n, 'open'), start: { lit: '.197869' }, sources: [A], ...(field ? { level: 'field' } : {}) },
     twin: { sources: [] },
     also: { smaller, 'smaller twin': { ...smaller, sources: [] }, wrapped, 'wrapped twin': { ...wrapped, sources: [] } },
     ask: { ticks: 240, around: '0,0,0', from: 120, windows: 2, level }, needs: ['edges', 'matched', 'twin', 'plateau'],
     calibrate: [
       // the kit's shells on an exact 1/R² current: computed, no engine - its weights, handed to the judge
       { name: 'the shells on an exact 1/R²', analytic: () => ({ ticks: 0, points: 0, ways: 0, level: 'field', rows: [], bodies: [], seconds: 0, runs: 0, checks: [] }) as unknown as Measured,
-        expect: () => { const w = ws(n).slice(2, 8).map(x => x.w), m = w.reduce((a, x) => a + x, 0) / w.length, dev = Math.max(...w.map(x => Math.abs(x / m - 1)))
-          return { ok: dev < .15, says: `the kit's own weight on each shell R 4.3 to 8.5 (Σ 1/R² over its points: ${w.map(x => x.toFixed(2)).join(', ')}) spreads ${pct(dev)}, taken off`, value: dev, hand: { w } } } },
-      // transport and emission only (theory G): rays go straight out, nothing is made or lost - one value through every shell after the weights
-      { name: 'rays straight out', world: { rules: ['/c', '/S.1'], theory: 'G' }, twin: { sources: [] }, expect: (a, b) => {
-        const f = readFlux(a, b, cube(n, 'open'), margin, false); if (!f) return { ok: false, says: 'too few whole shells read', value: NaN }
-        return { ok: f.dev <= .02, says: `straight rays: ${f.f.map(v => v.toPrecision(3)).join(', ')} at R ${f.rs.map(r => r.toFixed(2)).join(', ')}, ${pct(f.dev)} off one value (2% wanted)`, value: f.dev } } },
+        expect: () => { const all = ws(n).filter(x => x.r >= RMIN && x.r <= n / 2 - 1 - margin), w = all.map(x => x.w), m = w.reduce((a, x) => a + x, 0) / w.length, dev = Math.max(...w.map(x => Math.abs(x / m - 1)))
+          return { ok: dev < .15, says: `the kit's own weight on each shell R ${all[0]?.r.toFixed(1)} to ${all.at(-1)?.r.toFixed(1)} (Σ 1/R² over its points: ${w.map(x => x.toFixed(2)).join(', ')}) spreads ${pct(dev)}, taken off`, value: dev, hand: { w } } } },
+      // transport, trades and emission only (theory G): nothing is made or lost, and /t spreads what the body sends over every way (with /c and
+      // /S.1 alone it is 24 straight beams, which shells weighted for a smooth 1/R² read alternating: the critic's W22) - one value through every shell
+      { name: 'nothing made or lost', world: { rules: ['/c', '/S.1', '/t'], theory: 'G' }, twin: { sources: [] }, expect: (a, b) => {
+        const f = readFlux(a, b, cube(n, 'open'), margin, false, RMIN); if (!f) return { ok: false, says: 'too few whole shells read', value: NaN }
+        return { ok: f.dev <= .02, says: `transport, trades and emission alone: ${f.f.map(v => v.toPrecision(3)).join(', ')} at R ${f.rs.map(r => r.toFixed(2)).join(', ')}, ${pct(f.dev)} off one value (2% wanted)`, value: f.dev } } },
     ],
     judge(m, t, _theory, more) {
-      const open = readFlux(m, t, cube(n, 'open'), margin, false), small = more.smaller && readFlux(more.smaller, more['smaller twin'], cube(n2, 'open'), margin, false), wrap = more.wrapped && readFlux(more.wrapped, more['wrapped twin'], cube(24, 'closed'), 0, true)
+      const open = readFlux(m, t, cube(n, 'open'), margin, false, RMIN), small = more.smaller && readFlux(more.smaller, more['smaller twin'], cube(n2, 'open'), margin, false, RMIN), wrap = more.wrapped && readFlux(more.wrapped, more['wrapped twin'], cube(24, 'closed'), 0, true)
       if (!open) return { state: 'unknown', says: 'too few whole shells read' }
       // converged: an R read in both boxes agreeing within 2%
       const conv = open.rs.map((r, k) => { const j = small ? small.rs.findIndex(x => Math.abs(x - r) < .05) : -1; return j >= 0 && Math.abs(small!.f[j] / open.f[k] - 1) <= .02 }), keepI = open.rs.map((_, k) => k).filter(k => conv[k])
@@ -467,10 +488,10 @@ const flux = (field: boolean): Test => {
 /** The windows an ask reads, as said: `from` to `ticks` in `windows` equal parts. */
 export const windowsSaid = (a: Ask) => { const from = a.from ?? Math.floor(a.ticks / 2), k = Math.max(1, a.windows ?? 1), d = (a.ticks - from) / k; return Array.from({ length: k }, (_, i) => `${Math.round(from + i * d)}-${Math.round(from + (i + 1) * d)}`).map((x, i, xs) => i === xs.length - 1 && xs.length > 1 ? `and ${x}` : x).join(', ').replace(', and', ' and').replace(/^/, 'ticks ') }
 /** One box's shells read: net of its twin, window by window, each divided by its weight; `images`: and by the share outside the shell. */
-function readFlux(a: Measured, b: Measured | undefined, sp: NonNullable<Preset['space']>, margin: number, images: boolean) {
+function readFlux(a: Measured, b: Measured | undefined, sp: NonNullable<Preset['space']>, margin: number, images: boolean, rmin = 4) {
   if (!a.windows || !b?.windows || !a.shells) return undefined
   const half = sp.size.map(x => x / 2), open = sp.ends.map(e => e === 'open'), room = (r: number) => Math.min(...half.map((h, i) => open[i] ? h - 1 - r : Infinity))
-  const keep = a.shells.map((x, i) => ({ r: x.r, i })).slice(3).filter(x => images ? x.r <= Math.min(...half) - 1 : room(x.r) >= margin)
+  const keep = a.shells.map((x, i) => ({ r: x.r, i })).filter(x => x.r >= rmin).filter(x => images ? x.r <= Math.min(...half) - 1 : room(x.r) >= margin)
   const inside = (k: number) => { let c = 0; for (let q = 0; q < k; q++) c += a.shells![q].points; return (c + a.shells![k].points / 2) / a.points }
   const net = (w: number) => keep.map(x => { const p = a.windows![w]?.find(y => Math.abs(y.r - x.r) < .01), q = b.windows![w]?.find(y => Math.abs(y.r - x.r) < .01); return p && q ? (p.flux - q.flux) / weightAt(sp, x.r) / (images ? 1 - inside(x.i) : 1) : NaN })
   const early = net(0), f = net(1), mean = f.reduce((x, y) => x + y, 0) / f.length, dev = Math.max(...f.map(x => Math.abs(x / mean - 1))), moved = Math.max(...f.map((x, k) => Math.abs(x - early[k]) / Math.max(1e-12, Math.abs(x))))
@@ -547,7 +568,7 @@ const QS = [.25, .4, .55]
  * slowing (Doppler's 1842, no relativity) 1/(1 − v) and 1/(1 + v): which the rays follow tells whether the clock slows too.
  */
 const dopplerTest: Test = {
-  version: 2, minutes: 20, world: GOING_STAGE, ask: { ticks: 60, every: 10 }, needs: [],
+  version: 3, minutes: 20, world: GOING_STAGE, ask: { ticks: 60, every: 10 }, needs: [],
   measure: setup => { const t0 = Date.now(); return ran(QS.map(q => { const d = dopplerRun(setup.theory, q); return { q, v: d.v, fore: d.fore, aft: d.aft } }), t0) },
   calibrate: [{ name: 'a held body reads 1', analytic: setup => { const t0 = Date.now(), d = dopplerRun(setup.theory, 0); return ran([{ q: 0, v: 0, fore: d.fore, aft: d.aft }], t0) },
     expect: m => { const r = m.rows[0], off = Math.max(Math.abs(r.fore - 1), Math.abs(r.aft - 1)); return { ok: off < .05, says: `held, its rays cross the planes at ${r.fore.toFixed(3)} ahead and ${r.aft.toFixed(3)} behind its steady rate (1 wanted: the windows read arrival, not the start)`, value: off } } }],
@@ -555,9 +576,11 @@ const dopplerTest: Test = {
     const rel = (r: Row) => Math.max(Math.abs(r.fore / Math.sqrt((1 + r.v) / (1 - r.v)) - 1), Math.abs(r.aft / Math.sqrt((1 - r.v) / (1 + r.v)) - 1))
     const cls = (r: Row) => Math.max(Math.abs(r.fore * (1 - r.v) - 1), Math.abs(r.aft * (1 + r.v) - 1))
     const worst = Math.max(...m.rows.map(rel)), worstC = Math.max(...m.rows.map(cls))
-    const state = worst <= .05 ? 'holds' : worst <= .15 || worstC <= .05 ? 'partial' : 'fails'
+    // the clock's part of the factor is the lowering's stand (Kernel.ts deciding: m/√(m² + p²)), gating what a body sends: built in, not
+    // derived (the critic's test-accuracy.md W1). So relativity's factor is never 'holds' here: what is measured is the bunching ahead
+    const state = worst <= .15 || worstC <= .05 ? 'partial' : 'fails'
     const each = m.rows.map(r => `v ${r.v.toFixed(2)}: ${r.fore.toFixed(3)} ahead (${Math.sqrt((1 + r.v) / (1 - r.v)).toFixed(3)}), ${r.aft.toFixed(3)} behind (${Math.sqrt((1 - r.v) / (1 + r.v)).toFixed(3)})`).join('; ')
-    return { state, says: `${each}. Off relativity's by at most ${pct(worst)}, off Doppler's without a slowed clock by ${pct(worstC)}. Ahead falls short as v grows because one way holds one ray: a .5 emitter packs its forward rays into ways already lit (peak .68 of a way at v .48, .92 at v .89), and the boost saturates at about 2×. A dim emitter follows SR ahead (.05: 1.739 for 1.691 at v .48, 2.37 for 2.41 at v .71), until v passes .707, the speed along x of the diagonal ways, past which only the axis ways outrun the body and ahead stops near 2.5 at any brightness (2026-12-27, scratch dop.ts; the planes at 26 change nothing, the perf agent)`, value: worst,
+    return { state, says: `${each}. Off relativity's by at most ${pct(worst)}, off Doppler's without a slowed clock by ${pct(worstC)}. Partial at best: the moving clock's √(1 − v²) is the transport's stand (Kernel.ts deciding), which gates the sends, so relativity's factor is the definition read back, not derived (the critic, 2026-12-28); the clock must emerge (relativity.internal-clock). Ahead falls short as v grows because one way holds one ray: a .5 emitter packs its forward rays into ways already lit (peak .68 of a way at v .48, .92 at v .89), and the boost saturates at about 2×. A dim emitter follows SR ahead (.05: 1.739 for 1.691 at v .48, 2.37 for 2.41 at v .71), until v passes .707, the speed along x of the diagonal ways, past which only the axis ways outrun the body and ahead stops near 2.5 at any brightness (2026-12-27, scratch dop.ts; the planes at 26 change nothing, the perf agent)`, value: worst,
       overlay: { kind: 'curve', x: m.rows.map(r => r.v), y: m.rows.map(r => r.fore), ys: [{ name: 'behind', y: m.rows.map(r => r.aft) }], law: [{ name: 'ahead √((1+v)/(1−v))', x: vs(40).slice(0, 34), y: vs(40).slice(0, 34).map(v => Math.sqrt((1 + v) / (1 - v))) }, { name: 'behind √((1−v)/(1+v))', x: vs(40), y: vs(40).map(v => Math.sqrt((1 - v) / (1 + v))) }, { name: 'no slowed clock: 1/(1∓v)', x: vs(40).slice(0, 30), y: vs(40).slice(0, 30).map(v => 1 / (1 - v)) }], xlabel: 'v (of c)', ylabel: 'rays crossing a tick, of held' } }
   },
 }
@@ -568,7 +591,8 @@ const dopplerTest: Test = {
  */
 const QS_E = [.25, .5, 1, 2, 3]
 const massEnergyTest: Test = {
-  version: 1, minutes: 10, world: GOING_STAGE, ask: { ticks: 10, every: 5 }, needs: [],
+  held: 'circular: it reads a body\'s stand, which Kernel.ts deciding writes as m/√(m² + p²), so inside² + v² = 1 is the definition of v read back (its calibration says so; the critic\'s test-accuracy.md W1, 2026-12-28). Replaced by relativity.internal-clock, on a body made of the rules',
+  version: 2, minutes: 10, world: GOING_STAGE, ask: { ticks: 10, every: 5 }, needs: [],
   measure: setup => { const t0 = Date.now(); return ran(QS_E.map(q => { const r = sendsRun(setup.theory, q); return { q, v: r.v, sent: r.sent, stood: r.stood ?? NaN } }), t0) },
   calibrate: [{ name: 'what it stands of its step', analytic: setup => { const t0 = Date.now(); return ran([1, 3].map(q => { const r = sendsRun(setup.theory, q); return { q, v: r.v, sent: r.sent, stood: r.stood ?? NaN } }), t0) },
     expect: m => { const off = Math.max(...m.rows.map(r => Math.abs(r.stood - Math.sqrt(1 - r.v * r.v)))); return Number.isNaN(off) ? { ok: false, says: 'the stand is not read', value: NaN } : { ok: off < .01, says: `the kit reads a body's stand m/√(m² + p²) as √(1 − v²) to ${off.toExponential(1)} (exact by the definition of v: the reading is right)`, value: off } } }],
@@ -695,14 +719,136 @@ const bendingTest: Test = {
     const tg0 = (m as Measured & { tagged?: Row }).tagged
     if (m.rows.length < 20 || t.rows.length < 20) return { state: 'unknown', says: `too few trains reach the plane (${m.rows.length} with the source, ${t.rows.length} without)${tg0 ? `: of ${tg0.born} tagged, ${tg0.died} died (${Object.entries(tg0).filter(([k]) => k.startsWith('died ')).map(([k, v]) => `${v} at ${k.slice(5)}`).join(', ')}), none past x ${tg0.farthest}` : ''}` }
     const a = bendOf(m), b = bendOf(t), d = a.mean - b.mean, se = Math.hypot(a.se, b.se), tg = (m as Measured & { tagged?: Row }).tagged
-    const rs = 2 * .000446 * 6.65 * .05, want = 2 * rs / 6
+    const rs = 2 * G_BAR * massOf(.05) * ACTIVE_SHARE, want = 2 * rs / 6
     const state = !(Math.abs(d) > 3 * se) ? 'unknown' : d > 0 ? 'partial' : 'fails'
-    const says = `${a.n} tagged arrivals at x ${TRAIN_XP} with the source, ${b.n} without (${tg ? `${tg.born} tagged, ${tg.died} died on the way` : ''}): the bend toward it is ${d.toExponential(2)} ± ${se.toExponential(2)} rad (${state === 'unknown' ? 'not resolved: under 3 standard errors' : d > 0 ? 'toward, GR\'s sign; its size not read against GR' : 'away from the body: against GR'}); GR's 2 r_s/b at b ≈ 6 is ${want.toExponential(1)} (r_s = 2Ḡm̄, m̄ = 6.65·b assumed)`
+    const says = `${a.n} tagged arrivals at x ${TRAIN_XP} with the source, ${b.n} without (${tg ? `${tg.born} tagged, ${tg.died} died on the way` : ''}): the bend toward it is ${d.toExponential(2)} ± ${se.toExponential(2)} rad (${state === 'unknown' ? 'not resolved: under 3 standard errors' : d > 0 ? 'toward, GR\'s sign; its size not read against GR' : 'away from the body: against GR'}); GR's 2 r_s/b at b ≈ 6 is ${want.toExponential(1)} (r_s = 2Ḡ·24b(1 − ρ)κ, one mass everywhere)`
     const ys = [...new Set(TRAIN_YS)], per = (x: Measured) => ys.map(y => { const r = x.rows.filter(q => q.y0 === y); return r.length ? r.reduce((u, q) => u + q.uy, 0) / r.length : NaN })
     return { state, says, value: d, overlay: { kind: 'curve', x: ys, y: per(m), ys: [{ name: 'no body', y: per(t) }], law: [], xlabel: 'the train\'s y at the start (the body at 0)', ylabel: 'mean heading across at the plane (u_y)' } }
   },
 }
 
+/**
+ * The speed of news (relativity.c; research §10.18, the critic's missing-tests.md B3): two copies of one settled world, one ray
+ * lit at the middle of one of them; tick by tick, how far from it the two differ anywhere (any list a point keeps: rays, folds,
+ * space). Its front over ticks is the speed of news, in hops (a way's length, √2 on EVEN24) a tick, against a ray's 1. On the
+ * rays, two seeds; on the field, the same with .01 put on one way (any difference counts: the field's is never rounded away).
+ * Read only while the front is 2 hops or more from the open ends. Calibrated with /c alone: exactly 1 hop a tick on both levels.
+ */
+const NEWS_SETTLE = 20, NEWS_T = 10
+function news(setup: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), level = ask.level ?? 'rays', seeds = level === 'field' ? 1 : Math.max(1, ask.seeds ?? 1), rows: Row[] = []
+  for (let k = 0; k < seeds; k++) {
+    const of = { ...setup, seed: (setup.seed + k * 7919) | 0 }, a = made(of, level, false, { card: false }), b = made(of, level, false, { card: false })
+    const wa = a instanceof Field ? a.world : a as World, sp = wa.space, W = sp.W, o = sp.index('0,0,0')
+    let hop = 0; for (let d = 0; d < W; d++) hop = Math.max(hop, Math.hypot(sp.offset[d * 3], sp.offset[d * 3 + 1], sp.offset[d * 3 + 2]))
+    const half = Math.min(...[0, 1, 2].map(i => { let lo = Infinity, hi = -Infinity; for (let n = 0; n < sp.P; n++) { lo = Math.min(lo, sp.at[n * 3 + i]); hi = Math.max(hi, sp.at[n * 3 + i]) } return Math.min(sp.at[o * 3 + i] - lo, hi - sp.at[o * 3 + i]) })), room = half - 2 * hop
+    a.run(NEWS_SETTLE); b.run(NEWS_SETTLE)
+    const lists = (x: World | Field) => Object.entries(x.of as Record<string, unknown>).filter(([, v]) => ArrayBuffer.isView(v) && (v as unknown as ArrayLike<number>).length % sp.P === 0).map(([n, v]) => [n, v as unknown as ArrayLike<number>] as const)
+    if (b instanceof Field) b.of[b.species[0].name][o * W] += .01
+    else { const w = b as World; let r = -1; for (let d = 0; d < W; d++) if (!w.of.active[o * W + d]) { r = o * W + d; break } if (r < 0) throw new Error('no dark way at the middle to light'); w.of.active[r] = 1 }
+    for (let t = 1; t <= ask.ticks; t++) {
+      a.run(1); b.run(1); const la = lists(a), lb = new Map(lists(b)); let R = 0
+      for (const [n, x] of la) { const y = lb.get(n)!, per = x.length / sp.P; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) { const q = Math.floor(i / per), d = Math.hypot(sp.at[q * 3] - sp.at[o * 3], sp.at[q * 3 + 1] - sp.at[o * 3 + 1], sp.at[q * 3 + 2] - sp.at[o * 3 + 2]); if (d > R) R = d } }
+      rows.push({ seed: k, tick: t, R: R / hop, room: room / hop })
+      if (R > room) break
+    }
+  }
+  return ran(rows, t0, level)
+}
+/** The front's speed: its slope against tick over the later half of the reads inside the room, seed by seed; and its mean, R/t at the last read inside. */
+const frontOf = (m: Measured) => { const by = new Map<number, Row[]>(); for (const r of m.rows) by.set(r.seed, [...(by.get(r.seed) ?? []), r])
+  const each = [...by.values()].map(rs => { const ok = rs.filter(r => r.R <= r.room), late = ok.slice(Math.floor(ok.length / 2)); return { v: late.length >= 2 ? slopeOf(late.map(r => r.tick), late.map(r => r.R)) : NaN, mean: ok.length ? ok.at(-1)!.R / ok.at(-1)!.tick : NaN, ticks: ok.length } })
+  return { each, v: each.reduce((u, e) => u + e.v, 0) / Math.max(1, each.length), mean: each.reduce((u, e) => u + e.mean, 0) / Math.max(1, each.length) } }
+const newsTest: Test = {
+  version: 1, minutes: 40, world: { space: cube(48, 'open'), start: { lit: '.197869' } }, ask: { ticks: NEWS_T, seeds: 2, level: 'rays' }, needs: [], measure: news,
+  also: { field: { space: cube(40, 'open'), ask: { level: 'field', ticks: 6 } } },
+  calibrate: [
+    { name: '/c alone on the rays', world: { rules: ['/c'], theory: 'G', space: cube(24, 'open'), ask: { ticks: 6, seeds: 1 } }, expect: m => { const f = frontOf(m); return { ok: Math.abs(f.v - 1) < .02 && Math.abs(f.mean - 1) < .02, says: `a ray moved by /c alone: news at ${f.v.toFixed(3)} hops a tick (1 wanted)`, value: f.v } } },
+    { name: '/c alone on the field', world: { rules: ['/c'], theory: 'G', space: cube(24, 'open'), ask: { ticks: 5, level: 'field' } }, expect: m => { const f = frontOf(m); return { ok: Math.abs(f.v - 1) < .02 && Math.abs(f.mean - 1) < .02, says: `the field moved by /c alone: news at ${f.v.toFixed(3)} hops a tick (1 wanted)`, value: f.v } } },
+  ],
+  judge(m, _t, theory, more) {
+    const r = frontOf(m), f = more.field ? frontOf(more.field) : undefined
+    if (!r.each.every(e => e.ticks >= 4)) return { state: 'unknown', says: 'too few reads before the front reached the room\'s edge' }
+    const spread = Math.max(...r.each.map(e => e.v)) - Math.min(...r.each.map(e => e.v))
+    const edges: Check = { name: 'edges', ok: true, says: `read only while the front was 2 hops or more from the open ends (${r.each.map(e => `${e.ticks} ticks`).join(', ')}${f ? `; the field ${f.each[0]?.ticks} ticks` : ''})` }
+    const state = Math.abs(r.v - 1) <= .05 ? 'holds' : r.v > 1.05 ? 'fails' : 'partial'
+    const fs = f ? `; on the field news runs ${f.mean.toFixed(2)} hops a tick on average to tick ${f.each[0]?.ticks} (${f.v.toFixed(2)} over its later reads): the field's lowering reads neighbours several passes a tick, so its form is not causal at a ray's speed - a fault of the continuous form, not of the rules (research/test-audit.md, kit finding 4)` : ''
+    const s0 = m.rows.filter(x => x.seed === 0)
+    return { state, value: r.v, checks: [edges],
+      says: `${theory} as written: one ray lit in a settled world, the difference it makes spreads at ${r.v.toFixed(2)} hops a tick over its later reads (${r.each.map(e => e.v.toFixed(2)).join(' and ')} on two seeds, spread ${spread.toFixed(2)}; ${r.mean.toFixed(2)} on average from the flip) against a ray's 1: ${state === 'fails' ? 'news outruns light' : state === 'holds' ? 'no faster than a ray' : 'slower than a ray'}${fs}. Own-ways creation (a dark line relights its own ways) gave exactly 1 in research (§10.18), but it is held ("Fix first", 12-26) and is no reading of the engine, so it is not run here; the verdict stands on the rules as written`,
+      overlay: { kind: 'curve', x: s0.map(x => x.tick), y: s0.map(x => x.R), ys: f ? [{ name: 'the field', y: s0.map(x => more.field.rows.find(q => q.tick === x.tick)?.R ?? NaN) }] : [], law: [{ name: 'a ray: 1 hop a tick', x: [0, NEWS_T], y: [0, NEWS_T] }], xlabel: 'ticks since the flip', ylabel: 'how far the difference reaches (hops)' } }
+  },
+}
+/**
+ * Like charges repel, unlike attract (em.signs; the critic's test-accuracy.md W3, missing-tests.md B2): two held dim bodies 10 apart
+ * on the field, A at x −5 and B at +5 in an open 28-box (r8/coul/one.ts's set-up, dimmed to b .02), each sending + polarity; under
+ * XOR+XOR A's charge is + (like) or − (unlike) and B's +, under XOR the same is A's polarity. B's pull along x (momentum + push) a
+ * tick over ticks 60-90 and 90-120, net of its twin (B alone): + is away from A. Judged on the odd part, (like − unlike)/2, the part
+ * that follows the sign; the even part, (like + unlike)/2, said apart (a box term in a fixed box, §10.25). Calibrated: A at half the
+ * brightness must give half the odd part (odd ∝ b_A b_B).
+ */
+const SIGN_ASK: Ask = { ticks: 120, every: 30, level: 'field', sent: true, track: true }
+const signBody = (name: string, x: number, b: string, q: string) => ({ name, points: { at: [`${x},0,0`] }, bright: b, polarity: '1', charge: q })
+const SB = signBody('B', 5, '.02', '1'), likeA = (b: string) => signBody('A', -5, b, '1'), unlikeA = (b: string) => signBody('A', -5, b, '-1')
+/** Under a theory with no charge, A's sign is its polarity (B's stays +). */
+const signed = (setup: Setup, ask: Ask) => measure(setup.theory.carried.includes('charge') ? setup : { ...setup, sources: setup.sources.map(s => ({ ...s, polarity: (s as { charge?: string }).charge ?? s.polarity })) }, ask)
+/** B's pull along x a tick over ticks a..z, net of its twin (B alone: body 0 there). */
+const pullB = (m: Measured, t: Measured, a: number, z: number) => { const tr = m.track!, tw = t.track!, i = tr.findIndex(l => l.tick === a), j = tr.findIndex(l => l.tick === z), b = tr[0].at.length - 1
+  return i < 0 || j < 0 ? NaN : (tr[j].pull[b][0] - tr[i].pull[b][0] - (tw[j].pull[0][0] - tw[i].pull[0][0])) / (z - a) }
+const oddOf = (like: Measured, unlike: Measured, twin: Measured) => { const w = [[60, 90], [90, 120]] as const, l = w.map(([a, z]) => pullB(like, twin, a, z)), u = w.map(([a, z]) => pullB(unlike, twin, a, z))
+  return { like: (l[0] + l[1]) / 2, unlike: (u[0] + u[1]) / 2, odd: ((l[0] - u[0]) / 2 + (l[1] - u[1]) / 2) / 2, oddW: [(l[0] - u[0]) / 2, (l[1] - u[1]) / 2], even: ((l[0] + u[0]) / 2 + (l[1] + u[1]) / 2) / 2 } }
+const signsTest: Test = {
+  version: 1, minutes: 300, world: { space: cube(28, 'open'), start: { lit: '.197869' }, level: 'field', sources: [likeA('.02'), SB] }, twin: { sources: [SB] },
+  also: { unlike: { sources: [unlikeA('.02'), SB] } }, ask: SIGN_ASK, measure: signed, needs: ['matched', 'edges', 'twin', 'plateau'],
+  calibrate: [{ name: 'A at half the brightness', world: { sources: [likeA('.01'), SB] }, twin: { sources: [unlikeA('.01'), SB] },
+    expect: (a, b) => { if (!a.track || !b?.track) return { ok: false, says: 'no pulls followed', value: NaN }
+      const w = [[60, 90], [90, 120]] as const, own = (m: Measured, x: number, z: number) => { const tr = m.track!, i = tr.findIndex(l => l.tick === x), j = tr.findIndex(l => l.tick === z); return (tr[j].pull[1][0] - tr[i].pull[1][0]) / (z - x) }
+      const odd = w.map(([x, z]) => (own(a, x, z) - own(b, x, z)) / 2).reduce((u, v) => u + v, 0) / 2
+      return { ok: Number.isFinite(odd), says: `the odd part with A at b .01: ${odd.toExponential(3)}`, value: odd, hand: { odd } } } }],
+  judge(m, t, theory, more, cal) {
+    if (!m.track || !t?.track || !more.unlike?.track) return { state: 'unknown', says: 'no pulls followed' }
+    const r = oddOf(m, more.unlike, t), sign = theory === 'XOR+XOR' ? 'charge' : 'polarity'
+    const moved = Math.abs(r.oddW[1] - r.oddW[0]) / Math.max(1e-30, Math.abs(r.odd))
+    const settled: Check = { name: 'plateau', ok: moved < .1, says: `the odd part ${r.oddW.map(x => x.toExponential(2)).join(' then ')} over ticks 60-90 and 90-120: ${moved < .1 ? 'settled' : 'still moving'} (${pct(moved)}; 10% wanted)`, value: moved }
+    const half = cal['A at half the brightness']?.hand?.odd as number | undefined, lin = half ? r.odd / half : NaN
+    const linC: Check = { name: 'calibrated', ok: Number.isFinite(lin) ? Math.abs(lin / 2 - 1) <= .15 : null, says: Number.isFinite(lin) ? `linear: the odd part at b_A .02 over b_A .01 is ${lin.toFixed(3)} (2 ± 15% wanted: odd ∝ b_A b_B)` : 'not read at half', value: lin }
+    const coulomb = r.odd > 0, both = r.like > 0 && r.unlike < 0
+    const state = linC.ok === false ? 'unchecked' : !coulomb ? 'fails' : both ? 'holds' : 'partial'
+    return { state, value: r.odd, checks: [settled, linC],
+      says: `B (+ ${sign}) 10 from A, both dim (b .02), on the field: with A like it is pushed ${r.like.toExponential(2)} a tick, with A unlike ${r.unlike.toExponential(2)} (+ away from A, net of B alone); the odd part, (like − unlike)/2, is ${r.odd.toExponential(2)}: ${coulomb ? 'Coulomb\'s sign (like pushed away more than unlike)' : 'against Coulomb\'s sign'}; the even part, (like + unlike)/2, ${r.even.toExponential(2)} (${Math.abs(r.even / r.odd).toFixed(1)} times the odd, ${r.even < 0 ? 'toward A' : 'away'}: the part that does not follow the sign, said apart, not judged - in a fixed box it holds a box term, §10.25); ${both ? 'like pushed apart and unlike pulled together by sign alone' : 'not by sign alone: the even part decides the direction of both'}; ${linC.says}`,
+      overlay: { kind: 'bars', names: ['like', 'unlike', 'odd', 'even'], y: [r.like, r.unlike, r.odd, r.even], expect: [Math.abs(r.odd), -Math.abs(r.odd), Math.abs(r.odd), 0], ylabel: 'B\'s push a tick, away from A (net of B alone)' } }
+  },
+}
+/**
+ * Heading kept (conservation.heading; research A8, §10.47): Σ over every lit way of its heading (the way's offset, whole numbers),
+ * read before and after every rule's pass, in a box with its ends joined (no ray leaves) and no body. Each rule's change is summed
+ * over the run: a rule that keeps heading changes it by exactly 0 at every pass. Under XOR+XOR the start carries charge (+ and − on
+ * alternate columns), so /c's steering by charge is in it. Calibrated: open ends lose heading as rays leave.
+ */
+function ledger(setup: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), w = made(setup, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, rules = setup.theory.rules, rows: Row[] = []
+  const sum = () => { const h = [0, 0, 0]; let n = 0; for (let r = 0; r < P * W; r++) if (w.of.active[r]) { const d = r % W; n++; for (let i = 0; i < 3; i++) h[i] += s.offset[d * 3 + i] } return { h, n } }
+  let was = sum()
+  for (let t = 0; t < ask.ticks; t++) for (let p = 0; p < rules.length; p++) {
+    const id = rules[w.pass].id; w.step(); const now = sum()
+    rows.push({ tick: w.tick, pass: p, dx: now.h[0] - was.h[0], dy: now.h[1] - was.h[1], dz: now.h[2] - was.h[2], dn: now.n - was.n, rays: now.n, ...{ [`rule ${id}`]: 1 } }); was = now
+  }
+  const m = ran(rows, t0, 'rays'); (m as Measured & { ids?: string[] }).ids = rules.map(r => r.id); return m
+}
+const headingOf = (m: Measured) => { const ids = (m as Measured & { ids?: string[] }).ids ?? [], by = ids.map((id, p) => { const rs = m.rows.filter(r => r.pass === p)
+  return { id, most: Math.max(0, ...rs.map(r => Math.hypot(r.dx, r.dy, r.dz))), net: [rs.reduce((u, r) => u + r.dx, 0), rs.reduce((u, r) => u + r.dy, 0), rs.reduce((u, r) => u + r.dz, 0)], rays: rs.reduce((u, r) => u + Math.abs(r.dn), 0) / Math.max(1, rs.length) } })
+  return { by, total: Math.max(0, ...by.map(b => b.most)), rays: m.rows.at(-1)?.rays ?? 0 } }
+const headingTest: Test = {
+  version: 1, minutes: 20, exact: true, world: { space: cube(12), start: { lit: '.2', charge: NEUTRAL } }, ask: { ticks: 40 }, needs: [], measure: ledger,
+  calibrate: [{ name: 'open ends lose it', world: { space: cube(12, 'open'), ask: { ticks: 10 } }, expect: m => { const h = headingOf(m), c = h.by.find(b => b.id === '/c'); return { ok: !!c && c.most > 0, says: c && c.most > 0 ? `the kit reads the loss: with open ends /c changes Σ heading by up to ${c.most.toFixed(1)} a pass as rays leave` : 'open ends and yet no pass changed Σ heading: the kit cannot see a loss', value: c?.most ?? NaN } } }],
+  judge(m, _t, theory) {
+    const h = headingOf(m), off = h.by.filter(b => b.most > 0)
+    const each = h.by.map(b => `${b.id} ${b.most > 0 ? `changes it by up to ${b.most.toFixed(1)} a pass (net ${b.net.map(x => x.toFixed(0)).join(', ')} over the run)` : 'keeps it exactly'}`).join('; ')
+    return { state: off.length ? 'fails' : 'holds', value: h.total,
+      says: `${theory}, the ends joined, no body, ${m.rows.length / Math.max(1, h.by.length)} ticks (${h.rays} rays lit at the end; ${theory === 'XOR+XOR' ? 'charge + and − on alternate columns' : 'no charge'}): Σ heading over every lit way, before and after each pass: ${each}${off.length ? `. Heading is not kept by ${off.map(b => b.id).join(', ')}` : '. Every rule keeps Σ heading, exactly'}${off.some(b => b.id === '/c') && theory !== 'G' ? ': where turned-back rays and others come onto one way, the landing settles them, and it loses heading under every landing reading (darkc, the theory\'s; merge; bounce: up to 39, 40 and 52 a pass on XOR, measured 2026-12-28) - the lowering\'s landing, not a rule\'s words' : ''}; what a body sends (/S.1) is not in this world`,
+      overlay: { kind: 'bars', names: h.by.map(b => b.id), y: h.by.map(b => b.most), expect: h.by.map(() => 0), ylabel: 'most Σ heading changes in one pass' } }
+  },
+}
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -720,11 +866,11 @@ export const LAWS: Law[] = [
     known: { G: k('partial', 'dim bodies fall alike under reading A (not adopted); as written WEP fails', 'REPORT-2026-12-26.md §1, §6; memory critic-findings') },
     picture: { shows: 'a heavy and a light body let go side by side, falling together', expect: { kind: 'falling-pair', line: 'a heavy and a light body fall together' } } },
   { id: 'gravity.bending', area: 'gravity', priority: 1, name: 'Light bends twice Newton’s (γ = 1)', physics: '1.75″ at the Sun’s limb; γ − 1 = (2.1 ± 2.3)×10⁻⁵', ref: 'Bertotti, Iess, Tortora 2003',
-    known: { G: k('fails', 'the rules give B = A (γ = −1): light bends away', 'memory metric-from-rules; hyd/why.md §40'), 'XOR+XOR': k('partial', 'past an intact closed space a beam bends toward it', 'hyd/why.md §40') },
+    known: { G: k('fails', 'fails by the measured sign: a heading packet bends away from a held dim source, α ∝ 1/b on the field (§10.3, its sign confirmed with a settled source by the §42 audit); the rules give B = A (γ = −1). The derive\'s holds rests on the held metric\'s B = 1/A, found invalid (the critic\'s test-accuracy.md W2, 2026-12-28)', 'loop2/research.md §10.3; hyd/why.md §40, §42'), 'XOR+XOR': k('partial', 'past an intact closed space a beam bends toward it', 'hyd/why.md §40') },
     test: bendingTest,
     picture: { measure: 'curve', companion: { kind: 'diagram', type: 'lens', why: 'the lens geometry shows what bends and by how much against Newton, and the deflection against the impact parameter b is the law (α ∝ 1/b)' }, shows: 'a beam\'s path past a body, beside its straight twin', expect: { kind: 'bent-path', line: 'the straight path, Newton\'s half bend, and GR\'s full bend' } } },
   { id: 'gravity.shapiro', area: 'gravity', priority: 1, name: 'Shapiro delay', physics: 'an echo past the Sun is delayed, up to ~200 μs', ref: 'Shapiro 1964; Cassini 2003',
-    known: { G: k('fails', 'an advance on the field, not a delay; its range and b law not read', 'loop2/research.md R2; hyd/why.md §42') },
+    known: { G: k('fails', 'fails by the measured sign: an advance on the field, not a delay (γ < 0, as light bending away and B = A); its range and b law not read. The derive\'s holds rests on the held metric\'s B = 1/A, found invalid (the critic\'s test-accuracy.md W2, 2026-12-28)', 'loop2/research.md R2; hyd/why.md §42') },
     picture: { shows: 'two pulses sent together, one past the body, arriving apart', expect: { kind: 'delayed-pulse', line: 'the pulse past the body arrives late by GR\'s delay' } } },
   { id: 'gravity.perihelion', area: 'gravity', priority: 3, name: 'Perihelion precession', physics: 'Mercury’s 43″ a century beyond Newton', ref: 'Le Verrier 1859; Einstein 1915',
     known: { G: k('not measurable', 'no orbit: a dim body is kicked off at its first step', 'loop2/research.md R3') },
@@ -746,8 +892,9 @@ export const LAWS: Law[] = [
     known: { XOR: k('partial', 'polarity is an unscreened 1/r on the field', 'memory em-on-new-g'), 'XOR+XOR': k('partial', 'Coulomb’s odd part read on the rays', 'hyd/why.md §31, §37') },
     picture: { shows: 'an unlike pair drifting together beside a like pair drifting apart, side by side', expect: { kind: 'drift-arrows', line: 'unlike drift together, like apart, as 1/R²' } } },
   { id: 'em.signs', area: 'electromagnetism', needs: ['polarity'], priority: 1, name: 'Like charges repel, unlike attract', physics: 'by sign alone, at every distance', ref: 'Coulomb 1785',
-    known: { XOR: k('fails', 'like and unlike both attract', 'loop2/research.md R4'), 'XOR+XOR': k('fails', 'signs wrong on the rays', 'memory critic-findings') },
-    picture: { companion: { kind: 'none', why: 'the two pairs drifting, together and apart, are the effect: the world shows it' }, shows: 'two opposite pulling together, then two alike pushing apart', preset: 'xor.opposite', then: ['xor.alike'], expect: { kind: 'drift-arrows', line: 'unlike drift together, like apart' } } },
+    known: { XOR: k('unknown', 'read at R ≤ 8 in box 24, inside the near zone where a pull\'s sign depends on direction (research/test-audit.md, kit finding 5): not settled (the critic, 2026-12-28)', 'loop2/research.md R4'), 'XOR+XOR': k('partial', 'the field\'s odd part, (like − unlike)/2, has Coulomb\'s sign at R 10, 14 and 20 (3.05e-6, 1.97e-6, 1.20e-6), falling as R^−1.35; the even part, 100-300 times it and growing with R in a fixed box, is a box term, and is what read as "both attract". Bright bodies (b .1), rays unresolved (the critic\'s test-accuracy.md W3, the researcher agreeing, 2026-12-28)', 'loop2/research.md §10.45, §10.50, §10.25') },
+    test: signsTest,
+    picture: { test: true, measure: 'bars', companion: { kind: 'graph', type: 'bars', why: 'the push on B with A like and unlike, and their odd and even parts: the odd part\'s sign is the law, the even part is what does not follow the sign' }, shows: 'two opposite pulling together, then two alike pushing apart', preset: 'xor.opposite', then: ['xor.alike'], expect: { kind: 'drift-arrows', line: 'unlike drift together, like apart' } } },
   { id: 'em.charge', area: 'electromagnetism', needs: ['charge'], priority: 1, name: 'Charge is conserved', physics: 'no violation seen: τ(e → νγ) > 6.6×10²⁸ yr', ref: 'Borexino 2015', test: kept('charge'),
     known: { 'XOR+XOR': k('holds', 'charge kept by every rule, on the rays exactly', 'test/field.test.ts') },
     picture: { companion: { kind: 'diagram', type: 'ledger', why: 'as polarity: + and − made together, their difference held' }, shows: 'one ring for the sum of every charge, staying whole while rays meet and part (its world for now: the rays meeting and parting)', test: true, expect: { kind: 'sum-ring', line: 'the sum of every charge: a ring that stays whole' }, measure: 'sum' }, configurable: true },
@@ -778,21 +925,21 @@ export const LAWS: Law[] = [
   { id: 'quantum.no-signalling', area: 'quantum', priority: 2, name: 'No signalling', physics: 'what is seen here does not depend on the setting there', ref: 'Ghirardi, Rimini, Weber 1980' ,
     picture: { shows: 'one detector\'s clicks unchanged whatever is set at the other', expect: { kind: 'steady-clicks', line: 'one side\'s click rate the same whatever the other is set to' } } },
   { id: 'quantum.bunching', area: 'quantum', priority: 1, name: 'Thermal light bunches (g² = 2)', physics: 'g²(0) = 2 for thermal light, 1 for a laser', ref: 'Hanbury Brown, Twiss 1956',
-    known: { G: k('fails', 'exclusion antibunches a mode; the source’s own light not resolved at R 12', 'loop2/research.md §10.46') },
-    test: clicksTest(false),
+    known: { G: k('not measurable', 'not posed: the stored runs read the vacuum\'s own churn through one mode, and the vacuum is no thermal light (it is driven, §10.29; in physics the vacuum gives no clicks). To be posed with N independent dim emitters and a detector over one packet spacing (the critic\'s test-accuracy.md W4, 2026-12-28). The vacuum\'s .78 is antibunched churn (exclusion), kept under quantum.antibunching', 'loop2/research.md §10.46, §10.29') },
+    test: { ...clicksTest(false), held: 'not posed: it reads the vacuum\'s own churn, which is no thermal light (the critic\'s test-accuracy.md W4, 2026-12-28); to be posed with N independent dim emitters and a detector over one packet spacing' },
     picture: { test: true, companion: { kind: 'graph', type: 'g2', why: 'the correlation of two detectors\' clicks against the delay: thermal light at 2, a laser at 1, one emitter below 1 at τ = 0 - the graph HBT drew' }, shows: 'two detectors\' clicks, coming in pairs from thermal light', measure: 'g2', expect: { kind: 'bunched-clicks', line: 'thermal light: clicks in pairs, twice as often together' } } },
   { id: 'quantum.exclusion', area: 'quantum', needs: ['charge'], priority: 1, name: 'Exclusion and the periodic table', physics: 'two to an orbital; noble gases at Z = 2, 10, 18, 36, 54, 86', ref: 'Pauli 1925; Madelung 1936',
     known: { 'XOR+XOR': k('partial', 'a twin 3-sphere and one sign: 88 of 108 configurations, every noble gas (Rumer–Fet); spin’s 2 is put in', 'elements/elements-report.md') },
     picture: { shows: 'shells filling two at a time, the noble gases closing them', expect: { kind: 'shell-filling', line: 'two to a place, shells closing at the noble gases' } } },
   // relativity
   { id: 'relativity.c', area: 'relativity', priority: 1, name: 'Nothing outruns light', physics: 'one speed c for every observer, the limit of news', ref: 'Michelson, Morley 1887',
-    known: { G: k('fails', 'news crosses about 3 steps a tick against a ray’s 1', 'loop2/research.md R6') },
-    picture: { companion: { kind: 'diagram', type: 'cone', why: 'an x-t diagram with the light cone is how causality is drawn: nothing outside it' }, preset: 'rule.movement', shows: 'the front of what a body can know, never ahead of a ray', expect: { kind: 'news-cone', line: 'nothing ahead of the light cone' } } },
+    known: { G: k('fails', 'news crosses about 3 steps a tick against a ray’s 1', 'loop2/research.md R6') }, test: newsTest,
+    picture: { measure: 'curve', test: true, companion: { kind: 'graph', type: 'curve', why: 'an x-t diagram: how far a single flip\'s difference reaches against ticks, beside the light cone - nothing outside it if no news outruns a ray' }, shows: 'the front of what a body can know, never ahead of a ray', expect: { kind: 'news-cone', line: 'nothing ahead of the light cone' } } },
   { id: 'relativity.lorentz', area: 'relativity', priority: 1, name: 'No rest frame (Lorentz invariance)', physics: 'no preferred frame, to 10⁻¹⁸', ref: 'Kostelecký, Russell, Data Tables',
     known: { G: k('fails', 'the vacuum has a rest frame', 'loop2/research.md R6') },
     picture: { shows: 'the same pulse in a resting and a drifting vacuum, alike', expect: { kind: 'drifting-pulse', line: 'the same pulse in a drifting vacuum, alike' } } },
   { id: 'relativity.dilation', area: 'relativity', priority: 1, name: 'Moving clocks run slow', physics: 'by √(1 − v²/c²)', ref: 'Ives, Stilwell 1938; Bailey et al. 1977',
-    known: { G: k('fails', 'a packet’s turns a tick flat in speed (1.01 against .35); read on a nearest-heading tag, identity rerun pending', 'hyd/why.md §45') },
+    known: { G: k('unknown', 'the derive\'s holds is circular: Kernel.ts `deciding` writes stand = m/√(m² + p²), so √(1 − v²) is the transport\'s definition, not derived (the critic\'s test-accuracy.md W1, 2026-12-28). The emergent readings disagree: a packet\'s turns a tick flat in speed (1.01 against .35, on a nearest-heading tag), and the driven 600-cell\'s sending falls linearly in β (§10.48). What must show it is relativity.internal-clock', 'hyd/why.md §45; loop2/research.md §10.48') },
     picture: { shows: 'a moving clock\'s beats spreading apart beside a resting one', expect: { kind: 'beating-clocks', line: 'the moving clock beats slower by √(1 − v²/c²)' } } },
   { id: 'relativity.isotropy', area: 'relativity', priority: 1, name: 'Space is the same every way', physics: 'no preferred direction, to 10⁻¹⁷', ref: 'Herrmann et al. 2009',
     known: { G: k('partial', 'flux read in cones round axes and diagonals differs by /t reading', 'research/harness flux-field') },
@@ -802,12 +949,12 @@ export const LAWS: Law[] = [
     known: { G: k('partial', 'the third law under reading A; as written a body drives itself', 'loop2/research.md R5, C1') },
     picture: { shows: 'two bodies passing, each turned as much as the other', preset: 'gravity.pass', expect: { kind: 'balanced-turns', line: 'each body turned as much as the other' } } },
   { id: 'conservation.heading', area: 'conservation', priority: 1, name: 'Heading kept exactly, numbers on the mean', physics: 'what moves keeps its momentum', ref: 'Noether 1918',
-    known: { G: k('holds', 'Σ heading exact through every trade; the count on the mean only', 'loop2/research.md A8') },
-    picture: { shows: 'the sum of every ray\'s heading, one arrow that never moves', expect: { kind: 'fixed-arrow', line: 'the sum of every heading: an arrow that never moves' } } },
+    known: { G: k('holds', 'Σ heading exact through every trade; the count on the mean only', 'loop2/research.md A8') }, test: headingTest,
+    picture: { test: true, measure: 'bars', companion: { kind: 'graph', type: 'bars', why: 'one bar a rule: how much it changes Σ heading in one pass, 0 where it keeps it' }, shows: 'the sum of every ray\'s heading, one arrow that never moves', expect: { kind: 'fixed-arrow', line: 'the sum of every heading: an arrow that never moves' } } },
   { id: 'conservation.energy', area: 'conservation', priority: 1, name: 'Energy is conserved', physics: 'no violation seen', ref: 'Noether 1918' ,
     picture: { shows: 'one bar for everything there is, never changing', expect: { kind: 'fixed-bar', line: 'everything there is: a bar that never changes' } } },
   { id: 'conservation.angular', area: 'conservation', priority: 1, name: 'Angular momentum is conserved', physics: 'no violation seen', ref: 'Noether 1918',
-    known: { G: k('fails', 'a vortex ring of heading is gone in about 7 ticks at every size', 'hyd/why.md §39') },
+    known: { G: k('unknown', 'pending the per-pass L ledger: §39 read a vortex ring\'s circulation on the field, gone in about 7 ticks at every size - a loss of coherence, not of L (viscous spreading would go as R²). A8 has L exact under /t, and under /1 in the open box; /c, /2 and folds unreported (the critic\'s test-accuracy.md W6, 2026-12-28)', 'hyd/why.md §39; loop2/research.md §10.47') },
     picture: { shows: 'a ring of rays turning, still turning', expect: { kind: 'turning-ring', line: 'a ring of rays turning, still turning' } } },
   { id: 'conservation.second-law', area: 'conservation', priority: 1, name: 'The second law', physics: 'a closed system’s entropy does not fall', ref: 'Clausius 1865',
     known: { G: k('partial', 'the vacuum settles from any start', 'REPORT-2026-12-26.md §1') },
@@ -876,7 +1023,7 @@ export const LAWS: Law[] = [
     test: dopplerTest,
     picture: { measure: 'curve', companion: { kind: 'graph', type: 'curve', why: 'the rays crossing a plane ahead and behind against the speed, beside relativity\'s √((1±v)/(1∓v)) and Doppler\'s without a slowed clock: which line they follow is the law' }, shows: 'a moving source’s light bunched ahead, spread behind', expect: { kind: 'shifted-pulses', line: 'closer ahead, wider behind' } } },
   { id: 'relativity.mass-energy', area: 'relativity', priority: 1, name: 'E = mc²: mass trades with motion', physics: 'what moves gains in mass; a body’s energy is mc²', ref: 'Einstein 1905',
-    known: { G: k('unknown', 'a body’s clock is its internal motion, traded against its motion through space (the user’s idea); to be read by identity', 'memory clock-is-internal-update; research/harness/clock.mjs') },
+    known: { G: k('unknown', 'withdrawn as circular: the test read a body\'s stand, which Kernel.ts `deciding` writes as m/√(m² + p²), so inside² + v² = 1 is the definition of v read back (its own calibration says "exact by the definition"; the critic\'s test-accuracy.md W1, 2026-12-28). A body\'s clock as its internal motion traded against its motion through space (the user\'s idea) is to emerge: relativity.internal-clock', 'memory clock-is-internal-update; research/harness/clock.mjs') },
     test: massEnergyTest,
     picture: { measure: 'curve', companion: { kind: 'graph', type: 'curve', why: 'the inside rate against the speed, and inside² + v² beside 1: the trade is the flat line' }, shows: 'a body’s turning inside slowing as it moves faster, the two adding to c', expect: { kind: 'mass-trade', line: 'inside and through space add to c' } } },
   { id: 'relativity.gravitational-dilation', area: 'relativity', priority: 1, name: 'Clocks run slow near mass', physics: 'dτ/dt = √(1 − 2GM/rc²); GPS corrects 45 μs a day', ref: 'Hafele, Keating 1972; Chou et al. 2010', theorem: 'gravity.clock',
@@ -900,7 +1047,7 @@ export const LAWS: Law[] = [
     known: { G: k('holds', 'far from the joins the field matches a plain space to 4×10⁻⁵ of its spread', 'test/trades.test.ts') },
     picture: { shows: 'a joined space beside a plain one, alike away from the joins', expect: { kind: 'side-by-side', line: 'alike away from the joins' } } },
   // ---- from research/catalogue.md (2026-12-27): what physics has to meet, each with its status from research ----
-  { id: 'gravity.masses', area: 'gravity', name: 'Inertial, passive and active gravitational mass are one quantity', physics: 'inertial, passive and active gravitational mass are one quantity. Active = passive to 4×10⁻¹² (Kreuzer 1968; lunar ranging, Bartlett & van Buren 1986).', ref: 'Kreuzer 1968; lunar ranging, Bartlett & van Buren 1986', known: { G: k('unknown', 'not measured. The mass definitions in use disagree: hand-set 2000, natural 24·b, and m̄ = 0.277·24·b (`loop2/critic-round11.md` B4). "5% of GR" becomes 1.5% with m̄ (§10.43).', 'research/catalogue.md (gravity.masses); loop2/critic-round11.md, §10.43') }, priority: 1,
+  { id: 'gravity.masses', area: 'gravity', name: 'Inertial, passive and active gravitational mass are one quantity', physics: 'inertial, passive and active gravitational mass are one quantity. Active = passive to 4×10⁻¹² (Kreuzer 1968; lunar ranging, Bartlett & van Buren 1986).', ref: 'Kreuzer 1968; lunar ranging, Bartlett & van Buren 1986', known: { G: k('unknown', 'inertial against gravitational is not posed: inertia is the lowering\'s mass (24·b or by hand), so comparing it tests a definition; active = passive (the test) is read at R 8 along one axis, at the edge of the anisotropic near zone, so it is unknown until read along more directions (the critic\'s test-accuracy.md W9, W10, 2026-12-28). The mass definitions in use disagree: hand-set 2000, natural 24·b, and m̄ = 0.277·24·b (`loop2/critic-round11.md` B4). "5% of GR" becomes 1.5% with m̄ (§10.43).', 'research/catalogue.md (gravity.masses); loop2/critic-round11.md, §10.43') }, priority: 1,
     test: massesTest,
     picture: { measure: 'bars', companion: { kind: 'graph', type: 'bars', why: 'one bar a pair of unlike bodies: the pull on each over the other\'s, at 1 when active and passive mass are one' }, shows: 'ghost: one body with three equal bars (kicked, falling, pulling). Live: the three measured bars.', expect: { kind: 'catalogue', line: 'one body with three equal bars (kicked, falling, pulling)' } } },
   { id: 'gravity.strong-equivalence', area: 'gravity', name: 'Self-gravitating bodies fall alike too', physics: 'self-gravitating bodies fall alike too (Nordtvedt effect). Lunar ranging gives η_N ≈ 10⁻⁴, and the triple pulsar gives Δ < 2.6×10⁻⁶ (Archibald et al. 2018; Voisin et al. 2020).', ref: 'Archibald et al. 2018; Voisin et al. 2020', known: { G: k('partial', 'prediction (violated). - The fall ratio depends on composition and size, at 1.7–2.4 for radius 1–2.5 (`critic/round6.md` l.43). - WEP breaks above b ≈ .02 (`loop2/state.md` predictions). - Confronting it needs brightness mapped to compactness.', 'research/catalogue.md (gravity.strong-equivalence); critic/round6.md, loop2/state.md') }, priority: 2,
@@ -939,7 +1086,7 @@ export const LAWS: Law[] = [
     picture: { shows: 'ghost: two passing crowds with the pull lumps ahead of them. Live: the measured pull centres.', expect: { kind: 'catalogue', line: 'two passing crowds with the pull lumps ahead of them' } } },
   { id: 'em.unscreened', area: 'electromagnetism', needs: ['polarity'], name: 'The field of a charge reaches without limit', physics: 'the field of a charge reaches without limit (a massless photon): m_γ < 10⁻¹⁸ eV (PDG; Ryutov 2007).', ref: 'PDG; Ryutov 2007', known: { XOR: k('holds', 'holds (polarity). The flux is constant through every shell to r 13, with p ∝ 1/r grounded at the open ends. Screening is withdrawn everywhere (§10.4; `loop2/state.md` Audit). Under merge or bounce landings it is massive (`loop2/state.md`).', 'research/catalogue.md (em.unscreened); §10.4, loop2/state.md, loop2/state.md') }, priority: 1,
     picture: { shows: 'ghost: shells round a charge, each as bright as the next. Live: the measured polarity flux per shell.', expect: { kind: 'catalogue', line: 'shells round a charge, each as bright as the next' } } },
-  { id: 'em.hierarchy', area: 'electromagnetism', needs: ['polarity'], name: 'Electric repulsion between two protons is 1.24×10³⁶ times their…', physics: 'electric repulsion between two protons is 1.24×10³⁶ times their gravity (CODATA).', ref: 'research/catalogue.md', known: { XOR: k('fails', 'fails. The ratio is ~0.06–0.1, an inverted hierarchy, and it has no source in the rules (`loop2/research.md` "#13"; REPORT §7).', 'research/catalogue.md (em.hierarchy); loop2/research.md, §7') }, priority: 1,
+  { id: 'em.hierarchy', area: 'electromagnetism', needs: ['polarity'], name: 'Electric repulsion between two protons is 1.24×10³⁶ times their…', physics: 'electric repulsion between two protons is 1.24×10³⁶ times their gravity (CODATA).', ref: 'research/catalogue.md', known: { XOR: k('unknown', 'unsupported: the ratio ~0.06–0.1 divided the odd part by the even part, which is the box term, not gravity (the critic\'s test-accuracy.md W3, 2026-12-28). That nothing in the rules sets a 10³⁶ may still stand, but it is not measured: to be read as the odd force over the measured pull between the same two bodies at one R', 'research/catalogue.md (em.hierarchy); loop2/research.md, §7') }, priority: 1,
     picture: { shows: 'ghost: a huge electric bar beside a tiny gravity bar. Live: the two measured bars.', expect: { kind: 'catalogue', line: 'a huge electric bar beside a tiny gravity bar' } } },
   { id: 'em.superposition', area: 'electromagnetism', name: 'Electromagnetic fields superpose linearly in vacuum', physics: 'electromagnetic fields superpose linearly in vacuum. Light-by-light scattering appears only at QED order (ATLAS 2017).', ref: 'ATLAS 2017', known: { G: k('partial', 'partial. On the field the mean is not additive: it is a weak nonlinearity, I₃ ≈ I₂²/P (§10.42).', 'research/catalogue.md (em.superposition); §10.42') }, priority: 1,
     picture: { shows: 'ghost: two sources\' fields adding. Live: the measured joint field minus the sum.', expect: { kind: 'catalogue', line: 'two sources\' fields adding' } } },
@@ -1127,7 +1274,7 @@ export const LAWS: Law[] = [
     picture: { shows: 'ghost: a string snapping into new pairs. Live: none yet.', expect: { kind: 'catalogue', line: 'a string snapping into new pairs' } } },
   { id: 'relativity.source-independence', area: 'relativity', name: 'Light\'s speed doesn\'t depend on its source\'s motion', physics: 'light\'s speed doesn\'t depend on its source\'s motion. k < 2×10⁻⁹ from binaries, and π⁰ photons at 0.99975 c run at c (de Sitter 1913; Alväger et al. 1964; Brecher 1977).', ref: 'de Sitter 1913; Alväger et al. 1964; Brecher 1977', known: { G: k('partial', 'partial. /c steps every ray 1 a tick regardless of source, by construction, but a train\'s mean speed depends on its density (§10.1).', 'research/catalogue.md (relativity.source-independence); §10.1') }, priority: 1,
     picture: { shows: 'ghost: two pulses from a moving and a resting lamp, side by side. Live: the measured fronts.', expect: { kind: 'catalogue', line: 'two pulses from a moving and a resting lamp, side by side' } } },
-  { id: 'relativity.momentum', area: 'relativity', name: 'P = γmv, so pushed bodies approach c without reaching it', physics: 'p = γmv, so pushed bodies approach c without reaching it (Bucherer 1908; Bertozzi 1964).', ref: 'Bucherer 1908; Bertozzi 1964', known: { G: k('unknown', 'not measured as such. There is a terminal speed ≈ .8 under the vacuum\'s own push, and .57 under A (`loop2/state.md` 27b; §10.19).', 'research/catalogue.md (relativity.momentum); loop2/state.md, §10.19') }, priority: 2,
+  { id: 'relativity.momentum', area: 'relativity', name: 'P = γmv, so pushed bodies approach c without reaching it', physics: 'p = γmv, so pushed bodies approach c without reaching it (Bucherer 1908; Bertozzi 1964).', ref: 'Bucherer 1908; Bertozzi 1964', known: { G: k('unknown', 'not measured as such, and p = γmv is the transport\'s definition (Kernel.ts `deciding`: v = p/√(m² + p²)), so a test on it would read the definition back (the critic\'s test-accuracy.md W1). There is a terminal speed ≈ .8 under the vacuum\'s own push, and .57 under A (`loop2/state.md` 27b; §10.19).', 'research/catalogue.md (relativity.momentum); loop2/state.md, §10.19') }, priority: 2,
     picture: { shows: 'ghost: speed curving toward a c line. Live: the measured speed.', expect: { kind: 'catalogue', line: 'speed curving toward a c line' } } },
   { id: 'relativity.velocity-addition', area: 'relativity', name: 'Velocities compose relativistically', physics: 'velocities compose relativistically: Fresnel drag 1 − 1/n² in moving water (Fizeau 1851).', ref: 'Fizeau 1851', known: { G: k('not measurable', 'not posed. (no medium that moves).', 'research/catalogue.md (relativity.velocity-addition)') }, priority: 3,
     picture: { shows: 'ghost: light through flowing water, nudged only partly. Live: none yet.', expect: { kind: 'catalogue', line: 'light through flowing water, nudged only partly' } } },
@@ -1214,8 +1361,9 @@ export const DERIVED: { theorem: string, law: string, reads: (stands: boolean, s
   { theorem: 'outflow.kept', law: 'gravity.gauss', reads: st => st ? 'holds' : 'unknown' },
   { theorem: 'gravity.fall', law: 'gravity.wep', reads: st => st ? 'holds' : 'unknown' },
   { theorem: 'gravity.equivalence', law: 'gravity.masses', reads: st => st ? 'holds' : 'fails' },
-  { theorem: 'gravity.deflection', law: 'gravity.bending', reads: st => st ? 'holds' : 'unknown' },
-  { theorem: 'gravity.metric', law: 'gravity.shapiro', reads: st => st ? 'holds' : 'unknown' },
+  // from the held metric's B = 1/A, found invalid (the rules give B = A): no verdict of the rules' (the critic's test-accuracy.md W2)
+  { theorem: 'gravity.deflection', law: 'gravity.bending', reads: () => 'unknown' },
+  { theorem: 'gravity.metric', law: 'gravity.shapiro', reads: () => 'unknown' },
   { theorem: 'gravity.clock', law: 'relativity.gravitational-dilation', reads: st => st ? 'holds' : 'unknown' },
   { theorem: 'gravity.clock', law: 'gravity.redshift', reads: st => st ? 'holds' : 'unknown' },
   { theorem: 'gravity.horizon', law: 'gravity.horizon', reads: st => st ? 'holds' : 'unknown' },
@@ -1231,7 +1379,8 @@ export const DERIVED: { theorem: string, law: string, reads: (stands: boolean, s
   { theorem: 'heading.kept', law: 'conservation.heading', reads: st => st ? 'holds' : 'unknown' },
   // "does a body going keep its momentum": no, it pushes itself
   { theorem: 'dynamics.selfpush', law: 'gravity.first-law', reads: (st, x) => !st ? 'unknown' : no(x) ? 'fails' : yes(x) ? 'holds' : 'partial' },
-  { theorem: 'dynamics.clock', law: 'relativity.dilation', reads: st => st ? 'holds' : 'unknown' },
+  // the transport's definition (Kernel.ts deciding: stand = m/√(m² + p²)) read back: circular (the critic's test-accuracy.md W1)
+  { theorem: 'dynamics.clock', law: 'relativity.dilation', reads: () => 'unknown' },
   { theorem: 'dynamics.equivalent', law: 'consistency.rays-field', reads: (st, x) => !st ? 'unknown' : yes(x) ? 'holds' : 'partial' },
 ]
 /** What each theory has of what a law may need. */
@@ -1286,5 +1435,8 @@ export function testLaw(id: string, theoryText: string, theoryName: string, read
   const declared = l.test.calibrate ?? [], failed = calChecks.filter(x => x.ok !== true)
   if (!declared.length) return { ...v, state: 'unchecked', says: `${says}; uncalibrated: no known-answer case (would be ${state})`, checks, m, raw }
   if (failed.length) return { ...v, state: 'unchecked', says: `${says}; calibration failed: ${failed.map(x => x.says).join('; ')} (would be ${state})`, checks, m, raw }
-  return { ...v, state, says: `${says} (calibrated: ${declared.map(x => x.name).join(', ')})`, checks, m, raw }
+  return { ...v, state, says: `${says} (calibrated: ${declared.map(x => x.name).join(', ')})${brightOf(l)}`, checks, m, raw }
 }
+/** A test whose world has a body brighter than b .04 says so: what it shows of that body is a prediction for bright bodies (spec/dim-bodies.md; the critic, 2026-12-28). */
+const brightOf = (l: Law) => { const bs = (l.test?.world.sources ?? []).map(x => Number(x.bright)).filter(b => Number.isFinite(b) && b > .04)
+  return bs.length ? `; bright (b ${Math.max(...bs)} > .04): what it shows of that body is a prediction for bright bodies, not the dim limit` : '' }
