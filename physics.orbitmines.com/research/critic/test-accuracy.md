@@ -686,3 +686,23 @@ first-law and rays-field.
 - The aggregate reading by hop shell (8 seeds) is right. "Partial (inert join)" is the honest verdict.
 
 **em.charge v10: accepted.** The box total is a fine first read of boundedness. Add the per-cell signed read (the region's own imbalance) in the same batch that moves the fingerprint for the two-phase lowering, so the fingerprint moves once.
+
+## W42 the engine's two-phase lowering, gate 1 (perf-wt twophase 3cec9e39, physics/Tick.ts), 2026-12-28
+
+Read in full. The structure matches the spec:
+- E0 is read-only (the block OR, and grow increments).
+- E1 holds the edge rule or the crossing.
+- At E's end, folds are a mutual-best matching with no-carry, taken into the smaller root.
+- P covers quiet creation, routing, trade and steering at single points, line routing at hubs, then unfolds and /S.v at the end.
+- Coins are keyed by KEY = n·256 + local way, so W41's join reshuffle is fixed.
+
+**To fix in the steering block (XOR+XOR):**
+1. **A ray can be steered twice in one tick.** The loop over d moves a ray from x_ to s_. If s_ comes later in the same loop, the moved ray is visited again and may steer again. Fix: read every steer target from the arrivals as P began (mark moved rays, or decide every move first and apply after).
+2. **Two rays steered onto one free way: the lower d wins.** That is a hidden priority inside the point. The user's "steer only if free" reads cleanly as free at the start of P. Where two arrivals want the same free way, the bijective reading is that neither steers and both go straight.
+3. **"Free" checks only active[s_].** The user approved `!(s.active) & !(s.behind.active)`: the steered way and its partner end both dark. Add the s.behind check.
+
+The visit-order shuffle can't catch 1 and 2, because they happen inside one owner's loop. Add a test that permutes the d loop order inside a point and requires the same hash.
+
+**For the GPU and field gates:** several end-of-phase writes are many-to-one: `best[u] = max`, `pick[u] = max`, `density[h] -= density[n]`, `newest[k] = max`, `hubk[h] +=`. They commute, so they are order-free, but on the GPU they need atomic max and add. Keep them as such rather than turning them into a loop over members.
+
+**Still the random /t** (rnd % 2 per trade). That is expected until the researcher's state-chosen /t lands. Keep the harness "before" runs on this commit.
