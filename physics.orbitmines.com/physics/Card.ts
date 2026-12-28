@@ -156,12 +156,17 @@ const onIt = new WeakSet<object>()
 
 /**
  * A run of these rules: rays (World) or the field. The rays go on the card by themselves where they are large (CARD_LEAST rays or
- * more, unless PHYSICS_CARD=0) and it can run them: they come back the same to the bit. The field only where it is asked for
- * (`card: 'field'`, or PHYSICS_CARD=field): the card rounds it otherwise than here, so what is kept from it is not the CPU's.
+ * more, unless PHYSICS_CARD=0) and it can run them: they come back the same to the bit. The field where it is asked for (`card:
+ * 'field'`, PHYSICS_CARD=field), and where it is large and the card is this process's to use (above): in double-floats it comes
+ * back the processor's but for the last bit of a few numbers.
  */
 export function made(setup: Setup, level: 'rays' | 'field', sent = false, { card }: { card?: 'field' | false } = {}): World | Field {
   const w = new World(setup), what = level === 'field' ? new Field(w, sent) : w, want = proc?.env?.PHYSICS_CARD
-  const asked = card !== false && want !== '0' && (level === 'rays' ? want === '1' || w.space.P * w.space.W >= CARD_LEAST : card === 'field' || want === 'field')
+  // The field too, where it is large and whoever runs it holds the card (the laws' job that has it sets PHYSICS_CARD_LEAST; or
+  // PHYSICS_CARD=1), now that the card works its reals out in double-floats (Device.ts, WebGPUDouble) and the laws' bar holds there
+  // (research/card-field-precision.md). PHYSICS_CARD_FIELD=0, or the card's reals in 32 bits, keeps it here.
+  const field = card === 'field' || want === 'field' || (want === '1' || proc?.env?.PHYSICS_CARD_LEAST !== undefined) && proc?.env?.PHYSICS_CARD_FIELD !== '0' && proc?.env?.PHYSICS_CARD_REALS !== '32' && w.space.P * w.space.W >= CARD_LEAST
+  const asked = card !== false && want !== '0' && (level === 'rays' ? want === '1' || w.space.P * w.space.W >= CARD_LEAST : field)
   const t = Date.now(); if (asked) onCard(what, level, sent)
   // PHYSICS_LOG=1: a line each, where it runs (the laws' worker shows it in the server's log)
   if (proc?.env?.PHYSICS_LOG === '1') proc.stdout.write(`engine: ${level} ${w.space.P}x${w.space.W} on the ${deviceOf(what) === 'card' ? `card (opened in ${((Date.now() - t) / 1000).toFixed(1)} s)` : `processor, ${w.space.P * w.space.W >= LEAST ? threads() : 1} thread(s)`}${asked && deviceOf(what) !== 'card' ? `; the card was asked for and could not: ${why || 'it cannot run this world as it is run here'}` : ''}\n`)

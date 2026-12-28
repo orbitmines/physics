@@ -68,6 +68,12 @@ const fast = (j: Job) => minutesOf(j.id) <= FAST, laneRoom = () => freemem() > 3
 const before = (a: Job, b: Job) => priorityOf(a.id) - priorityOf(b.id) || minutesOf(a.id) - minutesOf(b.id)
 /** The queue's next job: the first in that order, among those `ok` takes (−1 where none is). */
 const best = (ok: (j: Job) => boolean = () => true) => { let at = -1; queue.forEach((j, i) => { if (ok(j) && (at < 0 || before(j, queue[at]) < 0)) at = i }); return at }
+/**
+ * The theories whose field runs on the card where the card job has it (physics/Card.ts made): those whose pull@R at 36³ over 300
+ * ticks on the card in double-floats is within the bar of the processor's (G: every body within 0.94%, the bar 2%; 2026-12-28).
+ * XOR and XOR+XOR stay on the processor until judged against their own 1-ulp spread. LAWS_CARD_FIELD=G,XOR to say otherwise.
+ */
+const CARD_FIELD = new Set((process.env.LAWS_CARD_FIELD ?? 'G').split(',').filter(Boolean))
 const levelOf = (id: string) => { const t = lawOf(id)?.test as { ask?: { level?: string }, world?: { level?: string } } | undefined; return t?.ask?.level ?? t?.world?.level ?? 'rays' }
 /** Told when a result lands (the report is written again). */
 export const landed: (() => void)[] = []
@@ -84,9 +90,9 @@ function next() {
   // the cap is reached: only the fast lane, if it is free and a fast job waits
   const lane = full && !running.some(j => j.lane) && laneRoom() && best(fast) >= 0
   if (full && !lane) return
-  // one at a time holds the graphics card (one browser for the server): a rays job first where one waits (the rays on the card are
-  // the processor's to the bit); the others run on the processor, the cores shared
-  const card = !running.some(j => j.card), ok = lane ? fast : () => true, rays = best(j => ok(j) && levelOf(j.id) === 'rays'), at = card && rays >= 0 ? rays : best(ok)
+  // one at a time holds the graphics card (one browser for the server): a field job of a CARD_FIELD theory first where one waits (the
+  // field gains most there, ~100x at 36³ in double-floats against ~37x for the rays), then a rays job; the others run on the processor
+  const card = !running.some(j => j.card), ok = lane ? fast : () => true, field = best(j => ok(j) && levelOf(j.id) === 'field' && CARD_FIELD.has(j.name)), rays = best(j => ok(j) && levelOf(j.id) === 'rays'), at = card && field >= 0 ? field : card && rays >= 0 ? rays : best(ok)
   const threads = lane ? Math.max(1, Math.min(2, CORES - 2)) : Math.max(1, Math.min(left, Math.floor(budget() / spread()))), started = Date.now(), job: (typeof running)[number] = { ...queue.splice(at, 1)[0], card, threads, lane, started }; running.push(job)
   log(`laws: ${job.id} on ${job.name} starts${lane ? ' in the fast lane' : ''}: ${running.length} running (at most ${K} and the lane), ${threads} thread(s), ${card ? 'the card and the processor' : 'the processor'}, ${(freemem() / 2 ** 30).toFixed(1)} GB free, ${busy.toFixed(1)} cores busy above it`)
   if (queue.length) setTimeout(next, 2000)
@@ -94,7 +100,7 @@ function next() {
   // own, says what it says into a file beside it, and the next server takes it on (adopt) - a restart (--watch, any edit to a
   // file it watches) must not throw away a measurement half an hour in
   mkdirSync(jobs, { recursive: true }); const outFile = join(jobs, `${job.key}.out`); rmSync(outFile, { force: true }); const fd = openSync(outFile, 'a')
-  const c = spawn('nice', ['-n', '10', process.execPath, '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { detached: true, stdio: ['ignore', fd, fd], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? { PHYSICS_CARD_LEAST: String(16 ** 3 * 24) } : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version, key: job.key, card }) } })
+  const c = spawn('nice', ['-n', '10', process.execPath, '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { detached: true, stdio: ['ignore', fd, fd], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? { PHYSICS_CARD_LEAST: String(16 ** 3 * 24), PHYSICS_CARD_FIELD: CARD_FIELD.has(job.name) ? '1' : '0' } : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version, key: job.key, card }) } })
   closeSync(fd); c.unref(); c.on('error', e => { log(`laws: ${e.message}`) })
   if (!c.pid) return
   writeFileSync(join(jobs, `${job.key}.json`), JSON.stringify({ pid: c.pid, key: job.key, id: job.id, name: job.name, text: job.text, card, threads, started, lane }))

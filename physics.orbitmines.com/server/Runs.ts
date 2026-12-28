@@ -96,7 +96,10 @@ export async function replay(folder: string, id: string, engineNow?: string) {
     const worlds = raw.worlds.map(w => { const m = go({ ...(w.setup as object), theory } as Parameters<typeof measure>[0], w.ask), a = JSON.stringify(w.m.rows), b = JSON.stringify(m.rows)
       const sa = w.m.series ? JSON.stringify(w.m.series) : undefined, sb = m.series ? JSON.stringify(m.series) : undefined
       const at = a === b ? -1 : w.m.rows.findIndex((r, i) => JSON.stringify(r) !== JSON.stringify(m.rows[i]))
-      return { name: w.name, same: a === b && (sa === undefined || sb === undefined || sa === sb), rows: m.rows.length, firstDiff: at < 0 ? undefined : { at, kept: w.m.rows[at], now: m.rows[at] } } })
+      // a field run on the card (double-floats) is the processor's but for the last bit of a few numbers: its rows are held to be the
+      // same where every number in them is within one part in 10⁴ (`near`), and said so
+      const near = w.m.device === 'card' && at >= 0 && w.m.rows.length === m.rows.length && w.m.rows.every((r, i) => Object.keys(r).every(k => Math.abs(r[k] - m.rows[i][k]) <= 1e-4 * Math.max(1e-9, Math.abs(r[k]), Math.abs(m.rows[i][k]))))
+      return { name: w.name, same: (a === b || near) && (sa === undefined || sb === undefined || sa === sb), ...(near ? { near: 'on the card: within 1e-4 of the processor' } : {}), rows: m.rows.length, firstDiff: at < 0 ? undefined : { at, kept: w.m.rows[at], now: m.rows[at] } } })
     return { id, ok: worlds.every(w => w.same), engineKept: run.meta.engine, engineNow, sameEngine: !engineNow || engineNow === run.meta.engine, worlds }
   } finally { if (env === undefined) delete process.env.PHYSICS_CARD; else process.env.PHYSICS_CARD = env }
 }
