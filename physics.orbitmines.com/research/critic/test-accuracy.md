@@ -743,3 +743,16 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
 - **Hole profile around a fixed dark body** (16 seeds, ticks 100–400): d0 −9.7 ± 4.1%; d1–d7 within 1–2% of 0, with d4 +1.07 ± .61 and d5 +.98 ± .40. On the new tick a dark body makes no extended hole. The old settled vacuum's 5-step deficit came from creation correlations that the two-phase tick doesn't keep.
 - **Next, the hole around a dim *sending* body** (b .05 and .1), with the same design. Mass = emission is the best-supported reading (memory: straight rays, many ways). If a sending body makes an extended profile, the field closure has to reproduce it shell by shell.
 - **Bright 1 (black-hole reading):** paired pull R2 +185 ± 96 (1.9σ toward B), R4 +53 ± 115. It leans toward attraction but isn't resolved.
+
+## W47 held space by shell, the unfold block (twophase 84a27718, 037ec678), 2026-12-28
+
+- **Unfold block (point 0): fixed and accepted.**
+  - Before 84a27718, a quiet root handed back its newest member even with a ray on it (G: 165 of 558 hand-backs).
+  - After: 0 on G, XOR and XOR+XOR. Order test and GPU parity pass.
+- **The old tick broke the settled rule.** 98% of its hand-backs are of points that had a ray on them as the tick began (Kernel.ts:340, `last[root]`). Every held-space or gravity result on the old tick was made with rays not stopping the unfold (spec §3). Treat them as not testing the user's mechanism.
+- **Held profile (point 1), G b .1, 16 seeds:**
+  - d1: +12.3 ± 1.4 %pt (twin 72%).
+  - d2–d7: null within 0.3–0.9 %pt (d2 −1.22 ± .89).
+  - A 1/R² continuation of d1 would give about +3 %pt at d2, and that is excluded at about 4.7σ. So as a static profile, the held excess is confined to the body's neighbours.
+  - That leaves the spread in time (point 3) as the test of "the discrepancy spreads at c". Read it as a moving front, and as the held excess integrated over time per shell, not only the settled average.
+- **Dim limit (point 2):** rerun b .05 after the fix.
