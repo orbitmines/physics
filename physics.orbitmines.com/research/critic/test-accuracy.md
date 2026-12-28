@@ -290,3 +290,16 @@ first-law and rays-field.
   - There are now four different mass readings in use: hand mass, 24·b, 6.65·b in the bending judge, and Φ₀ far out. Until one is derived and used everywhere, every "fraction of GR", "a₀ in units of" or "Ḡ" number is unsupported.
 - **Only the field level was measured.** "All levels agree" isn't tested. Running the rays at b .05 needs about 100 seeds (audit), so use the card.
 - **Verdict:** Newton's shape holds at R 10–12 to 3%. R ≥ 14 is unresolved (edge). The 1390× magnitude is a fail of the derive's Ḡ, or of the mass units, and needs reconciling.
+
+### W22. gravity.gauss XOR, unchecked (run 2026-12-28T00-20, flux v6): the straight-ray calibration is mis-designed, and every shell sits in the near zone
+
+- **The calibration fails for a reason in the kit, not in the theory.** "Rays straight out" reads 0.102, 0.149, 0.0981 and 0.146 at R 4.26 to 8.50. That is an even/odd alternation of ±20%.
+  - With only /c and /S.1, a point source makes 24 straight beams, not a smooth 1/R² current.
+  - Dividing each shell by Σ 1/R² over its points is the right weight for a smooth field. For beams it is the wrong weight: they cross the round(R/√2) shells at a few points, axis families on some shells and diagonal families on others.
+  - For straight rays, the exact quantity is the *count of rays crossing* each closed surface a tick, unweighted. Every ray crosses every enclosing surface exactly once.
+  - Fix: calibrate the crossing count, or keep the density reading and calibrate it on the field with /c, /S.1 and /t (refraction smooths the beams). The second is the reading the user's /t was for ("to spread from a discrete setting at 1/R²").
+- **Every shell read is inside the near zone.** It reads R 4.26 to 8.50. The inverse-square run's own isotropy check fails at R 8.5 (1.175).
+  - The two shells that converge (R 4.26 and 5.65, box 30 against 36) already differ by 11.4%. That is the near zone, not screening.
+  - Gauss needs shells at R ≥ 10 in a box ≥ 52, as pull@R has.
+- **Not dim.** b .1 is bright.
+- **Verdict:** unchecked is correct, but for the wrong reason. Rebuild the calibration, read R ≥ 10, and use b ≤ .05.
