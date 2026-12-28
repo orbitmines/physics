@@ -992,3 +992,47 @@ The deficit at k=0 alone is worth about +.06 created a point a tick, which would
 - ff7 on G with hubs has not been run.
 - Order of work: (1) ff7 on G; (2) the pair layer along lines, first on Gnf against vs7's age table; (3) fold selection in the spill-over.
 - Worktree: /tmp/claude-1000/s/682900924797/scratchpad/ffwt at 4f07dfe7, with Gnf.ray copied in. Remove it with `git worktree remove --force` when done.
+
+## 27. Where the product loses the vacuum: ages, and a neighbour's age per way (2026-12-28, `fieldfold/` vs9-vs12, ff8)
+
+Rays on twophase 4f07dfe7 (10³ wrapped, settle 200, seed 1); field = ff7/ff8, TAGS 4.
+
+**ff7 on G with hubs** (t 250, the last 50 read; `ff7-G.out`), field against rays:
+- ρ .0938 against .1010 (−7%);
+- quiet .0121 against .0132;
+- created .235 against .280;
+- single / root / member .163 / .145 / .692 against .137 / .203 / .660;
+- folds .0080 against .0088;
+- φ .102 against .069;
+- Q1 .043 against ~.08.
+- So the 7% is the same as on Gnf: the hubs add little on ρ.
+
+**What the product drops** (`vs9.ts`, Gnf rays, ρ .1050, quiet .0114):
+- An edge's two ends lit together are 1.027× the product (head-on, small).
+- A point's two out-ways at the start are 1.87× the product, on two lines or on a line's two ends alike.
+- Neighbours are quiet together 1.11× the product.
+- Given its near point is quiet, an edge at the start is 00 .826, 01 0, 10 .156, 11 .018. The product gives .801, .094, .094, .011.
+
+**By creation age, most of it goes** (`vs10.ts`). Within one age bucket a point's pairs are 1.0-1.09× the product, against 1.87× overall: the overdispersion is the age mixture, which the tags already carry. What is left is in the 93% of points that made nothing in 8+ ticks:
+- P(no arrival) .104 against the product .090;
+- P(no block) .086 against .074;
+- quiet .0098 against .0067, i.e. 1.47×.
+- At age 0: P(no block) .088 against .048.
+- A diagnostic (`ff8.ts CORR=`, the rays' factors put on the field's quiet, NOT a closure) gives ρ .1039 against .1050. So ages plus a point's own 48 cells (24 arrivals, 24 block cells) are nearly all that is missing.
+
+**The pairs in those 48 cells** (`vs11.ts`, rest bucket):
+- The second-order cumulant sum reproduces P(no arrival)/product (1.1619 against 1.1615) and P(no block) (1.184 against 1.172).
+- It does not reproduce all 48 together (1.71 against 1.46).
+- The big pair is a way's own arrival with its block cell (dot 2): 1.80×. The ways at 60° (dot 1) are 1.11-1.12× in every class.
+
+**A way's arrival and block cell are one neighbour's two line ends** (`vs12.ts`). By m's own age, the pair is fully explained: at age 0, blk 1.00 and arr .90; within an age the pair is ~1.0. The per-way joint^24 is 1.2756 and the mixture over m's age gives 1.2742. Cross-way (different neighbours) is the remaining 1.46/1.28 = 1.15.
+
+**PAIRW (ff8.ts), derived, nothing measured.** Each way's (arrival, block) pair is read off the neighbour's own tags as a mixture over its ages. On Gnf (no hubs, t 150):
+- PAIRW=1 (the rest only): ρ .1009, quiet .0102;
+- PAIRW=2 (the tags too): ρ .1012;
+- against ff7's .0979 and the rays' .1050.
+- That closes about half the gap (7% → 3.6%).
+- Left over:
+  - adjacent neighbours' ages go together (60° ways 1.11×; neighbours quiet together 1.11×);
+  - the age-0 tag's block (Q1 .040 against .088).
+- The point's own out-count is not overdispersed within the rest bucket: E[1.105^N] is 1.275 on the rays against 1.276 for the binomial.

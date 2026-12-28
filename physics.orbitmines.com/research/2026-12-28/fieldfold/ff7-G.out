@@ -1,0 +1,29 @@
+keep_N 1.000 1.000 0.842 0.652 0.516 0.430 0.370 0.327
+t 0 rho 0.16007 phi 0.0220 single 0.5856 member 0.1871 quiet 0.00007 folds/pt 0.18714 unf 0.00002 meet/offer/fold per pt 0.0000 0.0000 0.0000
+t 50 rho 0.09315 phi 0.1150 single 0.0530 member 0.6685 quiet 0.01248 folds/pt 0.00894 unf 0.02778 meet/offer/fold per pt 0.0000 0.0000 0.0000
+t 100 rho 0.09341 phi 0.1096 single 0.0613 member 0.6827 quiet 0.01231 folds/pt 0.00844 unf 0.02621 meet/offer/fold per pt 0.0000 0.0000 0.0000
+t 150 rho 0.09364 phi 0.1046 single 0.0701 member 0.6886 quiet 0.01216 folds/pt 0.00819 unf 0.02434 meet/offer/fold per pt 0.0000 0.0000 0.0000
+t 200 rho 0.09376 phi 0.1021 single 0.0751 member 0.6914 quiet 0.01208 folds/pt 0.00806 unf 0.02337 meet/offer/fold per pt 0.0000 0.0000 0.0000
+quiet/pt 0.01204 Q1 0.043 (w 0.0120) Q2 0.000 (w 0.0115) Q3 0.067 (w 0.0115) Q4 0.008 (w 0.0108)
+  adjMem*standing            0.31193
+  annihilated (E)            0.23498
+  back:hub-quiet             0.00013
+  back:member-alone          0.00750
+  back:root-alone            0.00037
+  created (P)                0.23500
+  folds                      0.00803
+  inner                      1.21736
+  innerPairs*member          1.40895
+  innerPairs*root            0.31193
+  lost:all                   0.02312
+  members                    0.69210
+  new:mem-mem                0.00239
+  new:one-hop                0.00903
+  new:root-root              0.01141
+  quiet                      0.01206
+  rays/pt                    2.25095
+  roots                      0.14454
+  single                     0.16336
+  standing                   0.30790
+G TAGS 4 D 4 rho (last 100) 0.09375
+done
