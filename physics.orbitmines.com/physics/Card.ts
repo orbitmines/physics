@@ -111,18 +111,38 @@ export function onCard(what: World | Field, level: 'rays' | 'field', sent = fals
   const c = cardBrowser(); if (!c) return false
   const field = 'world' in what ? what as Field : undefined, w = field ? field.world : what as World, id = c.id()
   const { theory, ...rest } = w.setup
-  const a = c.call('open', { id, setup: { ...rest, text: write.theory(theory) }, level, sent }); if (!a.ok) { why = a.why ?? ''; return false }
+  // the field's reals in double-floats on the card (Device.ts), unless PHYSICS_CARD_REALS=32: the card's own 32 bits, quicker, not the processor's
+  const a = c.call('open', { id, setup: { ...rest, text: write.theory(theory) }, level, sent, double: level === 'field' && proc?.env?.PHYSICS_CARD_REALS !== '32' }); if (!a.ok) { why = a.why ?? ''; return false }
   let dirty = w.tick !== 0 || w.pass !== 0
+  // WHAT COMES BACK. After a run on the card only the lists that have been looked at here come back with it (`watched`: a list
+  // once handed out may be read at any time after); the rest stay behind (`behind`) until one of them is asked for by name, or the
+  // whole of what it holds is (`state`, `reals`: from then on everything comes back after every run, as before). So what is read
+  // here is always what the card holds, and a measurement that reads a few lists does not wait for all of them.
+  const state = w.state, reals = field?.reals, wOf = w.of, fOf = field?.of
+  const stretch = (k: string): [number, number] => { const l = k[0] === 'w' ? w.layout[k.slice(2)] : field!.layout[k.slice(2)]; return [l.at, l.length] }
+  const watched = new Set<string>(), behind = new Set<string>(); let whole = false
+  const fetch = (keys: string[], ticks = 0) => {
+    const ws = keys.filter(k => k[0] === 'w'), fs = keys.filter(k => k[0] === 'f')
+    const r = c.call('run', { id, ticks, some: { state: ws.map(stretch), reals: fs.map(stretch) } }); if (!r.buf) throw new Error(`The card: ${r.why}`)
+    let at = 0; for (const k of [...ws, ...fs]) { const [from, n] = stretch(k), to = k[0] === 'w' ? state : reals!; (to as Int32Array).set(new (k[0] === 'w' ? Int32Array : Float32Array)(r.buf, at, n) as never, from); at += n * 4; behind.delete(k) }
+  }
+  const all = () => { if (behind.size) fetch([...behind]) }
+  // (a list that is all of a buffer's, or none of it, is still read by its name)
+  const watch = (of: Record<string, unknown>, tag: 'w' | 'f', layout: Record<string, unknown>) => new Proxy(of, { get(t, k) { if (typeof k === 'string' && k in layout) { const key = `${tag}:${k}`; watched.add(key); if (behind.has(key)) fetch([key]) } return t[k as never] } })
+  ;(w as { of: unknown }).of = watch(wOf, 'w', w.layout); if (field) (field as { of: unknown }).of = watch(fOf!, 'f', field.layout)
+  Object.defineProperty(w, 'state', { configurable: true, get: () => { whole = true; all(); return state } })
+  if (field) Object.defineProperty(field, 'reals', { configurable: true, get: () => { whole = true; all(); return reals } })
   const cpu = { step: what.step.bind(what), load: what.load.bind(what), edit: what.edit.bind(what), run: what.run.bind(what) }
-  what.step = () => { dirty = true; cpu.step() }
-  what.load = (s: never) => { dirty = true; cpu.load(s) }
-  what.edit = (e: never) => { dirty = true; cpu.edit(e) }
+  what.step = () => { all(); dirty = true; cpu.step() }
+  what.load = (s: never) => { all(); dirty = true; cpu.load(s) }
+  what.edit = (e: never) => { all(); dirty = true; cpu.edit(e) }
   what.run = (ticks = 1) => {
-    if (what.pass) { cpu.run(ticks); return }
-    if (dirty) { const s = new Uint8Array(w.state.byteLength + (field?.reals.byteLength ?? 0)); s.set(new Uint8Array(w.state.buffer, w.state.byteOffset, w.state.byteLength)); if (field) s.set(new Uint8Array(field.reals.buffer, field.reals.byteOffset, field.reals.byteLength), w.state.byteLength)
+    if (what.pass) { all(); dirty = true; cpu.run(ticks); return }
+    if (dirty) { all(); const s = new Uint8Array(state.byteLength + (reals?.byteLength ?? 0)); s.set(new Uint8Array(state.buffer, state.byteOffset, state.byteLength)); if (reals) s.set(new Uint8Array(reals.buffer, reals.byteOffset, reals.byteLength), state.byteLength)
       const p = c.call('put', { id, ticks: what.tick }, s); if (!p.ok) throw new Error(`The card: ${p.why}`); dirty = false }
-    const r = c.call('run', { id, ticks }); if (!r.buf) throw new Error(`The card: ${r.why}`)
-    w.state.set(new Int32Array(r.buf, 0, w.state.length)); if (field) field.reals.set(new Float32Array(r.buf, w.state.byteLength, field.reals.length))
+    if (whole) { const r = c.call('run', { id, ticks }); if (!r.buf) throw new Error(`The card: ${r.why}`)
+      state.set(new Int32Array(r.buf, 0, state.length)); if (reals) reals.set(new Float32Array(r.buf, state.byteLength, reals.length)); behind.clear() }
+    else { for (const k of Object.keys(w.layout)) behind.add(`w:${k}`); if (field) for (const k of Object.keys(field.layout)) behind.add(`f:${k}`); fetch([...watched].filter(k => behind.has(k)), ticks) }
     what.tick += ticks; if (field) w.tick = what.tick
   }
   registry.register(what, () => { try { c.call('close', { id }) } catch { /* gone */ } })

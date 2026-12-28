@@ -1,6 +1,6 @@
 // The same kernels on the graphics card. One buffer of changing numbers, one of fixed ones, one of a field's, and a dispatch
 // for each kernel in the rules' order. The rays it leaves are the CPU's exactly, so either can go on where the other stopped.
-import { WebGPU, ROW, type Places } from '../languages/WebGPU.ts'
+import { WebGPU, WebGPUDouble, ROW, type Places } from '../languages/WebGPU.ts'
 import { Field } from './Field.ts'
 import { World } from './World.ts'
 import type { Kernel } from './Kernel.ts'
@@ -23,8 +23,12 @@ export class Device {
   /** Why the last one could not be made on the card. */
   static why = ""
   private constructor(gpu: GPUDevice, what: World | Field, buffers: Device['buffers'], pipelines: Dispatch[], layout: GPUBindGroupLayout) { this.gpu = gpu; this.what = what; this.buffers = buffers; this.pipelines = pipelines; this.layout = layout }
-  /** Null where it is too large for this device. */
-  static async of(what: World | Field, gpu: GPUDevice): Promise<Device | null> {
+  /**
+   * Null where it is too large for this device. `double`: a field's reals worked out in double-floats (WebGPUDouble), near the
+   * processor's 64 bits, and the lists the processor keeps in 64 bits kept so (two 32-bit reals each); else in the card's 32 bits.
+   */
+  static async of(what: World | Field, gpu: GPUDevice, { double = false }: { double?: boolean } = {}): Promise<Device | null> {
+    const Lang = double && what instanceof Field ? WebGPUDouble : WebGPU
     const world = what instanceof Field ? what.world : what; let reals = what instanceof Field ? what.reals : undefined
     let fixed = world.fixed, split = 0; const places: Places = {}
     for (const [n, l] of Object.entries(world.layout)) places[n] = { buffer: 'S', at: l.at }
@@ -35,19 +39,19 @@ export class Device {
       const ints = Object.entries(what.extra).filter(([, x]) => x instanceof Int32Array), floats = Object.entries(what.extra).filter(([, x]) => !(x instanceof Int32Array))
       const more = new Int32Array(fixed.length + ints.reduce((a, [, x]) => a + x.length, 0)); more.set(fixed); let at = fixed.length
       for (const [n, x] of ints) { places[n] = { buffer: 'C', at }; more.set(x, at); at += x.length } fixed = more
-      const base = reals!.length, tail = new Float32Array(base + floats.reduce((a, [, x]) => a + x.length, 0)); tail.set(reals!); at = base
-      const extra: [string, number][] = floats.map(([n, x]) => { tail.set(x, at); at += x.length; return [n, at - x.length] })
+      const wide = (x: ArrayLike<number>) => Lang === WebGPUDouble && x instanceof Float64Array, base = reals!.length, tail = new Float32Array(base + floats.reduce((a, [, x]) => a + x.length * (wide(x) ? 2 : 1), 0)); tail.set(reals!); at = base
+      const extra: [string, number, boolean][] = floats.map(([n, x]) => { const w = wide(x); if (w) for (let i = 0; i < x.length; i++) { const hi = Math.fround(x[i]); tail[at + 2 * i] = hi; tail[at + 2 * i + 1] = Math.fround(x[i] - hi) } else tail.set(x, at); at += x.length * (w ? 2 : 1); return [n, at - x.length * (w ? 2 : 1), w] })
       // A binding holds at most so much: past it the lists are held in a second binding of the same buffer (H), from the
       // first list that does not fit on (each list starts where a binding may).
       const most = Math.floor(gpu.limits.maxStorageBufferBindingSize / 256) * 64, lists = Object.entries(what.layout).sort((a, b) => a[1].at - b[1].at)
       split = lists.find(([, l]) => l.at + l.length > most)?.[1].at ?? (tail.length > most ? base : 0)
       if (tail.length - split > most) return null
       for (const [n, l] of lists) places[n] = split && l.at >= split ? { buffer: 'H', at: l.at - split } : { buffer: 'F', at: l.at }
-      for (const [n, a] of extra) places[n] = split && a >= split ? { buffer: 'H', at: a - split } : { buffer: 'F', at: a }
+      for (const [n, a, wide] of extra) places[n] = { ...(split && a >= split ? { buffer: 'H' as const, at: a - split } : { buffer: 'F' as const, at: a }), ...(wide ? { wide } : {}) }
       reals = tail
     }
     if (Math.max(world.state.byteLength, fixed.byteLength) > gpu.limits.maxStorageBufferBindingSize || (reals?.byteLength ?? 0) > gpu.limits.maxBufferSize) return null
-    const { P, W, WAYS } = world.space, FINE = world.space.fine ?? 1, S = world.S, text = new WebGPU().text(what.kernels.map(k => k.kernel), { P, W, S, WAYS, FINE }, places)
+    const { P, W, WAYS } = world.space, FINE = world.space.fine ?? 1, S = world.S, text = new Lang().text(what.kernels.map(k => k.kernel), { P, W, S, WAYS, FINE }, places)
     const module = gpu.createShaderModule({ code: text }), info = await module.getCompilationInfo(), bad = info.messages.find(m => m.type === 'error')
     if (bad) throw new Error(`The rules don't compile for this graphics card: ${bad.message} \`${text.split('\n')[bad.lineNum - 1]?.trim()}\``)
     const layout = gpu.createBindGroupLayout({ entries: [{ binding: 0, visibility: 4, buffer: { type: 'storage' } }, { binding: 1, visibility: 4, buffer: { type: 'read-only-storage' } }, { binding: 2, visibility: 4, buffer: { type: 'uniform', hasDynamicOffset: true } }, ...(reals ? [{ binding: 3, visibility: 4, buffer: { type: 'storage' as const } }] : []), ...(split ? [{ binding: 4, visibility: 4, buffer: { type: 'storage' as const } }] : [])] })
@@ -60,7 +64,7 @@ export class Device {
     // known to be best for this card and these kernels, ticks a little way in time each kernel, and those that take long are
     // tried at each size, the fastest kept (`timed`).
     const kernels = what.kernels.map(k => k.kernel), keys = kernels.map(k => `${gpu.adapterInfo?.description ?? ''} ${P} ${W} ${k.name} ${text.length}`), known = keys.map(k => TUNED.get(k) ?? 64)
-    const modules = (size: number, which: number[]) => { const g = new WebGPU(); for (const i of which) g.sizes[kernels[i].name] = size; return size === 64 ? module : gpu.createShaderModule({ code: g.text(which.map(i => kernels[i]), { P, W, S, WAYS, FINE }, places) }) }
+    const modules = (size: number, which: number[]) => { const g = new Lang(); for (const i of which) g.sizes[kernels[i].name] = size; return size === 64 ? module : gpu.createShaderModule({ code: g.text(which.map(i => kernels[i]), { P, W, S, WAYS, FINE }, places) }) }
     const sized = (size: number, which: number[]) => { const m = modules(size, which); return Promise.all(which.map(i => dispatch(kernels[i], m, size))) }
     const pipelines: Dispatch[] = []; for (const size of new Set(known)) { const which = kernels.map((_, i) => i).filter(i => known[i] === size); (await sized(size, which)).forEach((d, k) => { pipelines[which[k]] = d }) }
     gpu.pushErrorScope('out-of-memory'); gpu.pushErrorScope('validation')
@@ -98,7 +102,7 @@ export class Device {
   run(ticks: number) {
     const { gpu, what, buffers } = this; if (what.pass) throw new Error('In the middle of a tick')
     const wide = 256, now = gpu.createBuffer({ size: wide * ticks, usage: 64 | 8 }), values = new Int32Array(wide / 4 * ticks)
-    for (let k = 0; k < ticks; k++) values.set([what.tick + k, this.world.setup.seed | 0], k * wide / 4)
+    for (let k = 0; k < ticks; k++) values.set([what.tick + k, this.world.setup.seed | 0, 0, 0], k * wide / 4)
     gpu.queue.writeBuffer(now, 0, values)
     const group = gpu.createBindGroup({ layout: this.layout, entries: [{ binding: 0, resource: { buffer: buffers.state } }, { binding: 1, resource: { buffer: buffers.fixed } }, { binding: 2, resource: { buffer: now, size: 16 } }, ...(buffers.reals ? [{ binding: 3, resource: { buffer: buffers.reals, size: this.split ? this.split * 4 : undefined } }] : []), ...(this.split ? [{ binding: 4, resource: { buffer: buffers.reals!, offset: this.split * 4 } }] : [])] })
     const encoder = gpu.createCommandEncoder(), tune = this.tune && !this.tune.busy && --this.tune.wait < 0 ? this.tune : undefined
@@ -110,6 +114,27 @@ export class Device {
       pass.end() }
     if (tune) { const n = this.pipelines.length * 2; encoder.resolveQuerySet(tune.query, 0, n, tune.resolve, 0); encoder.copyBufferToBuffer(tune.resolve, 0, tune.read, 0, n * 8); tune.busy = true }
     gpu.queue.submit([encoder.finish()]); if (tune) void this.timed(tune); what.tick += ticks; if (what instanceof Field) what.world.tick = what.tick; void gpu.queue.onSubmittedWorkDone().then(() => now.destroy())
+  }
+  /**
+   * Only these stretches of what is on the card, one after the other in one piece: `state` of the world's changing numbers, then
+   * `reals` of the field's, each [at, length] in numbers (Card.ts reads back only the lists that are looked at).
+   */
+  async getRanges(state: [number, number][], reals: [number, number][]): Promise<ArrayBuffer> {
+    if (broken.has(this.gpu)) throw new Error('The graphics card stopped')
+    // each stretch cut into pieces of at most PIECE bytes, and as many pieces as fit put through one readable buffer at a time, as `get`
+    const PIECE = 1 << 24, cuts: { from: GPUBuffer, at: number, n: number }[] = []
+    for (const [list, rs] of [[this.buffers.state, state], [this.buffers.reals, reals]] as const) for (const [at, n] of rs) for (let k = 0; k < n * 4; k += PIECE) cuts.push({ from: list!, at: at * 4 + k, n: Math.min(PIECE, n * 4 - k) })
+    const size = cuts.reduce((a, c) => a + c.n, 0), out = new Uint8Array(size); if (!size) return out.buffer
+    const back = this.gpu.createBuffer({ size: Math.min(PIECE, size), usage: 1 | 8 })
+    try {
+      for (let i = 0, put = 0; i < cuts.length;) {
+        const encoder = this.gpu.createCommandEncoder(); let used = 0
+        for (; i < cuts.length && used + cuts[i].n <= PIECE; i++) { encoder.copyBufferToBuffer(cuts[i].from, cuts[i].at, back, used, cuts[i].n); used += cuts[i].n }
+        this.gpu.queue.submit([encoder.finish()]); await back.mapAsync(1, 0, used); out.set(new Uint8Array(back.getMappedRange(0, used)), put); back.unmap(); put += used
+      }
+    } finally { back.destroy() }
+    if (broken.has(this.gpu)) throw new Error('The graphics card stopped')
+    return out.buffer
   }
   /** What is on the card, put back here. */
   async get() {
