@@ -756,3 +756,10 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
   - A 1/R² continuation of d1 would give about +3 %pt at d2, and that is excluded at about 4.7σ. So as a static profile, the held excess is confined to the body's neighbours.
   - That leaves the spread in time (point 3) as the test of "the discrepancy spreads at c". Read it as a moving front, and as the held excess integrated over time per shell, not only the settled average.
 - **Dim limit (point 2):** rerun b .05 after the fix.
+
+## W48 held space: dim limit, spread design, mean free path (84a27718), 2026-12-28
+
+- **Dim limit at d1, accepted.** The dark-body-subtracted held excess is +6.3 at b .05 and +9.8 at b .1, ratio 1.56, which is linear within errors (0.7σ).
+- **Spread, not yet resolved.** Held points live about 180 ticks (held .73, new folds .004 a point a tick), so a 40-tick on/off window can't show a front. The rerun uses period 400 and 24 seeds, with the lagged cross-correlation of held(d, t) against the send signal; the lag of the peak per shell gives the speed.
+- **Mean free path ℓ ≈ 5.3 hops on the two-phase tick** (alive .84/.68/.56/.48 at hops 1–4). This corrects W46/W47's "opaque within about 1 hop". The lit and heading null beyond hop 1 is a small signal: about 1.3 rays a tick reach d3 across about 2400 ways, an imbalance near 5e-4, at the measurement's 1σ.
+- **A possible held ring.** A dark body on 16³ gives d2 −2.64 ± .82 and d3 +1.91 ± .59. The sending body's time sums show the same sign pattern. 12³ shows nothing, perhaps because images cancel. To confirm on 20³.
