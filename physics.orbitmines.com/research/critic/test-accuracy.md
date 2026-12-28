@@ -604,3 +604,14 @@ first-law and rays-field.
     - (a) tracer self-diffusion: MSD(t) of about 200 tagged rays in a settled wrapped box. ballistic-spread's σ² = .27 t already reads diffusion;
     - (b) two reservoir slabs held *isotropic* at ρ∞ ± δ, re-lit each tick with uniform headings. Fit J against Δn as 1/L and as e^(−L/ℓ).
   - Ohm and Onsager on the held bar inherit the same flaw.
+
+## W39 hubble v3 (G) and relativity.c v3 (XOR), 2026-12-28: both sound
+- **gravity.hubble v3, G fails: accepted.**
+  - Over 8 seeds, the radar between the marks reads 6.06/6.00/5.75/6.06 ± .2 at t 60–580, and the 5-apart ruler reads 5.1–5.4. Growth is 0.00 ± .25 tick.
+  - As a bound, the distance grows by less than about 12% (3 SE) over 520 ticks, so H < 2.4e-4 a tick at 3σ.
+  - **Note:** radar isn't linear in hops. Marks over ruler is 1.11–1.20 against 8/5 = 1.6, because news accelerates with distance (relativity.c). The ratio is steady, so the verdict holds. The says should note that radar isn't hop-proportional.
+  - **The radar also excludes two room readings outright.** If links lengthened with room, radar would have grown ×918 (length) or ×9.5 (volume). It grew ×1.00. So "room as distance" is falsified on G, not just unsupported. Put that in the says: it closes W27's question about the user's "is room a length or a volume" without needing to ask.
+- **relativity.c v3, XOR fails: accepted.**
+  - A dark way no ray faces, and 8 live seeds: 1.53–2.18, median 1.76, mean 1.81. The field gives 2.76 to tick 4.
+  - The read windows are short (6–8 ticks before the edge), but they're consistent across seeds.
+  - XOR's news (1.76) runs faster than G's (1.52). That's worth a line: the polarity bounce adds hops.
