@@ -808,3 +808,41 @@ The loss is the alike bounce's. Steering adds nothing measurable.
     member whose fold is youngest. That needs a fold-age per edge (or a "newest" share) if the rays' choice is to be followed.
 - Bodies and held space follow from the same φ: held = 1 − single.
 - To check: ρ, held, quiet, singles share and the held profile round a body against the rays, after the engine's hand-back leak fix.
+
+## 23. The field that follows folds: a 3-tick breathing, and a JS prototype (2026-12-28, `fieldfold/`)
+
+**Rays after the hand-back fix** (twophase 037ec678, G, 10³ wrapped, settle 200, read 100, 3 seeds; `vs.ts`, `vs4.ts`):
+- ρ .1242 ± .0012, single .099, root .182, member .719, mean hub 4.96, φ (inner edges) .077.
+- quiet .0167, singles' share of quiet .50.
+- New members .0050-.0058 a point a tick, about 2 new inner edges each.
+- Meetings on outer edges .18 a point a tick, so only 3.7% of meeting hub pairs fold. The filter is that folds happen only between standing points (`into < 0`); no-carry passes 38% (5.3 edges between a meeting pair, 1.27 carrying after E).
+
+**A point's last creation sets its quiet** (`vs3.ts`, before the fix, every role alike): quiet by how many ticks ago the point last made rays.
+
+| made last | singles | roots | members |
+|---|---|---|---|
+| 1 tick ago | .21 | .21 | – |
+| 2 ticks ago | 0 | 0 | 0 |
+| 3 ticks ago | .57 | .40 | .45 |
+| 4+ ticks ago | .015 | .009 | .006 |
+
+- About 60% of all quiet, and 87% of singles' quiet, is a re-creation within 3 ticks.
+- The mechanism: the shell a point sends blocks it 2 ticks later, then leaves a void around it.
+- This is a correlation in space and time along the point's own lines, not a fold structure.
+
+**The prototype** (`ff.ts`): a JS copy of Field.two() on Reading.phases tables. With nothing added it gives ρ .09725, two()'s own value exactly. Two layers are added:
+- **TAGS: creation-history tags.** Per point, its field along its own lines, conditioned on its last creation k ticks ago. Each tag runs the same edge, route and light tables, a newborn tag inherits from the older tags, and the tags are mixed back in.
+  - Before the fix: ρ .0973 → .1071, which closed 49% of the gap to the rays' .1176.
+  - It breathes as the rays do: Q2 = 0, Q3 .48, Q5 .21.
+  - Q1 is .04 against the rays' .21. That is darkness that persists from before the creation.
+- **HUB: folds.**
+  - φ per edge;
+  - offers between standing points (with a member share per point);
+  - each hub's best offer by (1 − e^−λ)/λ;
+  - no-carry over parallel edges and one-hop members;
+  - merging spill-over;
+  - routing by a scan along each line through folded edges;
+  - a hub's quiet by messages along folded edges;
+  - the hand-back.
+  - With TAGS 4: ρ .0955 against the rays' .1242, φ .157 against .077, single .016 against .099, member .62 against .72. Inner edges are made 4× too often, .05 against .0115 a point a tick.
+  - So the fold layer as built does not close. Next to fix are the merge spill-over and the offer rate, against vs4's numbers, before anything is ported to Field.two().
