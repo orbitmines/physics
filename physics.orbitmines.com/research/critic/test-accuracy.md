@@ -804,3 +804,29 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
   - With 2df3d897, the 39 field-level calls in Laws.ts read "unchecked: field pending" from the landing until the test-builder moves them onto GPU rays. That is the stale state the user refused, under another name.
   - Reading of 1124 and 1127 together: the second level that lands with the rays is the GPU rays. So the field laws must judge on the GPU rays in the same merge, and the fingerprint should move once. If they can't, hold the merge.
 - **Accepted:** NoField gives unchecked and a calibration gives `ok: null` ("pending", not "failed"). That is the right verdict state. PHYSICS_FIELD=1 keeps the researcher's own runs possible.
+
+## W51 brownian v3, fluctuation-dissipation, equipartition, source-independence, time-reversal v2 (test-builder, tb3m uncommitted), 2026-12-28
+
+- **br.out is stale.** It reads ⟨r²⟩ 198.6, late slope .13 and "random walk". That build didn't unwrap the joined box, so the MSD saturated at the box's own variance.
+  - I reran the current judges on the stored tracks (brown-tracks.json). G at b .02, 8 seeds, 240 ticks:
+    - ⟨r²⟩ reaches 34359 at tick 240, as t^3.01 to tick 10, then t^1.96 ± .08;
+    - rms speed .77 c, steps 1.1 hops a tick late;
+    - brownian "partial: jostled, never dragged, heated toward c".
+  - Rerun brownian before any verdict is stored.
+- **"Fluctuation without dissipation" is not shown. Its own numbers give a weak drag.**
+  - Undragged kicks grow ⟨p²⟩ at exactly σ² a tick. Measured: .130 ± .059 against σ² .310, a ratio of .42 ± .19, which is 3σ below 1.
+  - Langevin's d⟨p²⟩/dt = σ² − 2γ⟨p²⟩ with ⟨p²⟩ 29.6 gives γ ≈ .003 a tick.
+  - The fluctuations' own tick-to-tick correlation gives 1 − a = .003 ± .001. For an undragged walk it is 0, and for drag γ it is γ.
+  - Two independent reads agree on γ ≈ .003, so τ ≈ 330 ticks. The run is 240 ticks, and the one-kick push gives τ 319 ± 352, so it can't resolve that.
+  - So the right verdict is "weak drag (τ ~ 300), FDT not tested", not FDT fails. The W31 "infinite temperature" reading is premature.
+- **Fixes:**
+  1. Test FDT in its transient form, which needs no stationarity. With p(0) = 0 and the same kicks, ⟨p²(t)⟩ = σ² Σ_{s<t} R(s)². Or fit ⟨p²(t)⟩ = σ²(1 − (1 − γ)^{2t})/(γ(2 − γ)) and compare that γ with 1 − a and with the response's γ.
+  2. "Not steady" (heat > 0) is the transient of every γ < ~1/T. Never use it alone to say there is no drag.
+  3. Resolve the response: the push SE scales as 1/P, so a push of 1 kick against SE 352 is hopeless. Use P of 4 and 8 and check linearity, because the speed cap at c makes large pushes nonlinear. Run 1000+ ticks (≥ 3τ) on the GPU rays.
+- **Equipartition inherits both problems.** "Not steady" turns into fails, and that is the same transient. Its calibration plants kicks ∝ √m at a fixed γ. The likelier case here is whole ray kicks that don't depend on m, with drag ∝ 1/m (Langevin's γ = ζ/m), so plant that case as well. Both give equal shares, but only one is what the rules make.
+- **source-independence "not measurable": accepted as honest** (k's 3 SE reach 1). Two points:
+  - Behind the moving source, the front runs 1.22 ± .06 against 1.44 ± .06 at rest (−2.7σ), while ahead the difference is null. A c − v lag behind with no c + v ahead isn't Ritz either. Explain it before the law goes up.
+  - The arms keep 5 and 6 live seeds of 8, a selection that differs between arms. Report the result with all seeds, a dead seed counted as reach 0, and show it doesn't move.
+- **time-reversal v2:**
+  - The replay arm checks determinism, which every seeded engine passes, not reversibility. It is fine as a gate on "fails", but don't call it a way back.
+  - The code says "(the user 2026-12-28: the tick is irreversible, the past is had by replay)". In answers.md 1118, the replay is the coordinator's decision ("Decision (mine)") and the user said only "irreversibility is fine". Fix the attribution.
