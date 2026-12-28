@@ -423,3 +423,8 @@ first-law and rays-field.
    - (c) **Room as parallel ways (more paths):** this *shortens* resistance distance. Read the effective resistance between A and B with conductance ∝ density.
    - Only (a) and (b) can give recession. If the density grows uniformly they give the same v ∝ d with H = (1/d)(dd/dt), so the test also needs the spatial profile of density: is it uniform, or does it grow more near bodies?
 - **Ask (the test-builder):** add radar distance, weights (a)–(c), the time series, and the standing count to t 600. Keep the state not measurable until the fold-geometry reading is decided.
+- **W32 amended, 2026-12-28.** The fold reading is already decided (spec/answers.md §7, 12-08): "A is good", meaning the hub takes over the folded point's edges and edges never cut. That's not a question for the user.
+  - Under it, a ray on v's ways is on the hub's ways, so the lowering's fixed-lattice transport is consistent. A ray crossing a hub keeps its line.
+  - The hub BFS is the topological count of the same reading. It isn't how far a ray goes. The verdict must rest on **radar distance**: the ticks for a ray from A to reach B along its line.
+  - On the lowering that can't change, so expect no recession. That gives hubble **fails** (no v = H d) on the measured radar distance, provided the radar test confirms it. It doesn't come from the hub contraction.
+  - Points 2 and 4 stand: the fold sector's transient, a start from a settled state, and the three density weights as comparison readings.
