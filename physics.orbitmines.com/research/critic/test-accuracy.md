@@ -728,3 +728,11 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
   - Postfix `unless` isn't in implementation/README.md, so write it as `a.vertex.fold(b.vertex) if !a.vertex.carries(b.vertex)`.
   - `carries` needs a row in README.
   - The charge gate with `| a.charge == 0 | b.charge == 0` means Σq is bounded, not exact. em.charge, charge-continuity and the ledger's Σq row need their judges changed and their versions raised.
+
+## W45 fold direction from the rule (09add4a9), 2026-12-28
+
+- **Accepted.** 2f03f990 found that folds went "into the smaller root", so bodies were pushed only toward lower-numbered points: z −70 and −50, 7–9σ.
+  - 09add4a9 makes the survivor a's root, with a picked by E1's own flip coin. One coin decides one thing, and the direction comes from `a.vertex.fold(b.vertex)`.
+  - Residual over 4 seeds (8 dark bodies, 600 ticks) is a mean of (−1.0, 1.0, 0.8), mean/SE (−1.41, 0.34, 0.17), against √pushes of 6–8 per axis. That is unbiased.
+  - G ρ .1171, held .67. Visit order: one hash per theory.
+- **Field level held.** G is .0973 against the rays' .1175 (17%). It stays off the landing, and field runs are marked "closure pending" until the quiet-cluster closure reaches the 5–8% correlation tolerance.
