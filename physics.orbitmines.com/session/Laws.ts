@@ -1117,7 +1117,7 @@ let FAKE_N = 400
 const BELL_SEEDS = 96
 const none = () => ({ rows: [] }) as unknown as Measured
 const tsirelsonTest: Test = {
-  version: 2, minutes: 120, world: { space: cube(16), start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(x, 2) - .5)' }, readings: { probeCharge: -1 } as unknown as Partial<Readings> }, ask: { ticks: BELL_SETTLE + 12, seeds: BELL_SEEDS }, needs: [], measure: bell,
+  version: 3, minutes: 120, world: { space: cube(16), start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(x, 2) - .5)' }, readings: { probeCharge: -1 } as unknown as Partial<Readings> }, ask: { ticks: BELL_SETTLE + 12, seeds: BELL_SEEDS }, needs: [], measure: bell,
   calibrate: [
     { name: 'a PR box reads 4', analytic: none, expect: () => { const c = fake((a, b, l) => [l ? 1 : -1, (l ^ (a & b)) ? 1 : -1]); return { ok: Math.abs(c.S - 4) < 1e-9 && c.signals < 3, says: `outcomes x = λ, y = λ ⊕ ab read |S| ${c.S.toFixed(2)}, signalling ${c.signals.toFixed(1)}σ`, value: c.S } } },
     { name: 'a shared coin reads 2', analytic: none, expect: () => { const c = fake((_a, _b, l) => [l ? 1 : -1, l ? 1 : -1]); return { ok: Math.abs(c.S - 2) < 1e-9 && c.signals < 3, says: `outcomes x = y = λ read |S| ${c.S.toFixed(2)}`, value: c.S } } },
@@ -1131,11 +1131,14 @@ const tsirelsonTest: Test = {
     const pj = pairedOf(m), pu = more['not joined'] ? pairedOf(more['not joined']) : undefined
     // what the joins carry: a mouth moved by the far setting at a K where, unjoined, nothing has arrived yet
     const carried = pj.filter((x, i) => (x.A || x.B) && pu && !pu[i].A && !pu[i].B)
-    const state = sig.length || top.S > 2 * Math.SQRT2 + 2 / Math.sqrt(n) ? 'fails' : top.S > 2 + 2 / Math.sqrt(n) ? 'holds' : 'partial'
+    // the critic's W41: a join that carries nothing (no mouth moved by the far setting before, unjoined, news could arrive) is inert,
+    // and what is read across it is read across no connection: never more than partial (inert join) until the join's reading is settled
+    const inert = pu !== undefined && carried.length === 0
+    const state0 = sig.length || top.S > 2 * Math.SQRT2 + 2 / Math.sqrt(n) ? 'fails' : top.S > 2 + 2 / Math.sqrt(n) ? 'holds' : 'partial', state = inert && state0 === 'holds' ? 'partial' : state0
     const paired = `Seed by seed (the same draws in every setting pair, so a raw count moves with the far setting only once news of it arrives): joined, Alice's count moved by Bob's setting / Bob's by Alice's in ${pj.map(x => `${x.A}/${x.B} of ${x.n} at K ${x.K} (paired mean change ${x.zA.m.toFixed(2)}, ${x.zA.z.toFixed(1)}σ / ${x.zB.m.toFixed(2)}, ${x.zB.z.toFixed(1)}σ)`).join(', ')}${pu ? `; not joined ${pu.map(x => `${x.A}/${x.B} at K ${x.K}`).join(', ')}` : ''}${carried.length ? `: the joins carry the far setting from K ${carried[0].K}, before the lattice does - influence, which shows in the marginals only past the floor below` : ''}`
     const line = (x: (typeof by)[0]) => `K ${x.K}: E ${x.E.flat().map(e => (e >= 0 ? '+' : '') + e.toFixed(2)).join(' ')}, |S| ${x.S.toFixed(2)}; Alice's marginal on Bob's setting ${x.shifts[0].toFixed(1)}, ${x.shifts[1].toFixed(1)}σ, Bob's on Alice's ${x.shifts[2].toFixed(1)}, ${x.shifts[3].toFixed(1)}σ`
     return { state, value: top.S,
-      says: `${theory}, two mouths of ${mouthPoints().length} points 8 steps apart on the lattice, each point joined to its twin, settings lit at tick ${BELL_SETTLE}, ${n} seeds a setting pair (|S| noise about ±${(2 / Math.sqrt(n)).toFixed(2)}): ${by.map(line).join('; ')}. ${paired}. ${sig.length ? `It signals: a marginal moves with the far setting past 3σ at K ${sig.map(x => x.K).join(', ')}, through the joins` : `No marginal moves with the far setting past 3σ, at a floor of about ${(3 * Math.sqrt(2 / n)).toFixed(2)} in a sign's mean (H6's signal, §10.39, is under it binarised at this size: not resolved, not excluded)`}; largest |S| ${top.S.toFixed(2)} at K ${top.K}${top.S > 2 + 2 / Math.sqrt(n) ? ', past 2' : ', within the local bound 2 (a graph-local automaton is a local model until news crosses, hyd §36.2)'}${un ? `. Not joined: largest |S| ${Math.max(...un.map(x => x.S)).toFixed(2)}, largest shift ${Math.max(...un.map(x => x.signals)).toFixed(1)}σ (the lattice alone: 8 steps, news crosses only from K ~5)` : ''}. Holds needs 2 < |S| ≤ 2√2 with nothing signalling; partial is |S| ≤ 2 with nothing signalling`,
+      says: `${theory}, two mouths of ${mouthPoints().length} points 8 steps apart on the lattice, each point joined to its twin, settings lit at tick ${BELL_SETTLE}, ${n} seeds a setting pair (|S| noise about ±${(2 / Math.sqrt(n)).toFixed(2)}): ${by.map(line).join('; ')}. ${paired}. ${sig.length ? `It signals: a marginal moves with the far setting past 3σ at K ${sig.map(x => x.K).join(', ')}, through the joins` : `No marginal moves with the far setting past 3σ, at a floor of about ${(3 * Math.sqrt(2 / n)).toFixed(2)} in a sign's mean (H6's signal, §10.39, is under it binarised at this size: not resolved, not excluded)`}; largest |S| ${top.S.toFixed(2)} at K ${top.K}${top.S > 2 + 2 / Math.sqrt(n) ? ', past 2' : ', within the local bound 2 (a graph-local automaton is a local model until news crosses, hyd §36.2)'}${un ? `. Not joined: largest |S| ${Math.max(...un.map(x => x.S)).toFixed(2)}, largest shift ${Math.max(...un.map(x => x.signals)).toFixed(1)}σ (the lattice alone: 8 steps, news crosses only from K ~5)` : ''}. Holds needs 2 < |S| ≤ 2√2 with nothing signalling; partial is |S| ≤ 2 with nothing signalling${inert ? '. The joins carried nothing a mouth could see before news arrived unjoined: an inert join (its way a line alone), so this is partial until the join\'s reading is settled' : ''}`,
       overlay: { kind: 'curve', x: by.map(x => x.K), y: by.map(x => x.S), ys: [{ name: 'most marginal shift, σ', y: by.map(x => x.signals) }], law: [{ name: '2√2 (quantum)', x: BELL_K, y: BELL_K.map(() => 2 * Math.SQRT2) }, { name: '2 (local)', x: BELL_K, y: BELL_K.map(() => 2) }], xlabel: 'ticks after the settings', ylabel: '|S|' } }
   },
 }
@@ -1772,7 +1775,8 @@ const roomOf = (m: Measured, key: 'excess' | 'extra' = 'excess') => [...new Set(
   const near = { mu: (by[0].mu + by[1].mu) / 2, se: Math.hypot(by[0].se, by[1].se) / 2 }, range = by.filter(x => Math.abs(x.mu) > 2 * x.se).map(x => x.r).reduce((u, v) => Math.max(u, v), -1)
   return { b, by, near, range } })
 const roomTest: Test = {
-  version: 2, minutes: 40, world: { space: cube(16), start: { lit: '.197869' } }, ask: { ticks: ROOM.to, seeds: ROOM.seeds }, needs: [], measure: roomNear,
+  // XOR+XOR's vacuum rays charged (else it is XOR's to the digit, the critic's W13/W34: both read the same numbers on 12-28)
+  version: 2, minutes: 40, world: { space: cube(16), start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, ask: { ticks: ROOM.to, seeds: ROOM.seeds }, needs: [], measure: roomNear,
   calibrate: [{ name: '/c alone: nothing made, room 1', world: { rules: ['/c'], ask: { ticks: 40, seeds: 1 }, readings: { bs: ['.04'] } as unknown as Partial<Readings> }, expect: m => { const off = Math.max(...m.rows.map(r => Math.abs(r.excess) + Math.abs(r.made) + Math.abs(r.madeTwin))), one = m.rows.every(r => r.twin === 1)
     return { ok: off === 0 && one, says: `nothing folds, grows or is made: room and creation differ by at most ${off}, and the twin's room is ${one ? '1 at every shell' : 'not 1'}`, value: off } } }],
   judge(m, _t, theory) {
@@ -2103,11 +2107,13 @@ const isoTest: Test = {
   },
 }
 /** No signalling (quantum.no-signalling): tsirelson's world and runs; Alice's count against Bob's setting, paired by seed, each K. */
-const noSignalTest: Test = { ...tsirelsonTest, version: 1,
-  judge(m, _t, theory) {
+const noSignalTest: Test = { ...tsirelsonTest, version: 2,
+  judge(m, _t, theory, more) {
     const p = pairedOf(m), worst = Math.max(...p.flatMap(x => [Math.abs(x.zA.z), Math.abs(x.zB.z)]))
-    return { state: worst <= 3 ? 'holds' : 'fails', value: worst,
-      says: `${theory} on the rays, two joined mouths, ${BELL_SEEDS} seeds a setting pair: each side's lit count against the far side's setting, paired by seed, ${p.map(x => `K ${x.K}: Alice ${x.zA.m.toFixed(2)} (${x.zA.z.toFixed(1)}σ), Bob ${x.zB.m.toFixed(2)} (${x.zB.z.toFixed(1)}σ); moved in ${x.A} and ${x.B} of ${x.n}`).join('; ')}. ${worst <= 3 ? 'No signal past 3σ: what is seen on one side does not depend on the other\'s setting' : 'A signal: one side\'s count follows the other\'s setting'}`,
+    // inert joins (the critic's W41): nothing carried that unjoined could not, so no signal is trivially none
+    const pu = more['not joined'] ? pairedOf(more['not joined']) : undefined, inert = pu !== undefined && !p.some((x, i) => (x.A || x.B) && !pu[i].A && !pu[i].B)
+    return { state: worst <= 3 ? (inert ? 'partial' : 'holds') : 'fails', value: worst,
+      says: `${theory} on the rays, two joined mouths, ${BELL_SEEDS} seeds a setting pair: each side's lit count against the far side's setting, paired by seed, ${p.map(x => `K ${x.K}: Alice ${x.zA.m.toFixed(2)} (${x.zA.z.toFixed(1)}σ), Bob ${x.zB.m.toFixed(2)} (${x.zB.z.toFixed(1)}σ); moved in ${x.A} and ${x.B} of ${x.n}`).join('; ')}. ${worst <= 3 ? 'No signal past 3σ: what is seen on one side does not depend on the other\'s setting' : 'A signal: one side\'s count follows the other\'s setting'}${inert ? '. The joins carried nothing a mouth could see before news arrived unjoined: an inert join, so no signal is trivially none (partial until the join\'s reading is settled)' : ''}`,
       overlay: { kind: 'bars', names: p.flatMap(x => [`A K${x.K}`, `B K${x.K}`]), y: p.flatMap(x => [x.zA.z, x.zB.z]), expect: p.flatMap(() => [0, 0]), ylabel: 'paired shift with the far setting, σ' } }
   } }
 /** EM superposition (em.superposition): supFor with two held + sources; where the rays carry polarity it is their pull and push together, where not gravity's. */
@@ -2223,17 +2229,17 @@ const wavesRead = (m: Measured) => { const sg = H.waveSigns(m)
     return { name: f ? sg[f - 1] : 'lit', ms, d, under: ms.filter(x => x.omega > x.gamma), D: ms.length ? ms.reduce((a, x) => a + x.gamma / x.k ** 2, 0) / ms.length : NaN } }) }
 const modesSaid = (r: ReturnType<typeof wavesRead>[number]) => `${r.name}: ${r.ms.map(x => `k ${x.k.toFixed(3)} ω ${x.omega.toFixed(4)} γ ${x.gamma.toFixed(4)}`).join(', ')}${r.ms.length >= 2 && Number.isFinite(r.d.gammaPower) ? ` (γ ∝ k^${r.d.gammaPower.toFixed(2)}, D = γ/k² ≈ ${r.D.toFixed(3)})` : ''}`
 const waveOverlay = (rs: ReturnType<typeof wavesRead>): Overlay => ({ kind: 'curve', x: rs[0].ms.map(x => x.k), y: rs[0].ms.map(x => x.omega), ys: [{ name: 'γ (lit)', y: rs[0].ms.map(x => x.gamma) }, ...rs.slice(1).map(r => ({ name: `ω (${r.name})`, y: r.ms.map(x => x.omega) }))], law: [{ name: 'ω = c k', x: rs[0].ms.map(x => x.k), y: rs[0].ms.map(x => x.k) }], xlabel: 'k', ylabel: 'ω and γ a tick' })
-const waveTest = (judge: Test['judge']): Test => ({ version: 1, minutes: 30, world: { space: { geometry: 'EVEN24', size: [64, 4, 4], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' }, readings: { wave: WAVE } as unknown as Partial<Readings> },
+const waveTest = (judge: Test['judge']): Test => ({ version: 2, minutes: 30, world: { space: { geometry: 'EVEN24', size: [64, 4, 4], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' }, readings: { wave: WAVE } as unknown as Partial<Readings> },
   charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, ask: { ticks: 80, level: 'field' }, needs: [], measure: H.waves, calibrate: [waveCal], judge })
 const lightTest = waveTest((m, _t, theory) => { const rs = wavesRead(m), wave = rs.filter(r => r.ms.length >= 2 && r.under.length === r.ms.length)
   const atC = wave.filter(r => r.ms.every(x => Math.abs(x.omega / x.k - 1) <= .05) && Math.abs(r.d.group - 1) <= .05)
   return { state: atC.length ? 'partial' : 'fails', value: Math.max(...rs.flatMap(r => r.ms.map(x => x.omega / Math.max(1e-30, x.gamma)))),
-    says: `${theory} on the field, plane modes on the +x ways in a box 64 × 4 × 4 joined, against the unraised field, 40 ticks: ${rs.map(modesSaid).join('; ')}. ${atC.length ? `The ${atC.map(r => r.name).join(' and ')} mode${atC.length > 1 ? 's' : ''} propagate at c undamped; transversality is not read by this harness (a mode along x on the +x ways has no polarisation to show), so partial` : wave.length ? `The ${wave.map(r => r.name).join(', ')} modes turn faster than they die, but not at c` : 'No mode turns faster than it dies: every one decays in place (ω ≪ γ), as diffusion does: no propagating wave, so no light as a wave on this field'}`,
+    says: `${theory} as written today (its /t a random trade; the state-chosen reversible /t and the two-phase tick are to be run on the same harness), on the field, plane modes on the +x ways in a box 64 × 4 × 4 joined, against the unraised field, 40 ticks: ${rs.map(modesSaid).join('; ')}. ${atC.length ? `The ${atC.map(r => r.name).join(' and ')} mode${atC.length > 1 ? 's' : ''} propagate at c undamped; transversality is not read by this harness (a mode along x on the +x ways has no polarisation to show), so partial` : wave.length ? `The ${wave.map(r => r.name).join(', ')} modes turn faster than they die, but not at c` : 'No mode turns faster than it dies: every one decays in place (ω ≪ γ), as diffusion does: no propagating wave, so no light as a wave on this field'}`,
     overlay: waveOverlay(rs) } })
 const dispersionTest = waveTest((m, _t, theory) => { const rs = wavesRead(m), schr = rs.filter(r => r.ms.length >= 3 && r.under.length === r.ms.length && r.d.quadraticShare > .8)
   const diff = rs.filter(r => r.ms.length >= 3 && r.under.length === 0 && Math.abs(r.d.gammaPower - 2) < .3)
   return { state: schr.length ? 'holds' : 'fails', value: rs[0].d.gammaPower,
-    says: `${theory} on the field, plane modes in a box 64 × 4 × 4 joined: ${rs.map(modesSaid).join('; ')}. ${schr.length ? `ω ∝ k² undamped on ${schr.map(r => r.name).join(', ')}: Schrödinger's free dispersion` : diff.length ? `On ${diff.map(r => r.name).join(', ')} the phase stands still and the amplitude dies as D k² - diffusion (∂ₜn = D∇²n), the same equation as Schrödinger's but with a real coefficient, so no ω ∝ k²` : 'No mode turns as ω ∝ k² without dying'}`,
+    says: `${theory} as written today (its /t a random trade), on the field, plane modes in a box 64 × 4 × 4 joined: ${rs.map(modesSaid).join('; ')}. ${schr.length ? `ω ∝ k² undamped on ${schr.map(r => r.name).join(', ')}: Schrödinger's free dispersion` : diff.length ? `On ${diff.map(r => r.name).join(', ')} the phase stands still and the amplitude dies as D k² - diffusion (∂ₜn = D∇²n), the same equation as Schrödinger's but with a real coefficient, so no ω ∝ k²` : 'No mode turns as ω ∝ k² without dying'}`,
     overlay: waveOverlay(rs) } })
 
 /**
@@ -2248,48 +2254,72 @@ const SLITS = { apertures: [[-6, -5], [-1, 0], [4, 5]] as [number, number][], at
 const slitWorld = (s: object) => ({ space: { geometry: 'EVEN24', size: [24, 32, 2] as [number, number, number], ends: ['closed', 'closed', 'closed'] as ['closed', 'closed', 'closed'] }, start: { lit: '.197869' }, readings: { slits: s } as unknown as Partial<Readings> })
 const slitCal: Calibration = { name: 'transport alone: straight through, I₂ = I₃ = 0', world: { rules: ['/c'], theory: 'G' }, expect: m => { const s = H.slitsOf(m, SETS), a = s.P('A'), out = a.reduce((u, v, i) => u + (s.ys[i] < -6 || s.ys[i] > -5 ? Math.abs(v) : 0), 0)
   return { ok: s.i2 === 0 && s.i3abs === 0 && out === 0 && a.some(v => v > 0), says: `/c alone: I₂ ${s.i2}, I₃ ${s.i3abs}, aperture A's pattern ${out === 0 ? 'only behind A' : `spills ${out.toExponential(1)}`}`, value: s.i2 } } }
-const slitTest = (judge: Test['judge']): Test => ({ version: 1, minutes: 30, world: slitWorld({ ...SLITS, sets: SETS }), charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, ask: { ticks: 60, level: 'field' }, needs: [], measure: H.slits, calibrate: [slitCal], judge })
+const slitTest = (judge: Test['judge']): Test => ({ version: 2, minutes: 30, world: slitWorld({ ...SLITS, sets: SETS }), charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, ask: { ticks: 60, level: 'field' }, needs: [], measure: H.slits, calibrate: [slitCal], judge })
 const slitOverlay = (s: ReturnType<typeof H.slitsOf>): Overlay => ({ kind: 'curve', x: s.ys, y: s.P('AB'), ys: [{ name: 'P_A + P_B', y: s.ys.map((_, i) => s.P('A')[i] + s.P('B')[i]) }, ...(s.I2 ? [{ name: 'I₂', y: s.I2 }] : [])], law: [{ name: 'fringes: P_AB ≠ P_A + P_B', x: s.ys, y: s.ys.map(() => 0) }], xlabel: 'y on the screen', ylabel: 'heading arrived' })
-const slitSaid = (theory: string, s: ReturnType<typeof H.slitsOf>) => `${theory} on the field, a slab 24 × 32 × 2 joined, three apertures at x −8 (y −6..−5, −1..0, 4..5), the screen at x 6, 20 ticks of arrivals, each set of open apertures its own world: I₂ (two open less each alone) is ${pct(s.i2)} of the singles' sum${s.fringes ? `, changing sign ${s.fringes} times across the screen` : ''}; I₃ is ${pct(s.i3abs)} of the three open, ${Number.isFinite(s.i3) ? `${s.i3.toFixed(2)} of I₂` : ''}`
+const slitSaid = (theory: string, s: ReturnType<typeof H.slitsOf>) => `${theory} as written today (its /t a random trade), on the field, a slab 24 × 32 × 2 joined, three apertures at x −8 (y −6..−5, −1..0, 4..5), the screen at x 6, 20 ticks of arrivals, each set of open apertures its own world: I₂ (two open less each alone) is ${pct(s.i2)} of the singles' sum${s.fringes ? `, changing sign ${s.fringes} times across the screen` : ''}; I₃ is ${pct(s.i3abs)} of the three open, ${Number.isFinite(s.i3) ? `${s.i3.toFixed(2)} of I₂` : ''}`
 const interferenceTest = slitTest((m, _t, theory) => { const s = H.slitsOf(m, SETS), fr = s.i2 > .1 && s.fringes >= 2
   return { state: fr ? 'holds' : s.i2 > .01 ? 'partial' : 'fails', value: s.i2, says: `${slitSaid(theory, s)}. ${fr ? 'Fringes: two open is not the sum of each alone' : `What arrives from two open apertures is the sum of each alone to ${pct(s.i2)}: the field adds as a density, no fringes`}`, overlay: slitOverlay(s) } })
 const bornTest = slitTest((m, _t, theory) => { const s = H.slitsOf(m, SETS)
   if (!(s.i2 > .01)) return { state: 'not measurable', value: s.i3abs, says: `${slitSaid(theory, s)}. Born's rule (no third-order term) is a test only where there is second-order interference to read it against, and here the apertures add (I₂ ${pct(s.i2)}): I₃ ≈ 0 holds trivially, as it does for any density`, overlay: slitOverlay(s) }
   return { state: s.i3 <= .1 ? 'holds' : 'fails', value: s.i3, says: `${slitSaid(theory, s)}. ${s.i3 <= .1 ? 'No third-order interference beside the second: Born\'s rule' : 'A third-order term as large as a tenth of the second: not Born\'s rule'}`, overlay: slitOverlay(s) } })
 const DIFF_SETS = ['A', 'B', 'C'], DIFF = { ...SLITS, apertures: [[0, 0], [-1, 1], [-3, 3]] as [number, number][], sets: DIFF_SETS }
-const diffractionTest: Test = { version: 1, minutes: 30, world: slitWorld(DIFF), charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, ask: { ticks: 60, level: 'field' }, needs: [], measure: H.slits,
+const diffractionTest: Test = { version: 2, minutes: 30, world: slitWorld(DIFF), charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, ask: { ticks: 60, level: 'field' }, needs: [], measure: H.slits,
   calibrate: [{ name: 'transport alone: each aperture arrives its own width', world: { rules: ['/c'], theory: 'G' }, expect: m => { const s = H.slitsOf(m, DIFF_SETS), ws = DIFF_SETS.map(x => s.width(s.P(x))), want = DIFF.apertures.map(([a, b]) => Math.sqrt(((b - a + 1) ** 2 - 1) / 12)), off = Math.max(...ws.map((w, i) => Math.abs(w - want[i])))
     return { ok: off < 1e-9, says: `/c alone: widths at the screen ${ws.map(w => w.toFixed(3)).join(', ')} against the apertures' own ${want.map(w => w.toFixed(3)).join(', ')}`, value: off } } }],
   judge(m, _t, theory) { const s = H.slitsOf(m, DIFF_SETS), ws = DIFF.apertures.map(([a, b]) => b - a + 1), own = ws.map(w => (w * w - 1) / 12), sig = DIFF_SETS.map(x => s.width(s.P(x)) ** 2), extra = sig.map((v, i) => v - own[i]), ratio = extra[0] / Math.max(1e-30, extra[2])
     const state = ratio > 2 && extra[0] > extra[1] ? 'holds' : ratio > 1.2 ? 'partial' : 'fails'
-    return { state, value: ratio, says: `${theory} on the field, one aperture at a time (widths ${ws.join(', ')}) at x −8, the screen at x 6, 20 ticks of arrivals: the spread at the screen beyond the aperture's own, σ² − σ²_aperture, is ${extra.map(v => v.toFixed(2)).join(', ')}; the narrowest spreads ${ratio.toFixed(2)} times the widest's. Diffraction spreads a narrower aperture more (θ ~ λ/a); a density diffusing spreads every aperture alike (ratio 1)${state === 'fails' ? ': it diffuses, it does not diffract' : ''}`,
+    return { state, value: ratio, says: `${theory} as written today (its /t a random trade), on the field, one aperture at a time (widths ${ws.join(', ')}) at x −8, the screen at x 6, 20 ticks of arrivals: the spread at the screen beyond the aperture's own, σ² − σ²_aperture, is ${extra.map(v => v.toFixed(2)).join(', ')}; the narrowest spreads ${ratio.toFixed(2)} times the widest's. Diffraction spreads a narrower aperture more (θ ~ λ/a); a density diffusing spreads every aperture alike (ratio 1)${state === 'fails' ? ': it diffuses, it does not diffract' : ''}`,
       overlay: { kind: 'bars', names: ws.map(w => `width ${w}`), y: extra, ylabel: 'σ² at the screen beyond the aperture\'s' } } } }
 
 /**
- * Orbits (gravity.kepler, gravity.perihelion): on the field, an open box of 24, a held source S of b 1 at the middle and a body A of
- * b 1 four steps off along x, let go with one whole kick along y (the least the rules give: p 1, so A goes 1/√(m² + 1) = .042 a tick at
- * its natural mass m = 24 b). Its track over 600 ticks, read for an orbit about S (session/Harnesses.ts orbitOf): the angle swept, the
- * periods, the eccentricity, the periapsis's turn, the swept area's rate. Both bodies bright (b 1): at dim b no orbit is possible
- * where one kick's speed exceeds √(F R / m) (said with the pull read). Calibrated on an exact Kepler orbit (a 4, e .3, T 200, periapsis
+ * Orbits (gravity.kepler, gravity.perihelion): on the field, an open box of 24, a held dim source S of b .05 at the middle and a dim
+ * body A of b .04 four steps off along x, let go with one whole kick along y (the least the rules give: p 1, so A goes 1/√(m² + 1) a
+ * tick at its natural mass m = 24 b, .72). Its track over 300 ticks, read for an orbit about S (session/Harnesses.ts orbitOf): the angle swept, the
+ * periods, the eccentricity, the periapsis's turn, the swept area's rate. No orbit is possible where one kick's speed exceeds
+ * √(F R / m) (said with the pull read). Calibrated on an exact Kepler orbit (a 4, e .3, T 200, periapsis
  * turning .1 an orbit): the reader must give them back.
  */
-const ORBIT = { ticks: 600, every: 5 }
+const ORBIT = { ticks: 300, every: 5 }
 const orbitCal: Calibration = { name: 'an exact Kepler orbit read back', analytic: () => ({ ticks: 600, points: 0, ways: 0, level: 'field', rows: [], bodies: [], seconds: 0, runs: 1, track: H.keplerTrack({ a: 4, e: .3, T: 200, prec: .1, ticks: 600, every: 5 }) }),
   expect: m => { const o = H.orbitOf(m.track!, { body: 1 }), ok = Math.abs(o.ecc - .3) < .01 && Math.abs(o.period - 200) < 2 && Math.abs(o.precession - .1) < .03 && o.arealSpread < .05
     return { ok, says: `e ${o.ecc.toFixed(3)} (.3), T ${o.period.toFixed(1)} (200), periapsis ${o.precession.toFixed(3)} an orbit (.1), swept area's spread ${pct(o.arealSpread)}`, value: o.ecc } } }
-const orbitTest = (judge: Test['judge']): Test => ({ version: 1, minutes: 150, world: { space: cube(24, 'open'), start: { lit: '.197869' }, level: 'field', sources: [{ name: 'S', points: { at: ['0,0,0'] }, bright: '1' }, { name: 'A', points: { at: ['4,0,0'] }, bright: '1', moves: true, momentum: [0, 1, 0] }] },
+// dim (the critic's W41: bright pairs are black-hole predictions): S b .05, A b .04, A sending only from tick 60 (S's field settled at
+// R 4-8 by then, read-pulls-settled); the engine places every body at tick 0, so A moves from the start: said in the verdict
+const orbitTest = (judge: Test['judge']): Test => ({ version: 3, minutes: 90, world: { space: cube(24, 'open'), start: { lit: '.197869' }, level: 'field', sources: [{ name: 'S', points: { at: ['0,0,0'] }, bright: '.05' }, { name: 'A', points: { at: ['4,0,0'] }, bright: '.04', when: 't >= 60', moves: true, momentum: [0, 1, 0] }] },
   ask: { ticks: ORBIT.ticks, every: ORBIT.every, level: 'field', track: true }, needs: [], calibrate: [orbitCal], judge })
 const orbitRead = (m: Measured) => { const tr = m.track ?? [], o = H.orbitOf(tr, { body: 1 }), early = tr.filter(l => l.tick <= 60)
   // the pull toward S over the first 60 ticks: the radial momentum's rate (A starts on +x, so −p_x is toward S)
-  const F = early.length >= 3 ? -slopeOf(early.map(l => l.tick), early.map(l => l.pull[1][0])) : NaN, m0 = 24, R0 = 4, need = Math.sqrt(Math.max(0, F) * R0 / m0), kick = 1 / Math.hypot(m0, 1)
+  const F = early.length >= 3 ? -slopeOf(early.map(l => l.tick), early.map(l => l.pull[1][0])) : NaN, m0 = massOf(.04), R0 = 4, need = Math.sqrt(Math.max(0, F) * R0 / m0), kick = 1 / Math.hypot(m0, 1)
   // the box's ends turn a body back (an open end still reflects a body, measured): an orbit that touches them is the box's, not S's
   const wall = tr.some(l => Math.max(...l.at[1].map(Math.abs)) >= 10.5); if (wall) o.bound = false
-  return { o, F, need, kick, wall, said: `A's track about S over ${m.track?.at(-1)?.tick ?? 0} ticks: ${o.turns.toFixed(2)} turns, r from ${o.rmin.toFixed(1)} to ${o.rmax.toFixed(1)} (began at 4)${o.periods.length ? `, periods ${o.periods.map(p => p.toFixed(0)).join(', ')}` : ''}; the pull toward S read over the first 60 ticks ${Number.isFinite(F) ? F.toExponential(2) : '?'} a tick, so a circular orbit at R 4 wants ${need.toExponential(2)} a tick against the one kick's ${kick.toFixed(3)}${wall ? '; A reached the box\'s ends, which turned it back' : ''}` } }
-const keplerTest = orbitTest((m, _t, theory) => { const r = orbitRead(m), o = r.o
-  if (!o.bound) return { state: 'not measurable', value: o.turns, says: `${theory} on the field: no bound orbit forms, so Kepler's laws have nothing to be read on. ${r.said}${r.kick > r.need ? ': the least kick the rules give is already faster than an orbit there, and a dimmer pair is slower to bind still (the pull goes as b, the kick\'s speed as 1/b)' : ''}`, overlay: { kind: 'curve', x: o.t, y: o.r, law: [{ name: 'bound: r stays within its ellipse', x: o.t, y: o.t.map(() => 4) }], xlabel: 'tick', ylabel: 'r from S' } }
-  return { state: o.arealSpread < .1 && o.ecc < .9 ? 'partial' : 'fails', value: o.ecc, says: `${theory} on the field: bound. ${r.said}; e ${o.ecc.toFixed(3)}, the swept area's rate spread ${pct(o.arealSpread)} (equal areas: 0); T² ∝ a³ needs a second radius, not run`, overlay: { kind: 'curve', x: o.t, y: o.r, law: [], xlabel: 'tick', ylabel: 'r from S' } } })
+  return { o, F, need, kick, wall, said: `A's track about S over ${m.track?.at(-1)?.tick ?? 0} ticks: ${o.turns.toFixed(2)} turns, r from ${o.rmin.toFixed(1)} to ${o.rmax.toFixed(1)} (began at 4)${o.periods.length ? `, periods ${o.periods.map(p => p.toFixed(0)).join(', ')}` : ''}; the pull toward S read over the first 60 ticks ${Number.isFinite(F) ? F.toExponential(2) : '?'} a tick, so a circular orbit at R 4 wants ${need.toExponential(2)} a tick against the one kick's ${kick.toFixed(3)}${wall ? '; A reached the box\'s ends, which turned it back' : ''}; A moves from tick 0 (the engine places bodies at the start only), sending from tick 60` } }
+/**
+ * Kepler's third law by free fall (the critic's W41b: the rules' kick is whole, so a dim orbit at R 4 needs ~.012 a tick against one
+ * kick's .72, and one turn there ~2100 ticks): A let go from rest at R 4, 6 and 8 from S (each its own world, the same dim pair), its
+ * track read for the pull's rate (the radial momentum a tick, over its mass: a(R)) and the tick it reaches S. Newton: a ∝ R⁻², and the
+ * fall's time ∝ R^{3/2} (the third law with e → 1).
+ */
+const FALL_R = [4, 6, 8], FALL_T = 500
+const fallWorld = (R: number) => ({ sources: [{ name: 'S', points: { at: ['0,0,0'] }, bright: '.05' }, { name: 'A', points: { at: [`${R},0,0`] }, bright: '.04', when: 't >= 60', moves: true }] })
+const fallOf = (m: Measured, R: number) => { const tr = m.track ?? [], mA = massOf(.04), r = tr.map(l => Math.hypot(...l.at[1].map((v, i) => v - l.at[0][i])))
+  const win = tr.filter(l => l.tick >= 60 && l.tick <= 200), a = win.length >= 3 ? -slopeOf(win.map(l => l.tick), win.map(l => l.pull[1][0])) / mA : NaN
+  const k = r.findIndex(x => x <= 1.5), arrive = k >= 0 ? tr[k].tick : NaN, moved = r.length ? Math.max(...r.map(x => Math.abs(x - R))) : NaN
+  return { R, a, arrive, moved } }
+const keplerTest: Test = { version: 3, minutes: 120, world: { space: cube(24, 'open'), start: { lit: '.197869' }, level: 'field', ...fallWorld(FALL_R[0]) },
+  also: Object.fromEntries(FALL_R.slice(1).map(R => [`R ${R}`, fallWorld(R)])), ask: { ticks: FALL_T, every: 5, level: 'field', track: true }, needs: [], calibrate: [orbitCal],
+  judge(m, _t, theory, more) {
+    const fs = [fallOf(m, FALL_R[0]), ...FALL_R.slice(1).map(R => fallOf(more[`R ${R}`], R))], ok = fs.filter(f => f.a > 0)
+    const aSlope = ok.length >= 2 ? slopeOf(ok.map(f => Math.log(f.R)), ok.map(f => Math.log(f.a))) : NaN, came = fs.filter(f => Number.isFinite(f.arrive))
+    const tSlope = came.length >= 2 ? slopeOf(came.map(f => Math.log(f.R)), came.map(f => Math.log(f.arrive - 60))) : NaN
+    // where A never reached S, the fall's time Newton gives from the pull read: t = (π/2)√(R/(2a)) for a pull a at R
+    const want = fs.map(f => f.a > 0 ? Math.PI / 2 * Math.sqrt(f.R / (2 * f.a)) : NaN)
+    const third = Number.isFinite(tSlope) && Math.abs(tSlope - 1.5) <= .2, inv = Number.isFinite(aSlope) && Math.abs(aSlope + 2) <= .3
+    return { state: third && inv ? 'holds' : inv || third ? 'partial' : ok.length < 2 ? 'not measurable' : 'fails', value: Number.isFinite(tSlope) ? tSlope : aSlope,
+      says: `${theory} on the field, an open box of 24, a dim held S (b .05) and a dim A (b .04, sending from tick 60) let go from rest at R ${FALL_R.join(', ')}, ${FALL_T} ticks: ${fs.map((f, i) => `R ${f.R}: pull ${Number.isFinite(f.a) ? f.a.toExponential(2) : '?'} a tick over A's mass, ${Number.isFinite(f.arrive) ? `reached S at tick ${f.arrive}` : `not at S (moved ${f.moved.toFixed(1)}; Newton's fall from that pull takes ${Number.isFinite(want[i]) ? want[i].toFixed(0) : '?'} ticks)`}`).join('; ')}. ${Number.isFinite(aSlope) ? `The pull goes as R^${aSlope.toFixed(2)} (Newton −2)` : 'No pull toward S to read at two R'}${Number.isFinite(tSlope) ? `; the fall's time as R^${tSlope.toFixed(2)} (Kepler's third law with e → 1: 3/2)` : '; too few falls ended to read the third law'}. Ellipses and equal areas need a bound orbit, which one whole kick cannot give a dim pair (at R 4 a circle wants ~${Number.isFinite(fs[0].a) ? Math.sqrt(Math.max(0, fs[0].a) * 4).toExponential(1) : '?'} a tick, the least kick ${(1 / Math.hypot(massOf(.04), 1)).toFixed(2)}): not posed`,
+      overlay: { kind: 'loglog', x: ok.map(f => f.R), y: ok.map(f => f.a), slope: -2, at: ok.length ? ok[0].a * ok[0].R ** 2 : 1, xlabel: 'R from S', ylabel: 'pull on A over its mass, a tick' } }
+  } }
 const perihelionTest = orbitTest((m, _t, theory) => { const r = orbitRead(m), o = r.o
-  if (!o.bound || !Number.isFinite(o.precession)) return { state: 'not measurable', value: o.turns, says: `${theory} on the field: no bound orbit with two periapses, so no precession to read. ${r.said}`, overlay: { kind: 'curve', x: o.t, y: o.r, law: [], xlabel: 'tick', ylabel: 'r from S' } }
+  if (!o.bound || !Number.isFinite(o.precession)) return { state: 'not measurable', value: o.turns, says: `${theory} on the field: no bound orbit with two periapses, so no precession to read. ${r.said}${r.need > 0 ? `; one turn at R 4 at that speed would take ~${(2 * Math.PI * 4 / r.need).toFixed(0)} ticks, against ${ORBIT.ticks} run` : ''}`, overlay: { kind: 'curve', x: o.t, y: o.r, law: [], xlabel: 'tick', ylabel: 'r from S' } }
   return { state: o.precession > 0 ? 'partial' : 'fails', value: o.precession, says: `${theory} on the field: the periapsis turns ${o.precession.toFixed(3)} rad an orbit (GR: +6πGM/(c²a(1 − e²)), forward). ${r.said}`, overlay: { kind: 'curve', x: o.t, y: o.r, law: [], xlabel: 'tick', ylabel: 'r from S' } } })
 /**
  * Joins are local (consistency.joins-local; the critic's W40: distance must be hops counted through the join): a closed box of 12,
@@ -2323,6 +2353,81 @@ const joinsTest: Test = { version: 1, minutes: 30, world: joinWorld, charged: { 
       overlay: { kind: 'curve', x: r.by.map(x => x.d), y: r.by.map(x => x.mu), ys: f ? [{ name: 'field', y: f.by.map(x => x.mu) }] : [], law: [{ name: 'plain beyond the join', x: r.by.map(x => x.d), y: r.by.map(() => 0) }], xlabel: 'hops from the join\'s ends (through it)', ylabel: 'lit a point, joined less plain' } }
   },
 }
+/**
+ * An atom (atoms.bohr-radius, matter.stability, atoms.spectral-lines, atoms.lifetimes, quantum.discrete-spectrum): on the field, a
+ * closed box of 12, a held nucleus at the middle sending + in every signed field the theory carries (b .04), against the same world
+ * without it; settled 80 ticks, its cloud (the excess by shell) read over the last 20. Then the cloud kicked (every share within 3
+ * of the nucleus raised by half) against the unkicked world, its ring-down read 40 ticks (session/Harnesses.ts cloud). The cloud of
+ * an atom is the opposite sign round the nucleus (the electron is the cloud): read on the last signed field the theory carries
+ * (charge where there is charge, else polarity, else lit). Calibrated on planted answers: a 1s cloud e^{−2r/a} (a 2), whose mean
+ * radius is 1.5 of its radial peak, and a ring cos(.3t)e^{−.02t}, whose line the reader must give back.
+ */
+const ATOM = { settle: 80, window: 20, shells: 6, ring: 40, kick: { r: 3, amp: .5 } }
+const atomSigns = (theory: string) => ['polarity', 'charge'].filter(f => carries(theory, f))
+const atomWorld = (n = 12) => ({ space: cube(n), start: { lit: '.197869' }, level: 'field' as const, readings: { cloud: ATOM } as unknown as Partial<Readings>,
+  sources: [{ name: 'N', points: { at: ['0,0,0'] }, bright: '.04', polarity: '1', charge: '1' }] })
+const plantedCloud = (): Measured => { const rows: Row[] = []; for (let t = 0; t < 20; t++) for (let r = 0; r <= 12; r++) rows.push({ kind: 0, tick: t, r, n: r === 0 ? 1 : 4 * Math.PI * r * r, lit: r === 0 ? 0 : -Math.exp(-2 * r / 2) }); return { ticks: 0, points: 0, ways: 0, level: 'field', rows, bodies: [], seconds: 0, runs: 1 } }
+const plantedRing = (): Measured => { const rows: Row[] = []; for (let t = 1; t <= 60; t++) rows.push({ kind: 1, tick: t, r: 0, n: 1, lit: Math.cos(.3 * t) * Math.exp(-.02 * t) }); return { ticks: 0, points: 0, ways: 0, level: 'field', rows, bodies: [], seconds: 0, runs: 1 } }
+// what the whole box shifts by (a closed box: what the nucleus sends raises every shell alike, its outermost shell's excess) is taken off first
+const oppositeOf = (c: ReturnType<typeof H.cloudOf>, of: string) => { const base = c.rho[c.R], held = c.rho.map((v, r) => (v - base) * c.n[r]), opp = held.map((v, r) => r < 1 ? 0 : of === 'lit' ? Math.max(0, v) : Math.max(0, -v)), tot = opp.reduce((a, v) => a + v, 0)
+  return { opp, tot, peak: opp.reduce((b, v, r) => v > opp[b] ? r : b, 1), meanR: opp.reduce((a, v, r) => a + v * r, 0) / Math.max(1e-300, tot) } }
+const atomCal: Calibration[] = [
+  { name: 'a planted 1s cloud', analytic: plantedCloud, expect: m => { const o = oppositeOf(H.cloudOf(m), 'charge'), ratio = o.meanR / o.peak; return { ok: Math.abs(ratio - 1.5) < .1, says: `e^{−r}: mean radius ${o.meanR.toFixed(2)} over the peak's ${o.peak}, ${ratio.toFixed(2)} (1.5)`, value: ratio } } },
+  { name: 'a planted 1s cloud cut at r 6 under a uniform shift', analytic: () => { const m = plantedCloud(); m.rows = m.rows.filter(r => r.r <= 6).map(r => ({ ...r, lit: r.lit + .01 })); return m },
+    expect: m => { const o = oppositeOf(H.cloudOf(m), 'charge'), ratio = o.meanR / o.peak, outer = 36 * Math.exp(-6) / Array.from({ length: 60 }, (_, r) => r * r * Math.exp(-r)).reduce((a, v) => a + v, 0)
+      return { ok: Math.abs(ratio - cutRatio(2, 6)) < .02 && o.peak === 2, says: `the outermost shell taken off: mean radius ${o.meanR.toFixed(2)} over the peak's ${o.peak}, ${ratio.toFixed(2)} (${cutRatio(2, 6).toFixed(2)} cut so, 1.5 uncut; ${pct(outer)} of the cloud sits in the shell taken off, and the cut at r 6 lowers the mean)`, value: ratio, hand: { outer } } } },
+  { name: 'a planted line', analytic: plantedRing, expect: m => { const r = H.ringOf(m); return { ok: Math.abs(r.omega - .3) < .01 && Math.abs(r.gamma - .02) < .005, says: `cos(.3t)e^{−.02t}: ω ${r.omega.toFixed(3)}, γ ${r.gamma.toFixed(4)}, Q ${r.Q.toFixed(1)}`, value: r.omega } } }]
+const atomTest = (judge: Test['judge'], also?: Test['also']): Test => ({ version: 1, minutes: 120, world: atomWorld(), charged: { start: { charge: 'sign(mod(x, 2) - .5)' } }, ask: { ticks: ATOM.settle + ATOM.ring, level: 'field' }, needs: [], measure: H.cloud, calibrate: atomCal, ...(also ? { also } : {}), judge })
+const atomRead = (m: Measured, theory: string) => { const of = atomSigns(theory).at(-1) ?? 'lit', c = H.cloudOf(m, of), ring = H.ringOf(m, of), o = oppositeOf(c, of)
+  return { of, c, ring, ...o, said: `on ${of}: the excess by shell ${c.rho.map(v => v.toExponential(1)).join(', ')} (r 0-${c.R}; the outermost's taken off as the box's own shift), ${o.tot > 0 ? `the ${of === 'lit' ? 'excess' : 'opposite sign'} round it peaking at r ${o.peak} with mean radius ${o.meanR.toFixed(2)}` : `no ${of === 'lit' ? 'excess' : 'opposite sign'} round it`}; it moved ${pct(c.drift)} over its window; kicked, its ring ${ring.zeros >= 2 ? `turns at ω ${ring.omega.toFixed(3)} and dies at γ ${ring.gamma.toFixed(3)} (Q ${ring.Q.toFixed(1)})` : `crosses zero ${ring.zeros} time${ring.zeros === 1 ? '' : 's'} and dies at γ ${ring.gamma.toFixed(3)}: overdamped`}` } }
+const atomSaid = (theory: string) => `${theory} as written today, on the field, a held nucleus (b .04, + in every sign) in a closed box of 12 against none, settled ${ATOM.settle} ticks`
+const atomOverlay = (a: ReturnType<typeof atomRead>): Overlay => ({ kind: 'curve', x: a.c.rho.map((_, r) => r), y: a.c.rho, law: [{ name: 'no cloud', x: a.c.rho.map((_, r) => r), y: a.c.rho.map(() => 0) }], xlabel: 'r from the nucleus', ylabel: `${a.of} a point, with the nucleus less without` })
+const ringOverlay = (a: ReturnType<typeof atomRead>): Overlay => ({ kind: 'curve', x: a.ring.ticks, y: a.ring.x, law: [{ name: 'no ring', x: a.ring.ticks, y: a.ring.ticks.map(() => 0) }], xlabel: 'ticks after the kick', ylabel: 'the kick\'s excess within 4' })
+// what a 1s cloud whose radial peak is at `a` reads as, cut at shell R with the outermost shell taken off (the reading's own bias: the
+// critic's W41c, in a box of 12 a cut 1s of a 2 reads 1.26, not 1.5)
+const cutRatio = (a: number, R: number) => { const rho = Array.from({ length: R + 1 }, (_, r) => -Math.exp(-2 * r / a)), w = rho.map((v, r) => r < 1 ? 0 : Math.max(0, -(v - rho[R])) * r * r), tot = w.reduce((u, v) => u + v, 0), mr = w.reduce((u, v, r) => u + v * r, 0) / tot, pk = w.reduce((b, v, r) => v > w[b] ? r : b, 1); return mr / pk }
+const bohrTest = atomTest((m, _t, theory) => { const a = atomRead(m, theory), ratio = a.meanR / a.peak, want = cutRatio(a.peak, a.c.R)
+  if (!(a.tot > 0)) return { state: 'fails', value: NaN, says: `${atomSaid(theory)}, ${a.said}: no cloud of the opposite sign to have a size`, overlay: atomOverlay(a) }
+  const big = a.peak >= 2, oneS = Math.abs(ratio - want) <= .15, edge = a.c.R - a.peak <= 1
+  return { state: big && oneS && !edge ? 'holds' : (big || oneS) && !edge ? 'partial' : 'fails', value: ratio, says: `${atomSaid(theory)}, ${a.said}; mean radius over peak ${ratio.toFixed(2)} (1s: 1.5; a 1s cloud peaking there reads ${want.toFixed(2)} on this cut), the peak ${big ? 'beyond' : 'at'} the nucleus's own neighbours${edge ? ' - at the read\'s edge, so the box sets it' : ''}`, overlay: atomOverlay(a) } })
+const stabilityTest = atomTest((m, _t, theory) => { const a = atomRead(m, theory), steady = a.c.drift < .02, bound = a.tot > 0 && a.peak < a.c.R - 1
+  return { state: steady && bound ? 'holds' : steady ? 'partial' : 'fails', value: a.c.drift, says: `${atomSaid(theory)}, ${a.said}: ${steady ? 'steady' : 'still moving'}${bound ? ', held inside the read' : a.tot > 0 ? ', but reaching the read\'s edge' : ', and with no cloud to hold'}`, overlay: atomOverlay(a) } })
+const linesTest = atomTest((m, _t, theory) => { const a = atomRead(m, theory), sharp = a.ring.zeros >= 2 && a.ring.Q >= 5
+  return { state: sharp ? 'holds' : a.ring.zeros >= 2 ? 'partial' : 'fails', value: a.ring.Q, says: `${atomSaid(theory)}, ${a.said}. ${sharp ? 'A sharp line' : a.ring.zeros >= 2 ? 'A broad line' : 'No line: the kick dies away without ringing'}`, overlay: ringOverlay(a) } })
+const lifetimesTest = atomTest((m, _t, theory) => { const a = atomRead(m, theory), decays = a.ring.gamma > 0, expo = a.ring.straight < .25
+  return { state: decays && expo ? 'holds' : decays ? 'partial' : 'fails', value: a.ring.gamma, says: `${atomSaid(theory)}, ${a.said}; the raised cloud ${decays ? `decays at ${a.ring.gamma.toFixed(3)} a tick (a lifetime of ${(1 / a.ring.gamma).toFixed(1)} ticks), ${expo ? 'exponentially' : `not as one exponential (its log ${a.ring.straight.toFixed(2)} off a line)`}` : 'stays raised'}`, overlay: ringOverlay(a) } })
+const discreteTest = atomTest((m, _t, theory, more) => { const a = atomRead(m, theory), b = more['box 16'] ? atomRead(more['box 16'], theory) : undefined
+  // the critic's W41: with no signed field there is no charge to bind a cloud (a nucleus on G is only gravity's hole): not posed
+  if (!atomSigns(theory).length) return { state: 'not measurable', value: NaN, says: `${theory} carries no signed field, so a nucleus binds no cloud of the opposite sign (what is round it is gravity's hole): no bound system to have lines. ${atomSaid(theory)}, ${a.said} - a "before" for the state-chosen /t`, overlay: ringOverlay(a) }
+  if (!(a.ring.zeros >= 2) || !b || !(b.ring.zeros >= 2)) return { state: 'fails', value: a.ring.zeros, says: `${atomSaid(theory)}, ${a.said}${b ? `; in a box of 16 its ring crosses zero ${b.ring.zeros} times` : ''}: no line to place, so no spectrum set by the binding`, overlay: ringOverlay(a) }
+  const same = Math.abs(b.ring.omega / a.ring.omega - 1) <= .05
+  return { state: same ? 'holds' : 'fails', value: b.ring.omega / a.ring.omega, says: `${atomSaid(theory)}: the line at ω ${a.ring.omega.toFixed(3)} in a box of 12 and ${b.ring.omega.toFixed(3)} in a box of 16: ${same ? 'set by the binding' : 'set by the box'}`, overlay: ringOverlay(a) } }, { 'box 16': { space: cube(16) } })
+/**
+ * Tides (gravity.tides; Newton 1687): the difference of the pull across a body, read on four dim test bodies (b .01) about R 12 from a
+ * held dim source (b .05), on the field in an open box of 44: two along the line to the source (R 10 and 14) and two across it
+ * (12, ±2). Each pull net of its twin (the test bodies alone), along x for the pair on the line and along y for the pair across, over
+ * ticks 180-300 (settled by ~140 at R 12). Newton: stretched along the line and squeezed across it, the first difference −2 times
+ * the second (∂F_x/∂x = 2GM/R³, ∂F_y/∂y = −GM/R³). Calibrated: the same read on an exact 1/R² pull gives −2.
+ */
+const TIDE = [['T+', '14,0,0'], ['T-', '10,0,0'], ['Ty+', '12,2,0'], ['Ty-', '12,-2,0']] as const
+const tideProbes = TIDE.map(([name, at]) => ({ name, points: { at: [at] }, bright: '.01' }))
+const tideOf = (pull: (b: number) => number[]) => { const [p, q, u, v] = [0, 1, 2, 3].map(pull), along = p[0] - q[0], across = u[1] - v[1]; return { along, across, ratio: along / across } }
+const tidesTest: Test = { version: 1, minutes: 300, world: { space: cube(44, 'open'), start: { lit: '.197869' }, level: 'field', sources: [S('.05'), ...tideProbes] }, twin: { sources: tideProbes },
+  ask: { ticks: 300, every: 60, level: 'field', sent: true, track: true }, needs: ['matched', 'twin', 'edges'],
+  calibrate: [{ name: 'an exact 1/R² pull', analytic: () => ({ ticks: 0, points: 0, ways: 0, level: 'field', rows: TIDE.map(([, at]) => { const x = at.split(',').map(Number), r = Math.hypot(...x); return { fx: -x[0] / r ** 3, fy: -x[1] / r ** 3 } }), bodies: [], seconds: 0, runs: 1 }),
+    expect: m => { const t = tideOf(b => [m.rows[b].fx, m.rows[b].fy]); return { ok: Math.abs(t.ratio + 2) < .1, says: `on −r̂/R², the difference along the line over across it: ${t.ratio.toFixed(3)} (−2 with δ → 0; ±2 of 12 here)`, value: t.ratio } } }],
+  judge(m, t, theory) {
+    if (!m.track || !t?.track) return { state: 'unknown', says: 'no pulls followed' }
+    const at = (x: Measured, k: number) => x.track!.findIndex(l => l.tick === k), [a, z] = [180, 300], i = at(m, a), j = at(m, z), ti = at(t, a), tj = at(t, z)
+    if (i < 0 || j < 0 || ti < 0 || tj < 0) return { state: 'unknown', says: 'the window was not read' }
+    const pull = (b: number) => [0, 1, 2].map(q => ((m.track![j].pull[b + 1][q] - m.track![i].pull[b + 1][q]) - (t.track![tj].pull[b][q] - t.track![ti].pull[b][q])) / (z - a))
+    const r = tideOf(pull), want = -2, near = Math.abs(r.ratio - want) <= .3, sign = r.along > 0 && r.across < 0
+    return { state: near && sign ? 'holds' : sign ? 'partial' : 'fails', value: r.ratio,
+      says: `${theory} on the field, a dim held source (b .05) and four dim test bodies about R 12, each pull net of its twin over ticks ${a}-${z}: along the line the far one is pulled ${r.along > 0 ? 'less' : 'more'} than the near one by ${Math.abs(r.along).toExponential(2)} a tick (${r.along > 0 ? 'stretched' : 'not stretched'}), across it the pair is pulled ${r.across < 0 ? 'together' : 'apart'} by ${Math.abs(r.across).toExponential(2)}; their ratio ${r.ratio.toFixed(2)} (Newton −2)`,
+      overlay: { kind: 'bars', names: ['along the line', 'across it'], y: [r.along, r.across], expect: [r.along, r.along / want], ylabel: 'difference of the pull across the body, a tick' } }
+  } }
+const superpositionQTest = slitTest((m, _t, theory) => { const s = H.slitsOf(m, SETS), lin = s.i2 <= .01, fr = s.i2 > .1 && s.fringes >= 2
+  return { state: fr ? 'holds' : 'fails', value: s.i2, says: `${slitSaid(theory, s)}. ${fr ? 'Phases between the two paths make fringes: amplitudes add, not intensities' : lin ? 'What arrives adds as intensities (a real density, no phase): the superposition is of probabilities, not of complex amplitudes' : 'Two open differs from the sum a little, without fringes: no phase'}`, overlay: slitOverlay(s) } })
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
   // gravity
@@ -2821,6 +2926,13 @@ const ON_HARNESS: Record<string, { test: Test, measure: NonNullable<Law['picture
   'em.diffraction': { test: diffractionTest, measure: 'bars', shows: 'ghost: a narrow aperture spreading more. Live: the spread at the screen by width.' },
   'gravity.kepler': { test: keplerTest, measure: 'curve', shows: 'ghost: an ellipse about the source. Live: the body\'s measured distance from it.' },
   'consistency.joins-local': { test: joinsTest, measure: 'curve', shows: 'ghost: a joined space alike a plain one away from the join. Live: the measured difference by hops through the join.' },
+  'atoms.bohr-radius': { test: bohrTest, measure: 'curve', shows: 'ghost: a cloud of the opposite sign, peaking past the nucleus. Live: the measured excess by shell.' },
+  'matter.stability': { test: stabilityTest, measure: 'curve', shows: 'ghost: a cloud that holds its shape. Live: the measured excess by shell.' },
+  'atoms.spectral-lines': { test: linesTest, measure: 'curve', shows: 'ghost: a kicked cloud ringing at one frequency. Live: the measured ring-down.' },
+  'atoms.lifetimes': { test: lifetimesTest, measure: 'curve', shows: 'ghost: a raised cloud decaying exponentially. Live: the measured ring-down.' },
+  'quantum.discrete-spectrum': { test: discreteTest, measure: 'curve', shows: 'ghost: one line in a small box and a large one. Live: the measured ring-down.' },
+  'gravity.tides': { test: tidesTest, measure: 'bars', shows: 'ghost: a body stretched along the line to the mass and squeezed across it. Live: the measured differences of the pull.' },
+  'quantum.superposition': { test: superpositionQTest, measure: 'curve', shows: 'ghost: two paths adding as amplitudes, with fringes. Live: what arrives with two open against the sum of each alone.' },
   'gravity.perihelion': { test: perihelionTest, measure: 'curve', shows: 'ghost: an ellipse turning forward. Live: the body\'s measured distance from the source.' },
 }
 for (const [id, h] of Object.entries(ON_HARNESS)) { const l = LAWS.find(x => x.id === id); if (l && !l.test) { l.test = h.test; l.picture = { ...l.picture, test: true, measure: h.measure, shows: h.shows } } }

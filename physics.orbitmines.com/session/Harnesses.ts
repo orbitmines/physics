@@ -193,7 +193,7 @@ export function cloudOf(m: Measured, of = 'lit') {
   const live = rho.map((v, k) => k).filter(k => k >= 1 && Math.abs(rho[k]) > 1e-12 && Math.sign(rho[k]) === Math.sign(rho[1]))
   const decay = live.length >= 3 ? -1 / fitLine(live, live.map(k => Math.log(Math.abs(rho[k])))).slope : NaN
   const drift = early.reduce((a, v, k) => a + Math.abs(late[k] - v), 0) / Math.max(1e-300, early.reduce((a, v) => a + Math.abs(v), 0))
-  return { rho, held, peak, meanR: mr, decay, drift, R }
+  return { rho, held, n, peak, meanR: mr, decay, drift, R }
 }
 /** A cloud's ring-down (kind 1): the kick's excess summed over shells up to `upTo`, tick by tick: its damping (a fit of ln|x| on its
  * envelope's maxima), its oscillation (sign changes, the mean spacing between them: half a period each), and a line's quality Q = ω/2γ. */
