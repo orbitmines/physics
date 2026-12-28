@@ -7,6 +7,7 @@ import { AS_WRITTEN, type Setup, type Event } from '../physics/World.ts'
 import type { Edit } from '../physics/Space.ts'
 import { space } from '../physics/Space.ts'
 import type { Readings } from '../physics/Kernel.ts'
+import * as Kit from './Measure.ts'
 import { measure, checked, plateau, type Ask, type Check, type CheckName, type Measured } from './Measure.ts'
 import type { Preset } from './Session.ts'
 import THEORIES from './theories.ts'
@@ -1310,6 +1311,212 @@ const slitsTest: Test = {
       overlay: { kind: 'curve', x: s.ys, y: s.alt, ys: [{ name: 'all alike', y: s.alike }], law: [{ name: 'the train\'s minima', x: s.minima.flatMap(y => [-y, y]), y: s.minima.flatMap(() => [0, 0]) }], xlabel: 'y on the screen', ylabel: 'rays lit, less the no-beam world' } }
   },
 }
+/**
+ * One speed at every energy (em.nondispersion; the critic's missing-tests.md, §10.1): on the field (the ensemble mean, exact), a box
+ * 128 × 6 × 6 with its ends joined, settled 40 ticks; then the plane x = −50 adds to its +x way's share (the first species) a train of
+ * four pulses, one every s ticks, s 2, 4, 8 and 16, at a fixed fill (each pulse .02 s: the same added a tick at every spacing, so a
+ * train's spacing is its energy, §10.1's dense and sparse beams). Read net of the same world with no train, over the 30 ticks after
+ * the last pulse: the excess heading along x (Σ share × u_x), its centroid's speed and its front's (the farthest x at 5% of its
+ * peak), each the slope over the last two thirds. Light in vacuum has one speed at every energy: every spacing's speeds alike.
+ * Calibrated: /c alone, every spacing reads both speeds 1 exactly.
+ */
+const DISP = { x0: -50, S: [2, 4, 8, 16], pulses: 4, fill: .02, settle: 40, after: 30 }
+function dispersion(setup: Setup, _ask: Ask): Measured {
+  const t0 = Date.now(), rows: Row[] = [], bare = !!(setup.readings as { bare?: boolean }).bare, fill = (setup.readings as { fill?: number }).fill ?? DISP.fill
+  const of = () => { const f = made(setup, 'field', false, { card: false }) as Field; if (!bare) f.run(DISP.settle); return f }
+  const twin = of(), T = DISP.pulses * Math.max(...DISP.S) + DISP.after, sp = twin.world.space, W = sp.W, P = sp.P, O = sp.offset, names = twin.species.map(x => x.name)
+  const src = [...Array(P).keys()].filter(n => Math.abs(sp.at[n * 3] - DISP.x0) < .01), way = [...Array(W).keys()].filter(d => O[d * 3] > 0 && O[d * 3 + 1] === 0 && O[d * 3 + 2] === 0)
+  // the heading along x (Σ share × u_x) at each x, summed over y and z
+  const xs = [...new Set([...Array(P).keys()].map(n => sp.at[n * 3]))].sort((a, b) => a - b), xi = new Map(xs.map((x, k) => [x, k]))
+  const prof = (f: Field) => { const out = new Float64Array(xs.length); for (let n = 0; n < P; n++) { let h = 0; for (const nm of names) for (let d = 0; d < W; d++) h += f.of[nm][n * W + d] * O[d * 3]; out[xi.get(sp.at[n * 3])!] += h } return out }
+  const tw: Float64Array[] = []; for (let t = 0; t <= T; t++) { if (t) twin.run(1); tw.push(prof(twin)) }
+  for (const s of DISP.S) { const f = of(), last = (DISP.pulses - 1) * s
+    for (let t = 0; t <= T; t++) {
+      if (t) f.run(1)
+      if (t % s === 0 && t <= last) { const add = fill * s; for (const n of src) for (const d of way) { const a = f.of[names[0]], r = n * W + d; a[r] = Math.min(1, a[r] + add) } }
+      if (t <= last) continue
+      const e = prof(f).map((v, k) => v - tw[t][k]); let m = 0, mx = 0, top = 0; e.forEach((v, k) => { m += v; mx += v * xs[k]; top = Math.max(top, v) })
+      let front = DISP.x0; e.forEach((v, k) => { if (v >= .05 * top && xs[k] > front) front = xs[k] })
+      rows.push({ s, tick: t - last, excess: m, x: mx / m, front }) } }
+  return ran(rows, t0, 'field')
+}
+const dispOf = (m: Measured) => DISP.S.map(s => { const rs = m.rows.filter(r => r.s === s), late = rs.filter(r => r.tick >= DISP.after / 3)
+  return { s, centroid: slopeOf(late.map(r => r.tick), late.map(r => r.x)), front: slopeOf(late.map(r => r.tick), late.map(r => r.front)), kept: rs.at(-1)!.excess / rs[0].excess } })
+const dispTest: Test = {
+  version: 1, minutes: 15, world: { space: { geometry: 'EVEN24', size: [128, 6, 6], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(y, 2) - .5)' } },
+  // the same at half the fill: a speed that moves with the fill is the beam's own density acting (nonlinear), not dispersion by spacing
+  also: { 'half fill': { readings: { fill: DISP.fill / 2 } as unknown as Partial<Readings> } },
+  ask: { ticks: DISP.settle + DISP.pulses * 16 + DISP.after, level: 'field' }, needs: [], measure: dispersion,
+  calibrate: [{ name: '/c alone: one speed', world: { rules: ['/c'], start: {}, readings: { bare: true } as unknown as Partial<Readings> }, expect: m => { const d = dispOf(m), off = Math.max(...d.flatMap(x => [Math.abs(x.front - 1), Math.abs(x.centroid - 1)]))
+    return { ok: off < 1e-9, says: `every spacing's front and centroid at ${d.map(x => `${x.front.toFixed(3)}/${x.centroid.toFixed(3)}`).join(', ')} c (1 wanted)`, value: off } } }],
+  judge(m, _t, theory, more) {
+    const h = more['half fill'] ? dispOf(more['half fill']) : []
+    const d = dispOf(m).filter(x => Number.isFinite(x.centroid) && Number.isFinite(x.front)), cs = d.map(x => x.centroid), spread = cs.length ? (Math.max(...cs) - Math.min(...cs)) / Math.max(1e-9, Math.abs(cs.reduce((u, v) => u + v, 0) / cs.length)) : NaN, fs = d.map(x => x.front), fspread = fs.length ? (Math.max(...fs) - Math.min(...fs)) / Math.max(...fs) : NaN
+    if (d.length < 3) return { state: 'unknown', says: `too few trains arrive (${d.length} of ${DISP.S.length})` }
+    return { state: spread <= .02 ? 'holds' : spread <= .2 ? 'partial' : 'fails', value: spread,
+      says: `${theory} on the field, settled ${DISP.settle} ticks, trains of ${DISP.pulses} pulses at spacing ${DISP.S.join(', ')} ticks at one fill, net of the same world without them, over the ${DISP.after} ticks after each train's last pulse: ${d.map(x => `s ${x.s}: front ${x.front.toFixed(3)} c, centroid ${x.centroid.toFixed(3)} c, excess kept ${pct(x.kept)}`).join('; ')}. The centroid speeds spread ${pct(spread)} across the spacings (2% wanted for one speed; the verdict's). The fronts, at 5% of each profile's peak, spread ${pct(fspread)}, but a front on a profile that diffuses is not a speed (it is where the peak's 5% falls), so they are said only${h.length ? `. At half the fill the centroids are ${h.map(x => x.centroid.toFixed(3)).join(', ')} c: ${h.every((x, i) => Math.abs(x.centroid / (dispOf(m)[i].centroid) - 1) < .02) ? 'the same, so the spread is by spacing (dispersion)' : 'they move with the fill, so the beam\'s own density sets its speed (nonlinear)'}` : ''}${cs.every(c => c < .5) ? '; every train\'s centroid goes well under c' : ''}`,
+      overlay: { kind: 'curve', x: d.map(x => x.s), y: cs, ys: [{ name: 'front', y: fs }], law: [{ name: 'one speed', x: d.map(x => x.s), y: d.map(() => cs[0]) }], xlabel: 'train spacing, ticks', ylabel: 'speed, c' } }
+  },
+}
+/**
+ * The angle of reflection (em.reflection; the critic's missing-tests.md): on the rays, a box 40 × 40 × 4 with its ends joined, a wall
+ * of two planes at x 8 and 9 held lit on every way each tick at the beam's polarity (a removed point absorbs a ray, as an open end
+ * does; what can turn a ray back is another ray). Settled 40 ticks; then for 8 ticks a beam of tagged rays on the (+1, +1) way
+ * (45° to the wall's normal) from the points x 3, y −9 to −5 (5 steps from it). A tag follows its ray through /c by `went` (where /c handed it),
+ * through /t by identity (`follow`), and stays where any other rule leaves its slot lit; where its slot goes dark it waits at its point
+ * for the rest of the tick and takes the newly lit way nearest its heading (bending's reading b), else it dies. Read 28
+ * ticks from the beam's start: each living tag that has been at the wall and is off it again, by its heading's signs. Equal angles
+ * send it back −x and +y (specular); −x and −y is straight back (retro). 4 seeds. Only tags are read, so the vacuum's churn is not.
+ * Calibrated: /c alone with no wall, every tag still on (+1, +1), 28 steps on (the follower checked).
+ */
+const REFL = { wall: 8, x0: 3, ys: [-9, -8, -7, -6, -5], settle: 40, on: 8, T: 28, seeds: 4 }
+function reflection(setup0: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), r0 = setup0.readings as { bare?: boolean }, rows: Row[] = [], seeds = ask.seeds ?? REFL.seeds
+  const slab = `step(x - ${REFL.wall - .5}) * step(${REFL.wall + 1.5} - x)`, total = REFL.settle + REFL.T + 1
+  const held = r0.bare ? [] : Array.from({ length: total }, (_, t) => ({ tick: t, edit: { do: 'light', points: { where: slab }, ways: '1', polarity: 1 } }) as Event)
+  for (let k = 0; k < seeds; k++) {
+    const w = made({ ...setup0, events: [...setup0.events, ...held], seed: (setup0.seed + k * 7919) | 0, follow: true }, 'rays', false, { card: false }) as World, s = w.space, W = s.W, O = s.offset, rules = setup0.theory.rules
+    const wayOf = (x: number, y: number) => [...Array(W).keys()].filter(d => O[d * 3] === x && O[d * 3 + 1] === y && O[d * 3 + 2] === 0)
+    const D = wayOf(1, 1)[0], starts = REFL.ys.map(y => s.index(`${REFL.x0},${y},0`)).filter(n => n >= 0)
+    if (!r0.bare) w.run(REFL.settle)
+    type Tag = { r: number, met: boolean }
+    let tags: Tag[] = [], born = 0, died = 0, passed = 0; const diedBy: Record<string, number> = {}, waiting: Tag[] = [], before = new Uint8Array(w.of.active.length)
+    const xOf = (r: number) => s.at[Math.floor(r / W) * 3]
+    for (let t = 0; t < REFL.T; t++) {
+      // lit as a light edit lights (polarity +, charge 0), so a polarity theory's /c carries it
+      if (t < REFL.on) for (const n of starts) { const r = n * W + D; w.of.active[r] = 1; for (const f of setup0.theory.fields) w.of[f.name][r] = f.name === 'polarity' ? 1 : 0; tags.push({ r, met: false }); born++ }
+      for (let p = 0; p < rules.length; p++) {
+        const id = rules[w.pass].id; for (let q = 0; q < before.length; q++) before[q] = w.of.active[q]; w.step(); const act = w.of.active, next: Tag[] = [], last = p === rules.length - 1
+        let to: Map<number, number> | undefined
+        if (id === '/t' && w.of.follow) { to = new Map(); const f = w.of.follow; for (let q = 0; q < f.length; q++) if (f[q]) to.set(f[q] - 1, q) }
+        // a tag whose slot went dark waits at its point for the rest of the tick and takes the way newly lit there whose heading is
+        // nearest its own (bending's reading b: the only one under which tags on G live past where rays meet, /1)
+        const nearest = (r: number) => { const n = Math.floor(r / W), d0 = r % W; let best = -1, bd = -9; for (let e = 0; e < W; e++) { const q = n * W + e; if (act[q] && !before[q]) { const dot = O[e * 3] * O[d0 * 3] + O[e * 3 + 1] * O[d0 * 3 + 1] + O[e * 3 + 2] * O[d0 * 3 + 2]; if (dot > bd) { bd = dot; best = q } } } return best }
+        for (const g of waiting.splice(0)) { const q = nearest(g.r); if (q >= 0) { next.push({ r: q, met: g.met }); passed++ } else if (last) { died++; diedBy.waiting = (diedBy.waiting ?? 0) + 1 } else waiting.push(g) }
+        for (const g of tags) { const q = id === '/c' ? w.of.went[g.r] - 1 : to?.has(g.r) ? to.get(g.r)! : g.r; if (q >= 0 && act[q]) next.push({ r: q, met: g.met }); else if (q < 0 || last) { died++; diedBy[id] = (diedBy[id] ?? 0) + 1 } else waiting.push({ r: q, met: g.met }) }
+        // two tags onto one slot are one ray: kept once (met if either had)
+        const by = new Map<number, Tag>(); for (const g of next) { const h = by.get(g.r); if (h) h.met ||= g.met; else by.set(g.r, { ...g }) }
+        tags = [...by.values()]; for (const g of tags) if (xOf(g.r) >= REFL.wall - 1.5) g.met = true
+      }
+    }
+    const off = tags.filter(g => g.met && xOf(g.r) < REFL.wall - .5), sgn = (g: Tag) => [Math.sign(O[(g.r % W) * 3]), Math.sign(O[(g.r % W) * 3 + 1])]
+    const cnt = (f: (x: number, y: number) => boolean) => off.filter(g => { const [x, y] = sgn(g); return f(x, y) }).length
+    rows.push({ seed: k, born, died, passed, alive: tags.length, met: tags.filter(g => g.met).length, specular: cnt((x, y) => x < 0 && y > 0), retro: cnt((x, y) => x < 0 && y < 0), on: cnt(x => x > 0), side: cnt((x, y) => x < 0 && y === 0), other: cnt((x, y) => x === 0),
+      reach: tags.length ? Math.max(...tags.map(g => xOf(g.r))) : NaN, meanX: tags.reduce((u, g) => u + xOf(g.r), 0) / Math.max(1, tags.length), meanY: tags.reduce((u, g) => u + s.at[Math.floor(g.r / W) * 3 + 1], 0) / Math.max(1, tags.length), headX: tags.filter(g => O[(g.r % W) * 3] > 0).length, ...Object.fromEntries(Object.entries(diedBy).map(([i, c]) => [`died ${i}`, c])) })
+  }
+  return ran(rows, t0, 'rays')
+}
+const reflSum = (m: Measured) => { const k = ['born', 'died', 'passed', 'alive', 'met', 'headX', 'specular', 'retro', 'on', 'side', 'other'] as const; return Object.fromEntries(k.map(x => [x, m.rows.reduce((u, r) => u + r[x], 0)])) as Record<typeof k[number], number> }
+const reflTest: Test = {
+  version: 1, minutes: 20, world: { space: { geometry: 'EVEN24', size: [40, 40, 4], ends: ['closed', 'closed', 'closed'] }, start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(y, 2) - .5)' } },
+  ask: { ticks: REFL.settle + REFL.T, seeds: REFL.seeds }, needs: [], measure: reflection,
+  calibrate: [{ name: '/c alone: tags go straight on', world: { rules: ['/c'], start: {}, readings: { bare: true } as unknown as Partial<Readings>, ask: { seeds: 1 } }, expect: m => { const z = reflSum(m)
+    return { ok: z.born > 0 && z.alive === z.born && z.died === 0 && z.passed === 0, says: `${z.born} tags lit, ${z.alive} still going and ${z.died} lost after ${REFL.T} ticks, none passed on`, value: z.alive / Math.max(1, z.born) } } }],
+  judge(m, _t, theory) {
+    const z = reflSum(m), off = z.specular + z.retro, spec = off ? z.specular / off : NaN, n = m.rows.length, reach = Math.max(...m.rows.map(r => Number.isFinite(r.reach) ? r.reach : -Infinity))
+    if (!(reach >= REFL.wall - 1) || z.met < 20) return { state: 'not measurable', value: reach, says: `${theory} on the rays, ${n} seeds, a 45° beam of ${z.born} tagged rays toward a wall at x ${REFL.wall}: after ${REFL.T} ticks ${z.met} reached it, the farthest living tag at x ${Number.isFinite(reach) ? reach : '-'} (from x ${REFL.x0}; ${z.passed} times passed on to the nearest newly lit heading, ${z.died} died with none); of ${z.alive} living tags ${z.headX} still head +x, their mean x ${(m.rows.reduce((u, r) => u + r.meanX * r.alive, 0) / Math.max(1, z.alive)).toFixed(1)}: the tags' headings scatter in the vacuum (through /t by identity, and where rays meet) before they reach the wall, so the beam does not arrive as rays (as in gravity.bending: light on the rays is diffusive here), and no angle off it can be read` }
+    const se = off ? Math.sqrt(spec * (1 - spec) / off) : NaN
+    return { state: off < 20 ? 'unknown' : spec >= .9 ? 'holds' : spec >= .5 ? 'partial' : 'fails', value: spec,
+      says: `${theory} on the rays, ${n} seeds, a 45° beam of ${z.born} tagged rays on a wall held lit (alike), ${REFL.T} ticks from its start: ${z.alive} tags live (${z.passed} times passed on to the nearest newly lit heading, ${z.died} died with none), ${z.met} of them have been at the wall; of those now back off it, ${z.specular} head −x and +y, the equal angle; ${z.retro} −x and −y, straight back; ${z.side} −x along the wall's normal; ${z.on} +x (into it again); ${z.other} along the wall. Of those going back off it on either side of the normal, ${off ? `${pct(spec)} ± ${pct(se)} at the equal angle` : 'none'}${off < 20 ? ' - too few come off the wall to read' : spec < .5 ? ': the wall sends a ray back the way it came (retro-reflection), not at the equal angle' : ''}`,
+      overlay: { kind: 'bars', names: ['equal angle', 'straight back', 'along the normal', 'into it', 'along it'], y: [z.specular, z.retro, z.side, z.on, z.other], expect: [off, 0, 0, 0, 0], ylabel: 'tags on the way, all seeds' } }
+  },
+}
+/**
+ * The second law, coarse-grained (conservation.second-law; the critic's test-accuracy.md W31): on the rays, a box of 16 with its ends
+ * joined, cut into 64 cells of 4³ points. The entropy is that of the cells' way patterns: for each cell and way, the share ρ of its
+ * 64 slots lit, S = Σ 64 h(ρ), h(ρ) = −ρ ln ρ − (1 − ρ) ln(1 − ρ) (what a coarse observer who sees only each cell's lit share by
+ * heading can't tell apart). Read every 2 ticks for 120, 4 seeds, from three starts far from the settled vacuum: half the box lit
+ * .4 and half dark (order in place), every point lit .4 on its +x-leaning ways only (order in heading), and all lit .5 (the density
+ * far off). The second law: S rises to its settled value and does not fall back, past its own settled fluctuation (3σ of the late
+ * reads' spread). The rules are not a permutation (creation and annihilation merge states, §10.21), so S may fall where the vacuum's
+ * settling takes it below where it began; that is said. Calibrated: /c alone (a permutation; every way's offset is −1, 0 or 1 on
+ * each axis) from the half start, in a box of 16: S rises, and at tick 16 every ray is back, so S(16) = S(0) exactly (recurrence).
+ */
+const ENT = { cell: 4, T: 120, every: 2, seeds: 4 }
+function entropy(setup0: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), how = (setup0.readings as { order?: 'place' | 'heading' | 'dense' }).order ?? 'place', rows: Row[] = [], T = ask.ticks ?? ENT.T, every = ask.every ?? ENT.every
+  for (let k = 0; k < (ask.seeds ?? ENT.seeds); k++) {
+    const w = made({ ...setup0, seed: (setup0.seed + k * 7919) | 0 }, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, O = s.offset, L = setup0.space.size
+    const cellOf = new Int32Array(P); for (let n = 0; n < P; n++) { const c = [0, 1, 2].map(i => Math.floor((s.at[n * 3 + i] + L[i] / 2) / ENT.cell)), m = L.map(x => Math.ceil(x / ENT.cell)); cellOf[n] = (c[0] * m[1] + c[1]) * m[2] + c[2] }
+    const C = Math.max(...cellOf) + 1
+    let h = 2166136261; const coin = (r: number, p: number) => { h = Math.imul(h ^ (r + k * 977), 16777619); return ((h >>> 0) % 100000) / 100000 < p }
+    if (how === 'heading') for (let r = 0; r < P * W; r++) { w.of.active[r] = O[(r % W) * 3] > 0 && coin(r, .4) ? 1 : 0; for (const f of setup0.theory.fields) w.of[f.name][r] = w.of.active[r] && f.name === 'polarity' ? (coin(r + 1, .5) ? 1 : -1) : 0 }
+    const S = () => { const lit = new Float64Array(C * W), all = new Float64Array(C * W); for (let r = 0; r < P * W; r++) { const i = cellOf[Math.floor(r / W)] * W + r % W; all[i]++; if (w.of.active[r]) lit[i]++ }
+      let e = 0, n = 0; for (let i = 0; i < C * W; i++) { if (!all[i]) continue; const q = lit[i] / all[i]; if (q > 0 && q < 1) e -= all[i] * (q * Math.log(q) + (1 - q) * Math.log(1 - q)); n += lit[i] } return { e, lit: n / (P * W) } }
+    for (let t = 0; t <= T; t++) { if (t) w.run(1); if (t % every === 0 || t === 16) { const x = S(); rows.push({ seed: k, tick: t, S: x.e, lit: x.lit }) } }
+  }
+  return ran(rows, t0, 'rays')
+}
+const entOf = (m: Measured) => { const ts = [...new Set(m.rows.map(r => r.tick))].sort((a, b) => a - b), mean = ts.map(t => { const rs = m.rows.filter(r => r.tick === t); return { t, S: rs.reduce((u, r) => u + r.S, 0) / rs.length, lit: rs.reduce((u, r) => u + r.lit, 0) / rs.length } })
+  const late = mean.filter(x => x.t >= ts.at(-1)! / 2), lm = late.reduce((u, x) => u + x.S, 0) / late.length, sd = Math.sqrt(late.reduce((u, x) => u + (x.S - lm) ** 2, 0) / Math.max(1, late.length - 1))
+  let top = -Infinity, fall = 0, fallAt = 0; for (const x of mean) { top = Math.max(top, x.S); if (top - x.S > fall) { fall = top - x.S; fallAt = x.t } }
+  return { mean, start: mean[0].S, end: lm, sd, fall, fallAt, peak: Math.max(...mean.map(x => x.S)) } }
+const entropyTest: Test = {
+  version: 1, minutes: 25, world: { space: cube(16), start: { lit: '.4 * step(x + .25)' } }, charged: { start: { charge: 'sign(mod(x, 2) - .5)' } },
+  also: { heading: { start: { lit: '0' }, readings: { order: 'heading' } as unknown as Partial<Readings> }, dense: { start: { lit: '.5' }, readings: { order: 'dense' } as unknown as Partial<Readings> } },
+  ask: { ticks: ENT.T, every: ENT.every, seeds: ENT.seeds }, needs: [], measure: entropy,
+  calibrate: [{ name: '/c alone recurs', world: { rules: ['/c'], ask: { ticks: 16, every: 1, seeds: 1 } }, expect: m => { const rs = m.rows, a = rs[0].S, z = rs.find(r => r.tick === 16)!.S, mid = Math.max(...rs.map(r => r.S))
+    return { ok: Math.abs(z - a) < 1e-9 && mid > a, says: `/c alone from the half start: S ${a.toFixed(1)} at tick 0, at most ${mid.toFixed(1)} between, ${z.toFixed(1)} at tick 16 (every ray back: equal wanted)`, value: z - a } } }],
+  judge(m, _t, theory, more) {
+    const arms = [['half the box lit', m], ['lit on +x headings only', more.heading], ['all lit .5', more.dense]] as const, rs = arms.filter(([, x]) => x).map(([n, x]) => ({ n, ...entOf(x!) }))
+    const ok = rs.map(r => r.fall <= 3 * r.sd + 1e-9 && r.end >= r.start - 3 * r.sd)
+    const line = (r: typeof rs[0], i: number) => `${r.n}: S ${r.start.toFixed(0)} → ${r.end.toFixed(0)} ± ${r.sd.toFixed(0)} (lit ${pct(r.mean[0].lit)} → ${pct(r.mean.at(-1)!.lit)}), peak ${r.peak.toFixed(0)}, its largest fall below its running top ${r.fall.toFixed(0)} by tick ${r.fallAt}${ok[i] ? '' : ' - past its settled fluctuation'}`
+    const state = ok.every(Boolean) ? 'holds' : ok.some(Boolean) ? 'partial' : 'fails'
+    return { state, value: Math.max(...rs.map(r => r.fall / Math.max(1e-9, r.sd))),
+      says: `${theory} on the rays, a box of 16 joined, 64 cells of 4³, S the cells' lit shares by way (Σ 64 h(ρ)), ${ENT.seeds} seeds, ${ENT.T} ticks: ${rs.map(line).join('; ')}. ${state === 'holds' ? 'From every start the coarse entropy rises and stays' : 'The coarse entropy falls where the vacuum\'s settling takes the density away from ½ (creation and annihilation merge states: the rules are not a permutation, §10.21) - a closed system\'s entropy falling'}. A fall after a peak from an ordered start can be sloshing in a joined box (/c alone\'s own S rises and falls back by recurrence, the calibration); the all-lit start\'s fall is not: it falls from the start on`,
+      overlay: { kind: 'curve', x: rs[0].mean.map(x => x.t), y: rs[0].mean.map(x => x.S), ys: rs.slice(1).map(r => ({ name: r.n, y: r.mean.map(x => x.S) })), law: [{ name: 'never falling', x: rs[0].mean.map(x => x.t), y: rs[0].mean.map((_, i) => Math.max(...rs[0].mean.slice(0, i + 1).map(x => x.S))) }], xlabel: 'ticks', ylabel: 'coarse entropy S' } }
+  },
+}
+/**
+ * Gallavotti–Cohen under a held gradient (thermo.fluctuation-theorem): on the rays, a bar 32 × 4 × 4, open in x, joined in y and z;
+ * the plane at its −x end held lit on every way each tick, the +x end held dark. Past 200 ticks the net count of rays across the
+ * middle plane (each tick, rays there on a +x-leaning way less those on a −x-leaning one: /c moves every ray one point), summed
+ * over windows of τ 2, 4 and 8 ticks, 6000 ticks, 2 seeds. The fluctuation theorem: ln P(J_τ = j)/P(J_τ = −j) = A j, a line through
+ * 0, its slope A the same at every τ (the affinity; what a window adds is the current, not the law). Read where both j and −j were
+ * seen 5 times or more. Calibrated: /c alone (no vacuum), the held end alone sends its +x-leaning ways' rays straight through: J a
+ * tick is 6 ways × 16 points = 96, never less.
+ */
+const GC = { T: 5000, settle: 200, taus: [2, 4, 8], seeds: 4 }
+function fluct(setup0: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), rows: Row[] = [], T = ask.ticks ?? GC.T
+  for (let k = 0; k < (ask.seeds ?? GC.seeds); k++) {
+    const total = GC.settle + T + 1, hold: Event[] = []
+    for (let t = 0; t < total; t++) hold.push({ tick: t, edit: { do: 'light', points: { where: 'step(-14.9 - x)' }, ways: '1', polarity: 1 } } as Event, { tick: t, edit: { do: 'darken', points: { where: 'step(x - 14.9)' }, ways: '1' } } as Event)
+    const w = made({ ...setup0, events: [...setup0.events, ...hold], seed: (setup0.seed + k * 7919) | 0 }, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, O = s.offset
+    const xs = [...new Set([...Array(P).keys()].map(n => s.at[n * 3]))], mid = xs.reduce((u, x) => Math.abs(x) < Math.abs(u) ? x : u, Infinity), plane = [...Array(P).keys()].filter(n => s.at[n * 3] === mid)
+    w.run(GC.settle)
+    for (let t = 0; t < T; t++) { w.run(1); let j = 0; for (const n of plane) for (let d = 0; d < W; d++) if (w.of.active[n * W + d]) j += Math.sign(O[d * 3]); rows.push({ seed: k, tick: t, j }) }
+  }
+  return ran(rows, t0, 'rays')
+}
+const gcOf = (m: Measured, only?: number) => GC.taus.map(tau => { const hist = new Map<number, number>(); let n = 0, sum = 0
+  for (const k of new Set(m.rows.map(r => r.seed))) { if (only !== undefined && k !== only) continue; const js = m.rows.filter(r => r.seed === k).map(r => r.j); for (let i = 0; i + tau <= js.length; i += tau) { let J = 0; for (let q = 0; q < tau; q++) J += js[i + q]; hist.set(J, (hist.get(J) ?? 0) + 1); n++; sum += J } }
+  const pts = [...hist.keys()].filter(j => j > 0 && (hist.get(j) ?? 0) >= 5 && (hist.get(-j) ?? 0) >= 5).map(j => ({ j, y: Math.log(hist.get(j)! / hist.get(-j)!), w: 1 / (1 / hist.get(j)! + 1 / hist.get(-j)!) }))
+  // weighted least squares through 0: A = Σ w j y / Σ w j², SE 1/√(Σ w j²); the line's χ² per point
+  const sjj = pts.reduce((u, p) => u + p.w * p.j * p.j, 0), A = sjj ? pts.reduce((u, p) => u + p.w * p.j * p.y, 0) / sjj : NaN, se = sjj ? 1 / Math.sqrt(sjj) : NaN, chi = pts.length > 1 ? pts.reduce((u, p) => u + p.w * (p.y - A * p.j) ** 2, 0) / (pts.length - 1) : NaN
+  const neg = [...hist.entries()].filter(([j]) => j < 0).reduce((u, [, c]) => u + c, 0) / Math.max(1, n)
+  return { tau, A, se, chi, pts, mean: sum / Math.max(1, n) / tau, neg, n } })
+const gcTest: Test = {
+  version: 1, minutes: 20, world: { space: { geometry: 'EVEN24', size: [32, 4, 4], ends: ['open', 'closed', 'closed'] }, start: { lit: '.197869' } }, charged: { start: { charge: 'sign(mod(y, 2) - .5)' } },
+  ask: { ticks: GC.T, seeds: GC.seeds }, needs: [], measure: fluct,
+  calibrate: [{ name: '/c alone: the held end streams through', world: { rules: ['/c'], start: {}, ask: { ticks: 200, seeds: 1 } }, expect: m => { const js = m.rows.map(r => r.j), lo = Math.min(...js), hi = Math.max(...js)
+    return { ok: lo === 96 && hi === 96, says: `J a tick from ${lo} to ${hi} over ${js.length} ticks (96 wanted, every tick)`, value: lo } } }],
+  judge(m, _t, theory) {
+    // each seed on its own: the steady state is a seed's (seeds can settle to different currents, which pooled would be no one state)
+    const seeds = [...new Set(m.rows.map(r => r.seed))], per = seeds.map(k => ({ k, g: gcOf(m, k) }))
+    const cur = per.map(p => p.g[0].mean), cm = cur.reduce((u, v) => u + v, 0) / cur.length, cs = Math.sqrt(cur.reduce((u, v) => u + (v - cm) ** 2, 0) / Math.max(1, cur.length - 1))
+    const judged = per.map(p => { const read = p.g.filter(x => x.pts.length >= 3 && Number.isFinite(x.A)); if (read.length < 2) return { ...p, z: NaN, linear: false, read }
+      const [a, b] = read.slice(-2); return { ...p, z: Math.abs(a.A - b.A) / Math.hypot(a.se, b.se), linear: read.every(x => !(x.chi > 3)), read } })
+    const ok = judged.filter(x => Number.isFinite(x.z)), line = (x: typeof judged[0]) => `seed ${x.k}: current ${x.g[0].mean.toFixed(2)} a tick, ${pct(x.g.at(-1)!.neg)} of τ ${x.g.at(-1)!.tau} windows backward, A ${x.g.map(y => Number.isFinite(y.A) ? `${y.A.toFixed(4)} ± ${y.se.toFixed(4)}` : '-').join(', ')} at τ ${GC.taus.join(', ')}${Number.isFinite(x.z) ? ` (τ ${x.read.at(-2)!.tau} and ${x.read.at(-1)!.tau} ${x.z.toFixed(1)}σ apart${x.linear ? '' : ', not a line in j'})` : ''}`
+    const many = cs > 0 && Math.max(...cur) - Math.min(...cur) > 5 * Math.max(...per.map(p => { const js = m.rows.filter(r => r.seed === p.k).map(r => r.j), mu = js.reduce((u, v) => u + v, 0) / js.length; return Math.sqrt(js.reduce((u, v) => u + (v - mu) ** 2, 0) / js.length / (js.length / 8)) }))
+    const head = `${theory} on the rays, a bar held lit at one end and dark at the other, the net rays across its middle, ${GC.T} ticks a seed: ${judged.map(line).join('; ')}${many ? `. The seeds settle to different currents (${cur.map(c => c.toFixed(1)).join(', ')} a tick): the held gradient has more than one steady state, so each seed is judged on its own` : ''}`
+    if (ok.length < 2) return { state: 'not measurable', value: NaN, says: `${head}: too few seeds go backward often enough to read the ratio at two τ` }
+    const pass = ok.filter(x => x.z <= 2 && x.linear).length, state = pass === ok.length ? 'holds' : pass > 0 ? 'partial' : 'fails', best = ok[0].read.at(-1)!
+    return { state, value: Math.max(...ok.map(x => x.z)),
+      says: `${head}. In ${pass} of ${ok.length} seeds read, ln P(j)/P(−j) is a line in j with one slope at the two longest τ (the theorem: the affinity, the same at every τ)${ok.some(x => x.read.length >= 2 && Math.abs(x.read.at(-1)!.A) < Math.abs(x.read[0].A) * .7) ? '; where it is not, the slope falls with τ: at these τ the windows are not yet long against the current\'s correlation, or there is no one affinity' : ''}`,
+      overlay: { kind: 'curve', x: best.pts.map(p => p.j), y: best.pts.map(p => p.y), law: [{ name: `A j, A ${best.A.toFixed(4)}`, x: best.pts.map(p => p.j), y: best.pts.map(p => best.A * p.j) }], xlabel: `net rays across the middle in τ ${best.tau} (seed ${ok[0].k})`, ylabel: 'ln P(j)/P(−j)' } }
+  },
+}
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -1427,8 +1634,8 @@ export const LAWS: Law[] = [
     test: angularTest,
     picture: { test: true, measure: 'bars', companion: { kind: 'graph', type: 'bars', why: 'one bar a rule: how much it changes L in one pass, the ends counted, 0 where it keeps it' }, shows: 'a ring of rays turning, still turning', expect: { kind: 'turning-ring', line: 'a ring of rays turning, still turning' } } },
   { id: 'conservation.second-law', area: 'conservation', priority: 1, name: 'The second law', physics: 'a closed system’s entropy does not fall', ref: 'Clausius 1865',
-    known: { G: k('unknown', 'not posed: "the vacuum settles from any start" is not entropy non-decrease. To be read: a coarse-grained Shannon entropy over local way patterns, tick by tick from far-off starts, checked for a monotone rise; the near-injective tick map (§10.21) keeps a fine-grained one nearly constant (the critic\'s test-accuracy.md W31, 2026-12-28)', 'REPORT-2026-12-26.md §1; loop2/research.md §10.21; the critic\'s test-accuracy.md W31') },
-    picture: { shows: 'a world started in order, coming to an even churn', preset: 'vacuum', expect: { kind: 'ordering-churn', line: 'from order to an even churn, never back' } } },
+    test: entropyTest, known: { G: k('unknown', 'not posed: "the vacuum settles from any start" is not entropy non-decrease. To be read: a coarse-grained Shannon entropy over local way patterns, tick by tick from far-off starts, checked for a monotone rise; the near-injective tick map (§10.21) keeps a fine-grained one nearly constant (the critic\'s test-accuracy.md W31, 2026-12-28)', 'REPORT-2026-12-26.md §1; loop2/research.md §10.21; the critic\'s test-accuracy.md W31') },
+    picture: { shows: 'a world started in order, coming to an even churn', preset: 'vacuum', test: true, expect: { kind: 'ordering-churn', line: 'from order to an even churn, never back' }, measure: 'curve' } },
   // matter
   { id: 'matter.vacuum', area: 'matter', priority: 1, name: 'Empty space is steady', physics: 'the vacuum is the same everywhere and always', ref: '—', test: vacuum,
     known: { G: k('holds', 'settles from any start, rays and field agreeing', 'REPORT-2026-12-26.md §1') },
@@ -1565,14 +1772,14 @@ export const LAWS: Law[] = [
     picture: { shows: 'ghost: a charge curling on a circle. Live: the measured heading\'s turn.', expect: { kind: 'catalogue', line: 'a charge curling on a circle' } } },
   { id: 'em.induction', area: 'electromagnetism', needs: ['charge'], name: 'A changing flux induces an opposing EMF', physics: 'a changing flux induces an opposing EMF (Faraday 1831; Lenz 1834).', ref: 'Faraday 1831; Lenz 1834', known: { 'XOR+XOR': k('not measurable', 'not posed', 'research/catalogue.md (em.induction)') }, priority: 3,
     picture: { shows: 'ghost: a moving magnet with a current answering in a loop. Live: none yet.', expect: { kind: 'catalogue', line: 'a moving magnet with a current answering in a loop' } } },
-  { id: 'em.nondispersion', area: 'electromagnetism', name: 'Light in vacuum has one speed at every energy', physics: 'light in vacuum has one speed at every energy: E_QG,1 > 1.2 E_Planck (Fermi GRB 090510, Abdo et al. 2009).', ref: 'Fermi GRB 090510, Abdo et al. 2009', known: { G: k('fails', 'fails as measured. Dense beams drift at 0.18 c (0.26 under own-ways) and sparse ones at ~0.02 c, so the mean speed depends on energy (`loop2/state.md` Audit, §10.1).', 'research/catalogue.md (em.nondispersion); loop2/state.md, §10.1') }, priority: 1,
-    picture: { shows: 'ghost: a dense and a sparse train racing side by side. Live: the two measured fronts.', expect: { kind: 'catalogue', line: 'a dense and a sparse train racing side by side' } } },
+  { id: 'em.nondispersion', area: 'electromagnetism', name: 'Light in vacuum has one speed at every energy', physics: 'light in vacuum has one speed at every energy: E_QG,1 > 1.2 E_Planck (Fermi GRB 090510, Abdo et al. 2009).', ref: 'Fermi GRB 090510, Abdo et al. 2009', known: { G: k('fails', 'fails as measured. Dense beams drift at 0.18 c (0.26 under own-ways) and sparse ones at ~0.02 c, so the mean speed depends on energy (`loop2/state.md` Audit, §10.1).', 'research/catalogue.md (em.nondispersion); loop2/state.md, §10.1') }, priority: 1, test: dispTest,
+    picture: { shows: 'a dense and a sparse train racing side by side; beside it each spacing\'s speed', test: true, expect: { kind: 'catalogue', line: 'a dense and a sparse train racing side by side' }, measure: 'curve' } },
   { id: 'em.radiation', area: 'electromagnetism', needs: ['charge'], name: 'An accelerated charge radiates P = q²a²/', physics: 'an accelerated charge radiates P = q²a²/(6πε₀c³), with a 1/R far field (Larmor 1897; Hertz 1888).', ref: 'Larmor 1897; Hertz 1888', known: { 'XOR+XOR': k('unknown', 'not measured', 'research/catalogue.md (em.radiation)') }, priority: 2,
     picture: { shows: 'ghost: a shaken charge shedding rings. Live: the measured excess flux.', expect: { kind: 'catalogue', line: 'a shaken charge shedding rings' } } },
   { id: 'em.polarisation', area: 'electromagnetism', needs: ['polarity'], name: 'Light is transverse', physics: 'light is transverse. A polariser passes cos²θ (Malus 1809; Fresnel & Arago 1819).', ref: 'Malus 1809; Fresnel & Arago 1819', known: { XOR: k('not measurable', 'not posed. (needs a rule: a polarisation label ⊥ the way; `loop2/critic-round11.md` A3).', 'research/catalogue.md (em.polarisation); loop2/critic-round11.md') }, priority: 3,
     picture: { shows: 'ghost: a beam through two turned filters, dimming as cos². Live: none yet.', expect: { kind: 'catalogue', line: 'a beam through two turned filters, dimming as cos²' } } },
-  { id: 'em.reflection', area: 'electromagnetism', name: 'The angle of incidence equals the angle of reflection, with…', physics: 'the angle of incidence equals the angle of reflection, with Fresnel\'s coefficients (Fresnel 1823).', ref: 'Fresnel 1823', known: { G: k('unknown', 'not measured', 'research/catalogue.md (em.reflection)') }, priority: 2,
-    picture: { shows: 'ghost: a beam bouncing at equal angles. Live: the measured trains.', expect: { kind: 'catalogue', line: 'a beam bouncing at equal angles' } } },
+  { id: 'em.reflection', area: 'electromagnetism', name: 'The angle of incidence equals the angle of reflection, with…', physics: 'the angle of incidence equals the angle of reflection, with Fresnel\'s coefficients (Fresnel 1823).', ref: 'Fresnel 1823', known: { G: k('unknown', 'not measured', 'research/catalogue.md (em.reflection)') }, priority: 2, test: reflTest,
+    picture: { shows: 'a beam bouncing off a wall; beside it how much leaves at the equal angle and how much straight back', test: true, expect: { kind: 'catalogue', line: 'a beam bouncing at equal angles' }, measure: 'bars' } },
   { id: 'em.diffraction', area: 'electromagnetism', name: 'Waves bend round edges', physics: 'waves bend round edges. A single slit gives sinc² fringes, and a disc\'s shadow has a bright centre (Fresnel 1818; Arago 1818).', ref: 'Fresnel 1818; Arago 1818', known: { G: k('fails', 'on G\'s field two slits give exactly the sum of two singles, to 0.2–2.3% (§10.17): intensities add, with no amplitude to cancel, so no interference. The one route in the rules that can cancel is XOR\'s /M.1 (opposite polarities annihilate), on the rays, with an alternating-polarity train through two slits: untested (the critic\'s test-accuracy.md W29, 2026-12-28)', 'loop2/research.md §10.17; the critic\'s test-accuracy.md W29') }, priority: 2,
     picture: { shows: 'ghost: a fringe pattern behind a slit. Live: the measured flux per row.', expect: { kind: 'catalogue', line: 'a fringe pattern behind a slit' } } },
   { id: 'em.two-slit', area: 'electromagnetism', needs: ['polarity'], priority: 1, name: 'Two slits make fringes', physics: 'two slits give dark bands where the paths differ by half a wavelength, y_n = (n + ½)λL/d (Young 1804); single particles too (Jönsson 1961; Tonomura et al. 1989)', ref: 'Young 1804; Jönsson 1961; Tonomura et al. 1989', test: slitsTest,
@@ -1766,8 +1973,8 @@ export const LAWS: Law[] = [
     picture: { shows: 'ghost: a jitter and a drag bar in balance. Live: the measured pair.', expect: { kind: 'catalogue', line: 'a jitter and a drag bar in balance' } } },
   { id: 'thermo.onsager', area: 'thermodynamics', name: 'Cross-transport coefficients are symmetric', physics: 'cross-transport coefficients are symmetric (Onsager 1931).', ref: 'Onsager 1931', known: { G: k('unknown', 'not measured', 'research/catalogue.md (thermo.onsager)') }, priority: 3,
     picture: { shows: 'ghost: two crossed arrows of equal size. Live: the measured coefficients.', expect: { kind: 'catalogue', line: 'two crossed arrows of equal size' } } },
-  { id: 'thermo.fluctuation-theorem', area: 'thermodynamics', name: 'Entropy production obeys P', physics: 'entropy production obeys P(σ)/P(−σ) = e^{σt}, checked on RNA pulling (Evans, Cohen, Morriss 1993; Gallavotti & Cohen 1995; Jarzynski 1997; Crooks 1999; Liphardt et al. 2002; Collin et al. 2005).', ref: 'Evans, Cohen, Morriss 1993; Gallavotti & Cohen 1995; Jarzynski 1997; Crooks 1999; Liphardt et al. 2002; Collin et al. 2005', known: { G: k('unknown', 'not measured', 'research/catalogue.md (thermo.fluctuation-theorem)') }, priority: 2,
-    picture: { shows: 'ghost: a two-sided histogram whose sides keep a fixed ratio. Live: the measured histogram.', expect: { kind: 'catalogue', line: 'a two-sided histogram whose sides keep a fixed ratio' } } },
+  { id: 'thermo.fluctuation-theorem', area: 'thermodynamics', name: 'Entropy production obeys P', physics: 'entropy production obeys P(σ)/P(−σ) = e^{σt}, checked on RNA pulling (Evans, Cohen, Morriss 1993; Gallavotti & Cohen 1995; Jarzynski 1997; Crooks 1999; Liphardt et al. 2002; Collin et al. 2005).', ref: 'Evans, Cohen, Morriss 1993; Gallavotti & Cohen 1995; Jarzynski 1997; Crooks 1999; Liphardt et al. 2002; Collin et al. 2005', known: { G: k('unknown', 'not measured', 'research/catalogue.md (thermo.fluctuation-theorem)') }, priority: 2, test: gcTest,
+    picture: { shows: 'a bar held lit at one end and dark at the other, rays crossing its middle both ways; beside it ln P(j)/P(−j) against j', test: true, expect: { kind: 'catalogue', line: 'a two-sided histogram whose sides keep a fixed ratio' }, measure: 'curve' } },
   { id: 'thermo.landauer', area: 'thermodynamics', name: 'Erasing a bit costs at least kT ln 2', physics: 'erasing a bit costs at least kT ln 2 (Landauer 1961; Bérut et al. 2012).', ref: 'Landauer 1961; Bérut et al. 2012', priority: 3,
     picture: { shows: 'ghost: a bit reset with a puff of heat. Live: none yet.', expect: { kind: 'catalogue', line: 'a bit reset with a puff of heat' } } },
   { id: 'conservation.time-reversal', area: 'conservation', name: 'Microscopic laws are reversible, up to a tiny T violation', physics: 'microscopic laws are reversible, up to a tiny T violation (BaBar, Lees et al. 2012).', ref: 'BaBar, Lees et al. 2012', known: { G: k('fails', 'fails (driven). /1 has no reverse and detailed balance fails (§10.29). The tick map is nearly injective (§10.21).', 'research/catalogue.md (conservation.time-reversal); §10.29, §10.21') }, priority: 2,
@@ -1888,6 +2095,31 @@ export function runCalibration(l: Law, c: Calibration, theoryText: string, readi
   return c.expect(run(a, ask), b && run(b, { ...ask, ...(c.twin?.ask ?? {}) }))
 }
 /**
+ * The twin as a check (the critic's W34.3: an open box's vacuum is a net ray source, still growing at t 240): in a closed box the twin
+ * is the same world without the body, said so; with an open end, the twin's own lit drifts, and the read is only net of it where the
+ * world's lit less the twin's has stopped moving while the twin's still moves - over the second half, the difference's drift under a
+ * fifth of the twin's (or both under .1% of lit). Only rows that both runs read count.
+ */
+export function twinCheck(a: Setup, m: Measured, t: Measured): Check {
+  const open = a.space.ends.some(e => e === 'open'), said = 'read against the same world without the body (same seed and start)'
+  if (!open) return { name: 'twin', ok: true, says: said }
+  // what crossed each shell, window by window, where read (the drift lives there: the lit density is flat to 1e-6, W34.3)
+  const W = m.windows, T = t.windows
+  if (W && T && W.length >= 2 && T.length >= 2) {
+    const z = W.length - 1, rs = T[0].map(x => x.r).filter(r => [W[0], W[z], T[z]].every(w => w.some(y => Math.abs(y.r - r) < .01)))
+    const f = (w: typeof W[0], r: number) => w.find(y => Math.abs(y.r - r) < .01)!.flux
+    const tw = rs.map(r => f(T[z], r) - f(T[0], r)), net = rs.map(r => (f(W[z], r) - f(T[z], r)) - (f(W[0], r) - f(T[0], r))), size = rs.map(r => Math.abs(f(W[z], r) - f(T[z], r)))
+    const k = tw.map((x, q) => q).sort((p, q) => Math.abs(tw[q]) - Math.abs(tw[p]))[0], big = Math.max(1e-30, ...size), worst = net.map(x => Math.abs(x) / big).reduce((u, v) => Math.max(u, v), 0)
+    const twinShare = Math.abs(tw[k]) / Math.max(1e-30, Math.abs(f(T[z], rs[k]))), ok = worst <= .02 || twinShare <= .02
+    return { name: 'twin', ok, value: worst, says: `${said}; open ends: between the first and last windows the twin's own flux moved ${pct(twinShare)} (most at R ${rs[k]?.toFixed(1)}), the body's excess over it moved ${pct(worst)} of its largest at most: ${ok ? 'the twin cancels the open box\'s drift' : 'the open box\'s drift is not cancelled - the excess still moves with it'}` }
+  }
+  const rows = m.rows.filter(r => Number.isFinite(r.lit) && t.rows.some(q => q.tick === r.tick)), half = rows.filter(r => r.tick >= rows.at(-1)!.tick / 2)
+  if (half.length < 2) return { name: 'twin', ok: true, says: `${said}; too few rows to see the open box's drift` }
+  const tw = (r: Row) => t.rows.find(q => q.tick === r.tick)!.lit, x = half[0], z = half.at(-1)!, twinMoved = tw(z) - tw(x), diffMoved = (z.lit - tw(z)) - (x.lit - tw(x)), lit = Math.max(1e-12, Math.abs(tw(z)))
+  const ok = Math.abs(diffMoved) <= Math.abs(twinMoved) / 5 || (Math.abs(diffMoved) / lit < 1e-3 && Math.abs(twinMoved) / lit < 1e-3)
+  return { name: 'twin', ok, value: diffMoved, says: `${said}; open ends: from tick ${x.tick} to ${z.tick} the twin's lit moved ${pct(Math.abs(twinMoved) / lit)} and the world's less the twin's ${pct(Math.abs(diffMoved) / lit)} of lit: ${ok ? 'the twin cancels the open box\'s drift (in the box\'s mean; flux not read)' : 'the twin does not cancel the open box\'s drift'}` }
+}
+/**
  * Measure a law on a theory: what the background runner does, one law at a time. Its calibrations first (each from `cache` where it
  * holds one), then the test; `calibrated` is always needed (research/test-audit.md): with no calibration declared, one pending or
  * one failed, a verdict is unchecked whatever the judge says, and with all passed it stands, naming them.
@@ -1903,9 +2135,14 @@ export function testLaw(id: string, theoryText: string, theoryName: string, read
   const bare = (x: Setup) => { const { theory: _, ...rest } = x; return rest }
   const raw: Raw = { cal, worlds: [{ name: 'world', setup: bare(a), ask: l.test.ask, m }, ...(b && twin ? [{ name: 'twin', setup: bare(b), ask: { ...l.test.ask }, m: twin }] : []), ...names.map((n, i) => ({ name: n, setup: bare(all[(b ? 2 : 1) + i]), ask: { ...l.test!.ask, ...l.test!.also![n].ask }, m: more[n] }))] }
   const v = l.test.judge(m, twin, theoryName, more, cal), own = v.checks ?? []
+  // the field's own chaos (the perf agent, 2026-12-28: on XOR's field one ulp at tick 1 moves pull@R up to 3.15%): where the theory
+  // has polarity and the test reads the kit's field, the same world nudged one ulp, judged again; the value's move is its floor
+  const chaos: Check[] = (() => { if (!(Kit as { NUDGES?: boolean }).NUDGES || !(HAS[theoryName] ?? []).includes('polarity') || l.test!.measure || (l.test!.ask.level ?? (l.test!.world as { level?: string }).level) !== 'field' || !Number.isFinite(v.value)) return []
+    const n = l.test!.judge(run(a, { ...l.test!.ask, nudge: true } as Ask), twin, theoryName, more, cal), moved = Math.abs((n.value ?? NaN) - v.value!) / Math.max(1e-30, Math.abs(v.value!))
+    return [{ name: 'chaos' as CheckName, ok: Number.isFinite(moved) ? moved <= .02 : null, value: moved, says: `one ulp on every real at tick 1 moves the verdict's value ${pct(moved)} (${(n.value ?? NaN).toPrecision(4)} against ${v.value!.toPrecision(4)}; 2% wanted)${n.state !== v.state ? `, and its verdict to ${n.state}` : ''}` }] })()
   const calChecks: Check[] = Object.entries(cal).map(([n, c]) => ({ name: 'calibrated', ok: c.ok, says: `${n}: ${c.says}`, value: c.value }))
-  const checks = (m.checks ?? []).filter(x => !own.some(y => y.name === x.name)).concat(own, twin ? [{ name: 'twin', ok: true, says: 'read against the same world without the body (same seed and start)' }] : [], calChecks)
-  const c = checked(v.value, checks.filter(x => x.name !== 'calibrated' && (!l.test!.needs || l.test!.needs.includes(x.name))))
+  const checks = (m.checks ?? []).filter(x => !own.some(y => y.name === x.name)).concat(own, chaos, twin ? [twinCheck(a, m, twin)] : [], calChecks)
+  const c = checked(v.value, checks.filter(x => x.name !== 'calibrated' && (!l.test!.needs || l.test!.needs.includes(x.name) || (x.name as string) === 'chaos')))
   const state = v.state === 'not measurable' || v.state === 'unknown' || c.ok ? v.state : 'unchecked', says = c.ok ? v.says : `${v.says}; unchecked: ${c.failed.map(n => checks.find(x => x.name === n)!.says).join('; ')}`
   if (state !== 'holds' && state !== 'fails' && state !== 'partial') return { ...v, state, says, checks, m, raw }
   const declared = l.test.calibrate ?? [], failed = calChecks.filter(x => x.ok !== true)
