@@ -8,12 +8,14 @@ import { join } from 'node:path'
 
 const base = `http://localhost:${process.env.PORT ?? 4180}`, here = import.meta.dirname, sleep = ms => new Promise(r => setTimeout(r, ms))
 const { presets } = await (await fetch(`${base}/sessions`)).json(), missing = process.argv.includes('--missing'), want = process.argv.slice(2).filter(x => x !== '--missing').concat(missing ? presets.filter(p => !p.thumb).map(p => p.id) : []), dir = mkdtempSync(join(tmpdir(), 'thumbs-'))
-const chrome = spawn(process.env.CHROME ?? 'google-chrome', ['--headless=new', '--password-store=basic', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--window-size=960,540', '--hide-scrollbars', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu'], { stdio: ['ignore', 'ignore', 'pipe'] })
-// Chrome goes when this does, however this goes: a server restarting kills this before its finally, and the server's own end
-// leaves this an orphan, so watch for both (else every restart leaves a headless Chrome behind, holding file watchers).
-const quit = () => { try { chrome.kill('SIGKILL') } catch {} try { rmSync(dir, { recursive: true, force: true }) } catch {} process.exit(0) }
+// Chrome goes when this does, however this goes. It is started by a shell beside it that looks every two seconds for this process
+// and for the server that started it, and ends Chrome (and its folder) when either has gone - also where this was killed outright,
+// before any handler here ran (a server restarting): else every restart left a headless Chrome behind, ~1 GB each.
+const parent = process.ppid
+const chrome = spawn('sh', ['-c', 'q() { kill $c 2>/dev/null; wait $c; rm -rf "' + dir + '"; exit 0; }; "$0" "$@" & c=$!; trap q TERM INT HUP; while kill -0 ' + process.pid + ' 2>/dev/null && kill -0 ' + parent + ' 2>/dev/null && kill -0 $c 2>/dev/null; do sleep 2; done; q', process.env.CHROME ?? 'google-chrome', ...['--headless=new', '--password-store=basic', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--window-size=960,540', '--hide-scrollbars', '--use-angle=gl-egl', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu']], { stdio: ['ignore', 'ignore', 'pipe'] })
+const quit = () => { try { chrome.kill('SIGTERM') } catch {} try { rmSync(dir, { recursive: true, force: true }) } catch {} process.exit(0) }
 for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, quit)
-const parent = process.ppid; setInterval(() => { if (process.ppid !== parent) quit() }, 2000).unref()
+setInterval(() => { if (process.ppid !== parent) quit() }, 2000).unref()
 const url = await new Promise((r, j) => { let t = ''; chrome.stderr.on('data', x => { t += x; const m = /ws:\/\/\S+/.exec(t); if (m) r(m[0]) }); setTimeout(() => j(new Error(t)), 15000) })
 const ws = new WebSocket(url); await new Promise(r => { ws.onopen = r }); let n = 0; const wait = new Map(); ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { wait.get(m.id)?.(m); wait.delete(m.id) } }
 const cmd = (method, params = {}, sessionId) => new Promise((r, j) => { const id = ++n; wait.set(id, r); ws.send(JSON.stringify({ id, method, params, sessionId })); setTimeout(() => { if (wait.delete(id)) j(new Error(`${method} took too long`)) }, 30000) })
