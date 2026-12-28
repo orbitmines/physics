@@ -72,7 +72,11 @@ const roomy = () => freemem() > 7 * 2 ** 30
 // slot; it is one more, not one of theirs.
 const FAST = 30, minutesOf = (id: string) => lawOf(id)?.test?.minutes ?? 30, priorityOf = (id: string) => lawOf(id)?.priority ?? 3
 const fast = (j: Job) => minutesOf(j.id) <= FAST, laneRoom = () => freemem() > 3 * 2 ** 30
-const before = (a: Job, b: Job) => priorityOf(a.id) - priorityOf(b.id) || minutesOf(a.id) - minutesOf(b.id)
+// NEVER MEASURED FIRST: a law and theory with no kept run on any engine goes before every re-measure (the user saw the same sheet
+// as the day before, 2026-12-28: the long tests sat behind the short ones' re-measures each time the engine moved on, and an engine
+// held ~2 hours, so they never ran); a stale verdict is still shown meanwhile, a never-measured one shows nothing
+const fresh = (j: Job) => runsOf.indexOf(folder, j.id, j.name).length === 0
+const before = (a: Job, b: Job) => Number(fresh(b)) - Number(fresh(a)) || priorityOf(a.id) - priorityOf(b.id) || minutesOf(a.id) - minutesOf(b.id)
 /** The queue's next job: the first in that order, among those `ok` takes (−1 where none is). */
 const best = (ok: (j: Job) => boolean = () => true) => { let at = -1; queue.forEach((j, i) => { if (ok(j) && (at < 0 || before(j, queue[at]) < 0)) at = i }); return at }
 /**
