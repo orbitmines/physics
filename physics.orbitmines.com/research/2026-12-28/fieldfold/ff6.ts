@@ -56,7 +56,7 @@ const inv4 = (m: number[], out: Float64Array, at: number) => { // Gauss-Jordan o
   for (let k = 0; k < 16; k++) out[at + k] = b[k] }
 const phiE = (d: number, i: number) => i === 0 ? 1 : off3[d * 3 + i - 1]
 const tradeSetup = () => { for (let x = 0; x < P; x++) { const m = new Array(16).fill(0); for (let d = 0; d < W; d++) { const r = x * W + d; if (across[r] < 0) continue; const rho = Math.min(1, Math.max(0, sum(gR, r))), wt = Math.max(1e-6, rho * (1 - rho)); for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) m[i * 4 + k] += wt * phiE(d, i) * phiE(d, k) } inv4(m, Minv, x * 16) } }
-const singleW = (x: number) => HUB ? singleOf(x) : 1
+const singleW = (x: number) => HUB && process.env.TW === 'single' ? singleOf(x) : 1 // since 6ebdc272 a hub's members trade on their out-ways too
 // the cells cs (way numbers at x) of a tag, routed values vals (K each), moved by the trade toward the field's, in place
 const tradeTag = (x: number, cs: number[], vals: Float64Array, at: number[]) => {
   const sw = singleW(x); if (!TRADE || sw < 1e-9) return

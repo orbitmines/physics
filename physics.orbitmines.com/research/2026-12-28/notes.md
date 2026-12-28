@@ -966,3 +966,17 @@ The deficit at k=0 alone is worth about +.06 created a point a tick, which would
 - Fold selection (vs8): adjacent members per fold 1.36 against 1.90 for any standing pair. Of those, touching the other end .40 against .75, and not touching .96 against 1.15.
 - Against ff5 (no /t, measured before the fix): ρ .0988 and quiet .0137 are now within 3% and 4% of the rays. Roles are off: single .115 against .137, root .145 against .200, member .740 against .663. Folds .0062 against .0091.
 - Next: /t in the field at every point not quiet (out-ways only), in the global field and in the tags, and fold selection in the spill-over. Then compare by age and role again.
+- **Field ff6 with /t at every point** (TW default; `TW=single` is the old reading; tags' trade the first-order maxent spread). Field against rays:
+  - ρ .0935 against .1015 (−8%);
+  - quiet .0120 against .0132;
+  - created .233 against .264;
+  - single / root / member .166 / .145 / .689 against .137 / .200 / .663;
+  - φ ~.10 against .072;
+  - folds .0081 against .0091.
+  - By age: Q1 .070 against .088, Q3 .011 against ~.055, rest ~.010 against .0116.
+  - So the tags' trade erases the line's history too fast here, as on Gnf (§24): the first-order maxent spread at full share is too strong for a tag, whose excess is not a point's whole mix. This is to be read off the rays and not tuned: what of an excess on one way stays on it after a tick of /t (Field.ts keeps(), λ_N), against what goes to the point's mix.
+- **Order of work** from here:
+  1. The tags' trade by λ_N (keep_N per way, the rest spread as the point's mix), not the full maxent.
+  2. Fold selection in the spill-over: vetoed members touching the other end, and the small-hub pick.
+  3. The pair layer along lines, if (1) and (2) leave the age profile off.
+- Worktree for the runs: `git worktree add --detach <dir> 6ebdc272`, with node_modules linked; copy Gnf.ray into its theories.
