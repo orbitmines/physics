@@ -1148,6 +1148,48 @@ const andersonTest: Test = {
       overlay: { kind: 'curve', x: m.rows.filter(r => r.f === by[0].f).map(r => r.tick), y: m.rows.filter(r => r.f === by[0].f).map(r => r.r2), ys: by.slice(1).map(x => ({ name: `f ${pct(x.f)}`, y: m.rows.filter(r => r.f === x.f).map(r => r.r2) })), law: [], xlabel: 'ticks', ylabel: '⟨r²⟩ of the excess heading' } }
   },
 }
+/**
+ * Recession between bodies (gravity.hubble; the critic's test-accuracy.md W27): a settled box of 16 with its ends joined, two free dim
+ * bodies (b .01) 8 apart on x, and two marked points 8 apart off their line. Every 4 ticks for 160: the graph distance in links
+ * between the two bodies and between the two marks, on the space as it stands (a folded point counted as its hub: a fold joins them);
+ * how many points stand; and the room grown in all (Σ density over the hubs). If room were a length the links would lengthen with it
+ * and the bodies recede as L ∝ t (coasting, H₀t₀ 1); if a volume, a ∝ t^(1/3); a room that adds no point and lengthens no link adds no
+ * distance at all. Beside it the same world with no creation (/2, /M.2), so only annihilation's grow is left. Room is Σ density over
+ * the hubs, which holds what folds took in as well as what grew.
+ * Calibrated: /c alone (nothing folds, nothing grows): the graph distance stays what it was, exactly.
+ */
+function hops(setup0: Setup, ask: Ask): Measured {
+  const without = (setup0.readings as { without?: string[] }).without ?? [], setup = without.length ? { ...setup0, theory: { ...setup0.theory, rules: setup0.theory.rules.filter(r => !without.includes(r.id)) } } : setup0
+  const t0 = Date.now(), w = made(setup, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, rows: Row[] = [], marks = ['-4,4,0', '4,4,0'].map(k => s.index(k))
+  const root = (n: number) => { let k = n; for (let i = 0; i < 64 && w.of.into[k] >= 0; i++) k = w.of.into[k]; return k }
+  const dist = (from: number[], to: number[]) => { if (!from.length || !to.length) return NaN; const d = new Int32Array(P).fill(-1), goal = new Set(to.map(root)), q: number[] = []
+    for (const n of from) { const r = root(n); if (d[r] < 0) { d[r] = 0; q.push(r) } }
+    // a hub stands for every point folded into it: its links are theirs too
+    const members = new Map<number, number[]>(); for (let n = 0; n < P; n++) { const r = root(n); if (r !== n) { const m = members.get(r); if (m) m.push(n); else members.set(r, [n]) } }
+    for (let i = 0; i < q.length; i++) { const r = q[i]; if (goal.has(r)) return d[r]
+      for (const n of [r, ...(members.get(r) ?? [])]) for (let e = 0; e < W; e++) { const o = s.across[n * W + e]; if (o < 0) continue; const m = root(Math.floor(o / W)); if (w.of.there && w.of.there[m] !== 1) continue; if (d[m] < 0) { d[m] = d[r] + 1; q.push(m) } } }
+    return NaN }
+  const bodies = (b: number) => { const out: number[] = []; for (let n = 0; n < P; n++) if (w.of.source[n] === b) out.push(n); return out }
+  const read = () => { let standing = 0, room = 0; for (let n = 0; n < P; n++) if (w.of.into[n] < 0 && (!w.of.there || w.of.there[n] === 1)) { standing++; room += w.of.density[n] }
+    const A = bodies(0), B = bodies(1), c = (x: number[]) => x.reduce((u, n) => u + s.at[n * 3], 0) / Math.max(1, x.length)
+    rows.push({ tick: w.tick, bodies: dist(A, B), marks: dist([marks[0]], [marks[1]]), standing, room, apart: c(B) - c(A) }) }
+  read(); for (let t = 0; t < ask.ticks; t += ask.every ?? 4) { w.run(ask.every ?? 4); read() }
+  return ran(rows, t0, 'rays')
+}
+const hopsOf = (m: Measured) => { const r = m.rows, a = r[0], z = r.at(-1)!, d = (k: string) => z[k] - a[k]
+  return { bodies: [a.bodies, z.bodies], marks: [a.marks, z.marks], standing: [a.standing, z.standing], room: [a.room, z.room], apart: [a.apart, z.apart], most: Math.max(...r.map(x => Math.abs(x.marks - a.marks))), dRoom: d('room'), dStanding: d('standing') } }
+const hubbleTest: Test = {
+  version: 1, minutes: 5, world: { space: cube(16), start: { lit: '.197869' }, sources: [{ name: 'A', points: { at: ['-4,0,0'] }, bright: '.01', moves: true }, { name: 'B', points: { at: ['4,0,0'] }, bright: '.01', moves: true }] }, ask: { ticks: 160, every: 4 }, needs: [], measure: hops,
+  also: { 'no creation': { readings: { without: ['/2', '/M.2'] } as unknown as Partial<Readings> } },
+  calibrate: [{ name: '/c alone keeps the graph', world: { rules: ['/c'], sources: [], ask: { ticks: 20 } }, expect: m => { const h = hopsOf(m); return { ok: h.most === 0 && Number.isFinite(h.marks[0]), says: `nothing folds or grows: the marks stay ${h.marks[0]} links apart (moved by ${h.most})`, value: h.marks[0] } } }],
+  judge(m, _t, theory, more) {
+    const h = hopsOf(m), t = more['no creation'] ? hopsOf(more['no creation']) : undefined, grows = h.dRoom > 0, newPoints = h.dStanding > 0, farther = h.marks[1] > h.marks[0]
+    const state = !grows ? 'not measurable' : farther && h.bodies[1] > h.bodies[0] ? 'partial' : 'fails'
+    return { state, value: h.marks[1] - h.marks[0],
+      says: `${theory}, a settled box of 16 with its ends joined, ${m.rows.at(-1)!.tick} ticks: the room grew from ${h.room[0]} to ${h.room[1]} (${grows ? `+${pct(h.dRoom / h.room[0])}` : 'not at all'}); standing points ${h.standing[0]} → ${h.standing[1]} (${newPoints ? `${h.dStanding} more` : h.dStanding < 0 ? `${-h.dStanding} fewer, folded` : 'the same'}); the marks ${h.marks[0]} → ${h.marks[1]} links apart (at most ${h.most} off), the bodies ${h.bodies[0]} → ${h.bodies[1]} links${t ? `. Without creation (/2, /M.2 taken out; annihilation\'s own grow still grows): room ${t.room[0]} → ${t.room[1]}, standing ${t.standing[0]} → ${t.standing[1]}, marks ${t.marks[0]} → ${t.marks[1]}, bodies ${t.bodies[0]} → ${t.bodies[1]}` : ''}. ${!grows ? 'Nothing grows here: not measurable' : newPoints || farther ? 'Points appear between them' : `The room grows as a count on the points that stand, and adds no point and lengthens no link in a box already full: it adds no distance between bodies, as a length or as a volume, so there is no v = H d to read - neither coasting nor a ∝ t^(1/3)`}${h.dStanding < 0 ? '; folds take points out, which only shortens the way between' : ''}`,
+      overlay: { kind: 'curve', x: m.rows.map(r => r.tick), y: m.rows.map(r => r.marks), ys: [{ name: 'the bodies, links', y: m.rows.map(r => r.bodies) }], law: [{ name: 'coasting from the room: L ∝ the room\'s growth', x: m.rows.map(r => r.tick), y: m.rows.map(r => m.rows[0].marks * r.room / m.rows[0].room) }], xlabel: 'ticks', ylabel: 'links between the marks' } }
+  },
+}
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -1377,7 +1419,8 @@ export const LAWS: Law[] = [
   { id: 'gravity.birkhoff', area: 'gravity', name: 'A spherically pulsating mass sends no monopole radiation outside it', physics: 'a spherically pulsating mass sends no monopole radiation outside it (Birkhoff 1923).', ref: 'Birkhoff 1923', known: { G: k('unknown', 'not measured. Since mass is emission here, an outgoing monopole wave at the vacuum\'s sound speed is expected: a prediction, not a failure (`loop2/critic-round11.md` A5b).', 'research/catalogue.md (gravity.birkhoff); loop2/critic-round11.md') }, priority: 2,
     picture: { shows: 'ghost: a breathing shell with still space outside it. Live: the measured outside field, rippling or still.', expect: { kind: 'catalogue', line: 'a breathing shell with still space outside it' } } },
   { id: 'gravity.hubble', area: 'gravity', name: 'Recession speed is proportional to distance, v = H₀d', physics: 'recession speed is proportional to distance, v = H₀d. H₀ = 67.4 ± 0.5 (Planck 2018) against 73.0 ± 1.0 km/s/Mpc (Riess et al. 2022). H₀t₀ ≈ 0.95 (Hubble 1929; Lemaître 1927).', ref: 'Hubble 1929; Lemaître 1927', known: { G: k('not measurable', 'no recession is measured between bodies. The "coasting" L ∝ t (§9.5) is a cloud spreading from one point into an empty box: its edge moves with the light front at EVEN24\'s mean step, 1.17 a tick, which is no Hubble flow. In a filled box (§10.26\'s bulk phase) room grows by a constant amount a tick; read as volume that is a ∝ t^(1/3), H = 1/3t, q = +2, which decelerates (gravity.cosmology). To be posed: two free dim bodies in a settled wrapped box, their graph distance in hops against t beside the room\'s growth (the critic\'s test-accuracy.md W27, 2026-12-28)', 'loop2/research.md §9.5, §10.26; the critic\'s test-accuracy.md W27') }, priority: 1,
-    picture: { shows: 'ghost: dots on a grid spreading, the far ones faster. Live: the measured separation of marked points.', expect: { kind: 'catalogue', line: 'dots on a grid spreading, the far ones faster' } } },
+    test: hubbleTest,
+    picture: { test: true, measure: 'curve', companion: { kind: 'graph', type: 'curve', why: 'links between two marks and between two bodies against ticks, beside what coasting from the room\'s growth would give' }, shows: 'ghost: dots on a grid spreading, the far ones faster. Live: the measured separation of marked points.', expect: { kind: 'catalogue', line: 'dots on a grid spreading, the far ones faster' } } },
   { id: 'gravity.cmb', area: 'gravity', name: 'The cosmic background is a blackbody at 2.72548 ± 0.00057 K, with…', physics: 'the cosmic background is a blackbody at 2.72548 ± 0.00057 K, with deviations under 50 ppm and anisotropies with acoustic peaks (Mather et al. 1994; Fixsen 2009; Planck 2018).', ref: 'Mather et al. 1994; Fixsen 2009; Planck 2018', known: { G: k('fails', 'fails via quantum.blackbody. The power per mode is flat as written and ω^0.8 under own-ways (§10.37).', 'research/catalogue.md (gravity.cmb); §10.37') }, priority: 3,
     picture: { shows: 'ghost: a Planck curve. Live: the measured power per mode.', expect: { kind: 'catalogue', line: 'a Planck curve' } } },
   { id: 'gravity.bbn', area: 'gravity', name: 'Light elements formed in the first minutes', physics: 'light elements formed in the first minutes: Y_p ≈ 0.245, D/H = (2.527 ± 0.030)×10⁻⁵ (Alpher, Bethe, Gamow 1948; Cooke, Pettini, Steidel 2018).', ref: 'Alpher, Bethe, Gamow 1948; Cooke, Pettini, Steidel 2018', priority: 3,
