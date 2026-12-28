@@ -153,8 +153,9 @@ const ergodic = (runs: { lit: number }[][]) => { const n = Math.min(...runs.map(
   let time = 0; for (let c = 0; c < n; c++) { const xs = runs.map(r => r[c].lit), m = xs.reduce((a, x) => a + x, 0) / xs.length; time += xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1) } time /= n
   return Math.sqrt(space / time) }
 const vacuum: Test = {
-  version: 6, world: { space: cube(12), start: { lit: '.02' }, seed: VAC_SEEDS[0] }, ask: { ticks: 160, every: 2, cells: 3 },
-  also: { 'seed 2': { seed: VAC_SEEDS[1] }, 'seed 3': { seed: VAC_SEEDS[2] } },
+  version: 7, world: { space: cube(12), start: { lit: '.02' }, seed: VAC_SEEDS[0] }, ask: { ticks: 160, every: 2, cells: 3 },
+  // from any start (the critic's W11): lit .5 and .9 as well as .02 must come to the same value
+  also: { 'seed 2': { seed: VAC_SEEDS[1] }, 'seed 3': { seed: VAC_SEEDS[2] }, 'from .5': { start: { lit: '.5' } }, 'from .9': { start: { lit: '.9' } } },
   calibrate: [
     // the kit's spread statistic on a vacuum known to be even: no rules, lit .2 at random, nothing moves
     { name: 'no rules, lit at random', world: { rules: [], theory: 'G', start: { lit: '.2' }, ask: { ticks: 4, every: 2, cells: 3, seeds: 1 } }, expect: m => {
@@ -173,12 +174,15 @@ const vacuum: Test = {
     const within = (x: number | undefined) => x === undefined || !Number.isFinite(x) ? null : Math.abs(mean - x) <= 3 * se
     const ratio = ergodic(runs.map(r => r.cells ?? [])), even: Check = { name: 'identity', ok: Number.isFinite(ratio) ? ratio >= .8 && ratio <= 1.25 : null, says: Number.isFinite(ratio) ? `the same everywhere: ${(m.cells ?? []).length} cubes of 3 steps spread across space ${ratio.toFixed(3)} times as one cube across seeds (.8 to 1.25)` : 'no cells read', value: ratio }
     const settled: Check = { ...plateau(m.rows.map(r => r.lit)), name: 'plateau' }
-    const vf = within(field), vd = within(derived), ok = one && vf !== false && vd !== false && even.ok !== false
+    // the other starts: each one's plateau against the seeds' value, within 3 of their joint standard error
+    const starts = ['from .5', 'from .9'].filter(n => more[n]).map(n => { const b = batch(plateauOf(more[n])); return { n, ...b, ok: Number.isFinite(b.mean) && Math.abs(b.mean - mean) <= 3 * Math.hypot(b.se, se) } })
+    const any: Check = { name: 'identity', ok: starts.length ? starts.every(x => x.ok) : null, says: starts.length ? `from any start: ${starts.map(x => `${x.n} it settles at ${x.mean.toFixed(5)} ± ${x.se.toFixed(5)}`).join(', ')} (${starts.every(x => x.ok) ? 'the same value' : 'not the same value'} as from .02, within 3 SE)` : 'no other start run', value: starts.length ? Math.max(...starts.map(x => Math.abs(x.mean - mean))) : NaN }
+    const vf = within(field), vd = within(derived), ok = one && vf !== false && vd !== false && even.ok !== false && any.ok !== false
     const says = `settles at ${mean.toFixed(5)} ± ${se.toFixed(5)} lit over ${runs.length} seeds (each from 8 batch means of ticks 80-160), ${one ? 'one value' : 'not one value'} (χ² ${chi.toFixed(2)} of 9.21)` +
-      `${field !== undefined ? `; the field ${field.toFixed(5)}: ${vf ? 'within' : 'outside'} 3 SE` : ''}${derived !== undefined ? `; derived ${derived}: ${vd ? 'within' : 'outside'} 3 SE` : ''}; ${even.says}`
+      `${field !== undefined ? `; the field ${field.toFixed(5)}: ${vf ? 'within' : 'outside'} 3 SE` : ''}${derived !== undefined ? `; derived ${derived}: ${vd ? 'within' : 'outside'} 3 SE` : ''}; ${even.says}; ${any.says}`
     // steady and even, but not where the field settles: the vacuum is steady; it is the two levels that disagree (consistency.rays-field)
     const levels = one && even.ok !== false && (vf === false || vd === false), gap = field !== undefined ? (mean - field) / se : NaN
-    return { state: ok ? 'holds' : levels ? 'partial' : 'fails', says: `${says}${levels && Number.isFinite(gap) ? `; steady and even, but the rays settle ${pct(Math.abs(mean / field! - 1))} ${mean > field! ? 'above' : 'below'} the field (${Math.abs(gap).toFixed(1)} SE): the levels disagree` : ''}`, value: mean, checks: [even, settled],
+    return { state: ok ? 'holds' : levels ? 'partial' : 'fails', says: `${says}${levels && Number.isFinite(gap) ? `; steady and even, but the rays settle ${pct(Math.abs(mean / field! - 1))} ${mean > field! ? 'above' : 'below'} the field (${Math.abs(gap).toFixed(1)} SE): the levels disagree` : ''}`, value: mean, checks: [even, settled, any],
       overlay: { kind: 'level', series: series(m, 'lit').slice(Math.floor(m.rows.length / 2)), spread: 3 * se, expect: field ?? mean } }
   },
 }
