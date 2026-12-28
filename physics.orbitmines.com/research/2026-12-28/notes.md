@@ -371,3 +371,64 @@ This follows the user's picture: the electron is the cloud the nucleus's sending
   - the steering by charge is a magnetic-like turn (§6, §8).
   - Recovering "the electron is the cloud" needs a pull of opposite charges first. It isn't a configuration question.
 - **The field level** (L 20, same setup) will be added below.
+
+**Dated lowering readings for `part` (2026-12-28; the critic's W36).** As main 1e4b7cc1 lowers "the link is gone on both sides", Space.ts `rejoin` re-pairs a parted point's remaining ways as lines, most opposite first. Two consequences belong to that lowering, not to the rule's words:
+1. A ray reaching the nucleus edge along a way whose opposite was parted goes on along the re-paired way. That way need not be straight across, so the edge can bend the ray.
+2. A way left over after the pairing is a line on its own: a ray on it steps back the way it came, so it reflects.
+
+## 12. em.signs' even push: what a charged body's rays do, not their bounce off the vacuum (`em/arms.mjs`, the card)
+
+**Setup.** em.signs' own set-up on the field, read the same way: A at x −5 and B at +5, both b .02 sending polarity +, in an open 28³ box. B has charge +. B's pull a tick over ticks 60-90 and 90-120, net of B alone, where + is away from A. A fourth arm, **neutral**, gives A charge 0.
+
+| theory | like (A +) | unlike (A −) | neutral (A 0) | odd, (like − unlike)/2 | even − neutral |
+|---|---|---|---|---|---|
+| main (R1) | 7.36e-7, 9.61e-7 | 6.40e-7, 8.31e-7 | −1.78e-7, −1.92e-7 | 4.8e-8, 6.5e-8 | 9.8e-7 |
+| P1, charged meeting neutral passes | 1.90e-6, 2.28e-6 | 1.81e-6, 2.16e-6 | −2.25e-7, −2.29e-7 | 4.4e-8, 5.9e-8 | 2.3e-6 |
+
+Main reproduces the stored em.signs run: like 8.48e-7 and unlike 7.35e-7, as averages over the two windows.
+
+1. **A neutral A attracts B.** The pull is −1.85e-7 a tick, toward A. That is gravity's sign: a neutral body's rays annihilate with the vacuum like any other, and leave a shadow.
+2. **Making A charged adds a push of about 1e-6 that ignores the sign.** It is 5× the neutral attraction and 17× the odd part.
+3. **It isn't the bounce.**
+   - Under P1 a charged ray no longer bounces off the vacuum's opposite rays, and the push grows 2.4×.
+   - The reading that fits both theories: under R1 a charged ray can't annihilate with a neutral one, because the charges don't sum to 0. Under P1 it can't either, it just crosses.
+   - So a charged body's rays outlive the vacuum and reach B, and a ray pushes what it runs into along its heading.
+   - The neutral body's rays die in the vacuum, so it sends no such push.
+   - The bounce in main turns some of them back, which is why P1, with no bounce, pushes harder.
+4. **The odd part is the same under both:** 5e-8, with Coulomb's sign. P1 changes the even part, not the coupling to sign.
+
+**Net, for opposite charges:** B is pushed +7.4e-7 away from an unlike A under main, and +2.0e-6 under P1. Neither attracts.
+
+For opposite charges to attract on net, the sign-blind push of a charged body's long-lived rays has to go, or follow the sign. Two ways that are local and keep charge:
+- a charged ray annihilating a neutral opposite one while its charge stays on the point;
+- a charged ray's push read as its charge's sign.
+
+Neither is in the words yet. P1 is excluded as a fix: it makes the push worse.
+
+**P1's costs** (charge/pump.mjs, closed 12³ box, one source of b .1 and charge +): Σq goes 0 → 239 by t 120 under both main and P1. The pump is the source's own emission, and P1 leaves it as it was.
+
+## 13. The induced cloud with the vacuum's polarity = sign(charge): `pulled` makes a − shell, and breaks charge at saturation (`cloud/induced/run2.sh`)
+
+**Setup.** As in §11: rays, L 24 wrapped, the nucleus lit by the rules, averages over t 150-300. Two changes, following the critic's W35:
+- the vacuum's rays start with charge ±1 at random and polarity equal to that sign;
+- each pair compares the hpm hand-back (+ on joined ways, − on lattice ways) with h00 under the same rules and the same start.
+
+The table gives Q_enc(r) = Σ(hpm − h00) within r. In brackets is the difference in charge a point at that shell.
+
+| | r 2 | r 3 | r 4 | r 5 | r 7 | r 9 | rest |
+|---|---|---|---|---|---|---|---|
+| main (R1, steered) | +100 | +135 | +131 (−.020) | +128 (−.008) | +113 (−.014) | +93 (−.010) | 0 |
+| P1 (pass) | +66 | +89 | +88 (−.008) | +85 (−.006) | +80 (−.005) | +75 (−.003) | 0 |
+| P2 (`pulled`) | +483 | +656 | +620 (−.171) | +577 (−.125) | +467 (−.098) | +333 (−.063) | −78 |
+
+- **Main and P1: no cloud,** as in §11. The opposite charge goes to the far box.
+- **P2 gathers the nucleus's own charge fivefold** (+656 against +135) and lays a − shell round it.
+  - The − charge a point falls off from −.17 at r 4 to −.06 at r 9.
+  - Q_enc drops by about half of the nucleus's charge between r 3 and r 9.
+  - This is the first rays run where a + core has a − cloud round it.
+- **But P2 doesn't conserve charge at the nucleus.**
+  - Σq holds at −16 to t 80, then falls faster and faster, to −204 by t 290.
+  - Per pass over ticks 230-259: /c −64 Σq and −43 Σp, /M.2 −37 Σp.
+  - P2 pulls rays into the core until its points are full. /c's landing then drops what it can't place: this is the "drop at saturation" case, never seen in the plain runs (§7).
+  - So P2's profile is provisional until landing at a full point keeps the ray. Option (a): back onto the way it came from.
+- **Levels and checks still missing:** P2 is rays only, so the levels are not compared. |h| per pass, the vacuum, and em.signs with polarity = sign(charge) are still to run.

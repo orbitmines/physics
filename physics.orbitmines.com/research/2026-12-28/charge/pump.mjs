@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { here, READ } from '../../harness/engine.mjs'
 const { read } = await import(join(here, 'ray/Program.ts')), { World } = await import(join(here, 'physics/World.ts'))
-const theory = read.theory(readFileSync(join(here, 'physics/theories/XOR+XOR.ray'), 'utf8'))
+const theory = read.theory(readFileSync(process.env.THEORY ?? join(here, 'physics/theories/XOR+XOR.ray'), 'utf8'))
 const B = process.env.B ?? '.1', Q = process.env.Q ?? '1'
 const w = new World({ theory, space: { geometry: 'EVEN24', size: [12, 12, 12], ends: ['joined', 'joined', 'joined'] }, events: [], readings: READ, seed: 1, start: { lit: '.2' },
   sources: Q === 'none' ? [] : [{ name: 'q', points: { where: 'r < .6' }, bright: B, polarity: '1', charge: Q }] })

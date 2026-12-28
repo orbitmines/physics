@@ -1,0 +1,84 @@
+/*
+ * G^XOR+XOR: G^XOR, and a charge on the same ray. Polarity decides what happens when two rays meet, charge which way a ray turns
+ * in the field of the polarities around it. What the vacuum makes has no charge.
+ */
+Boundary += {
+  polarity: -1 | 1
+  charge: -1 | 0 | 1
+  bounced: boolean
+}
+
+G_XOR_XOR: Theory = class {
+  name = "G^XOR+XOR"
+  carried = ["polarity", "charge"]
+
+  rule /M.1 "Annihilation and turning" | σ (x: 1 Edge{active}) => {
+    a := x.initial.ray
+    b := x.terminal.ray
+    if a.polarity == b.polarity {
+      a.bounced = 1
+      b.bounced = 1
+      a.leaving.grow
+    } else {
+      /* opposite polarities annihilate only where their charges cancel; where they don't, they turn back as alike ones do (R1: the user 2026-12-26, "R1 + LANDQ") */
+      if a.charge + b.charge == 0 {
+        a.deactivate
+        b.deactivate
+        a.behind.leaving.grow if !(a.behind.active)
+        b.behind.leaving.grow if !(b.behind.active)
+        a.vertex.fold(b.vertex)
+      } else {
+        if (a.charge != 0) & (b.charge != 0) {
+          a.bounced = 1
+          b.bounced = 1
+          a.leaving.grow
+        }
+      }
+    }
+  }
+
+  /* straight on, back if it turned, or the next way round the field of the polarities beside it, by its charge */
+  rule /c "Movement, steered" | σ (x: Ray{active}) => x.hand(x.bounced == 1 ? x.behind.steps : x.steered.steps)
+
+  rule /t "Refraction" | ν (x: Vertex) => x.trade
+
+  /*
+   * a point dark on every line makes rays; where its space was joined on past the lattice's own ways it also hands its own
+   * dark joined ways + and as many of its dark lattice ways − (hand-back, the user 2026-12-25: "Yes, try it in the rules").
+   * The rays it hands keep the charge creation leaves them, none (the user: "permute"; a charge on either side, or both,
+   * steers them off the nucleus and it is gone within one or two electrons - hydrogen why.md section 19)
+   */
+  rule /M.2 "Creation" | ν (x: Vertex) => {
+    if x.lights_around {
+      x.unfold
+      closed := x.rays ~ (r => r.joined & !r.active & r.ahead != None)
+      lattice := x.rays ~ (r => !r.joined & !r.active & r.ahead != None)
+      k := closed.length.min(lattice.length)
+      plus := closed.drawn(k)
+      minus := lattice.drawn(k)
+      plus.each.activate
+      plus.each.polarity = 1
+      plus.each.charge = 1
+      minus.each.activate
+      minus.each.polarity = -1
+      minus.each.charge = -1
+    }
+  }
+
+  /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
+  rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+    s := x.vertex.source
+    out := x.ray
+    if out != None {
+      if !(out.active) {
+        out.activate
+        out.polarity = s.choose("polarity")(x.ray.exit)
+        out.charge = s.choose("charge")(x.ray.exit)
+      }
+      s.momentum = s.momentum - x.ray.along
+    }
+  }
+
+  /* where a body's step is onto another body it steps round it, still touching it, and the two are turned round each other by that step, what they carry together kept */
+  rule /S.v "Transport" (x: Source{moves}) => x.move
+}
