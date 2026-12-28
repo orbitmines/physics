@@ -1092,3 +1092,33 @@ Rays on twophase 4f07dfe7 (10³ wrapped, settle 200, seed 1); field = ff7/ff8, T
   - It moves the spill-over two-thirds of the way to the rays.
   - The roles get worse: roots .111 against .203. Members per root are 6.3 against the rays' 3.3 (.660/.203).
 - So the fold layer's error is in the roles' bookkeeping, not in the spill-over: single = Π(1 − φ) and root = 1 − mem − single take a point's inner edges as independent. The next fold-layer job is a hub-size (or root-count) variable carried per point, not read off φ.
+
+## 29. The held profile round a fixed body, rays (2026-12-28, `fieldfold/vs16.ts`, `vs16-G.out`)
+
+G, 12³ joined, a fixed one-point body at b .1, settle 200, read 200 ticks, seed 1, against the same box with no body.
+
+Held (1 − single), by shell r:
+
+| r | 1 | 2 | 3 | 4-9 |
+|---|---|---|---|---|
+| body | .824 | .884 | .865 | .857-.873 |
+| empty | .852 | .867 | .884 | .862-.875 |
+
+- ρ: r 1 .104 against .103, and .0996-.1014 against .1003-.1016 from r 2 out.
+- Quiet: from r 2 out, .0115-.0133 against .0125-.0138.
+- So on one seed of 200 ticks there is no held profile beyond the first shell above the noise (±.01 on held). The body's influence is not seen past about one hop, as main found.
+- A field comparison needs bodies in the prototype, which the ff* files do not have yet (Field.two() throws on sources as well). Small profiles need many seeds; the GPU rays are the level for that.
+
+**State for a successor** (where the field stands, the order of work):
+- Best prototype: `fieldfold/ff9.ts`, run as `HERE=<twophase worktree>/physics.orbitmines.com TH=G T=250 PAIRJ=2 [FSEL=1] node ff9.ts`.
+  - Its layers are: tags (creation age), the hub layer by edge kind, PAIRJ (pair-of-points age table, with the per-way neighbour mixture and the adjacent-neighbour cumulant, COMMON coupling), and FSEL.
+  - It takes about 5 minutes per 50 ticks at 10³ on one thread.
+- Against the rays (G 10³): ρ −1.4 to −1.7%, quiet ±2%, folds ±4%, created −6%.
+  - Single / root / member are off by +20-40% / −30-45% / +5%.
+  - Members per root are 4.9-6.3 against 3.3.
+- Next:
+  1. Carry the root share per point as its own variable (folds of two singles add a root, folds of two hubs remove one, the last member handed back removes one), not as 1 − mem − Π(1 − φ).
+  2. The rest of ρ comes from wider clusters: neighbours both quiet 1.23× on the rays, against the pair table's 1.00.
+  3. Bodies in the prototype, then the held profile against the rays with enough seeds.
+  4. Port into Field.ts only once (1) to (3) are within the rays' noise.
+- Worktree /tmp/claude-1000/s/682900924797/scratchpad/ffwt (twophase 4f07dfe7, Gnf.ray copied in) is still there for these runs.
