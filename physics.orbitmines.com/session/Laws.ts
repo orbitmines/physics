@@ -1047,14 +1047,21 @@ const twinOf = (k: string) => { const [x, y, z] = k.split(',').map(Number); retu
 function bell(setup: Setup, ask: Ask): Measured {
   const t0 = Date.now(), A = mouthPoints(), B = A.map(twinOf), seeds = ask.seeds ?? 24, joined = !(setup.readings as { unjoined?: boolean }).unjoined, probe = (setup.readings as { probeCharge?: number }).probeCharge
   const joins: Event[] = joined ? A.map((k, i) => ({ tick: 0, edit: { do: 'join', from: k, to: B[i] } as Edit })) : []
-  const rows: Row[] = []
-  for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let k = 0; k < seeds; k++) {
-    const events: Event[] = [...joins, { tick: BELL_SETTLE, edit: { do: 'light', points: { at: A }, ways: SETTINGS.a[a], ...(probe ? { charge: probe } : {}) } }, { tick: BELL_SETTLE, edit: { do: 'light', points: { at: B }, ways: SETTINGS.b[b], ...(probe ? { charge: probe } : {}) } }]
-    const w = made({ ...setup, events, seed: (setup.seed + k * 7919) | 0 }, 'rays', false, { card: false }) as World, s = w.space, W = s.W
+  // THE SETTLE SHARED. What a run is before its settings are put in (tick BELL_SETTLE) is the same for all four pairs of one seed: it
+  // is run once and taken up again for each, the settings lit as the run would have lit them at that tick (World.ts act). The
+  // same rows as four runs from the start, to the bit; in the order they were read before.
+  const rows: Row[] = [], got = new Map<string, Row[]>()
+  for (let k = 0; k < seeds; k++) {
+    const w = made({ ...setup, events: joins, seed: (setup.seed + k * 7919) | 0 }, 'rays', false, { card: false }) as World, s = w.space, W = s.W
     const ia = A.map(p => s.index(p)), ib = B.map(p => s.index(p)), lit = (ix: number[]) => { let n = 0; for (const p of ix) for (let d = 0; d < W; d++) n += w.of.active[p * W + d]; return n }
-    w.run(BELL_SETTLE); let at = 0
-    for (const K of BELL_K) { w.run(K - at); at = K; rows.push({ tick: w.tick, K, a, b, seed: k, A: lit(ia), B: lit(ib) }) }
+    w.run(BELL_SETTLE); const settled = w.save()
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) {
+      if (a || b) w.load(settled); w.edit({ do: 'light', points: { at: A }, ways: SETTINGS.a[a], ...(probe ? { charge: probe } : {}) }); w.edit({ do: 'light', points: { at: B }, ways: SETTINGS.b[b], ...(probe ? { charge: probe } : {}) }); let at = 0; const out: Row[] = []
+      for (const K of BELL_K) { w.run(K - at); at = K; out.push({ tick: w.tick, K, a, b, seed: k, A: lit(ia), B: lit(ib) }) }
+      got.set(`${a} ${b} ${k}`, out)
+    }
   }
+  for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let k = 0; k < seeds; k++) rows.push(...got.get(`${a} ${b} ${k}`)!)
   return ran(rows, t0, 'rays')
 }
 /** CHSH from ±1 outcomes by setting pair: E, |S| (the largest of the four sign choices), and each marginal's shift on the far setting over its noise. */
