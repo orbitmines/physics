@@ -3,7 +3,8 @@
 // Measure.ts, judged with its checks - or none yet, and what is known of each theory from research (research/2026-12-25/), marked so
 // until the background runner (server/Laws.ts) has measured it on this engine.
 import { read } from '../ray/Program.ts'
-import { AS_WRITTEN, type Setup } from '../physics/World.ts'
+import { AS_WRITTEN, type Setup, type Event } from '../physics/World.ts'
+import type { Edit } from '../physics/Space.ts'
 import { space } from '../physics/Space.ts'
 import type { Readings } from '../physics/Kernel.ts'
 import { measure, checked, plateau, type Ask, type Check, type CheckName, type Measured } from './Measure.ts'
@@ -971,6 +972,66 @@ const continuityTest: Test = {
       overlay: { kind: 'bars', names: [...a.map(x => x.id), ...(b ? b.map(x => `${x.id}, body`) : [])], y: [...a.map(x => x.sum), ...(b ? b.map(x => x.sum) : [])], expect: [...a.map(() => 0), ...(b ? b.map(() => 0) : [])], ylabel: 'charge made, summed over the box and the run' } }
   },
 }
+/**
+ * CHSH across joins (quantum.tsirelson; the critic's missing-tests.md A1, from hyd §36.2's two-mouth harness, without a nucleus):
+ * two mouths far apart on the lattice (x = ∓4 in a closed box of 16, 8 steps apart) whose points are joined by hand, each to its
+ * twin across, so news crosses in one tick. After the vacuum settles (20 ticks) each mouth's setting is put in by lighting its
+ * points' ways that lean one way (A: +z or +y, B: +(y + z) or +(z − y)), and each mouth's outcome, K ticks on, is whether its lit ways
+ * are above their median over every run at that K. The same seeds in every setting pair. Read: E(a, b), S, and the four
+ * marginal shifts (A's on b, B's on a) against their noise. Quantum allows 2 < |S| ≤ 2√2; no signalling allows up to 4 (a PR box,
+ * which a join handing both mouths an XOR would be); a graph-local automaton read before news crosses is a local model, ≤ 2.
+ */
+const MOUTH = [-4, 0, 0], ACROSS = 8, BELL_K = [1, 2, 3, 6, 9, 12], BELL_SETTLE = 20
+const SETTINGS = { a: ['step(z - .1)', 'step(y - .1)'], b: ['step(y + z - .1)', 'step(z - y - .1)'] }
+const mouthPoints = () => { const out: string[] = []; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if ((x + y + z) % 2 === 0 && x * x + y * y + z * z <= 2) out.push(`${MOUTH[0] + x},${y},${z}`); return out }
+const twinOf = (k: string) => { const [x, y, z] = k.split(',').map(Number); return `${x + ACROSS},${y},${z}` }
+function bell(setup: Setup, ask: Ask): Measured {
+  const t0 = Date.now(), A = mouthPoints(), B = A.map(twinOf), seeds = ask.seeds ?? 24, joined = !(setup.readings as { unjoined?: boolean }).unjoined
+  const joins: Event[] = joined ? A.map((k, i) => ({ tick: 0, edit: { do: 'join', from: k, to: B[i] } as Edit })) : []
+  const rows: Row[] = []
+  for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let k = 0; k < seeds; k++) {
+    const events: Event[] = [...joins, { tick: BELL_SETTLE, edit: { do: 'light', points: { at: A }, ways: SETTINGS.a[a] } }, { tick: BELL_SETTLE, edit: { do: 'light', points: { at: B }, ways: SETTINGS.b[b] } }]
+    const w = made({ ...setup, events, seed: (setup.seed + k * 7919) | 0 }, 'rays', false, { card: false }) as World, s = w.space, W = s.W
+    const ia = A.map(p => s.index(p)), ib = B.map(p => s.index(p)), lit = (ix: number[]) => { let n = 0; for (const p of ix) for (let d = 0; d < W; d++) n += w.of.active[p * W + d]; return n }
+    w.run(BELL_SETTLE); let at = 0
+    for (const K of BELL_K) { w.run(K - at); at = K; rows.push({ tick: w.tick, K, a, b, seed: k, A: lit(ia), B: lit(ib) }) }
+  }
+  return ran(rows, t0, 'rays')
+}
+/** CHSH from ±1 outcomes by setting pair: E, |S| (the largest of the four sign choices), and each marginal's shift on the far setting over its noise. */
+export function chsh(rows: { a: number, b: number, x: number, y: number }[]) {
+  const E = [0, 1].map(a => [0, 1].map(b => { const r = rows.filter(q => q.a === a && q.b === b); return r.reduce((u, q) => u + q.x * q.y, 0) / Math.max(1, r.length) }))
+  const S = Math.max(...[[1, 1, 1, -1], [1, 1, -1, 1], [1, -1, 1, 1], [-1, 1, 1, 1]].map(c => Math.abs(c[0] * E[0][0] + c[1] * E[0][1] + c[2] * E[1][0] + c[3] * E[1][1])))
+  const mean = (z: number[]) => z.reduce((u, t) => u + t, 0) / Math.max(1, z.length)
+  const shift = (side: 'x' | 'y', fixed: 'a' | 'b', far: 'a' | 'b', v: number) => { const of = (f: number) => rows.filter(q => q[fixed] === v && q[far] === f).map(q => q[side]), p = of(0), q = of(1)
+    const se = Math.sqrt(Math.max(1e-9, 1 - mean(p) ** 2) / Math.max(1, p.length) + Math.max(1e-9, 1 - mean(q) ** 2) / Math.max(1, q.length)); return Math.abs(mean(p) - mean(q)) / se }
+  // A's marginal at a = 0 and 1 on Bob's setting b; Bob's at b = 0 and 1 on Alice's a
+  const shifts = [shift('x', 'a', 'b', 0), shift('x', 'a', 'b', 1), shift('y', 'b', 'a', 0), shift('y', 'b', 'a', 1)]
+  return { E, S, shifts, signals: Math.max(...shifts) }
+}
+const bellOf = (m: Measured) => BELL_K.map(K => { const rs = m.rows.filter(r => r.K === K), med = (k: 'A' | 'B') => { const v = rs.map(r => r[k]).sort((p, q) => p - q); return v[Math.floor(v.length / 2)] }, ma = med('A'), mb = med('B')
+  // a tie at the median goes by the run's place in the list, alternately, so neither outcome is favoured
+  const sg = (v: number, md: number, i: number) => v > md ? 1 : v < md ? -1 : (i % 2 ? 1 : -1)
+  return { K, ...chsh(rs.map((r, i) => ({ a: r.a, b: r.b, x: sg(r.A, ma, i), y: sg(r.B, mb, i + 1) }))) } })
+const fake = (f: (a: number, b: number, l: number) => [number, number]) => { const rows = []; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let k = 0; k < 400; k++) { const [x, y] = f(a, b, k % 2); rows.push({ a, b, x, y }) } return chsh(rows) }
+const none = () => ({ rows: [] }) as unknown as Measured
+const tsirelsonTest: Test = {
+  version: 1, minutes: 30, world: { space: cube(16), start: { lit: '.197869' } }, ask: { ticks: BELL_SETTLE + 12, seeds: 24 }, needs: [], measure: bell,
+  calibrate: [
+    { name: 'a PR box reads 4', analytic: none, expect: () => { const c = fake((a, b, l) => [l ? 1 : -1, (l ^ (a & b)) ? 1 : -1]); return { ok: Math.abs(c.S - 4) < 1e-9 && c.signals < 3, says: `outcomes x = λ, y = λ ⊕ ab read |S| ${c.S.toFixed(2)}, signalling ${c.signals.toFixed(1)}σ`, value: c.S } } },
+    { name: 'a shared coin reads 2', analytic: none, expect: () => { const c = fake((_a, _b, l) => [l ? 1 : -1, l ? 1 : -1]); return { ok: Math.abs(c.S - 2) < 1e-9 && c.signals < 3, says: `outcomes x = y = λ read |S| ${c.S.toFixed(2)}`, value: c.S } } },
+    { name: 'a far setting read here signals', analytic: none, expect: () => { const c = fake((a, b, l) => [(l & b) ? 1 : -1, (l & a) ? 1 : -1]); return { ok: c.shifts.every(x => x > 3), says: `outcomes x = λ ∧ b, y = λ ∧ a shift every marginal on the far setting (${c.shifts.map(x => x.toFixed(1)).join(', ')}σ)`, value: Math.min(...c.shifts) } } },
+  ],
+  also: { 'not joined': { readings: { unjoined: true } as unknown as Partial<Readings> } },
+  judge(m, _t, theory, more) {
+    const by = bellOf(m), un = more['not joined'] ? bellOf(more['not joined']) : undefined, top = by.reduce((u, x) => x.S > u.S ? x : u, by[0]), sig = by.filter(x => x.signals > 3), n = m.rows.length / BELL_K.length / 4
+    const state = sig.length || top.S > 2 * Math.SQRT2 + 2 / Math.sqrt(n) ? 'fails' : top.S > 2 + 2 / Math.sqrt(n) ? 'holds' : 'partial'
+    const line = (x: (typeof by)[0]) => `K ${x.K}: E ${x.E.flat().map(e => (e >= 0 ? '+' : '') + e.toFixed(2)).join(' ')}, |S| ${x.S.toFixed(2)}; Alice's marginal on Bob's setting ${x.shifts[0].toFixed(1)}, ${x.shifts[1].toFixed(1)}σ, Bob's on Alice's ${x.shifts[2].toFixed(1)}, ${x.shifts[3].toFixed(1)}σ`
+    return { state, value: top.S,
+      says: `${theory}, two mouths of ${mouthPoints().length} points 8 steps apart on the lattice, each point joined to its twin, settings lit at tick ${BELL_SETTLE}, ${n} seeds a setting pair (|S| noise about ±${(2 / Math.sqrt(n)).toFixed(2)}): ${by.map(line).join('; ')}. ${sig.length ? `It signals: a marginal moves with the far setting past 3σ at K ${sig.map(x => x.K).join(', ')}, through the joins` : 'Nothing signals: no marginal moves with the far setting past 3σ'}; largest |S| ${top.S.toFixed(2)} at K ${top.K}${top.S > 2 + 2 / Math.sqrt(n) ? ', past 2' : ', within the local bound 2 (a graph-local automaton is a local model until news crosses, hyd §36.2)'}${un ? `. Not joined: largest |S| ${Math.max(...un.map(x => x.S)).toFixed(2)}, largest shift ${Math.max(...un.map(x => x.signals)).toFixed(1)}σ (the lattice alone: 8 steps, news crosses only from K ~5)` : ''}. Holds needs 2 < |S| ≤ 2√2 with nothing signalling; partial is |S| ≤ 2 with nothing signalling`,
+      overlay: { kind: 'curve', x: by.map(x => x.K), y: by.map(x => x.S), ys: [{ name: 'most marginal shift, σ', y: by.map(x => x.signals) }], law: [{ name: '2√2 (quantum)', x: BELL_K, y: BELL_K.map(() => 2 * Math.SQRT2) }, { name: '2 (local)', x: BELL_K, y: BELL_K.map(() => 2) }], xlabel: 'ticks after the settings', ylabel: '|S|' } }
+  },
+}
 // ---- The catalogue ----
 const k = (state: State, says: string, research: string): Known => ({ state, says, research })
 export const LAWS: Law[] = [
@@ -1046,6 +1107,8 @@ export const LAWS: Law[] = [
   { id: 'quantum.bell', area: 'quantum', priority: 2, name: 'Bell: CHSH beyond 2', physics: 'S up to 2√2; loophole-free violations', ref: 'Aspect 1982; Hensen et al. 2015',
     known: { G: k('fails', 'can’t exceed 2 on a lattice; across joins (two mouths) still open', 'loop2/research.md R7; hyd/why.md §36') },
     picture: { shows: 'two far detectors whose clicks agree more than any local plan allows', expect: { kind: 'chsh-dial', line: 'the dial at 2√2, past the classical 2' } } },
+  { id: 'quantum.tsirelson', area: 'quantum', priority: 1, name: 'Correlations across joins stay within 2√2', physics: 'CHSH |S| ≤ 2√2 (Cirel\'son 1980); no signalling alone allows 4 (Popescu, Rohrlich 1994)', ref: 'Cirel\'son 1980; Popescu, Rohrlich 1994; Hensen et al. 2015', test: tsirelsonTest,
+    picture: { test: true, measure: 'curve', companion: { kind: 'graph', type: 'curve', why: '|S| by ticks after the settings, against 2 (local) and 2√2 (quantum)' }, shows: 'two mouths joined by hand, each set one of two ways, their outcomes compared', expect: { kind: 'chsh-dial', line: 'the dial between 2 and 2√2, never past it, and neither side\'s rate moved by the other\'s setting' } } },
   { id: 'quantum.no-signalling', area: 'quantum', priority: 2, name: 'No signalling', physics: 'what is seen here does not depend on the setting there', ref: 'Ghirardi, Rimini, Weber 1980' ,
     picture: { shows: 'one detector\'s clicks unchanged whatever is set at the other', expect: { kind: 'steady-clicks', line: 'one side\'s click rate the same whatever the other is set to' } } },
   { id: 'quantum.bunching', area: 'quantum', priority: 1, name: 'Thermal light bunches (g² = 2)', physics: 'g²(0) = 2 for thermal light, 1 for a laser', ref: 'Hanbury Brown, Twiss 1956',
