@@ -165,6 +165,7 @@ is exactly fact (1)'s beat, on rays and field (Gravity 7). Measure HELD space (a
   creation). Vacuum: standing .594 / .577 rays, folds .1035 / .099. Pushes now agree: dark body, diagonal D10.4 -.055 / -.063±.006;
   x D6 -.005 / -.012±.003; two bright, diagonal D10.4 -.0013 / +.0012±.0014. With the levels agreeing: G's fold push gives NO gravity -
   a bright body pushes others away; the field's earlier pull was the independence closure.
+  (2026-12-28, superseded numbers: after the folds were made local and settled at pass end, both levels settle lower - G cube 12 closed: field 1-away .4204, rays .416 +- .008 from t 30; critic W33, 23025211.)
 - The page's reading ("steered towards where local space around it is most annihilated", held space): around a bright body the folded
   share falls with distance along a diagonal (field .88, .53, .46, .45, .43 at 5, 7, 8, 10, 12; rays .68, .58, .47, .43, .47; vacuum
   .41/.43) - steering toward it ATTRACTS, along the beams; along an axis it is lower near the body (.25), so there it repels.
