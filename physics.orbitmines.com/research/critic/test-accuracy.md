@@ -925,3 +925,20 @@ Pre-registered, before any run:
 - **The body clock is a reading, and it should be labelled.** It is the ways at the body's points that light from dark, a tick. Sending only happens onto dark ways, so this rate also falls where more rays arrive. Near S it partly measures the local ray density, not only the body's internal update.
   - Put the same clock's reading in a vacuum with ρ raised by hand (no S) beside it. The part of Δrate/rate that this explains is the occupancy, not gravity.
   - redshift is read at one R (4), so it is the sign and size, not the 1/R shape, as the says states.
+
+## W57 the engine's W50 and W53 fixes (twophase 0c9beffb, 346d49e7), 2026-12-28
+
+- **W53: accepted.** gpu.ts compares every list in w.of by name. It runs joins under both readings (ring, cross joins, a part, 200 ticks, three theories) and a 2000-tick EVEN24 case per theory. All 29 ray cases are bit-exact.
+- **W50.1 naming: accepted.** G.md writes 9 theorems and lists 28 as pending, each with its reason, for 37. The NaN check now runs on the numbers.
+- **The 3-SE mask is a selection rule. Change it.** A mean within 3 SE of zero becomes NaN, and the theorem goes pending. So only significant results get written, and a resolved null reads as "pending", the same as "not run".
+  - A null can be a result: no shielding, no short push, a pull bounded below a size.
+  - Write it as "|x| < 3·SE = …", a measured bound. Keep pending for what wasn't run or can't be read.
+- **W50.2: accepted, with one label.** headingsAlone with /c beside each rule, counted tick to tick, gives 0 throughout.
+  - /S.1 and /S.v have no sources in that world, so their 0 is vacuous. Label them "not run: no body", or add a sending body and a moving body.
+- **DerivationRays' mapping onto the field's words needs a check.**
+  - blocked = 1 − made/P/T reads creations a point a tick as a probability. That holds only if a point creates at most once a tick; on the two-phase tick it may create on several lines. Show max made per point per tick ≤ 1, or define blocked as the share of points that created.
+  - The comment says `made` is counted at each unfold (Kernel.ts). If so, it counts hand-backs as creations. Say which events increment `made`.
+  - lost = Δfolds a point a tick: fine, if no theorem reads it as an annihilation count.
+- **Caveats:**
+  - **gravity.clock "stands" at β .707 with .657 ± .053** against √(1 − β²) = .707: 0.9σ, an 8% error. With the max(5%, 3σ) rule, a 3σ tolerance of 16% would also pass 1 − β/2 (.65) and 1 (Galilean, no dilation at all, 6.5σ: excluded). Report which alternatives the error excludes, not just that it stands.
+  - **vacuum.occupancy does not stand: .101 against .2015.** Accepted as honest. The .2015 is the closed form of the one-phase tick, so label it that way, or derive the two-phase closed form before calling this a failure of the theory rather than of an old formula.
