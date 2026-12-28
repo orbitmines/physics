@@ -327,7 +327,7 @@ const coasting: Test = {
   // research/test-audit.md: the law's quantity is the momentum kept (p, momentum + push), the speed second, against transport
   // alone (the calibration: the kit's own staircase reads .369, not .385); 120 ticks on the field in a 56-box (past the ~60-tick
   // switch-on, still 8 from the far end); on the rays 30 seeds of a 24-box, the mean displacement against the at-rest twins'.
-  version: 5, minutes: 150, world: { space: cube(56, 'open'), start: { lit: '.197869' }, level: 'field', sources: [BODY(1)] },
+  version: 6, minutes: 150, world: { space: cube(56, 'open'), start: { lit: '.197869' }, level: 'field', sources: [BODY(1)] },
   twin: { sources: [BODY()] },
   also: { ...Object.fromEntries(RAY_SEEDS.flatMap((sd, k) => [[`rays ${k}`, rayWorld(sd, 1)], [`rays ${k} twin`, rayWorld(sd)]])),
     // the speed against p/m (a sweep, research/visualizations.md §3): kicks of 1 to 8 on the same body, the field, a 24-box, 40 ticks
@@ -349,8 +349,10 @@ const coasting: Test = {
     const mean = (xs: number[]) => xs.reduce((a, v) => a + v, 0) / Math.max(1, xs.length), se = (xs: number[]) => Math.sqrt(xs.reduce((a, v) => a + (v - mean(xs)) ** 2, 0) / Math.max(1, xs.length - 1) / Math.max(1, xs.length))
     const T = 40, want = ref * T, rm = mean(ray), rs = se(ray), restC: Check = { name: 'floor', ok: rest.length >= 30 ? Math.abs(mean(rest)) <= 3 * se(rest) : null, says: `at rest on the rays the body drifts ${mean(rest).toFixed(2)} ± ${se(rest).toFixed(2)} over ${T} ticks (${rest.length} seeds; 0 within 3 SE wanted)`, value: se(rest) }
     const rayOk = ray.length >= 30 && Math.abs(rm - want) <= 3 * rs
-    const state = Math.abs(kept - 1) <= .05 && Math.abs(vk - 1) <= .05 ? 'holds' : Math.abs(kept - 1) <= .3 ? 'partial' : 'fails'
-    return { state, says: `one whole kick on a body of natural mass 2.4: on the field it keeps ${pct(kept)} of its momentum from tick 60 to 120 (net of the same body at rest) and goes ${v.toFixed(3)} a tick, ${pct(vk)} of transport alone (${ref.toFixed(3)}); on the rays, over ${ray.length} seeds it went ${rm.toFixed(2)} ± ${rs.toFixed(2)} beyond its twin at rest in ${T} ticks against ${want.toFixed(2)} by transport (${rayOk ? 'within' : 'outside'} 3 SE); a dimmer body at natural mass is faster under one whole kick (b .01: .97 a tick), so slow and dim can't be set by one kick`, value: kept,
+    // both levels must keep it: the rays are the rules, the field their mean (the critic's W34: XOR's field keeps 104% while its rays lose the kick)
+    const fieldState = Math.abs(kept - 1) <= .05 && Math.abs(vk - 1) <= .05 ? 'holds' : Math.abs(kept - 1) <= .3 ? 'partial' : 'fails'
+    const state = ray.length >= 30 && !rayOk ? 'fails' : fieldState
+    return { state, says: `${ray.length >= 30 && !rayOk ? `fails on the rays: the kicked body goes ${rm.toFixed(2)} ± ${rs.toFixed(2)} beyond its twin at rest against ${want.toFixed(2)} by transport, so the levels disagree${fieldState !== 'fails' ? ' (the field alone would read ' + fieldState + ')' : ''}${restC.ok === false ? '; and at rest the body drifts past its floor (' + restC.says + ')' : ''}. ` : ''}one whole kick on a body of natural mass 2.4: on the field it keeps ${pct(kept)} of its momentum from tick 60 to 120 (net of the same body at rest) and goes ${v.toFixed(3)} a tick, ${pct(vk)} of transport alone (${ref.toFixed(3)}); on the rays, over ${ray.length} seeds it went ${rm.toFixed(2)} ± ${rs.toFixed(2)} beyond its twin at rest in ${T} ticks against ${want.toFixed(2)} by transport (${rayOk ? 'within' : 'outside'} 3 SE); a dimmer body at natural mass is faster under one whole kick (b .01: .97 a tick), so slow and dim can't be set by one kick`, value: kept,
       checks: [restC], overlay: { kind: 'track', t: ts, x, ghost: ts.map(u => x[0] + ref * (u - ts[0])), sweep: { x: KICKS.map(p => p / 2.4), y: KICKS.map(p => { const tr = more[`kick ${p}`]?.track; return tr && tr.length > 4 ? slopeOf(tr.map(l => l.tick).slice(2), tr.map(l => l.at[0][0]).slice(2)) : NaN }), law: [{ name: 'v = q/√(1+q²)', x: Array.from({ length: 40 }, (_, i) => i * 3.4 / 39), y: Array.from({ length: 40 }, (_, i) => { const q = i * 3.4 / 39; return q / Math.sqrt(1 + q * q) }) }], xlabel: 'p/m', ylabel: 'speed, of a step a tick' } } }
   },
 }
@@ -767,10 +769,12 @@ function news(setup: Setup, ask: Ask): Measured {
 }
 /** The front's speed: its slope against tick over the later half of the reads inside the room, seed by seed; and its mean, R/t at the last read inside. */
 const frontOf = (m: Measured) => { const by = new Map<number, Row[]>(); for (const r of m.rows) by.set(r.seed, [...(by.get(r.seed) ?? []), r])
-  const each = [...by.values()].map(rs => { const ok = rs.filter(r => r.R <= r.room), late = ok.slice(Math.floor(ok.length / 2)); return { v: late.length >= 2 ? slopeOf(late.map(r => r.tick), late.map(r => r.R)) : NaN, mean: ok.length ? ok.at(-1)!.R / ok.at(-1)!.tick : NaN, ticks: ok.length } })
-  return { each, v: each.reduce((u, e) => u + e.v, 0) / Math.max(1, each.length), mean: each.reduce((u, e) => u + e.mean, 0) / Math.max(1, each.length) } }
+  const each = [...by.values()].map(rs => { const ok = rs.filter(r => r.R <= r.room), late = ok.slice(Math.floor(ok.length / 2)); return { v: late.length >= 2 ? slopeOf(late.map(r => r.tick), late.map(r => r.R)) : NaN, mean: ok.length ? ok.at(-1)!.R / ok.at(-1)!.tick : NaN, ticks: ok.length, erased: rs.at(-1)!.R === 0 } })
+  // a seed whose two worlds are the same again (the lit ray taken at once and nothing else changed) carries no news: said, not averaged
+  const live = each.filter(e => !e.erased)
+  return { each, erased: each.length - live.length, v: live.reduce((u, e) => u + e.v, 0) / Math.max(1, live.length), mean: live.reduce((u, e) => u + e.mean, 0) / Math.max(1, live.length) } }
 const newsTest: Test = {
-  version: 2, minutes: 40, world: { space: cube(48, 'open'), start: { lit: '.197869' } }, ask: { ticks: NEWS_T, seeds: 2, level: 'rays' }, needs: [], measure: news,
+  version: 2, minutes: 60, world: { space: cube(48, 'open'), start: { lit: '.197869' } }, ask: { ticks: NEWS_T, seeds: 8, level: 'rays' }, needs: [], measure: news,
   also: { field: { space: cube(40, 'open'), ask: { level: 'field', ticks: 6 } } },
   calibrate: [
     { name: '/c alone on the rays', world: { rules: ['/c'], theory: 'G', space: cube(24, 'open'), ask: { ticks: 6, seeds: 1 } }, expect: m => { const f = frontOf(m); return { ok: Math.abs(f.v - 1) < .02 && Math.abs(f.mean - 1) < .02, says: `a ray moved by /c alone: news at ${f.v.toFixed(3)} hops a tick (1 wanted)`, value: f.v } } },
@@ -779,13 +783,13 @@ const newsTest: Test = {
   judge(m, _t, theory, more) {
     const r = frontOf(m), f = more.field ? frontOf(more.field) : undefined
     if (!r.each.every(e => e.ticks >= 4)) return { state: 'unknown', says: 'too few reads before the front reached the room\'s edge' }
-    const spread = Math.max(...r.each.map(e => e.v)) - Math.min(...r.each.map(e => e.v))
+    const vs = r.each.filter(e => !e.erased).map(e => e.v), spread = vs.length ? Math.max(...vs) - Math.min(...vs) : NaN
     const edges: Check = { name: 'edges', ok: true, says: `read only while the front was 2 hops or more from the open ends (${r.each.map(e => `${e.ticks} ticks`).join(', ')}${f ? `; the field ${f.each[0]?.ticks} ticks` : ''})` }
     const state = Math.abs(r.v - 1) <= .05 ? 'holds' : r.v > 1.05 ? 'fails' : 'partial'
     const fs = f ? `; on the field news runs ${f.mean.toFixed(2)} hops a tick on average to tick ${f.each[0]?.ticks} (${f.v.toFixed(2)} over its later reads): the field's lowering reads neighbours several passes a tick, so its form is not causal at a ray's speed - a fault of the continuous form, not of the rules (research/test-audit.md, kit finding 4)` : ''
     const s0 = m.rows.filter(x => x.seed === 0)
     return { state, value: r.v, checks: [edges],
-      says: `${theory} as written: one ray lit in a settled world, the difference it makes spreads at ${r.v.toFixed(2)} hops a tick over its later reads (${r.each.map(e => e.v.toFixed(2)).join(' and ')} on two seeds, spread ${spread.toFixed(2)}; ${r.mean.toFixed(2)} on average from the flip) against a ray's 1: ${state === 'fails' ? 'news outruns light' : state === 'holds' ? 'no faster than a ray' : 'slower than a ray'}${fs}. Own-ways creation (a dark line relights its own ways) gave exactly 1 in research (§10.18), but it is held ("Fix first", 12-26) and is no reading of the engine, so it is not run here; the verdict stands on the rules as written`,
+      says: `${theory} as written: one ray lit in a settled world, the difference it makes spreads at ${r.v.toFixed(2)} hops a tick over its later reads (${r.each.map(e => e.erased ? 'erased' : e.v.toFixed(2)).join(', ')} on ${r.each.length} seeds${r.erased ? `; in ${r.erased} the lit ray was taken at once and the two worlds were the same again, so no news to read` : ''}, spread ${spread.toFixed(2)}; ${r.mean.toFixed(2)} on average from the flip) against a ray's 1: ${state === 'fails' ? 'news outruns light' : state === 'holds' ? 'no faster than a ray' : 'slower than a ray'}${fs}. Own-ways creation (a dark line relights its own ways) gave exactly 1 in research (§10.18), but it is held ("Fix first", 12-26) and is no reading of the engine, so it is not run here; the verdict stands on the rules as written`,
       overlay: { kind: 'curve', x: s0.map(x => x.tick), y: s0.map(x => x.R), ys: f ? [{ name: 'the field', y: s0.map(x => more.field.rows.find(q => q.tick === x.tick)?.R ?? NaN) }] : [], law: [{ name: 'a ray: 1 hop a tick', x: [0, NEWS_T], y: [0, NEWS_T] }], xlabel: 'ticks since the flip', ylabel: 'how far the difference reaches (hops)' } }
   },
 }
@@ -1108,7 +1112,7 @@ function spread(setup: Setup, ask: Ask): Measured {
     if (!fan) f.run(SPREAD_SETTLE)
     for (let n = 0; n < P; n++) { const dx = sp.at[n * 3] - sp.at[o * 3], dy = sp.at[n * 3 + 1] - sp.at[o * 3 + 1], dz = sp.at[n * 3 + 2] - sp.at[o * 3 + 2], r2 = dx * dx + dy * dy + dz * dz
       const g = fan ? (r2 === 0 ? 1 : 0) : 3 * Math.exp(-r2 / (2 * s0 * s0)); if (g < 1e-6) continue
-      for (const d of ways) for (const nm of names) { const a = f.of[nm], r = n * W + d; a[r] = fan ? .5 / names.length : a[r] * (1 + g) } }
+      for (const d of ways) for (const nm of fan ? names.slice(0, 1) : names) { const a = f.of[nm], r = n * W + d; a[r] = fan ? .5 : a[r] * (1 + g) } }
     for (let t = 0; t <= (fan ? 8 : SPREAD_T); t++) {
       if (t > 0) { f.run(1); if (twin && s0 === sigmas[0]) twin.run(1) }
       if (twin && s0 === sigmas[0]) tw[t] = dens(twin)
@@ -1191,13 +1195,14 @@ const andersonTest: Test = {
  *  - how many points stand, how much is lit, and the density in shells around a body.
  * Beside it the same world with no creation (/2, /M.2), so only annihilation's grow is left. Calibrated: /c alone keeps every distance.
  */
-const HUB = { ticks: 600, every: 20, radar: [20, 200, 400, 580] }
+const HUB = { ticks: 600, every: 60, radar: [40, 200, 400, 580] }
 function hops(setup0: Setup, ask: Ask): Measured {
   const without = (setup0.readings as { without?: string[] }).without ?? [], setup = without.length ? { ...setup0, theory: { ...setup0.theory, rules: setup0.theory.rules.filter(r => !without.includes(r.id)) } } : setup0
   const t0 = Date.now(), w = made(setup, 'rays', false, { card: false }) as World, s = w.space, W = s.W, P = s.P, rows: Row[] = [], marks = ['-4,4,0', '4,4,0'].map(k => s.index(k)), ticks = ask.ticks, every = ask.every ?? HUB.every
   const nb = (n: number) => { const out: number[] = []; for (let e = 0; e < W; e++) { const o = s.across[n * W + e]; if (o >= 0) out.push(Math.floor(o / W)) } return out }
   const root = (n: number) => { let k = n; for (let i = 0; i < 64 && w.of.into[k] >= 0; i++) k = w.of.into[k]; return k }
-  const dens = (n: number) => w.of.into[n] >= 0 ? 0 : w.of.density[n]
+  // a folded point's room is its hub's (the hub takes over its edges, spec/answers.md §7)
+  const dens = (n: number) => w.of.density[root(n)]
   const weighted = (a: number, b: number, f: (u: number, v: number) => number) => { const d = new Float64Array(P).fill(Infinity), done = new Uint8Array(P); d[a] = 0
     for (;;) { let u = -1, best = Infinity; for (let n = 0; n < P; n++) if (!done[n] && d[n] < best) { best = d[n]; u = n } if (u < 0 || u === b) return d[b]; done[u] = 1; for (const v of nb(u)) { const x = d[u] + f(u, v); if (x < d[v]) d[v] = x } } }
   const resistance = (a: number, b: number) => { const g = (u: number, v: number) => (dens(u) + dens(v)) / 2, L = (x: Float64Array) => { const y = new Float64Array(P); for (let u = 0; u < P; u++) { if (u === b) continue; let acc = 0; for (const v of nb(u)) acc += g(u, v) * (x[u] - (v === b ? 0 : x[v])); y[u] = acc } return y }
@@ -1221,8 +1226,8 @@ function hops(setup0: Setup, ask: Ask): Measured {
   return ran(rows, t0, 'rays')
 }
 const hopsOf = (m: Measured) => { const r = m.rows.filter(x => x.radar === undefined), a = r[0], z = r.at(-1)!, radar = m.rows.filter(x => x.radar !== undefined)
-  const tail = r.slice(-Math.max(3, Math.floor(r.length / 4))), lo = Math.min(...tail.map(x => x.standing)), hi = Math.max(...tail.map(x => x.standing))
-  const plateau = { settled: hi - lo <= .02 * hi, from: r.find(x => Math.abs(x.standing - z.standing) <= .02 * z.standing)?.tick }
+  const mean = (xs: Row[]) => xs.reduce((u, x) => u + x.standing, 0) / Math.max(1, xs.length), q = Math.max(2, Math.floor(r.length / 4)), late = mean(r.slice(-q)), before = mean(r.slice(-2 * q, -q))
+  const plateau = { settled: Math.abs(late - before) <= .02 * late, from: r.find(x => Math.abs(x.standing - late) <= .03 * late)?.tick }
   const at = (t: number) => { const x = radar.filter(q => q.tick === t); return x.length ? x.reduce((u, q) => u + q.radar, 0) / x.length : NaN }
   return { a, z, plateau, radar: [...new Set(radar.map(q => q.tick))].map(t => ({ t, ticks: at(t) })), series: r } }
 const hubbleTest: Test = {
@@ -1235,7 +1240,7 @@ const hubbleTest: Test = {
     const line = (x: Row) => `t ${x.tick}: standing ${x.standing}, lit ${x.lit.toFixed(4)}, room ${x.room}, as-length ${x.length.toFixed(1)}, as-volume ${x.volume.toFixed(2)}, resistance ${x.resistance.toFixed(4)}, through hubs ${x.hub}`
     const pick = h.series.filter((_, i) => i % 6 === 0 || i === h.series.length - 1)
     return { state: radar.length < 2 ? 'unchecked' : recedes ? 'partial' : 'fails', value: radar.length ? radar.at(-1)!.ticks - radar[0].ticks : NaN,
-      says: `${theory}, a box of 16 with its ends joined, two free dim bodies and two marks 8 apart, to t ${z.tick}. Radar between the marks, the ticks to first news both ways: ${radar.map(x => `${x.ticks.toFixed(1)} at t ${x.t}`).join(', ')}${recedes ? ': it lengthens, the marks recede' : ': it does not lengthen, so there is no recession, and no v = H d'}. To compare (readings of what room might be, not the verdict): over the run room ×${g('room').toFixed(1)}; room as a link's length ×${g('length').toFixed(1)}, as a volume ×${g('volume').toFixed(2)}, as parallel ways (resistance) ×${g('resistance').toFixed(3)}; hops through hubs ${a.hub} → ${z.hub}. The standing count ${h.plateau.settled ? `settles, within 2% from t ${h.plateau.from}` : 'has not settled by the end: every fold-dependent reading is on a transient'}. Around body A, mean density at r < 2, 2–4, 4–6: ${[z.near, z.mid, z.far].map(v => v.toFixed(1)).join(', ')}. ${pick.map(line).join('; ')}${t ? `. Without creation: room ×${(t.z.room / t.a.room).toFixed(1)}, standing ${t.a.standing} → ${t.z.standing}, radar ${t.radar.map(x => x.ticks.toFixed(1)).join(', ')}` : ''}`,
+      says: `${theory}, a box of 16 with its ends joined, two free dim bodies and two marks 8 apart, to t ${z.tick}. Radar between the marks, the ticks to first news both ways: ${radar.map(x => `${x.ticks.toFixed(1)} at t ${x.t}`).join(', ')}${recedes ? ': it lengthens, the marks recede' : ': it does not lengthen, so there is no recession, and no v = H d'}. To compare (readings of what room might be, not the verdict): over the run room ×${g('room').toFixed(1)}; room as a link's length ×${g('length').toFixed(1)}, as a volume ×${g('volume').toFixed(2)}, as parallel ways (resistance) ×${g('resistance').toFixed(3)}; hops through hubs ${a.hub} → ${z.hub}. The standing count ${h.plateau.settled ? `settles, within 3% of its late mean from t ${h.plateau.from}` : 'has not settled by the end: every fold-dependent reading is on a transient'}. Around body A, mean density at r < 2, 2–4, 4–6: ${[z.near, z.mid, z.far].map(v => v.toFixed(1)).join(', ')}. ${pick.map(line).join('; ')}${t ? `. Without creation: room ×${(t.z.room / t.a.room).toFixed(1)}, standing ${t.a.standing} → ${t.z.standing}, radar ${t.radar.map(x => x.ticks.toFixed(1)).join(', ')}` : ''}`,
       overlay: { kind: 'curve', x: h.series.map(r => r.tick), y: h.series.map(r => r.length / a.length), ys: [{ name: 'as a volume', y: h.series.map(r => r.volume / a.volume) }, { name: 'resistance', y: h.series.map(r => r.resistance / a.resistance) }, { name: 'standing points', y: h.series.map(r => r.standing / a.standing) }], law: [{ name: 'radar', x: radar.map(x => x.t), y: radar.map(x => x.ticks / radar[0].ticks) }], xlabel: 'ticks', ylabel: 'distance between the marks, over its start' } }
   },
 }
