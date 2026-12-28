@@ -212,7 +212,8 @@ return { set(t) { tick = t }, rnd, runs: [${all.map(x => x.kernel.name).join(', 
       for (let n = 0; n < P; n++) if (of.there[n] && of.source[n] < 0) {
         const p = place(at[n * 3], at[n * 3 + 1], at[n * 3 + 2], flat, 0, n), c = chance(lit.of(...p))
         const one = this.rnd(3, n) & 1 ? 1 : -1
-        for (let d = 0; d < W; d++) if (this.rnd(1, n * W + d) < c) { of.active[n * W + d] = 1; for (const s of signs) of[s.f][n * W + d] = s.of ? Math.max(least(s.f), Math.min(most(s.f), Math.round(s.of.of(...p)))) : s.f === 'charge' ? 0 : one }
+        // only ways that lead somewhere: a join's spare slot or a parted link is no way, and nothing starts on it (2026-12-28)
+        for (let d = 0; d < W; d++) if (this.rnd(1, n * W + d) < c && this.space.across[n * W + d] >= 0) { of.active[n * W + d] = 1; for (const s of signs) of[s.f][n * W + d] = s.of ? Math.max(least(s.f), Math.min(most(s.f), Math.round(s.of.of(...p)))) : s.f === 'charge' ? 0 : one }
       }
     }
     this.act()
