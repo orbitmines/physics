@@ -1,0 +1,207 @@
+# Critic: are the verdicts accurate? (2026-12-28)
+
+This extends `research/test-audit.md`, which covered vacuum, kept, pull@R, flux, coasting and aberration. It covers the
+other measured tests (bending, clicks, Doppler, mass–energy, masses), the derive's "holds" that the report shows as sources
+disagreeing, and the research verdicts the report carries as "fails". For each verdict I ask five things: is it calibrated
+against a known answer, is it settled, does it avoid boundary effects, is it in the dim limit, and is it the proper
+configuration (XOR+XOR's nucleus and closed space especially)?
+
+Read from the stored runs in `.data/laws/runs/`, the code in `session/Laws.ts`, `physics/Kernel.ts`,
+`physics/World.ts` and `physics/Derivation.ts`, and the research notes. Nothing was rerun, except a hash check
+(`/tmp/claude-1000/s/682900924797/scratchpad/crit/bias.mjs`).
+
+## Wrong or unsupported verdicts, ranked
+
+### W1. relativity.dilation, relativity.mass-energy, relativity.momentum (and Doppler's "SR"): holds by definition
+
+- **Where the law is put in.** `physics/Kernel.ts` `deciding` writes the body's speed and stand into the lowering:
+  `size := root(m*m + px*px + py*py + pz*pz)`, `stand[s] = m*1024/size`, `ix = px*1024/size`.
+  - So v = p/√(m² + p²) and stand = √(1 − v²) are definitions.
+  - G.ray's own header says /S.v "is `x.move`, which no Ray here defines".
+- **The tests read those definitions back.**
+  - `massEnergyTest`'s calibration says so itself: "exact by the definition of v". It judges sent² + v² = 1 where sent is
+    the stand.
+  - `dopplerTest` and `Derivation.doppler` move a body whose sending is gated by `spare`, which is drawn against `stand`.
+    So the √((1+v)/(1−v)) is the lowering's stand again.
+  - The derive's dynamics.clock HOLDS rests on the same thing.
+- **The emergent measurements disagree.**
+  - A1: a packet's turns a tick are flat in κ, 1.01 against √(1−β²) = .35 (hyd §46). It was read through the
+    nearest-heading tag rule, so it is weak.
+  - T5a: the driven 600-cell's sending falls *linearly* in β, 460 → 195 at β .2 (§10.48). √(1−β²) would give 451.
+  - These are measurements on bodies made of the rules. The stand is not.
+- **Verdict:** withdraw the "holds" as measured results. Mark them "built into the transport (Kernel.ts `deciding`), not
+  derived". This is the user's "derive, never state" (11-20, 12-01). Replace them with
+  missing-tests.md A5 (relativity.internal-clock).
+- The user's reading, that the clock is internal update traded against motion, is what A5 tests. Here it is written in as a
+  Pythagorean formula, not let to emerge.
+
+### W2. gravity.bending, gravity.shapiro, gravity.horizon, relativity.gravitational-dilation: the derive's "holds" rest on the held metric
+
+- **The claim.** The derive's gravity.metric, "Schwarzschild's metric, as a dim clock reads it", gives bending twice
+  Newton's and Shapiro, and it carries the old chain: A = 1 − r_s/r, B = 1/A, then light 2r_s/b.
+- **The problem.** B = 1/A was already found invalid (memory gravity-critique-audit). The rules give B = A (memory
+  metric-from-rules), which is PPN γ = −1.
+- **Three independent measurements agree with γ < 0:**
+  - light bends *away*, with α ∝ 1/b (field, heading; §10.3);
+  - Shapiro is an *advance* (§42);
+  - past an intact closed space under XOR+XOR, a beam bends *toward* it (§40). That is a different object: the closed
+    space, not a held dim source.
+- **Verdict.** For G, gravity.bending is **fails (bends away, α ∝ 1/b, field)**, not "unknown" and not "holds".
+  gravity.shapiro is **fails (advance)**. The derive's holds should be marked "from the held metric, not the rules".
+  The trains test being "unknown" is right for *its* observable (W8), but the registry should show §10.3's measured sign.
+- **Clock-rate side.** Round a held dim source the update rate falls as b/r, with GR's sign, at ≈ 5% of GR's size (§10.43).
+  That is "partial", and it depends on which m̄ is used. missing-tests.md A3 removes that dependence.
+
+### W3. em.signs (XOR+XOR, field): the charge part has Coulomb's sign; "both attract" is the box term
+
+- **The setup.** `r8/coul/one.ts`: B (+,+) at +R/2; P is B's x-momentum, so + means pushed away from A. The odd part is
+  (like − unlike)/2.
+- **The odd part is positive at R 10, 14 and 20:** plateaus 3.05e-6, 1.97e-6, 1.20e-6 (§10.45, §10.50). So a like A
+  pushes B away more than an unlike A does. That is Coulomb's sign.
+- **The even part** is −1.4e-4 to −3.5e-4. It is 100–300× the odd part, and it grows with R in a fixed box: "a box term"
+  (§10.25). "Like and unlike both attract" is that term.
+- **Not dim.** b .1 is above the dim range (≤ .02–.04, spec/dim-bodies.md). No linearity check was made.
+- **Verdict.** For XOR+XOR, em.signs is **partial: Coulomb's sign on the field's odd part, its falloff R^−1.35 (1/R to
+  1/R²), bright bodies, rays unresolved**. It is not "fails". The researcher agrees (2026-12-28).
+  - The XOR entry (R4, polarity, R 3–8 in box 24) was read at R ≤ 8, in the near zone, where the force's sign depends on
+    direction (test-audit kit finding 5). It is not settled, so treat it as unknown.
+- **em.hierarchy** ("ratio .06–.1") divides the odd part by the even part, which is the box term, not gravity. Its number
+  is unsupported. The fail (no source of a 10³⁶ ratio in the rules) may still stand, but it isn't measured.
+
+### W4. quantum.bunching (G, XOR): the source is not thermal light
+
+- **The setup.** The stored runs (`.data/laws/runs/quantum.bunching/*`) read the *vacuum's own churn*, through one +x mode
+  at one point of a closed 16³ box. There is no source.
+- **Why that can't test the law.** g²(0) = 2 is the law for chaotic light: many independent emitters, read by a detector
+  inside one coherence time and area. Also, in physics the vacuum gives no clicks, so the vacuum isn't thermal light even
+  there. And §10.29 says G's vacuum is driven, not thermal.
+- **Capacity is not the reason.** At ⟨n⟩ .38 a two-slot mode could reach g²(0) up to 2P₂/⟨n⟩² ≤ 1/⟨n⟩ ≈ 2.6. "Capped by
+  exclusion" doesn't explain the 0.78 either.
+- **The calibrations pass, but they calibrate the statistic, not the source.**
+- **Verdict.** It is **not posed** as a test of thermal bunching. Re-pose it with a thermal source: N independent dim
+  emitters (b .01–.05, the engine's own coins). Use a detector that integrates over a volume of about one packet spacing,
+  against a laser-like reference (one bright regular train).
+  - The 0.78 and 0.57 are still facts about the vacuum (antibunched churn, §10.46). Keep them under quantum.antibunching's
+    notes, not as bunching's fail.
+
+### W5. em.charge (XOR+XOR) holds, but only without a body
+
+- **Exact, and accurate for what it reads** (the audit agrees). But:
+  - (a) **No source.** /S.1 makes charge with no debit. The researcher confirmed it 2026-12-28: Σ charge goes 0 → 239 in
+    120 ticks with one held b .1 source. A charged body is a charge pump. "Charge is conserved" only holds in a world
+    without charged bodies, which is not the law's world. See holes.md H5.
+  - (b) It starts at net +.044 and Σ− falls to .0008. "Pairs came and went" is pairs **went**: charge is never made in
+    pairs, since "what the vacuum makes has no charge" (XOR+XOR.ray).
+  - (c) Global sums only. Add the local continuity residual (missing-tests.md A2).
+- **Verdict:** **partial**: kept by the vacuum's rules, made without limit by any charged body.
+
+### W6. conservation.angular (G) fails: it measured a vortex's circulation, not angular momentum
+
+- **What was read.** §39 read a vortex ring's circulation on the *field*. It is gone in 6.6–7.8 ticks *at every size*.
+- **Why that doesn't show L is lost.** Viscous spreading would take a time ∝ R²/ν. Decay independent of size is a local
+  loss of *coherence*, and total L can be kept while circulation spreads.
+- **The ledger.** A8 (§10.47) found L exact under /t, and under /1 in the open box. It did not report /c, /2 or folds.
+  - Of these, /c keeps r × u, because a step is along u. /2 lights both ways symmetrically, adding no L about the point.
+  - Folds change where a point is. Whether L is kept under folds is the one open question.
+- **Verdict:** **unknown**, pending the per-pass L ledger on the rays, in an open box with ≥ 8 steps of margin and settled
+  vacuum. If L is kept, the vortex result goes under matter.viscosity ("no rotational rigidity"), where it does matter for
+  light (holes.md H1).
+
+### W7. relativity.c: the number is stale, the failure stands on the rules as written
+
+- "~3 steps a tick" is old. Today:
+  - the field's twin difference runs at 3√2 a tick (kit finding 4, the lowering's several passes);
+  - the rays' front runs at ~1.9 units a tick on ways 48 (§10.18).
+- Own-ways creation gives exactly 1.0, but it is held ("Fix first", 12-26 6b). G.ray's /2 and XOR+XOR's /M.2 still read
+  `x.lights_around`.
+- **Verdict:** fails as written (1.9 c, measured), holds under own-ways (not adopted). Show both readings.
+- The field's 3√2 front is a separate fault: the continuous form is not causal at the rays' speed. "All levels agree" is
+  broken there.
+
+### W8. gravity.bending's trains test: "unknown" is correct, but the observable is a single-ray pencil
+
+- One way at one point per train per tick. In a vacuum at ρ .2, a ray meets an opposite one within a few steps (692 of 720
+  die at /1).
+- §10 established that the signal is the *heading*, which is exact, not the identity of a ray. A pencil one way wide
+  spreads sideways by diffusion and can't be aimed.
+- **Fix:** the beam as a wide plane packet, 6 or more rows. Read the y-heading excess over the twin (as §10.3 did on the
+  field), and run it on the rays with ≥ 16 seeds.
+- Its calibration (no body, bend 0, speed ≈ c) will still fail as written, because heading drifts at .18 c for a dense
+  beam (§10.1). That failure belongs to em.light and em.nondispersion, not to bending. Bending should be judged on its
+  sign and its 1/b law at whatever speed the packet has, with that speed reported.
+
+### W9. gravity.no-short-push (G) fails: read in the anisotropic near zone
+
+- The derive's force.short pushes at R 6 and 8. But the kit (test-audit finding 5) shows that at R ≤ 4–6 the pull's sign
+  and size depend on direction: axis pushed, face diagonal pulled.
+- Nothing in the derive's says names a direction.
+- **Verdict:** unknown until it is read on ≥ 3 directions, and on ways 48 (isotropic news, §10.18).
+- **Size.** If it is a near-zone lattice pattern a few steps wide, it is a discreteness-scale effect. It can't be compared
+  with Eöt-Wash's 52 μm without an SI link (which the theory declines), so it is a prediction at the step scale. See
+  holes.md H7: it may be useful as a nuclear hard core.
+
+### W10. gravity.masses (G) fails at 0.277: inertia is defined in the lowering
+
+- "What resists being pushed" is the World's mass, 24·b or set by hand (G.ray's header: "the mass a body weighs (World.ts)
+  ... not words of this file").
+- Comparing a defined inertial mass with a measured gravitational one tests the definition.
+- The measured part, active = passive (`massesTest`), is a fair test: a ratio of two measured pulls, with a two-alike
+  calibration. Judge only that part.
+- **Verdict:** inertial ≠ gravitational is **not posed** until inertia is read from a kick on a body made of the rules.
+  Active = passive is pending its run.
+
+### W11. matter.vacuum holds: from one start only
+
+- Every seed starts at lit .02. "Settles from any start" needs starts at .02, .5 and .9 to reach one ρ.
+- Accurate otherwise: the derived ρ is within 3 SE, the ergodic ratio is .99, and it is calibrated.
+
+### W12. quantum.antibunching (G) partial: right physics, wrong source
+
+- Exclusion antibunches a vacuum mode (§10.46). The law is about *one emitter's* light, which was unresolvable at R 12
+  (2–4% of the counts).
+- **Fix:** detectors at R 3–4 with a twin subtraction of the vacuum's clicks, or tags.
+
+### W13. The XOR+XOR configurations in use
+
+- What the user said a hydrogen atom is (2026-12-25): the nucleus is a small region of non-trivial space with no source
+  rules, and the electron is a − region added once.
+- EM tests on point emitters with `charge` chosen are G-style configurations. They are useful, but they are not the
+  theory's atom.
+- The proper configurations, and the tests that need them:
+  - em.coulomb, em.signs, atoms.bohr-radius, quantum.lines and chemistry.h2: the intact 600-cell (hyd §29's build, trades
+    on, R0 and R1) against (i) an added − region at R 6–14, and (ii) a second intact nucleus, with no-join twins.
+  - The 600-cell has no dim setting (§10.51: a bright source, net out 336 a tick at r 4). So "dim" for it means a smaller
+    closed space or fewer joins. That axis should be added: the 24-cell, the 120-cell, and a 600-cell with a fraction of
+    its joins.
+- §45's E2 (attraction kept, 6.7–11.5× weaker with trades, wrapped L 32 box) is box-dominated, as the researcher said. Do
+  not quote any R law from it.
+
+### W14. The derive's "holds" that disagree with research
+
+The report flags "sources disagree" on gravity.wep, shapiro, redshift, horizon, a0-cosmic, dilation, gravitational-dilation,
+first-law and rays-field.
+- **Rule:** a derive holds that rests on the held metric (W2) or on the transport's definitions (W1) must not outrank a
+  measurement on bodies made of the rules.
+- The report should show the measured or research state first and the derive's beside it, and label each derive holds by
+  what it rests on.
+
+## Accurate as they stand (checked)
+
+- matter.vacuum (W11 aside).
+- em.polarity (exact, calibrated).
+- The masses test's design, for active = passive.
+- The Doppler test's calibration, which proves the windows. Its "SR" result is W1.
+- The bending test's honest "unknown" and `held` note.
+
+## Kit points to add to test-audit.md's list
+
+1. **Formula.ts `random()` and `noise()` are biased on EVEN24's integer grid.** Net sign +.234 ± .024 on 12³, +.139 on
+   24³, +.054 on 40³, with x-planes up to +.60. It is unbiased on half-step grids.
+   - The engine's coins (COUNTING `rnd`) are clean: +.002 ± .002.
+   - No stored run uses `random()`. Any new start sign must not.
+2. **"Pairs came and went"** (the `active` check of `kept`) should check that both Σ+ and Σ− *rise* at some point, not
+   just change.
+3. **Every judge that reads a force should report its even and odd parts separately**, and the box term's growth with R.
+   That would have caught W3.
+4. **Bright bodies:** a test whose bodies are above b .04 must say "bright: a prediction" in its verdict, as `massesTest`
+   does. Today the Coulomb (b .1), Doppler (b .5) and coasting (b .1) runs don't.
