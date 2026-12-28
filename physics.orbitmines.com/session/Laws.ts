@@ -224,7 +224,7 @@ const boundedOf = (xs: number[], ways: number) => { const q = Math.max(2, Math.f
   return { early, late, bounded: Math.abs(late) <= Math.max(.1 * Math.abs(early), 3 * noise), max: Math.max(...xs.map(Math.abs)) } }
 const kept = (sign: 'polarity' | 'charge'): Test => ({
   // as written (no carried reading: with no body it changes nothing), beside the darkc landing for the reading that loses it
-  version: sign === 'charge' ? 10 : 9, exact: true, world: { space: cube(10), start: { lit: '.2', [sign]: NEUTRAL } }, ask: { ticks: 120, every: 2, signs: true }, needs: ['matched', 'edges', ...(sign === 'polarity' ? ['active' as const] : [])],
+  version: sign === 'charge' ? 11 : 9, exact: true, world: { space: cube(10), start: { lit: '.2', [sign]: NEUTRAL } }, ask: { ticks: 120, every: 2, signs: true }, needs: ['matched', 'edges', ...(sign === 'polarity' ? ['active' as const] : [])],
   also: { 'darkc landing': { readings: { land: 'darkc' } as Partial<Readings> }, 'a known net': { start: { lit: '.2', [sign]: NET } },
     // the same start with every sign the other way: rules with no preferred sign give Σ+ and Σ- swapped, tick by tick
     mirrored: { start: { lit: '.2', [sign]: `-(${NEUTRAL})` } },
@@ -263,14 +263,18 @@ const kept = (sign: 'polarity' | 'charge'): Test => ({
     const body = !ss.length ? '' : pump ? `; one held dim body sending + (b .02) makes it locally, as the user allows (a body makes rays; its sign is a region's imbalance, taken elsewhere): over ${BODY_T} ticks Σ ${sign} went ${ss[0]} to ${ss.at(-1)} a way (most ${bb!.max.toPrecision(3)}), ${(bb!.early * ways / 20).toFixed(2)} a tick in the first quarter and ${(bb!.late * ways / 20).toFixed(2)} in the last: ${bb!.bounded ? 'it saturates, what the body makes is annihilated elsewhere' : `still pumped, not taken elsewhere: the law fails where a body is${!made ? ` - and the vacuum never makes ${sign} in pairs here (no pair creation of it written in the rules yet), so nothing of the opposite ${sign} meets what the body sends` : ''}`}` : `; with one held dim body sending + it is kept too (Σ ${ss[0]} to ${ss.at(-1)})`
     const nb = more['a neutral body'], ns2 = nb ? series(nb, sign) : [], nOff2 = ns2.length ? Math.max(...ns2.map(x => Math.abs(x - ns2[0]))) : NaN
     const control = !ns2.length ? '' : `; the control, the same body sending + on half its ways and − on the opposite half: Σ ${sign} ${nOff2 <= 1e-6 ? `kept (${ns2[0]} throughout), so it is a net-signed body that makes it, not any body` : `went ${ns2[0]} to ${ns2.at(-1)} (most off ${nOff2.toPrecision(3)}${Number.isFinite(pumped) && pumped ? `, ${pct(nOff2 / Math.abs(pumped))} of what the + body made` : ''}): a neutral body changes it too - it sends only onto dark ways, so its + and − sends are not made in pairs and their difference walks`}`
-    const both = held && netHeld
+    const drifts = (xs0: number[]) => xs0.length > 8 && !boundedOf(xs0, ways).bounded
+    // charge (the user, 2026-12-28, research 2483bd6d): /1's gate asks the charges to cancel only when both rays carry one, so a charged
+    // ray takes a neutral one of the other polarity and Σq is no longer exact: from a neutral start it must stay within the lighting's
+    // noise (3σ of the signed rays), and a known net may be taken down but must not grow
+    const within = Math.max(...xs.map(x => Math.abs(x - xs[0]))) <= 3 * noise, netGrows = ns.length > 0 && Math.abs(ns.at(-1)!) > Math.abs(ns[0]) * (1 + 1e-6) + 3 * noise
+    const both = sign === 'charge' ? (held || within) && (netHeld || (!netGrows && !drifts(ns))) : held && netHeld
     // the law is the aggregate (spec/answers.md 2026-12-28: a charged region is a disproportion in space or in time): where Σ is not kept
     // exactly it fails only if it drifts without bound, not if it walks and is taken back
-    const drifts = (xs0: number[]) => xs0.length > 8 && !boundedOf(xs0, ways).bounded
     // charge (the critic, 2026-12-28, reading A): the vacuum makes no charge, so pairs made are not asked of it: kept from a neutral start
     // (Σq exact), a known net kept, and a charge-sending body's region bounded in time; polarity still asks that pairs come and go
     return { state: pumping || (!held && drifts(xs)) || (!netHeld && drifts(ns)) ? 'fails' : !both ? 'partial' : sign === 'polarity' && !pairs.ok ? 'unchecked' : 'holds',
-      says: `${held ? `from a neutral start (net ${xs[0]} a way, ${neutral ? 'inside' : 'outside'} 3 × the lighting's noise ${noise.toPrecision(2)}) Σ ${sign} is kept every tick for ${m.ticks}: ${fell(up, down)}` : `from a neutral start Σ ${sign} went from ${xs[0]} to ${xs.at(-1)} a way (most off ${off.toPrecision(3)})${why}`}; from a known net of ${ns[0] ?? '?'} a way ${netHeld ? `it is kept: ${fell(nUp, nDown)}${minority}` : `it is not kept (most off ${Number.isFinite(nOff) ? nOff.toPrecision(3) : '?'})`}; ${mirror.says}${sign === 'charge' && !made ? '; no charge is ever made in pairs (what the vacuum makes has no charge, reading A): not asked of it - kept here is pairs taken, and the net held' : ''}${body}${control}`,
+      says: `${!held && sign === 'charge' ? `(not exact by /1's gate, charges cancelling only when both carry one: judged bounded) ${within ? `from a neutral start Σ ${sign} stayed within 3 × the lighting's noise ${noise.toPrecision(2)} of ${xs[0]} (most off ${off.toPrecision(3)}); ` : ''}${netGrows ? 'a known net grew; ' : ns.length && !netHeld ? `a known net ${ns[0]} was taken down to ${ns.at(-1)}, not grown; ` : ''}` : ''}${held ? `from a neutral start (net ${xs[0]} a way, ${neutral ? 'inside' : 'outside'} 3 × the lighting's noise ${noise.toPrecision(2)}) Σ ${sign} is kept every tick for ${m.ticks}: ${fell(up, down)}` : `from a neutral start Σ ${sign} went from ${xs[0]} to ${xs.at(-1)} a way (most off ${off.toPrecision(3)})${why}`}; from a known net of ${ns[0] ?? '?'} a way ${netHeld ? `it is kept: ${fell(nUp, nDown)}${minority}` : `it is not kept (most off ${Number.isFinite(nOff) ? nOff.toPrecision(3) : '?'})`}; ${mirror.says}${sign === 'charge' && !made ? '; no charge is ever made in pairs (what the vacuum makes has no charge, reading A): not asked of it - kept here is pairs taken, and the net held' : ''}${body}${control}`,
       checks: [pairs, mirror], overlay: { kind: 'sum', series: xs, expect: xs[0], sign } }
   },
 })
@@ -1039,7 +1043,7 @@ function continuity(setup: Setup, ask: Ask): Measured {
 const continuityOf = (m: Measured) => { const ids = (m as Measured & { ids?: string[] }).ids ?? []
   return ids.map((id, p) => { const rs = m.rows.filter(r => r.pass === p); return { id, most: Math.max(0, ...rs.map(r => r.most)), sum: rs.reduce((u, r) => u + r.sum, 0), n: rs.reduce((u, r) => u + r.n, 0), atBody: rs.reduce((u, r) => u + r.atBody, 0), total: rs.reduce((u, r) => u + r.total, 0) } }) }
 const continuityTest: Test = {
-  version: 2, minutes: 20, exact: true, world: { space: cube(10), start: { lit: '.2', charge: NEUTRAL } }, ask: { ticks: 30 }, needs: [], measure: continuity,
+  version: 3, minutes: 20, exact: true, world: { space: cube(10), start: { lit: '.2', charge: NEUTRAL } }, ask: { ticks: 30 }, needs: [], measure: continuity,
   also: { 'a body sending charge': { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', charge: '1' }] }, 'charges + and 0': { start: { lit: '.2', charge: 'step(mod(x, 2) - .5)' } } },
   calibrate: [{ name: 'the body\'s sends, at its point', world: { sources: [{ name: 'A', points: { at: ['0,0,0'] }, bright: '.02', charge: '1' }], ask: { ticks: 10 } }, expect: m => { const c = continuityOf(m), s1 = c.find(x => x.id === '/S.1'), all = c.reduce((u, x) => u + x.total, 0)
     return { ok: !!s1 && s1.atBody > 0 && Math.abs(s1.atBody - all) < 1e-9, says: s1 ? `the kit finds what the body makes where it is: /S.1 leaves ${s1.atBody} at the body's point, the whole rise of Σ q (${all})` : 'no /S.1 read', value: s1?.atBody ?? NaN } } }],
@@ -1048,10 +1052,17 @@ const continuityTest: Test = {
     const line = (c: ReturnType<typeof continuityOf>) => c.map(x => `${x.id} ${x.most ? `${x.n} residuals, up to ${x.most} at a point, ${x.sum} over the box${x.atBody ? ` (${x.atBody} at the body)` : ''}` : 'none'}`).join('; ')
     const a = continuityOf(m), b = more['a body sending charge'] ? continuityOf(more['a body sending charge']) : undefined
     const mixed = more['charges + and 0'] ? continuityOf(more['charges + and 0']) : undefined
-    const made = b ? b.filter(x => x.sum !== 0) : [], none = [a, ...(mixed ? [mixed] : [])].every(c => c.every(x => x.most === 0))
-    const state = !none ? 'fails' : made.length ? 'fails' : 'holds'
+    // /1's gate (the user, 2026-12-28): a charged ray takes a neutral one of the other polarity, so /1 leaves charge where it does that:
+    // judged bounded, its sum over box and run within 3√ of its residuals' count (as much + taken as −), every other rule exactly none
+    const gateOk = (c: ReturnType<typeof continuityOf>) => c.every(x => x.most === 0 || (x.id === '/1' && Math.abs(x.sum) <= 3 * Math.sqrt(Math.max(1, x.n))))
+    const exact = [a, ...(mixed ? [mixed] : [])].every(c => c.every(x => x.most === 0)), none = exact || [a, ...(mixed ? [mixed] : [])].every(gateOk)
+    // the body's arm (the critic's W43): it makes charge at its point (/S.1) and /1 takes it, one-signed; any other rule making it fails,
+    // and what /S.1 made must be taken by /1 within 3√ of the made count (else made locally and not yet taken over the run: partial)
+    const sent = b?.find(x => x.id === '/S.1'), took = b?.find(x => x.id === '/1'), made = b ? b.filter(x => x.sum !== 0 && x.id !== '/1' && x.id !== '/S.1') : []
+    const left = (sent?.sum ?? 0) + (took?.sum ?? 0), balanced = !sent || Math.abs(left) <= 3 * Math.sqrt(Math.max(1, Math.abs(sent.sum))), opposite = !sent || !took || took.sum === 0 || Math.sign(took.sum) === -Math.sign(sent.sum)
+    const state = !none || made.length || !opposite ? 'fails' : balanced ? 'holds' : 'partial'
     return { state, value: b ? b.reduce((u, x) => u + x.sum, 0) : 0,
-      says: `${theory}, ends joined, ${a.length ? m.rows.length / a.length : 0} ticks, ∂q/∂t + ∇·j at every point, pass by pass. No body: ${line(a)}${none ? ' - charge kept at every point by every rule, /c with j followed ray by ray to the way each was handed onto (its landing keeps charge within the point)' : ''}${mixed ? `. Charges + and 0 (pairs of unequal charge bounce): ${line(mixed)}` : ''}.${b ? ` With one held dim body sending charge + (b .02): ${line(b)}${made.length ? ` - charge is made by ${made.map(x => x.id).join(', ')}${made.some(x => x.id === '/S.1') ? `, all of it at the body's point: the body is a source of charge with nothing debited (what a body's charge is, is the user's open decision)` : ''}` : ''}` : ''}`,
+      says: `${theory}, ends joined, ${a.length ? m.rows.length / a.length : 0} ticks, ∂q/∂t + ∇·j at every point, pass by pass. No body: ${line(a)}${none ? ' - charge kept at every point by every rule, /c with j followed ray by ray to the way each was handed onto (its landing keeps charge within the point)' : ''}${mixed ? `. Charges + and 0 (pairs of unequal charge bounce): ${line(mixed)}` : ''}.${b ? ` With one held dim body sending charge + (b .02): ${line(b)}${made.length ? ` - charge is made by ${made.map(x => x.id).join(', ')}${made.some(x => x.id === '/S.1') ? `, all of it at the body's point: the body is a source of charge with nothing debited (what a body's charge is, is the user's open decision)` : ''}` : ''}` : ''}${sent ? `. With the body: /S.1 made ${sent.sum} at its point, /1 took ${took?.sum ?? 0}, ${left} left in the box (${balanced ? 'taken within 3√ of the made count' : 'made locally and not yet taken over the run'}; the user: a body makes its sign locally, annihilated elsewhere)` : ''}`,
       overlay: { kind: 'bars', names: [...a.map(x => x.id), ...(b ? b.map(x => `${x.id}, body`) : [])], y: [...a.map(x => x.sum), ...(b ? b.map(x => x.sum) : [])], expect: [...a.map(() => 0), ...(b ? b.map(() => 0) : [])], ylabel: 'charge made, summed over the box and the run' } }
   },
 }
@@ -2301,21 +2312,27 @@ const orbitRead = (m: Measured) => { const tr = m.track ?? [], o = H.orbitOf(tr,
  */
 const FALL_R = [4, 6, 8], FALL_T = 500
 const fallWorld = (R: number) => ({ sources: [{ name: 'S', points: { at: ['0,0,0'] }, bright: '.05' }, { name: 'A', points: { at: [`${R},0,0`] }, bright: '.04', when: 't >= 60', moves: true }] })
-const fallOf = (m: Measured, R: number) => { const tr = m.track ?? [], mA = massOf(.04), r = tr.map(l => Math.hypot(...l.at[1].map((v, i) => v - l.at[0][i])))
-  const win = tr.filter(l => l.tick >= 60 && l.tick <= 200), a = win.length >= 3 ? -slopeOf(win.map(l => l.tick), win.map(l => l.pull[1][0])) / mA : NaN
-  const k = r.findIndex(x => x <= 1.5), arrive = k >= 0 ? tr[k].tick : NaN, moved = r.length ? Math.max(...r.map(x => Math.abs(x - R))) : NaN
-  return { R, a, arrive, moved } }
-const keplerTest: Test = { version: 3, minutes: 120, world: { space: cube(24, 'open'), start: { lit: '.197869' }, level: 'field', ...fallWorld(FALL_R[0]) },
+// the pull read over two halves of ticks 60-200 (the field is deterministic, so seeds agree to the digit: the halves are the error),
+// at A's mean distance over the window (A moves from tick 0, the critic's W42)
+const fallOf = (m: Measured, R0: number) => { const tr = m.track ?? [], mA = massOf(.04), r = tr.map(l => Math.hypot(...l.at[1].map((v, i) => v - l.at[0][i])))
+  const rate = (a: number, z: number) => { const w = tr.filter(l => l.tick >= a && l.tick <= z); return w.length >= 3 ? -slopeOf(w.map(l => l.tick), w.map(l => l.pull[1][0])) / mA : NaN }
+  const a1 = rate(60, 130), a2 = rate(130, 200), a = (a1 + a2) / 2, se = Math.abs(a1 - a2) / 2, iw = tr.map((l, i) => l.tick >= 60 && l.tick <= 200 ? i : -1).filter(i => i >= 0)
+  const R = iw.length ? iw.reduce((u, i) => u + r[i], 0) / iw.length : R0, early = iw.length ? Math.abs(r[iw[0]] - R0) : NaN
+  const k = r.findIndex(x => x <= 1.5), arrive = k >= 0 ? tr[k].tick : NaN, moved = r.length ? Math.max(...r.map(x => Math.abs(x - R0))) : NaN
+  return { R, R0, a, se, arrive, moved, early } }
+const keplerTest: Test = { version: 4, minutes: 180, world: { space: cube(40, 'open'), start: { lit: '.197869' }, level: 'field', ...fallWorld(FALL_R[0]) },
   also: Object.fromEntries(FALL_R.slice(1).map(R => [`R ${R}`, fallWorld(R)])), ask: { ticks: FALL_T, every: 5, level: 'field', track: true }, needs: [], calibrate: [orbitCal],
   judge(m, _t, theory, more) {
     const fs = [fallOf(m, FALL_R[0]), ...FALL_R.slice(1).map(R => fallOf(more[`R ${R}`], R))], ok = fs.filter(f => f.a > 0)
-    const aSlope = ok.length >= 2 ? slopeOf(ok.map(f => Math.log(f.R)), ok.map(f => Math.log(f.a))) : NaN, came = fs.filter(f => Number.isFinite(f.arrive))
-    const tSlope = came.length >= 2 ? slopeOf(came.map(f => Math.log(f.R)), came.map(f => Math.log(f.arrive - 60))) : NaN
+    const lg = (fs: typeof ok, d: number[]) => slopeOf(fs.map(f => Math.log(f.R)), fs.map((f, i) => Math.log(f.a + d[i])))
+    const aSlope = ok.length >= 2 ? lg(ok, ok.map(() => 0)) : NaN, aSe = ok.length >= 2 ? Math.max(...ok.map((_, j) => Math.abs(lg(ok, ok.map((f, i) => i === j ? f.se : 0)) - aSlope))) * Math.sqrt(ok.length) : NaN
+    // only real arrivals at two R or more (a fall time worked from the pull read would give 3/2 back whenever a ∝ R⁻²: circular, W42)
+    const came = fs.filter(f => Number.isFinite(f.arrive)), tSlope = came.length >= 2 ? slopeOf(came.map(f => Math.log(f.R0)), came.map(f => Math.log(f.arrive - 60))) : NaN
     // where A never reached S, the fall's time Newton gives from the pull read: t = (π/2)√(R/(2a)) for a pull a at R
     const want = fs.map(f => f.a > 0 ? Math.PI / 2 * Math.sqrt(f.R / (2 * f.a)) : NaN)
-    const third = Number.isFinite(tSlope) && Math.abs(tSlope - 1.5) <= .2, inv = Number.isFinite(aSlope) && Math.abs(aSlope + 2) <= .3
-    return { state: third && inv ? 'holds' : inv || third ? 'partial' : ok.length < 2 ? 'not measurable' : 'fails', value: Number.isFinite(tSlope) ? tSlope : aSlope,
-      says: `${theory} on the field, an open box of 24, a dim held S (b .05) and a dim A (b .04, sending from tick 60) let go from rest at R ${FALL_R.join(', ')}, ${FALL_T} ticks: ${fs.map((f, i) => `R ${f.R}: pull ${Number.isFinite(f.a) ? f.a.toExponential(2) : '?'} a tick over A's mass, ${Number.isFinite(f.arrive) ? `reached S at tick ${f.arrive}` : `not at S (moved ${f.moved.toFixed(1)}; Newton's fall from that pull takes ${Number.isFinite(want[i]) ? want[i].toFixed(0) : '?'} ticks)`}`).join('; ')}. ${Number.isFinite(aSlope) ? `The pull goes as R^${aSlope.toFixed(2)} (Newton −2)` : 'No pull toward S to read at two R'}${Number.isFinite(tSlope) ? `; the fall's time as R^${tSlope.toFixed(2)} (Kepler's third law with e → 1: 3/2)` : '; too few falls ended to read the third law'}. Ellipses and equal areas need a bound orbit, which one whole kick cannot give a dim pair (at R 4 a circle wants ~${Number.isFinite(fs[0].a) ? Math.sqrt(Math.max(0, fs[0].a) * 4).toExponential(1) : '?'} a tick, the least kick ${(1 / Math.hypot(massOf(.04), 1)).toFixed(2)}): not posed`,
+    const third = Number.isFinite(tSlope) && Math.abs(tSlope - 1.5) <= .2, inv = Number.isFinite(aSlope) && Math.abs(aSlope + 2) <= .3 + (Number.isFinite(aSe) ? aSe : 0)
+    return { state: ok.length < 2 ? 'not measurable' : inv ? (Number.isFinite(tSlope) ? (third ? 'holds' : 'partial') : 'partial') : 'fails', value: aSlope,
+      says: `${theory} on the field, an open box of 40 (R 8 is 12 from its ends), a dim held S (b .05) and a dim A (b .04, sending from tick 60) let go from rest at R ${FALL_R.join(', ')}, ${FALL_T} ticks: ${fs.map((f, i) => `R ${f.R0} (read at A's mean R ${f.R.toFixed(2)} over ticks 60-200, ${f.early.toFixed(2)} moved by tick 60): pull ${Number.isFinite(f.a) ? f.a.toExponential(2) : '?'} a tick over A's mass, ${Number.isFinite(f.arrive) ? `reached S at tick ${f.arrive}` : `not at S (moved ${f.moved.toFixed(1)}; Newton's fall from that pull takes ${Number.isFinite(want[i]) ? want[i].toFixed(0) : '?'} ticks)`}`).join('; ')}. ${Number.isFinite(aSlope) ? `The pull goes as R^${aSlope.toFixed(2)} ± ${Number.isFinite(aSe) ? aSe.toFixed(2) : '?'} (Newton −2; the error is the drift between the window's two halves, not chance: the field is deterministic)` : 'No pull toward S to read at two R'}${Number.isFinite(tSlope) ? `; the fall's time as R^${tSlope.toFixed(2)} (Kepler's third law with e → 1: 3/2)` : `; the fall's time not measured (fewer than two falls reached S in ${FALL_T} ticks; one worked from the pull would be circular)`}. Ellipses and equal areas need a bound orbit, which one whole kick cannot give a dim pair (at R 4 a circle wants ~${Number.isFinite(fs[0].a) ? Math.sqrt(Math.max(0, fs[0].a) * 4).toExponential(1) : '?'} a tick, the least kick ${(1 / Math.hypot(massOf(.04), 1)).toFixed(2)}): not posed`,
       overlay: { kind: 'loglog', x: ok.map(f => f.R), y: ok.map(f => f.a), slope: -2, at: ok.length ? ok[0].a * ok[0].R ** 2 : 1, xlabel: 'R from S', ylabel: 'pull on A over its mass, a tick' } }
   } }
 const perihelionTest = orbitTest((m, _t, theory) => { const r = orbitRead(m), o = r.o
@@ -2411,19 +2428,21 @@ const discreteTest = atomTest((m, _t, theory, more) => { const a = atomRead(m, t
  */
 const TIDE = [['T+', '14,0,0'], ['T-', '10,0,0'], ['Ty+', '12,2,0'], ['Ty-', '12,-2,0']] as const
 const tideProbes = TIDE.map(([name, at]) => ({ name, points: { at: [at] }, bright: '.01' }))
-const tideOf = (pull: (b: number) => number[]) => { const [p, q, u, v] = [0, 1, 2, 3].map(pull), along = p[0] - q[0], across = u[1] - v[1]; return { along, across, ratio: along / across } }
-const tidesTest: Test = { version: 1, minutes: 300, world: { space: cube(44, 'open'), start: { lit: '.197869' }, level: 'field', sources: [S('.05'), ...tideProbes] }, twin: { sources: tideProbes },
+const tideOf = (pull: (b: number) => number[]): { along: number, across: number, ratio: number } => { const [p, q, u, v] = [0, 1, 2, 3].map(pull), along = p[0] - q[0], across = u[1] - v[1]; return { along, across, ratio: along / across } }
+// Newton's ratio for these probes exactly (finite spread: −2.2-ish, not −2; the critic's W42)
+const TIDE_EXACT = (() => { const f = TIDE.map(([, at]) => { const x = at.split(',').map(Number), r = Math.hypot(...x); return [-x[0] / r ** 3, -x[1] / r ** 3] }); return (f[0][0] - f[1][0]) / (f[2][1] - f[3][1]) })()
+const tidesTest: Test = { version: 2, minutes: 300, world: { space: cube(44, 'open'), start: { lit: '.197869' }, level: 'field', sources: [S('.05'), ...tideProbes] }, twin: { sources: tideProbes },
   ask: { ticks: 300, every: 60, level: 'field', sent: true, track: true }, needs: ['matched', 'twin', 'edges'],
   calibrate: [{ name: 'an exact 1/R² pull', analytic: () => ({ ticks: 0, points: 0, ways: 0, level: 'field', rows: TIDE.map(([, at]) => { const x = at.split(',').map(Number), r = Math.hypot(...x); return { fx: -x[0] / r ** 3, fy: -x[1] / r ** 3 } }), bodies: [], seconds: 0, runs: 1 }),
-    expect: m => { const t = tideOf(b => [m.rows[b].fx, m.rows[b].fy]); return { ok: Math.abs(t.ratio + 2) < .1, says: `on −r̂/R², the difference along the line over across it: ${t.ratio.toFixed(3)} (−2 with δ → 0; ±2 of 12 here)`, value: t.ratio } } }],
+    expect: m => { const t = tideOf(b => [m.rows[b].fx, m.rows[b].fy]); return { ok: Math.abs(t.ratio - TIDE_EXACT) < .01, says: `on −r̂/R², the difference along the line over across it: ${t.ratio.toFixed(3)} (−2 with δ → 0; the probes' finite spread makes it ${TIDE_EXACT.toFixed(3)})`, value: t.ratio } } }],
   judge(m, t, theory) {
     if (!m.track || !t?.track) return { state: 'unknown', says: 'no pulls followed' }
     const at = (x: Measured, k: number) => x.track!.findIndex(l => l.tick === k), [a, z] = [180, 300], i = at(m, a), j = at(m, z), ti = at(t, a), tj = at(t, z)
     if (i < 0 || j < 0 || ti < 0 || tj < 0) return { state: 'unknown', says: 'the window was not read' }
     const pull = (b: number) => [0, 1, 2].map(q => ((m.track![j].pull[b + 1][q] - m.track![i].pull[b + 1][q]) - (t.track![tj].pull[b][q] - t.track![ti].pull[b][q])) / (z - a))
-    const r = tideOf(pull), want = -2, near = Math.abs(r.ratio - want) <= .3, sign = r.along > 0 && r.across < 0
+    const r = tideOf(pull), want = TIDE_EXACT, near = Math.abs(r.ratio - want) <= .3, sign = r.along > 0 && r.across < 0
     return { state: near && sign ? 'holds' : sign ? 'partial' : 'fails', value: r.ratio,
-      says: `${theory} on the field, a dim held source (b .05) and four dim test bodies about R 12, each pull net of its twin over ticks ${a}-${z}: along the line the far one is pulled ${r.along > 0 ? 'less' : 'more'} than the near one by ${Math.abs(r.along).toExponential(2)} a tick (${r.along > 0 ? 'stretched' : 'not stretched'}), across it the pair is pulled ${r.across < 0 ? 'together' : 'apart'} by ${Math.abs(r.across).toExponential(2)}; their ratio ${r.ratio.toFixed(2)} (Newton −2)`,
+      says: `${theory} on the field, a dim held source (b .05) and four dim test bodies about R 12, each pull net of its twin over ticks ${a}-${z}: along the line the far one is pulled ${r.along > 0 ? 'less' : 'more'} than the near one by ${Math.abs(r.along).toExponential(2)} a tick (${r.along > 0 ? 'stretched' : 'not stretched'}), across it the pair is pulled ${r.across < 0 ? 'together' : 'apart'} by ${Math.abs(r.across).toExponential(2)}; their ratio ${r.ratio.toFixed(2)} (Newton ${want.toFixed(2)} for these probes, −2 as their spread → 0)`,
       overlay: { kind: 'bars', names: ['along the line', 'across it'], y: [r.along, r.across], expect: [r.along, r.along / want], ylabel: 'difference of the pull across the body, a tick' } }
   } }
 const superpositionQTest = slitTest((m, _t, theory) => { const s = H.slitsOf(m, SETS), lin = s.i2 <= .01, fr = s.i2 > .1 && s.fringes >= 2
