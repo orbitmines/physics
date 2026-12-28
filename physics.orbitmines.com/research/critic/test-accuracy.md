@@ -574,3 +574,33 @@ first-law and rays-field.
   - 4 of 8 erased means the lit way was annihilated at once. Lighting a known dark way, with no opposite ray across it this tick, would stop the losses. That is still worth doing.
 - **Reflection: the tags do advance with no wall, at 0.09 a tick.** But with the wall they stay at x 3. Add a far-wall control, the same setup with the wall at x 30. If the tags still stall, it's the wall arm's setup (settle, start) and not the wall's news.
 - **hubble v3 design: fine.** One flaw: a ruler 2 apart reads radar in 1–2 integer ticks, so marks/ruler will be noisy. Use a ruler 4–6 apart, on an orthogonal axis.
+
+## W38 matter.more-vacuum-near-mass and matter.diffusion (96616032), 2026-12-28
+
+- **What "vacuum" means in the user's words.**
+  - "Rotation curves come from the dark vacuum ... the vacuum without rays expanding into a body's boundary" (AGENTS.md).
+  - "More vacuum there, so the closer to mass the more this effect" (answers l.106, 12-20).
+  - "Creation at the edges of the fields of mass ... potential expansion resulting into annihilation: creating space" (11-25).
+  - a0 is "the vacuum's potential growth had no mass been there (gross, not net)".
+
+  So their vacuum is the **rayless (dark) vacuum and its growth: creation, gross**. That's a rate at the boundary. Room (Σ density over hubs) is an accumulated count of grows, which is the net store, so it isn't their observable. "Fails" on room alone doesn't judge their picture.
+- **Rerun on four candidates** (crit/near.ts on the live tree's code, read-only; G, rays, box 16 wrapped, a held body b .04 against its twin, 4 seeds, ticks 120–240). Excess as % of the twin, by shell:
+
+  | | r0 | r1 | r2 | r3 | r4 | r5–7 |
+  |---|---|---|---|---|---|---|
+  | lit share | +5 ± 7 | +1.0 ± 1.0 | +.3 ± .8 | −.3 ± .4 | +.2 ± .6 | ±.3 |
+  | rayless points | 0 | −29 ± 20 | +18 ± 18 | −4 ± 8 | −4 ± 7 | noise |
+  | standing | +129 ± 19 (its own point) | −4.5 ± 2.9 | **+4.2 ± 1.2** | −1.4 ± .7 | +1.5 ± .5 | ±.9 |
+  | room | −19 ± 10 | −4.1 ± 1.8 | −4.2 ± 1.6 | +2.2 ± 1.7 | +1.0 ± 1.2 | ±.7 |
+
+  - **No candidate shows a far-reaching excess.** Room is lower near the body, as the test-builder found.
+  - Standing rings: + at r 2 and r 4, − at r 1 and r 3. That's the fold contest's shell structure round a held point, which never folds away. It isn't √M/R², and it's over by r 5.
+  - Rayless points are too rare, at ρ .2 with 24 ways, to resolve at 4 seeds.
+- **Still missing is the user's own observable:** creation events (gross growth) per point a tick, by shell, against the twin, with made_at == tick + 1 counted per tick. It's cheap. Add it, with 8 seeds and b .01/.02/.04. If even gross creation is lower near the body (its rays fill the dark ways it would create into), then "more vacuum near mass" fails on every reading, and the verdict can say so. Until then: **fails on room, not yet judged on the user's vacuum.**
+- **matter.diffusion: "Fick fails" isn't fair.**
+  - The held end imposes a beam. The current is exactly 6.0000 ± 0 at L 16 and 32, the same in every seed: a laminar stream, every +x way lit, every −x way dark, no head-on meetings, so no /1. That's an absorbing state forced by the boundary, and it's also what split the FT bar's seeds.
+  - A further problem: G's lit density isn't conserved, since /1 and /2 relax it locally, so a gradient decays by reaction too, with a healing length.
+  - **Fairer, sent:**
+    - (a) tracer self-diffusion: MSD(t) of about 200 tagged rays in a settled wrapped box. ballistic-spread's σ² = .27 t already reads diffusion;
+    - (b) two reservoir slabs held *isotropic* at ρ∞ ± δ, re-lit each tick with uniform headings. Fit J against Δn as 1/L and as e^(−L/ℓ).
+  - Ohm and Onsager on the held bar inherit the same flaw.
