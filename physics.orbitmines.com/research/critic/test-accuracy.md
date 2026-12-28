@@ -541,3 +541,27 @@ first-law and rays-field.
     - a histogram of hops per pass;
     - the share of hand-offs that point backward.
   - If the tags truly don't advance, then light on G's rays doesn't propagate at all, which is a much bigger claim than "diffusive". It would have to agree with relativity.c and bending.
+
+## W36 Landed on main (2026-12-28): the ledger fix 1e4b7cc1, hubble v2, the researcher's notes §9–11
+
+- **1e4b7cc1, the ledger: accepted.**
+  - **Field.ts.** `_hset` now reads the sets after the lights. `_hand` lands in the room the lights left, so a draw never competes with a light. That's the reorder W-review asked for. The field's net polarity is 0.000 every pass, and the light-event nucleus reads jl 1440 on both levels.
+  - **Kernel.ts.** The bare-if case is fixed and covered by test/hand.test.ts.
+  - **Space.ts `part`.** A parted link is gone on both sides, and the point's remaining ways are re-paired "most opposite first".
+    - Pairs that survive intact (dot −1) re-pair with each other first, so straight lines are kept.
+    - Only orphaned ways get new partners, and those may not be geometrically straight. A ray passing through then turns at the nucleus's boundary.
+    - A way left over becomes "a line alone" (opposite = itself), so a ray straight on through it goes back the way it came, a reflection.
+    - Both are readings that DEG-is-dynamic forces, but they should be recorded in spec/answers or AGENTS as the lowering's reading of `part`, with the date.
+  - **Measure.ts.** It now has `settle` and a universal folds-plateau check at 2%. That's what W33 asked for.
+- **gravity.hubble v2 (stored 05:56): "partial, the marks recede" isn't supported.**
+  - Radar reads 4.5 at t 40, then 5.5, 5.5, 6.0 at t 200, 400 and 580.
+  - t 40 is inside the fold transient: standing settles only from t 60, per the run's own check. After that there's a single half-tick step at one read, on one seed, at a resolution of 0.5 tick.
+  - Radar measures distance divided by news speed. The no-creation arm (26.5 → 41) shows news speed depends on the vacuum's state, so a 9% change can't be told from recession without a speed control. Light a third mark at a known hop distance as a ruler, or report news speed on the /c-alone baseline.
+  - **Verdict: fails or partial isn't resolved.** Radar is flat within ±0.5 tick over t 60–580, which is "no recession resolved" (fails, if it holds over 8 or more seeds). Ask: 8 seeds, mean radar with its SE per read, and the ruler.
+  - **Noticed in passing:** density near A is 2284 at r < 2, against 1808 and 1955 further out. More room near a body ("more vacuum near mass")? It's one body and one seed, so it's a lead for a dedicated test, not a result.
+- **Notes §9 (levels gap 11–15%): fine.** The Jensen term (E min ≤ min E: 520.9 against 552.2, about 6%) is a clean, measured correlation the field could carry. The rays are still rising at about 0.15 a tick at t 400 (503.5). Some of the open 5–9% is likely the rays not having settled, so read to t 800 before calling it open.
+- **Notes §10: fine.** R2 equals R1 bit for bit only because no two charged, opposite rays ever meet in that setup. So it is *uninformative* about R1 against R2, not evidence that they agree. The notes say so.
+- **Notes §11, no cloud: the measurement is sound, but frame it.**
+  - Under hpm the − charge leaves on lattice rays at the hand-back. In a wrapped box, any unbound charge ends uniform: the −.012 a point × 10129 ≈ −121 checks out. So "the extent of the cloud is the box" is just "unbound" on a torus.
+  - The informative number is the near profile: −.014 a point at r 4 against −.012 far. The test is whether anything gathers there. To say "not held" cleanly in place of "spreads over the box", it needs an open box (where unbound charge is lost) and the profile's time constant.
+  - Agree with the conclusion: a pull between opposite charges is needed first (the Coulomb plan, P1/P2).
