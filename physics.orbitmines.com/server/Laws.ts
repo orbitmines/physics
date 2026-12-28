@@ -34,7 +34,7 @@ const cache = new Map<string, Kept>()
 const kept = (k: string): Kept | undefined => { if (cache.has(k)) return cache.get(k); const f = join(folder, `${k}.json`); if (!existsSync(f)) return; try { const v = JSON.parse(readFileSync(f, 'utf8')) as Kept; cache.set(k, v); return v } catch { return } }
 
 type Job = { key: string, id: string, text: string, name: string }
-const queue: Job[] = [], running: (Job & { card: boolean, threads: number, pid?: number, drop?: () => void })[] = []
+const queue: Job[] = [], running: (Job & { card: boolean, threads: number, pid?: number, drop?: () => void, lane?: boolean, started?: number })[] = []
 // HOW MUCH RUNS AT ONCE (the user 2026-12-27: "use as many resources as possible while having the pc be usable"). The budget is
 // the machine's cores less 2 (the desktop and the editor) less what runs at a higher priority than these jobs (nice < 10: the
 // user's own programs, this server); runs at nice 19 (research) give way to these by themselves and are not counted. It is
@@ -51,11 +51,23 @@ function sample() { try { const now = Date.now(), cpu = new Map<number, number>(
 sample(); setInterval(sample, 5000).unref?.()
 /** How responsive this server is: its event loop's delay (ms, the 90th percentile of 10 s: a page compiled now and then is not lag); past 200 a job is dropped. */
 const lag = monitorEventLoopDelay({ resolution: 20 }); lag.enable(); let fewer = 0
-setInterval(() => { const ms = lag.percentile(90) / 1e6; lag.reset(); if (ms > 200) { fewer = Math.min(5, fewer + 1); const j = running.at(-1); if (j && running.length > 1) { log(`laws: the server lags ${Math.round(ms)} ms: ${j.id} on ${j.name} stopped, to run again`); j.drop?.() } } else if (fewer) fewer--; }, 10_000).unref?.()
+setInterval(() => { const ms = lag.percentile(90) / 1e6; lag.reset(); if (ms > 200) { fewer = Math.min(5, fewer + 1); const j = youngest(); if (j && running.length > 1) { log(`laws: the server lags ${Math.round(ms)} ms: ${j.id} on ${j.name} stopped, to run again`); j.drop?.() } } else if (fewer) fewer--; }, 10_000).unref?.()
+/** The job a lag drops: the youngest by its start, a fast-lane one first, and never one that has run past 30 minutes (hours of work are
+ * not thrown away for a lag spike): undefined where there is none. */
+const youngest = () => running.filter(j => Date.now() - (j.started ?? 0) < 30 * 60_000).sort((a, b) => Number(!!b.lane) - Number(!!a.lane) || (b.started ?? 0) - (a.started ?? 0))[0]
 const budget = () => Math.max(1, Math.floor(CORES - 2 - busy))
 const spread = () => Math.max(1, Math.min(6, Math.floor(budget() / 2))), most = () => Math.max(1, spread() - fewer)
 /** Memory a job is let take: what is left must stay above 6 GB. */
 const roomy = () => freemem() > 7 * 2 ** 30
+// THE ORDER: most important first (research/catalogue.md's priority), and within one priority the cheapest first (the test's own
+// `minutes`), so a test of seconds is not kept for hours behind one of half a day. THE FAST LANE: one job of at most FAST minutes may
+// run beyond the cap (the jobs' count, the cores, the 7 GB) while 3 GB stay free - a small world - so long jobs never hold every
+// slot; it is one more, not one of theirs.
+const FAST = 30, minutesOf = (id: string) => lawOf(id)?.test?.minutes ?? 30, priorityOf = (id: string) => lawOf(id)?.priority ?? 3
+const fast = (j: Job) => minutesOf(j.id) <= FAST, laneRoom = () => freemem() > 3 * 2 ** 30
+const before = (a: Job, b: Job) => priorityOf(a.id) - priorityOf(b.id) || minutesOf(a.id) - minutesOf(b.id)
+/** The queue's next job: the first in that order, among those `ok` takes (−1 where none is). */
+const best = (ok: (j: Job) => boolean = () => true) => { let at = -1; queue.forEach((j, i) => { if (ok(j) && (at < 0 || before(j, queue[at]) < 0)) at = i }); return at }
 const levelOf = (id: string) => { const t = lawOf(id)?.test as { ask?: { level?: string }, world?: { level?: string } } | undefined; return t?.ask?.level ?? t?.world?.level ?? 'rays' }
 /** Told when a result lands (the report is written again). */
 export const landed: (() => void)[] = []
@@ -66,14 +78,17 @@ const only = process.env.LAWS_ONLY ? new Set(process.env.LAWS_ONLY.split(',')) :
 function want(id: string, text: string, name: string, first = false) { const key = keyOf(id, text); if (!engine || !runs || only && !only.has(id) || kept(key) || running.some(j => j.key === key) || queue.some(j => j.key === key)) return key; (first ? queue.unshift : queue.push).call(queue, { key, id, text, name }); setTimeout(next, 0); return key }
 function next() {
   // a job whose test has moved on (its version, its setups, the engine) since it was queued is dropped: only the current one runs
-  while (queue.length && queue[0].key !== keyOf(queue[0].id, queue[0].text)) queue.shift()
-  const K = most(), left = budget() - running.reduce((a, j) => a + j.threads, 0)
-  if (running.length >= K || left < 1 || !queue.length || !roomy()) return
+  for (let i = queue.length - 1; i >= 0; i--) if (queue[i].key !== keyOf(queue[i].id, queue[i].text)) queue.splice(i, 1)
+  if (!queue.length) return
+  const main = running.filter(j => !j.lane), K = most(), left = budget() - main.reduce((a, j) => a + j.threads, 0), full = main.length >= K || left < 1 || !roomy()
+  // the cap is reached: only the fast lane, if it is free and a fast job waits
+  const lane = full && !running.some(j => j.lane) && laneRoom() && best(fast) >= 0
+  if (full && !lane) return
   // one at a time holds the graphics card (one browser for the server): a rays job first where one waits (the rays on the card are
   // the processor's to the bit); the others run on the processor, the cores shared
-  const card = !running.some(j => j.card), at = card ? Math.max(0, queue.findIndex(j => levelOf(j.id) === 'rays')) : 0
-  const threads = Math.max(1, Math.min(left, Math.floor(budget() / spread()))), job: (typeof running)[number] = { ...queue.splice(at, 1)[0], card, threads }, started = Date.now(); running.push(job)
-  log(`laws: ${job.id} on ${job.name} starts: ${running.length} of at most ${K} running, ${threads} thread(s), ${card ? 'the card and the processor' : 'the processor'}, ${(freemem() / 2 ** 30).toFixed(1)} GB free, ${busy.toFixed(1)} cores busy above it`)
+  const card = !running.some(j => j.card), ok = lane ? fast : () => true, rays = best(j => ok(j) && levelOf(j.id) === 'rays'), at = card && rays >= 0 ? rays : best(ok)
+  const threads = lane ? Math.max(1, Math.min(2, CORES - 2)) : Math.max(1, Math.min(left, Math.floor(budget() / spread()))), started = Date.now(), job: (typeof running)[number] = { ...queue.splice(at, 1)[0], card, threads, lane, started }; running.push(job)
+  log(`laws: ${job.id} on ${job.name} starts${lane ? ' in the fast lane' : ''}: ${running.length} running (at most ${K} and the lane), ${threads} thread(s), ${card ? 'the card and the processor' : 'the processor'}, ${(freemem() / 2 ** 30).toFixed(1)} GB free, ${busy.toFixed(1)} cores busy above it`)
   if (queue.length) setTimeout(next, 2000)
   // nice 10: the page comes first, but these before research runs (nice 19). A job outlives the server: it runs in a group of its
   // own, says what it says into a file beside it, and the next server takes it on (adopt) - a restart (--watch, any edit to a
@@ -82,7 +97,7 @@ function next() {
   const c = spawn('nice', ['-n', '10', process.execPath, '--import', join(here, 'server/ray.ts'), join(here, 'server/laws.worker.ts')], { detached: true, stdio: ['ignore', fd, fd], env: { ...process.env, PHYSICS_LOG: '1', PHYSICS_THREADS: String(threads), ...(card ? { PHYSICS_CARD_LEAST: String(16 ** 3 * 24) } : { PHYSICS_CARD: '0' }), LAWS_JOB: JSON.stringify({ id: job.id, text: job.text, name: job.name, engine, folder, version: lawOf(job.id)!.test!.version, key: job.key, card }) } })
   closeSync(fd); c.unref(); c.on('error', e => { log(`laws: ${e.message}`) })
   if (!c.pid) return
-  writeFileSync(join(jobs, `${job.key}.json`), JSON.stringify({ pid: c.pid, key: job.key, id: job.id, name: job.name, text: job.text, card, threads, started }))
+  writeFileSync(join(jobs, `${job.key}.json`), JSON.stringify({ pid: c.pid, key: job.key, id: job.id, name: job.name, text: job.text, card, threads, started, lane }))
   follow(job, c.pid, started)
 }
 /** Where the running jobs are said: <key>.json (who, since when, its pid) and <key>.out (what it says, its verdict last). */
@@ -110,10 +125,10 @@ function follow(job: (typeof running)[number], pid: number, started: number, tak
 function adopt() {
   if (!existsSync(jobs)) return
   for (const f of readdirSync(jobs)) { if (!f.endsWith('.json')) continue
-    let r: { pid: number, key: string, id: string, name: string, text: string, card: boolean, threads: number, started: number }; try { r = JSON.parse(readFileSync(join(jobs, f), 'utf8')) } catch { rmSync(join(jobs, f), { force: true }); continue }
+    let r: { pid: number, key: string, id: string, name: string, text: string, card: boolean, threads: number, started: number, lane?: boolean }; try { r = JSON.parse(readFileSync(join(jobs, f), 'utf8')) } catch { rmSync(join(jobs, f), { force: true }); continue }
     const current = !!lawOf(r.id)?.test && keyOf(r.id, r.text) === r.key && !running.some(j => j.key === r.key)
     if (!current) { if (alive(r.pid)) stop(r.pid, 'SIGTERM'); rmSync(join(jobs, f), { force: true }); rmSync(join(jobs, `${r.key}.out`), { force: true }); rmSync(join(jobs, `${r.key}.memo`), { recursive: true, force: true }); log(`laws: ${r.id} on ${r.name} was for an engine or a test that has moved on: stopped`); continue }
-    const job = { key: r.key, id: r.id, text: r.text, name: r.name, card: r.card, threads: r.threads }; running.push(job)
+    const job = { key: r.key, id: r.id, text: r.text, name: r.name, card: r.card, threads: r.threads, lane: r.lane, started: r.started }; running.push(job)
     log(`laws: ${r.id} on ${r.name} taken on from the server before, ${Math.round((Date.now() - r.started) / 60000)} min in${alive(r.pid) ? '' : ' (it ended meanwhile)'}${r.card ? ', with the card' : ''}`)
     follow(job, r.pid, r.started, true)
   }
