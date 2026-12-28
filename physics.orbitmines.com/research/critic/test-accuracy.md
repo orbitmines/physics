@@ -790,3 +790,17 @@ The visit-order shuffle can't catch 1 and 2, because they happen inside one owne
 - **Test-builder:** Brownian v3, judged by regime (2 → 1 with drag, or about 3 without, plus FDT). The joins-local field arm comes back with the field. Kepler v4, tides v2, em.charge v11 and charge-continuity v3 (body arm matching sent charge) to land after the checks.
 - **Gravity (settled: held space in the vacuum).** So far: the held profile is +12 %pt at d1 and confined; the ring is d2 < 0 < d3; the spread is ordered by d but far slower than 1 hop a tick. If it stays this slow after the fixes, show the user: "spreads at c" holds for the rays carrying the news, not for the held excess.
 - **Landing:** rays and field land together (user). With "GPU first", ask main whether the GPU rays count as the second level for landing.
+
+## W50 the landing's "field pending" commits (twophase 2df3d897, 4f07dfe7), 2026-12-28
+
+- **34 of 37 theorems vanish without being named.** On main, derivations/G.md has 37 theorems. On twophase it has 60 lines: vacuum.equation, with every rule line reading "pending: the field's equation", and heading.kept. The pending list names only vacuum.occupancy.
+  - Why: with PENDING set, `one()` sets `results[i] = []` for every run, so the theorems that rest on runs are never built, not built with NaN.
+  - The NaN filter `JSON.stringify(x).includes('NaN')` can't catch numeric NaN anyway, because JSON writes NaN as null.
+  - Fix: name every theorem id that main's derivation had and the pending one lacks, e.g. by listing the theorem ids from the rules and runs and not from what was built.
+- **heading.kept says per rule what was measured per phase.** On the two-phase tick, headings() measures a phase and copies the phase maximum to every rule. G.md still prints "max|ΔΣd̂| = 0 in 540 passes, counted on the rays" under each of /1, /c, /t, /2, /S.1 and /S.v.
+  - A phase's zero only shows that the rules in it sum to zero. Two rules in one phase could cancel each other.
+  - Fix: write "per phase (E, P)" in place of a per-rule count, or measure each rule by switching off the others.
+- **The landing's shape against the user's answers.** "Wait, land together" (1124) refused exactly the state where the field laws read stale and the runner re-measures twice. "Both, GPU first" (1127) makes the GPU rays the fast level.
+  - With 2df3d897, the 39 field-level calls in Laws.ts read "unchecked: field pending" from the landing until the test-builder moves them onto GPU rays. That is the stale state the user refused, under another name.
+  - Reading of 1124 and 1127 together: the second level that lands with the rays is the GPU rays. So the field laws must judge on the GPU rays in the same merge, and the fingerprint should move once. If they can't, hold the merge.
+- **Accepted:** NoField gives unchecked and a calibration gives `ok: null` ("pending", not "failed"). That is the right verdict state. PHYSICS_FIELD=1 keeps the researcher's own runs possible.
