@@ -220,3 +220,30 @@ hand-back, with no edit. `EQ` adds an electron once: shell r 4-5, its lattice wa
   | rays | 508 | +482 | – |
 
   The field's net polarity should be 0. This predates the fix and is in Field.ts.
+
+### 7b. After review: hand-back split at the rule's AST, LINEBOTH dropped, `part` read both ways
+
+The critic and main reviewed §7 and made two calls.
+
+- **The hand-back now runs after the lights.** `Kernel.ts afterUnfold` splits the creation rule at its own statements: `if x.lights_around { x.unfold }`, then the rest as a `_hand` points kernel and its `_handdone`.
+  - The split takes only the shape `if x.lights_around { x.unfold; … }` and throws on any other shape. It also throws if the rest would light around, trade, turn, keep or move.
+  - Behaviour is unchanged where there is no hand-back: G, and XOR+XOR plain step by step on a closed 8³.
+  - The fingerprints still change, because the `fired` array now sits in the hashed state. With `HANDAFTER=0` every fingerprint matches main.
+- **LINEBOTH is dropped.** The words say "both ways", and a lone ray past an end is an end loss that the ledgers already count.
+
+**The nucleus ledger.** Rays, wrapped 24³, Σp per pass over ticks 0-19:
+
+| | parted ways dangle (as built) | parted link gone on both sides (`GONE=1`) |
+|---|---|---|
+| dark start, nucleus lit by the rules: /c, /M.2 | +328, +39 | **0, +3** |
+| lit .2 start, nucleus lit by the rules: /c, /M.2 | −275, +10 | −387, +2 |
+| nucleus's jl at t 70, lit by the rules | 531 | **411** |
+| nucleus's jl, lit by the edit | 1440 | 1440 |
+
+- **What `GONE=1` does** (harness only, `cloud.mjs`): at each ball point the lattice ways that still lead somewhere are paired anew as lines, most opposite first, and a way that leads nowhere is a line of its own.
+- **Its leak is gone after tick 0.** The −387 under the lit start is all at t 0. It is the start's lighting of ways that lead nowhere (33455 rays) and never recurs. The dark start is exact on /c.
+- **The +2 to +39 left on /M.2** is the hand-back's own coin. A point whose closed and lattice draws are short gives fewer than k.
+- **The nucleus as the rules light it is about 23% dimmer** once the leak is closed: jl 411 against 531.
+- **`part`'s words don't settle the choice.** Space.ts says only "points joined and parted by hand". Its code cuts `across` on both sides but keeps each way's `opposite` line, so the way dangles. Which reading holds is the user's decision.
+
+**Provisional until that decision:** every quantitative nucleus number so far. That covers Q_enc, jw after hits, E2's pull, the §41/§45 parity sizes and §6's cloud. Their signs likely survive, since both arms of each comparison share the leak, but they need rerunning.

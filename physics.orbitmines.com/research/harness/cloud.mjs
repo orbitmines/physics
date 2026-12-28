@@ -38,6 +38,13 @@ const mk = () => { const sources = []
       const dir = d => { const q = Math.floor(s.across[p * W + d] / W), u = vertexOfKey.get(s.key(q)); return X4[u].map((c, i) => c - X4[v][i]) }, free = new Set(ways), pairs = []
       for (const a of ways) for (const b of ways) if (a < b) pairs.push([dir(a).reduce((x, c, i) => x + c * dir(b)[i], 0), a, b])
       pairs.sort((x, y) => x[0] - y[0]); for (const [, a, b] of pairs) if (free.has(a) && free.has(b)) { s.opposite[p * W + a] = p * W + b; s.opposite[p * W + b] = p * W + a; free.delete(a); free.delete(b) } }
+    // GONE=1: a parted link is gone on both sides (DEG dynamic): at each ball point the lattice ways that still lead somewhere are paired
+    // anew as lines, most opposite first, and a way that leads nowhere is a line of its own that nothing reaches
+    if (process.env.GONE) for (const p0 of ball) { const p = s.index(s0.key(p0)), live = [...Array(WAYS).keys()].filter(d => s.across[p * W + d] >= 0), u = d => [0, 1, 2].map(j => s.unit[(p * W + d) * 3 + j])
+      for (let d = 0; d < WAYS; d++) if (s.across[p * W + d] < 0) s.opposite[p * W + d] = p * W + d
+      const free = new Set(live), pairs = []; for (const a of live) for (const b of live) if (a < b) pairs.push([u(a).reduce((x, c, i) => x + c * u(b)[i], 0), a, b])
+      pairs.sort((x, y) => x[0] - y[0]); for (const [, a, b] of pairs) if (free.has(a) && free.has(b)) { s.opposite[p * W + a] = p * W + b; s.opposite[p * W + b] = p * W + a; free.delete(a); free.delete(b) }
+      for (const a of free) s.opposite[p * W + a] = p * W + a }
     w.of.opposite.set(s.opposite) }
   return process.env.LEVEL === 'rays' ? { world: w, rays: true } : new Field(w, true) }
 
@@ -61,8 +68,9 @@ let ticks = 0, NR = w.rules.length
 const SPLIT = process.env.SPLIT ? new Float64Array(12) : null, ballIdx = new Set(ball.map(n => w.space.index(s0.key(n))))
 const snapP = () => Int32Array.from(w.of.active, (a, r) => a ? w.of.polarity[r] : 0)
 const LEAVE = [0, 0]
+{ let dead = 0, deadBall = 0; const bI = new Set(ball.map(n => w.space.index(s0.key(n)))); for (let r = 0; r < w.space.across.length; r++) if (w.space.across[r] < 0) { dead++; if (bI.has(Math.floor(r / W))) deadBall++ } console.error('ways leading nowhere', dead, 'of them at ball points', deadBall, 'W', W, 'P', P) }
 const PP = process.env.PERPASS ? w.rules.map(() => [0, 0]) : null, sq = () => { let q = 0, p = 0; for (let r = 0; r < w.of.active.length; r++) if (w.of.active[r]) { q += w.of.charge[r]; p += w.of.polarity[r] } return [q, p] }
-for (let t = 0; t < TT; t++) { for (let k = 0; k < NR; k++) { const lv = PP && w.rules[k].id === '/c' ? (() => { let p = 0, c = 0; for (let r = 0; r < w.of.active.length; r++) if (w.of.active[r] && w.space.across[r] < 0) { p += w.of.polarity[r]; c++ } return [p, c] })() : null; if (lv) { LEAVE[0] += lv[0]; LEAVE[1] += lv[1] }
+for (let t = 0; t < TT; t++) { for (let k = 0; k < NR; k++) { const lv = PP && w.rules[k].id === '/c' ? (() => { let p = 0, c = 0; for (let r = 0; r < w.of.active.length; r++) if (w.of.active[r] && w.space.across[r] < 0) { p += w.of.polarity[r]; c++ } return [p, c] })() : null; if (lv) { LEAVE[0] += lv[0]; LEAVE[1] += lv[1]; if (t < 3) console.error('t', t, 'on dead ways', lv) }
     const b = PP ? sq() : null, b0 = SPLIT && w.rules[k].id === (process.env.SPLIT) ? snapP() : null; F ? F.step() : w.step(); if (b0) { const a0 = snapP(); for (let r = 0; r < a0.length; r++) if (a0[r] !== b0[r]) { const n = Math.floor(r / W), j = (r % W) >= WAYS ? 1 : 0, ib = ballIdx.has(n) ? 0 : 2, nw = a0[r] - b0[r]; if (b0[r] === 0) { if (a0[r] > 0) SPLIT[ib + j]++; else SPLIT[4 + ib + j]++ } else SPLIT[8 + ib + j] += nw } } if (PP) { const a = sq(); PP[k][0] += a[0] - b[0]; PP[k][1] += a[1] - b[1] } }
   if (SPLIT && t % 10 === 9) console.error('split [ball lattice, ball joined, out lattice, out joined] lit +', [...SPLIT.slice(0, 4)], 'lit −', [...SPLIT.slice(4, 8)], 'resigned', [...SPLIT.slice(8)])
   if (PP && t % 10 === 9) console.error('rays on ways that lead nowhere before /c: Σp', LEAVE[0], 'count', LEAVE[1])
