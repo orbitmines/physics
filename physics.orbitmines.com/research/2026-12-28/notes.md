@@ -704,3 +704,32 @@ Reruns on XOR+XOR:
 - Exact reversal is 100% on G, XOR and XOR+XOR (8³, 40 + 40 ticks).
 - But a record lives 1 tick (C quiet or never) or 2 (C busy), so a meeting is a delayed bounce. ρ stays where it started.
 - Kac's lemma bounds every such design: a record's mean life is 1 over the share of its states that are exposed. A slow release needs many states per record, such as a hub-level store.
+
+## 22. Reversible designs measured against "unaffected, no memory" (2026-12-28, `reversible/rv.mjs`)
+
+| design | reversal | visible ρ from .05 / .2 / .6 | a record's life | hubs |
+|---|---|---|---|---|
+| record in the edge's cells (C never) | 100% | stays at the start (.175 from .2) | 1.00 | held .34-.51 |
+| line-carried hidden rays (LINE) | 100% | G .047 / .175 / .502; XOR .048 / .185 / .525 | 1.0-1.45 | largest 993 at .6 |
+| folds as a bath (BATH, FB .03 / .3, XOR) | 85.8% G, 82.6% XOR | .042 / .168 / .740; .044 / .198 / .760 | 80 at .05, 15 at .2, 3.5 at .6 | one hub of all points |
+| reversible creation at a point (MAKE) | 100% G, 82% XOR | → about .5 | 1 | percolates |
+
+- A closed reversible map with a conserved count can't settle to one ρ from every start; its equilibrium depends on the
+  conserved total (the critic). So "unaffected" and "no extra memory" can't both hold exactly.
+- The options put to main: a ledger (memory grows); the cell record (ρ set by the start); a tour store (needs a new word,
+  C·T); the bath (above); a second-order tick (fixed 2× memory).
+
+**The charge wind in pe2** (WIND=1: a charged ray meeting a neutral one of opposite polarity annihilates; R1's gate only for
+two charged rays):
+- From ρ .8 it no longer jams: ρ .1115, bounces .176 a point a tick (1.457 without), meetings .135 (.008 without).
+- Charge stays bounded, made and annihilated, and the vacuum holds none: charged rays 3009 → 5 by t 200 from .2, and 9415 → 0
+  by t 800 from .8.
+
+**Steering's share of today's landing loss** (`levels/steer.mjs`, 12³, t 60-100), rays lost at /c a ray a tick:
+
+| | darkc | merge |
+|---|---|---|
+| XOR | .01918 | .02763 |
+| XOR+XOR, charged start | .01852 | .02743 |
+
+The loss is the alike bounce's. Steering adds nothing measurable.
