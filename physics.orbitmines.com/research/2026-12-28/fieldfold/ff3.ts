@@ -1,0 +1,162 @@
+// JS prototype of the two-phase field (as Field.two() has it) plus creation-history tags: for each point, the field along its own lines
+// conditioned on its last creation k ticks ago, run on the same tables (Reading.phases). TAGS=0 is two() as written.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+const here = process.env.HERE!, { read } = await import(join(here, 'ray/Program.ts')), { phases } = await import(join(here, 'physics/Reading.ts')), { World, AS_WRITTEN } = await import(join(here, 'physics/World.ts'))
+const TH = process.env.TH ?? 'G', th = read.theory(readFileSync(join(here, 'physics/theories', `${TH}.ray`), 'utf8'))
+const L = +(process.env.L ?? 10), TT = +(process.env.T ?? 300), KM = +(process.env.TAGS ?? 4), D = +(process.env.D ?? 4)
+const w = new World({ theory: th, space: { geometry: 'EVEN24', size: [L, L, L], ends: ['joined', 'joined', 'joined'] }, sources: [], events: [], readings: AS_WRITTEN, seed: 1, start: { lit: '.2' } })
+const { P, W, across, opposite } = w.space, t = phases(th, AS_WRITTEN), K = t.kinds.length, K1 = K + 1
+const there = w.of.there, src = w.of.source
+const first = (x: number, y: number, u: number) => { let v = 0; for (let z = 0; z <= K; z++) v += t.edge[x][y][u * K1 + z]; return v }
+const second = (x: number, y: number, v: number) => { let s = 0; for (let u = 0; u <= K; u++) s += t.edge[x][y][u * K1 + v]; return s }
+// a cell is K reals (kind 1..K); dark = 1 - sum
+let f = new Float64Array(P * W * K)
+for (let n = 0; n < P; n++) for (let d = 0; d < W; d++) for (let k = 0; k < K; k++) f[(n * W + d) * K + k] = .2 / K
+const sum = (a: Float64Array, c: number) => { let s = 0; for (let k = 0; k < K; k++) s += a[c * K + k]; return s }
+// E on one edge, ends (a at cell i of A, b at cell j of B): writes the new kinds into A' and B'
+const edgeE = (A: Float64Array, i: number, B: Float64Array, j: number, A2: Float64Array, i2: number, B2: Float64Array | null, j2: number) => {
+  const p = [1 - sum(A, i)], q = [1 - sum(B, j)]; for (let k = 0; k < K; k++) { p.push(A[i * K + k]); q.push(B[j * K + k]) }
+  for (let u = 1; u <= K; u++) { let v = 0; for (let x = 0; x <= K; x++) for (let y = 0; y <= K; y++) v += p[x] * q[y] * first(x, y, u); A2[i2 * K + u - 1] = v }
+  if (B2) for (let u = 1; u <= K; u++) { let v = 0; for (let x = 0; x <= K; x++) for (let y = 0; y <= K; y++) v += p[x] * q[y] * second(x, y, u); B2[j2 * K + u - 1] = v }
+}
+const routeInto = (src_: Float64Array, i: number, dst: Float64Array, j: number, add = 0) => { for (let jj = 0; jj < K; jj++) { let v = 0; for (let k = 0; k < K; k++) v += src_[i * K + k] * t.route[k][jj]; dst[j * K + jj] = add ? dst[j * K + jj] + v : v } }
+const lights = (r: number) => { const z = opposite[r], ok = across[r] >= 0 && there[Math.floor(across[r] / W)] === 1, oz = z !== r && across[z] >= 0 && there[Math.floor(across[z] / W)] === 1; return ok ? (oz ? t.pair : t.lone) : null }
+// the lines of a point: per direction d, cells o_0..o_D (heading out) and i_1..i_D (heading in): index list, -1 where the line ends
+const NC = W * (2 * D + 1), lineOf = new Int32Array(P * NC).fill(-1)
+for (let n = 0; n < P; n++) for (let d = 0; d < W; d++) { let o = n * W + d; const base = n * NC + d * (2 * D + 1); lineOf[base] = o
+  for (let j = 1; j <= D; j++) { const i = across[o]; if (i < 0) break; lineOf[base + 2 * j - 1] = i; const o2 = opposite[i]; if (o2 === i) break; lineOf[base + 2 * j] = o2; o = o2 } }
+// tags: per point, age k = 1..KM: weight c[k][n], cells tag[k][n*NC*K ...]
+const c = Array.from({ length: KM + 2 }, () => new Float64Array(P)), tag = Array.from({ length: KM + 2 }, () => new Float64Array(P * NC * K))
+const scratch = new Float64Array(NC * K), sc2 = new Float64Array(NC * K)
+const dark = new Float64Array(P), nb = new Float64Array(P), tE0 = Array.from({ length: KM + 2 }, () => new Float64Array(P * NC * K)), MIXB = process.env.MIXB !== '0'
+const tagE = (T: Float64Array, n: number, glob: Float64Array, condFirst: boolean) => {
+  // in place: E on each direction's edges; edge j: (o_j, i_{j+1}); the last edge reads the global i_{D+1}
+  const off = n * NC
+  for (let d = 0; d < W; d++) { const b = d * (2 * D + 1)
+    for (let j = 0; j < D + 1; j++) { const oc = lineOf[off + b + 2 * j]; if (oc < 0) break; const ic = j < D ? lineOf[off + b + 2 * j + 1] : -1
+      const oIdx = off + b + 2 * j, iIdx = off + b + 2 * j + 1
+      if (ic >= 0) { // both in the copy
+        if (j === 0 && condFirst) { // condition: n's end dark after E
+          const p = [1 - sum(T, oIdx)], q = [1 - sum(T, iIdx)]; for (let k = 0; k < K; k++) { p.push(T[oIdx * K + k]); q.push(T[iIdx * K + k]) }
+          let Z = 0; const vv = new Array(K1).fill(0); for (let x = 0; x <= K; x++) for (let y = 0; y <= K; y++) for (let v = 0; v <= K; v++) { const pr = p[x] * q[y] * t.edge[x][y][0 * K1 + v]; Z += pr; vv[v] += pr }
+          for (let k = 0; k < K; k++) { T[oIdx * K + k] = 0; T[iIdx * K + k] = Z > 0 ? vv[k + 1] / Z : 0 }
+        } else { edgeE(T, oIdx, T, iIdx, sc2, 0, sc2, 1); for (let k = 0; k < K; k++) { T[oIdx * K + k] = sc2[k]; T[iIdx * K + k] = sc2[K + k] } }
+      } else { const g = across[oc]; if (g < 0) { for (let k = 0; k < K; k++) T[oIdx * K + k] = 0 } else { edgeE(T, oIdx, glob, g, sc2, 0, null, 0); for (let k = 0; k < K; k++) T[oIdx * K + k] = sc2[k] } }
+    } }
+}
+const tagP = (T: Float64Array, n: number, made: boolean) => {
+  const off = n * NC
+  // at the far points: i_j <-> o_j swap through route, plus the global creation there
+  for (let d = 0; d < W; d++) { const b = d * (2 * D + 1)
+    for (let j = 1; j <= D; j++) { const ic = lineOf[off + b + 2 * j - 1], oc = lineOf[off + b + 2 * j]; if (ic < 0) break
+      const iI = off + b + 2 * j - 1, oI = off + b + 2 * j, x = Math.floor(ic / W)
+      if (oc < 0) { for (let k = 0; k < K; k++) T[iI * K + k] = 0; continue }
+      for (let k = 0; k < K * 2; k++) scratch[k] = 0
+      routeInto(T, iI, scratch, 0); routeInto(T, oI, scratch, 1)
+      const lo = lights(oc), li = lights(ic)
+      for (let k = 0; k < K; k++) { T[oI * K + k] = Math.min(1, scratch[k] + (lo ? dark[x] * lo[k + 1] : 0)); T[iI * K + k] = Math.min(1, scratch[K + k] + (li ? dark[x] * li[k + 1] : 0)) } } }
+  // at n: each arrival on along its line (cell w -> opposite[w]), or n lights its lines
+  for (let d = 0; d < W; d++) { const r = n * W + d; scratch.subarray(d * K, d * K + K).set(T.subarray((off + d * (2 * D + 1)) * K, (off + d * (2 * D + 1)) * K + K)) }
+  for (let d = 0; d < W; d++) { const r = n * W + d, z = opposite[r] - n * W, idx = off + d * (2 * D + 1); const lo = lights(r)
+    for (let k = 0; k < K; k++) T[idx * K + k] = made ? (lo ? lo[k + 1] : 0) : 0
+    if (!made) { let s = 0; for (let jj = 0; jj < K; jj++) { let v = 0; for (let k = 0; k < K; k++) v += scratch[z * K + k] * t.route[k][jj]; T[idx * K + jj] = v } } }
+}
+const quietOf = (T: Float64Array, n: number, at: 'start' | 'after', acc: { nb: number, arr: number }) => { void T; void n; void at; void acc }
+const HUB = process.env.HUB === '1', phi = new Float64Array(P * W), mu = new Float64Array(P * W).fill(1), mu2 = new Float64Array(P * W), Mf = new Float64Array(P * W), Qh = new Float64Array(P), Sz = new Float64Array(P)
+const nbr = Array.from({ length: P }, (_, n) => { const m = new Map<number, number[]>(); for (let d = 0; d < W; d++) { const o = across[n * W + d]; if (o >= 0) { const y = Math.floor(o / W); (m.get(y) ?? m.set(y, []).get(y)!).push(n * W + d) } } return m })
+const mem = new Float64Array(P)
+const gl = (l: number) => l > 1e-9 ? (1 - Math.exp(-l)) / l : 1
+const pc = new Float64Array(P * W * K)
+let fE0 = new Float64Array(f.length), g = new Float64Array(f.length)
+const out: number[] = []; let folds = 0, unf = 0, fstat = [0, 0, 0]
+const ST: Record<string, number> = {}; const st = (k: string, v: number) => { ST[k] = (ST[k] ?? 0) + v }; const RD = +(process.env.RD ?? 50)
+for (let tick = 0; tick < TT; tick++) {
+  fE0.set(f)
+  // E: block, then edges
+  for (let n = 0; n < P; n++) { let v = 1; for (let d = 0; d < W; d++) { const o = across[n * W + d]; if (o >= 0) v *= Math.max(0, 1 - sum(f, opposite[o])) } nb[n] = v }
+  // tags: E (their block read at E's start)
+  const tq = Array.from({ length: KM + 1 }, () => new Float64Array(P)), tB = Array.from({ length: KM + 1 }, () => new Float64Array(P))
+  for (let k = 1; k <= KM; k++) tE0[k].set(tag[k])
+  for (let k = 1; k <= KM; k++) for (let n = 0; n < P; n++) if (c[k][n] > 1e-9) { const T = tag[k], off = n * NC; let v = 1; for (let d = 0; d < W; d++) { const ix = lineOf[off + d * (2 * D + 1) + 2]; if (ix >= 0) v *= Math.max(0, 1 - sum(T, off + d * (2 * D + 1) + 2)) } tB[k][n] = v; tagE(T, n, f, false) }
+  if (HUB) for (let r = 0; r < P * W; r++) { const u = Math.max(1e-9, 1 - phi[r]); for (let k = 0; k < K; k++) pc[r * K + k] = Math.min(1, f[r * K + k] / u) }
+  const fc = HUB ? pc : f
+  for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < 0) { for (let k = 0; k < K; k++) g[r * K + k] = 0; continue } edgeE(fc, r, fc, o, g, r, null, 0)
+    if (HUB) { const u = 1 - phi[r]; for (let k = 0; k < K; k++) g[r * K + k] *= u; const p = [1 - sum(fc, r)], q = [1 - sum(fc, o)]; for (let k = 0; k < K; k++) { p.push(fc[r * K + k]); q.push(fc[o * K + k]) } let m = 0; for (let x = 0; x <= K; x++) for (let y = 0; y <= K; y++) m += p[x] * q[y] * t.fold[x][y]; Mf[r] = m } }
+  ;[f, g] = [g, f]
+  if (HUB) { // the folds at E's end: offers, each hub its best (mutual), no other edge between the two carrying, and the hubs merged
+    const off = new Float64Array(P); for (let n = 0; n < P; n++) { let o = 0, sp = 0, sg = 1; for (let d = 0; d < W; d++) { const r = n * W + d; o += (1 - phi[r]) * Mf[r]; sp += phi[r]; sg *= 1 - phi[r] } Sz[n] = 1 + (sg < 1 - 1e-9 ? sp / (1 - sg) : 0) }
+    for (let n = 0; n < P; n++) { let o = 0; for (let d = 0; d < W; d++) { const r = n * W + d, x = across[r]; if (x >= 0) o += (1 - phi[r]) * Mf[r] * (1 - mem[n]) * (1 - mem[Math.floor(x / W)]) } off[n] = o }
+    const cnd = (r: number) => Math.min(1, sum(f, r) / Math.max(1e-9, 1 - phi[r])), carry = (r: number) => 1 - (1 - cnd(r)) * (1 - cnd(across[r]))
+    const F = new Float64Array(P * W)
+    for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < r) continue; const n = Math.floor(r / W), m = Math.floor(o / W), base = (1 - phi[r]) * Mf[r] * (1 - mem[n]) * (1 - mem[m]); if (base < 1e-12) continue
+      let nc = 1; for (const e of nbr[n].get(m)!) if (e !== r) nc *= 1 - (1 - phi[e]) * carry(e)
+      for (const [x, ws] of nbr[n]) { if (x === m) continue; const ex = nbr[x].get(m); if (!ex) continue; const pin = phi[ws[0]]; for (const e of ex) nc *= 1 - pin * (1 - phi[e]) * carry(e) }
+      for (const [x, ws] of nbr[m]) { if (x === n) continue; const ex = nbr[x].get(n); if (!ex) continue; const pin = phi[ws[0]]; for (const e of ex) nc *= 1 - pin * (1 - phi[e]) * carry(e) }
+      if (process.env.XY !== '0') for (const [x, wx] of nbr[n]) { if (x === m) continue; const px = phi[wx[0]]; if (px < 1e-6) continue; for (const [y, wy] of nbr[m]) { if (y === n || y === x) continue; const py = phi[wy[0]]; if (py < 1e-6) continue; const ex = nbr[x].get(y); if (!ex) continue; for (const e of ex) nc *= 1 - px * py * (1 - phi[e]) * carry(e) } }
+      F[r] = base * gl(Math.max(0, off[n] + off[m] - 2 * base)) * nc }
+    const add = new Float64Array(P * W)
+    for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < r || F[r] < 1e-12) continue; mem[Math.floor(r / W)] += F[r] / 2; mem[Math.floor(o / W)] += F[r] / 2 }
+    for (let n = 0; n < P; n++) mem[n] = Math.min(1, mem[n])
+    for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < r || F[r] < 1e-12) continue; const n = Math.floor(r / W), m = Math.floor(o / W)
+      for (const e of nbr[n].get(m)!) add[e] += F[r]
+      if (tick >= TT - RD) { st('folds', F[r]); st('new:root-root', F[r] * nbr[n].get(m)!.length); for (const [x, ws] of nbr[n]) { if (x === m) continue; const ex = nbr[x].get(m); if (ex) st('new:one-hop', phi[ws[0]] * F[r] * ex.length) } for (const [x, ws] of nbr[m]) { if (x === n) continue; const ex = nbr[x].get(n); if (ex) st('new:one-hop', phi[ws[0]] * F[r] * ex.length) } }
+      for (const [x, ws] of nbr[n]) { if (x === m) continue; const ex = nbr[x].get(m); if (!ex) continue; for (const e of ex) add[e] += phi[ws[0]] * F[r] }
+      for (const [x, ws] of nbr[m]) { if (x === n) continue; const ex = nbr[x].get(n); if (!ex) continue; for (const e of ex) add[e] += phi[ws[0]] * F[r] } }
+    { let sf = 0, sb = 0, so = 0; for (let r = 0; r < P * W; r++) if (across[r] > r) { sf += F[r]; sb += (1 - phi[r]) * Mf[r] * (1 - mem[Math.floor(r / W)]) * (1 - mem[Math.floor(across[r] / W)]); so += (1 - phi[r]) * Mf[r] } fstat = [so / P, sb / P, sf / P] }
+    folds = 0; for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < r) continue; const a = Math.min(1 - phi[r], add[r] + (o !== r ? add[o] : 0)); phi[r] += a; if (o !== r) phi[o] = phi[r]; folds += a }
+  }
+  // P: the quiet, mixed over the tags
+  let cs = 0
+  for (let n = 0; n < P; n++) { if (!(there[n] === 1 && src[n] < 0)) { dark[n] = 0; continue }
+    let none = 1; for (let d = 0; d < W; d++) none *= Math.max(0, 1 - sum(f, n * W + d))
+    if (!KM) { dark[n] = nb[n] * none; continue }
+    let ct = 0, q = 0; for (let k = 1; k <= KM; k++) if (c[k][n] > 1e-9) { const T = tag[k], off = n * NC; let a = 1; for (let d = 0; d < W; d++) a *= Math.max(0, 1 - sum(T, off + d * (2 * D + 1))); tq[k][n] = tB[k][n] * a; ct += c[k][n]; q += c[k][n] * tq[k][n] }
+    // the rest: the field's own cells with the tags' share taken off
+    const cr = 1 - ct; let nbR = 1, arrR = 1
+    if (cr > 1e-6) { for (let d = 0; d < W; d++) { const off = n * NC + d * (2 * D + 1)
+      const o1 = lineOf[off + 2]; if (o1 >= 0) { let s = sum(fE0, o1); for (let k = 1; k <= KM; k++) if (c[k][n] > 1e-9) { /* tag's E-start o_1 is gone (E ran in place); use its block factor share */ } nbR *= 1 }
+      let s = sum(f, n * W + d); for (let k = 1; k <= KM; k++) if (c[k][n] > 1e-9) s -= c[k][n] * sum(tag[k], off); arrR *= Math.max(0, 1 - Math.max(0, s / cr)) }
+      // the block of the rest: nb's product with the tags' block factors taken off, per factor (a mean over the mixture)
+      let nbm = nb[n]; let tb = 0; for (let k = 1; k <= KM; k++) tb += c[k][n] * tB[k][n]; nbR = Math.max(0, Math.min(1, (nbm - tb) / cr)) }
+    dark[n] = q + cr * nbR * arrR; cs += ct }
+  if (HUB) { // a hub's quiet: messages along folded edges, each the chance the hub beyond is clear
+    for (let it = 0; it < 4; it++) { for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < 0 || phi[r] < 1e-9) { mu2[r] = 1; continue } const n = Math.floor(r / W), y = Math.floor(o / W); let v = 1
+        for (let d = 0; d < W; d++) { const e = y * W + d, z = across[e]; if (z < 0 || Math.floor(z / W) === n) continue; v *= Math.max(0, (1 - phi[e] - sum(f, e)) + phi[e] * mu[e]) } mu2[r] = Math.min(1, v) } mu.set(mu2) }
+    for (let n = 0; n < P; n++) { let h = 1; for (let d = 0; d < W; d++) { const r = n * W + d; if (across[r] >= 0) h *= (1 - phi[r]) + phi[r] * mu[r] } Qh[n] = dark[n] * h } }
+  // P: route and light
+  if (!HUB) { for (let r = 0; r < P * W; r++) routeInto(f, opposite[r], g, r)
+  for (let r = 0; r < P * W; r++) { const n = Math.floor(r / W), lo = lights(r); for (let k = 0; k < K; k++) g[r * K + k] = Math.min(1, Math.max(0, g[r * K + k] + (lo ? dark[n] * lo[k + 1] : 0))) } }
+  else { // on along the line, through the hub's inner edges (a scan), and the lights of a quiet hub or of a quiet point on its own lines
+    const tmp = new Float64Array(K)
+    for (let r = 0; r < P * W; r++) { const n = Math.floor(r / W); for (let k = 0; k < K; k++) g[r * K + k] = 0; if (across[r] < 0) continue
+      let z = opposite[r], wgt = 1; for (let s_ = 0; s_ < 8 && z >= 0; s_++) { routeInto(f, z, tmp, 0); for (let k = 0; k < K; k++) g[r * K + k] += wgt * tmp[k]; wgt *= phi[z]; if (wgt < 1e-9) break; const y = across[z]; if (y < 0) break; z = opposite[y] }
+      const u = 1 - phi[r]; const lo = lights(r), z0 = opposite[r], own = Qh[n] + Math.max(0, dark[n] - Qh[n]) * (z0 !== r ? 1 - phi[z0] : 1)
+      for (let k = 0; k < K; k++) g[r * K + k] = Math.min(1, Math.max(0, u * (g[r * K + k] + (lo ? own * lo[k + 1] : 0)))) }
+    // the hand-back at P's end: a quiet member, and the member a quiet root hands back
+    unf = 0; const hb = new Float64Array(P); for (let n = 0; n < P; n++) { const S = Math.max(1, Sz[n]), alone = Math.max(0, dark[n] - Qh[n]); hb[n] = S > 1 + 1e-6 ? mem[n] * Math.min(1, alone + dark[n] / Math.max(1, S - 1)) : 0; if (tick >= TT - RD && S > 1 + 1e-6) { st('back:member-alone', mem[n] * Math.min(1, alone)); st('back:root', hb[n] - mem[n] * Math.min(1, alone)) } let sg = 1; for (let d = 0; d < W; d++) sg *= 1 - phi[n * W + d]; mem[n] -= hb[n]; hb[n] = sg < 1 - 1e-9 ? Math.min(1, hb[n] / (1 - sg)) : 0 }
+    for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < r || phi[r] < 1e-12) continue; const n = Math.floor(r / W), m = Math.floor(o / W), d_ = phi[r] * Math.min(1, hb[n] + hb[m]); phi[r] -= d_; phi[o] = phi[r]; unf += d_ } if (tick >= TT - RD) { st('lost:all', unf); let ph = 0, sg = 0, mm = 0, qq = 0; for (let r = 0; r < P * W; r++) if (across[r] > r) ph += phi[r]; for (let n = 0; n < P; n++) { let v = 1; for (let d = 0; d < W; d++) v *= 1 - phi[n * W + d]; sg += v; mm += mem[n]; qq += dark[n] } st('inner', ph); st('single', sg); st('members', mm); st('quiet', qq); let lit = 0, live = 0; for (let r = 0; r < P * W; r++) if (across[r] >= 0) { live++; lit += sum(f, r) } st('rho', lit / live * P) } }
+  ;[f, g] = [g, f]
+  // tags: age, P, and the newborn (conditioned on its quiet, from E's start)
+  if (KM) {
+    if (tick === TT - 1) { const parts = []; let qa = 0; for (let n = 0; n < P; n++) qa += dark[n]; for (let k = 1; k <= KM; k++) { let a = 0, b = 0; for (let n = 0; n < P; n++) { a += c[k][n] * tq[k][n]; b += c[k][n] } parts.push(`Q${k} ${(a / b).toFixed(3)} (w ${(b / P).toFixed(4)})`) } console.log('quiet/pt', (qa / P).toFixed(5), parts.join(' ')) }
+    const B = new Float64Array(NC * K)
+    for (let n = 0; n < P; n++) {
+      const off = n * NC
+      if (dark[n] > 1e-9) { let ct = 0, qk = 0; for (let a = 1; a <= KM; a++) { ct += c[a][n]; qk += c[a][n] * tq[a][n] } const cr = Math.max(1e-9, 1 - ct), wr = MIXB ? Math.max(0, dark[n] - qk) : dark[n]
+        for (let i = 0; i < NC; i++) { const cell = lineOf[off + i]; for (let k = 0; k < K; k++) { if (cell < 0) { B[i * K + k] = 0; continue }
+          let rest = fE0[cell * K + k], mix = 0; if (MIXB) for (let a = 1; a <= KM; a++) if (c[a][n] > 1e-9) { const v = tE0[a][(off + i) * K + k]; rest -= c[a][n] * v; mix += c[a][n] * tq[a][n] * v }
+          rest = MIXB ? Math.max(0, Math.min(1, rest / cr)) : fE0[cell * K + k]; B[i * K + k] = (wr * rest + mix) / dark[n] } } }
+      for (let k = KM; k >= 1; k--) { if (k === KM) { c[k][n] = 0; continue } const wgt = c[k][n] * (1 - tq[k][n]); c[k + 1][n] = wgt; if (wgt > 1e-9) { tag[k + 1].set(tag[k].subarray(off * K, (off + NC) * K), off * K); tagP(tag[k + 1], n, false) } }
+      c[1][n] = dark[n]
+      if (dark[n] > 1e-9) { const T = tag[1]; T.set(B, off * K)
+        for (let d = 0; d < W; d++) { const ix = off + d * (2 * D + 1) + 2; for (let k = 0; k < K; k++) T[ix * K + k] = 0 } // not blocked
+        tagE(T, n, fE0, true); tagP(T, n, true) } }
+  }
+  if (tick === TT - 1 && !KM) { let qa = 0; for (let n = 0; n < P; n++) qa += dark[n]; console.log('quiet/pt', (qa / P).toFixed(5)) }
+  let lit = 0, live = 0; for (let r = 0; r < P * W; r++) if (across[r] >= 0) { live++; lit += sum(f, r) }
+  if (tick >= TT - 100) out.push(lit / live)
+  if (tick % 50 === 0) { let ph = 0, sg = 0; for (let r = 0; r < P * W; r++) ph += phi[r]; for (let n = 0; n < P; n++) { let v = 1; for (let d = 0; d < W; d++) v *= 1 - phi[n * W + d]; sg += v } let qq = 0; for (let n = 0; n < P; n++) qq += dark[n]; console.log('t', tick, 'rho', (lit / live).toFixed(5), 'phi', (ph / P / W).toFixed(4), 'single', (sg / P).toFixed(4), 'member', (mem.reduce((a, b) => a + b, 0) / P).toFixed(4), 'quiet', (qq / P).toFixed(5), 'folds/pt', (folds / P).toFixed(5), 'unf', (unf / P).toFixed(5), 'meet/offer/fold per pt', fstat.map(x => x.toFixed(4)).join(' ')) }
+}
+for (const k of Object.keys(ST).sort()) console.log('  ' + k.padEnd(26), (ST[k] / RD / P).toFixed(5))
+console.log(TH, 'TAGS', KM, 'D', D, 'rho (last 100)', (out.reduce((a, b) => a + b, 0) / out.length).toFixed(5))

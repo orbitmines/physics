@@ -875,3 +875,73 @@ Rays vs field (prototype `fieldfold/ff.ts`, HUB=1, TAGS=0, t 150), per point a t
   3. Meetings are .116 on the field against .18: the field has too few rays on outer ways. The routing scan through hubs may lose rays: its depth is 8, and its weights are φ, not "the next edge is inner given this one was".
 - **The creation-history layer (TAGS)** is kept. It is independent of hubs, and it added +.005 to .01 of ρ in every configuration.
 - The successor's first step: a rays harness for the hand-back causes and the merge's edge types, beside vs4.ts.
+
+## 24. The fold layer by edge kind, hand-backs by cause, and what the field still lacks (2026-12-28, `fieldfold/` vs5-8, ff3-6)
+
+Runs: rays on twophase f12a7d69 (G, 10³ wrapped, settle 200, read 100, 3 seeds); field = ff*.ts with TAGS 4, t 200-250, read the last 50.
+`Gnf.ray` is G with the fold line of /1 taken out; `Gnt.ray` is Gnf with /t taken out as well (copied here; they were run from a
+private worktree at twophase).
+
+**Rays, split by cause** (`vs5.ts`, per point a tick):
+- Folds .00518. A fold's new inner edges: 1.25 between the two folding points (the fold edge and its parallels), .64 one-hop, .13 member-member. That is 2.02 a fold.
+- Hand-backs .0050: a member quiet alone .00421 (84%), a root quiet alone .00064, a quiet hub .00016. Each takes away 2.15 inner edges.
+- Root quiet alone happens .00415 a point a tick, but only 15% of those hand anything back.
+- Geometry (`vs6.ts`): inner pairs .. member 1.59 (of which .50 to its root), root 1.86; members adjacent to a standing point 1.21; hub size .. root 4.72.
+- A fold picks small hubs (`vs8.ts`). Adjacent members per fold are 1.375, against 2.32 for any standing adjacent pair. Of those, the ones touching the other end are .375 against .90, and the ones not touching are 1.00 against 1.42.
+- Creation and annihilation (`vs6.ts`): created .362 a point a tick and 2.93 rays a point with folds; .273 and 2.52 without (Gnf). Folds raise creation 33% and ρ 18%.
+
+**No folds: the field's agreement was a coincidence.**
+- Gnf: rays ρ .1051 ± .0003, quiet .0113; field TAGS 4 gives ρ .1050, quiet .0110.
+- Re-creation by ticks since the point made rays (`vs7.ts`: P(makes | made k ago), k = 0 is the next tick):
+
+| | k=0 | 1 | 2 | 3 | rest |
+|---|---|---|---|---|---|
+| rays Gnf | .094 | 0 | .053 | .019 | .0101 |
+| rays Gnt (no /t) | .49 | 0 | .99 | 0 | .0004 |
+| field TAGS 4 (no /t) | .037 | 0 | .487 | .015 | – |
+| field + /t in the tags (ff6) | .067 | .001 | .010 | .011 | – |
+| rays G, singles / roots / members | .29 / .21 / .075 | 0 | .70 / .42 / .31 | .12 / .09 / .02 | .0063 |
+
+- The field does not follow /t (Field.two says so). The tags' 3-tick cycle is what the rays have *without* /t. With /t the rays' cycle is broken; the field's matching totals came from the cycle making up for a rest that is too quiet.
+- In G only standing-alone points trade (Tick.ts p1: hub points route and never trade). That is why G's singles keep the cycle (.70).
+- ff6 adds /t to the tags as the maxent spread at fixed N and P, taken to first order about the field's spread and weighted by P(single). On Gnf it moves the cycle the right way but overshoots (k=2 .010 against .053), with ρ .0976. On G it lowers ρ to .0955. Not yet right: the tag point's own trade should be weighted by P(single | it made rays), which is close to 1, and the spread should be taken about the tag's own cells, not the field's.
+
+**The fold layer rebuilt by edge kind** (ff4 and ff5).
+- Per pair, A = inner with this end the root, B = inner with both ends members. φ = A + A' + B.
+- A fold makes the pair's edges A (the root at either end, half each). The folded end's own A edges become B. Members beyond either end join the other end, and members beyond both ends join each other.
+- Both the no-carry and the spill-over use P(x is n's member | n standing) = A/(1 − mem).
+- Hand-backs by cause:
+  - a member quiet alone, at the member's own quiet (the rest's cells, with its inner ways empty, times the hub not being quiet);
+  - a root quiet alone, times P(some adjacent member has no ray and is not quiet);
+  - a quiet hub.
+  - Each takes away A' and B on the member's edges.
+- In ff5, quiet and lights are split by role: tags and the rest's non-members as single : root, members in the rest. A member alone or a root alone lights only its own lines.
+
+| per point a tick | rays | ff (old) | ff5 |
+|---|---|---|---|
+| ρ | .1242 | .091 | .0988 |
+| member | .72 | .56 | .740 |
+| root | .182 | .42 | .145 |
+| single | .099 | .018 | .115 |
+| φ | .077 | .153 | .117 |
+| inner pairs .. member | 1.59 | – | 2.35 |
+| folds | .0052 | .0103 | .0062 |
+| new edges a fold (rr / one-hop / mm) | 1.25 / .64 / .13 | 1.37 / 2.95 / 0 | 1.42 / 1.28 / .39 |
+| hand-backs (member / root / hub) | .0042 / .0006 / .0002 | .0084 / .0022 | .0058 / .0002 / .0001 |
+| quiet | .0167 | .0154 | .0137 |
+| created | .362 | – | .267 |
+
+- Roles now match within 2-4%. Still open:
+  - one-hop and member-member spill-over are 2-3× too high, because the field has no fold selection: a fold picks small hubs, and the members that touch the other end are vetoed;
+  - the member's quiet is 1.4× too high.
+
+**Where ρ is lost.** Quiet by age, rays G against ff5:
+- k=0: .0034 against .0005;
+- k=2: .0064 against .0056;
+- rest: .0060 against .0075.
+
+The deficit at k=0 alone is worth about +.06 created a point a tick, which would put ρ near .12.
+- On the rays, at k=0 nothing ever arrives (the point's own shell meets every incoming ray). So quiet = not blocked, and on the rays that is .29 for a single.
+- On the field the newborn tag holds n's departing rays at E's start at the field's mean (.12 a way), so it is blocked with (1 − .12)^24.
+- On the rays, a point quiet at t has few departing rays at t, because its darkness runs back over several ticks along its lines.
+- Following that needs the joint of a line's cells over time (or of neighbouring points' quiet). A product field with one marginal a cell cannot hold it, and the tags hold only marginals. This is a closure with a known gap, which the user's ruling forbids. The next layer has to carry pair correlations along each line (at least o_0 at n with o_1 at the neighbour, through the last few ticks), or the newborn must be conditioned on the history of the tag it came from.
