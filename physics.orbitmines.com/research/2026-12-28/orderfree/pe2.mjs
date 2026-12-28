@@ -7,7 +7,7 @@
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 const here = process.env.HERE, { space } = await import(join(here, 'physics/Space.ts'))
-const L = +(process.env.L ?? 10), T = +(process.env.T ?? 200), SEED = +(process.env.SEED ?? 1), LIT = +(process.env.LIT ?? .2), SHUF = +(process.env.SHUF ?? 0), BLOCK = +(process.env.BLOCK ?? 0), POL = +(process.env.POL ?? 0), CH = +(process.env.CH ?? 0), FOLD = +(process.env.FOLD ?? 1), REV = +(process.env.REV ?? 0), HUBT = +(process.env.HUBT ?? 0), TRADE = +(process.env.TRADE ?? 1)
+const L = +(process.env.L ?? 10), T = +(process.env.T ?? 200), SEED = +(process.env.SEED ?? 1), LIT = +(process.env.LIT ?? .2), SHUF = +(process.env.SHUF ?? 0), BLOCK = +(process.env.BLOCK ?? 0), POL = +(process.env.POL ?? 0), CH = +(process.env.CH ?? 0), FOLD = +(process.env.FOLD ?? 1), REV = +(process.env.REV ?? 0), HUBT = +(process.env.HUBT ?? 0), STANDING = +(process.env.STANDING ?? 1), NOCARRY = +(process.env.NOCARRY ?? 1), TRADE = +(process.env.TRADE ?? 1)
 const s = space({ geometry: 'EVEN24', size: [L, L, L], ends: ['joined', 'joined', 'joined'] }), W = s.W, P = s.P, N = P * W
 const across = s.across, opp = s.opposite, U = d => [s.offset[d * 3], s.offset[d * 3 + 1], s.offset[d * 3 + 2]]
 const pairs = []; for (let a = 0; a < W; a++) for (let b = a + 1; b < W; b++) pairs.push([a, b])
@@ -25,7 +25,7 @@ export function run(start, T, flip = -1, hook = null, flipAt = 0) {
   const PATCH = +(process.env.PATCH ?? -1), T0 = +(process.env.T0 ?? 200), inP = new Uint8Array(P)
   if (PATCH >= 0) { const xs = Array.from({ length: P }, (_, n) => s.key(n).split(',').map(Number)), c = xs[0].map((_, i) => { const v = xs.map(x => x[i]).sort((p, q) => p - q); return v[v.length >> 1] }); for (let n = 0; n < P; n++) inP[n] = xs[n].every((x, i) => Math.abs(x - c[i]) <= PATCH) ? 1 : 0 }
   for (let t = 0; t < T; t++) {
-    let met = 0, made = 0, back = 0, bounced = 0
+    let met = 0, made = 0, back = 0, bounced = 0, nocarry = 0
     if (flip >= 0 && t === flipAt) for (let d = 0; d < W; d++) if (across[flip * W + d] >= 0) a[flip * W + d] ^= 1
     // PATCH: at T0 the points of a cube round the middle are emptied (each now lights fully in P: the blink's seed)
     if (PATCH >= 0 && t === T0) for (let n = 0; n < P; n++) if (inP[n]) for (let d = 0; d < W; d++) { a[n * W + d] = 0; pl[n * W + d] = 0; const q = across[n * W + d]; if (q >= 0) { a[q] = 0; pl[q] = 0 } }
@@ -35,13 +35,15 @@ export function run(start, T, flip = -1, hook = null, flipAt = 0) {
     // marks n (n is the point behind m on that line). An OR into one bit: the same in any order.
     if (BLOCK) for (const r of edges) for (const x of [r, across[r]]) if (a[x]) { const y = across[opp[x]]; if (y >= 0) blocked[ptOf(y)] = 1 }
     for (const i of order(edges.length, t, 1)) { const r = edges[i], q = across[r]; if (root(ptOf(r)) === root(ptOf(q))) continue
-      if (a[r] && a[q] && POL && (pl[r] === pl[q] || (CH && ch[r] + ch[q] !== 0))) { bounced += 2 } else if (a[r] && a[q]) { a[r] = 0; a[q] = 0; pl[r] = pl[q] = 0; ch[r] = ch[q] = 0; met += 2; if (FOLD) unions.push([root(ptOf(r)), root(ptOf(q)), r]) } else if (a[r] || a[q]) { const x = a[r]; a[r] = a[q]; a[q] = x; const y = pl[r]; pl[r] = pl[q]; pl[q] = y; const z = ch[r]; ch[r] = ch[q]; ch[q] = z } }
+      if (a[r] && a[q] && POL && (pl[r] === pl[q] || (CH && ch[r] + ch[q] !== 0))) { bounced += 2 } else if (a[r] && a[q]) { a[r] = 0; a[q] = 0; pl[r] = pl[q] = 0; ch[r] = ch[q] = 0; met += 2; if (FOLD && (!STANDING || (into[ptOf(r)] < 0 && into[ptOf(q)] < 0))) unions.push([root(ptOf(r)), root(ptOf(q)), r]) } else if (a[r] || a[q]) { const x = a[r]; a[r] = a[q]; a[q] = x; const y = pl[r]; pl[r] = pl[q]; pl[q] = y; const z = ch[r]; ch[r] = ch[q]; ch[q] = z } }
     // unions: the partition is the same in any order; the root is the smallest point of the union
     if (unions.length) { const par = new Int32Array(P).map((_, i) => i), f = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x }
       const MUT = +(process.env.MUTUAL ?? 1), pick = new Map(), hk = (x, y, j) => h32(5, t, Math.min(x, y), Math.max(x, y), j)
       // MUTUAL: each hub takes one of the meetings it had (the least coin of its edges), and two fold where each took the other
       if (MUT) unions.forEach(([x, y, e]) => { for (const z of [x, y]) { const c = hk(x, y, e), o = pick.get(z); if (!o || c < o[0] || (c === o[0] && e < o[1])) pick.set(z, [c, e]) } })
-      unions.forEach(([x, y, e]) => { if (MUT && !(pick.get(x)[1] === e && pick.get(y)[1] === e)) return; const fx = f(x), fy = f(y); if (fx !== fy) par[Math.max(fx, fy)] = Math.min(fx, fy) })
+      // NOCARRY (the critic's (a), 2026-12-28): no fold while another edge between the two hubs carries a ray - read at the phase's end
+      const carries = new Set(); if (NOCARRY) for (const r of edges) { const q = across[r], x = root(ptOf(r)), y = root(ptOf(q)); if (x !== y && (a[r] || a[q])) carries.add(Math.min(x, y) * P + Math.max(x, y)) }
+      unions.forEach(([x, y, e]) => { if (MUT && !(pick.get(x)[1] === e && pick.get(y)[1] === e)) return; if (NOCARRY && carries.has(Math.min(x, y) * P + Math.max(x, y))) { nocarry++; return } const fx = f(x), fy = f(y); if (fx !== fy) par[Math.max(fx, fy)] = Math.min(fx, fy) })
       const was = Int32Array.from(into); for (let n = 0; n < P; n++) { const r0 = f(root(n)); const nr = r0 === n ? -1 : r0; if (nr !== was[n] && was[n] < 0 && nr >= 0) foldT[n] = t + 1; into[n] = nr }
       // a point that was a root and is now held: its members follow (already flat via f(root(n)))
     }
@@ -80,7 +82,7 @@ export function run(start, T, flip = -1, hook = null, flipAt = 0) {
           if ((A(p) && A(q) && !A(e) && !A(f) || !A(p) && !A(q) && A(e) && A(f)) && ext(p) && ext(q) && ext(e) && ext(f)) for (const [x, y] of [[p, e], [q, f]]) { const X = m * W + x, Y = m * W + y; [a[X], a[Y]] = [a[Y], a[X]]; [pl[X], pl[Y]] = [pl[Y], pl[X]]; [ch[X], ch[Y]] = [ch[Y], ch[X]] } }
         else for (let j = 0; j < trades.length; j++) { const [p, q, e, f] = trades[j]; if (!(h32(3, m, t, j) & 1) || !ext(p) || !ext(q) || !ext(e) || !ext(f)) continue; const A = x => a[m * W + x]
           if (A(p) && A(q) && !A(e) && !A(f) || !A(p) && !A(q) && A(e) && A(f)) for (const [x, y] of [[p, e], [q, f]]) { const X = m * W + x, Y = m * W + y; [a[X], a[Y]] = [a[Y], a[X]]; [pl[X], pl[Y]] = [pl[Y], pl[X]]; [ch[X], ch[Y]] = [ch[Y], ch[X]] } } }
-      for (const m of quiet) { made++; for (let d = 0; d < W; d++) { const r = m * W + d, q = across[r]; const o = opp[r], qo = across[o]; if (o !== r && q >= 0 && qo >= 0 && root(ptOf(q)) !== h && root(ptOf(qo)) !== h && !a[r] && !a[o]) { a[r] = 1; const lo = Math.min(r, o); pl[r] = POL ? ((h32(7, t, lo) & 1 ? 1 : -1) * (r === lo ? 1 : -1)) : 0; if (CH) ch[r] = 0 } }
+      for (const m of quiet) { made++; for (let d = 0; d < W; d++) { const r = m * W + d, q = across[r]; const o = opp[r], qo = across[o]; if (o !== r && q >= 0 && qo >= 0 && root(ptOf(q)) !== h && root(ptOf(qo)) !== h && r < o && !a[r] && !a[o]) { a[r] = a[o] = 1; const sg = POL ? (h32(7, t, r) & 1 ? 1 : -1) : 0; pl[r] = sg; pl[o] = -sg; ch[r] = ch[o] = 0 } }
         if (m !== h) unfolds.push(m); else { let best = -1; for (const x of ms) if (x !== h && !quiet.has(x) && (best < 0 || foldT[x] > foldT[best] || (foldT[x] === foldT[best] && x > best))) best = x; if (best >= 0) unfolds.push(best) } }
     } finally { if (process.env.DBG) { const s1_ = hubSum(ms); if (s1_ !== s0_) console.error('t', t, 'hub', h, 'size', ms.length, 'delta', s1_ - s0_) } } }
     const sP = process.env.DBG ? SP() : 0
@@ -92,7 +94,7 @@ export function run(start, T, flip = -1, hook = null, flipAt = 0) {
     if (process.env.DBG && t > 0) { const z = SP(); if (globalThis.__last !== undefined && (sE !== globalThis.__last || sP !== sE || z !== sP)) console.error('t', t, 'E', sE - globalThis.__last, 'P', sP - sE, 'U', z - sP) ; globalThis.__last = z } else if (process.env.DBG) globalThis.__last = SP()
     if (hook) hook(t, a, into, pl, ch)
     let sp = 0, sq = 0; for (let r = 0; r < N; r++) { sp += pl[r]; sq += ch[r] }
-    rows.push([lit / live, met / P, made / P, held / P, back / P, pn ? plt / pn : 0, sp, bounced / P, sq])
+    rows.push([lit / live, met / P, made / P, held / P, back / P, pn ? plt / pn : 0, sp, bounced / P, sq, nocarry / P])
   }
   return { a, into, rows }
 }

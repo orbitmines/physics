@@ -1,0 +1,405 @@
+diff --git a/physics.orbitmines.com/physics/ElectroDynamics.ts b/physics.orbitmines.com/physics/ElectroDynamics.ts
+index b4862a6d..29eb29ab 100644
+--- a/physics.orbitmines.com/physics/ElectroDynamics.ts
++++ b/physics.orbitmines.com/physics/ElectroDynamics.ts
+@@ -240,8 +240,8 @@ export function electroTheorems(lv: Electro): Found[] {
+     says: `the vacuum takes on the nucleus's polarity in a cloud that falls off over a few places, as 1/R^k cut off past ℓ${[hX, hE].every(h => h.k > 0 && h.k < 1) ? ', k between a plain e^{-R/ℓ} (0) and a screened field\'s e^{-R/ℓ}/R (1)' : ''}, and each level agrees on it within ${f(wX * 100, 2)}% (G^XOR) and ${f(wE * 100, 2)}% (G^XOR+XOR) from R = 2 to 8. The range is not one number: with k held at 1 it is ${f(fit(cX, 1).l, 3)} and ${f(fit(cE, 1).l, 3)} places${sX && sE ? `, and in a box of ${sX.box ?? 20}, its walls at ${(sX.box ?? 20) / 2} and fitted to R = ${upto(sX)}, ${f(fit(sX, 1).l, 3)} and ${f(fit(sE, 1).l, 3)}: the box sets it as much as the rules do` : ''}. With a charge on the rays the cloud is tighter: the charges the nucleus sends are turned round it, and the vacuum's noise turns them every pass`,
+     steps: [
+       sx('/S.1', 'the nucleus sends its own polarity out of every way'),
+-      sx('/M.1', 'opposite ones meeting are gone; alike ones turn back'),
+-      sx('/M.2', 'the vacuum makes rays in opposite pairs: it adds no polarity of its own'),
++      sx('/1', 'opposite ones meeting are gone; alike ones turn back'),
++      sx('/2', 'the vacuum makes rays in opposite pairs: it adds no polarity of its own'),
+       { kind: 'computed', because: `held still, the vacuum settled round it, in a closed box of ${cX.box ?? 20} (R in places: an axis step is one, a diagonal one √2)`, eq: R`\langle p\rangle\paren{R} = \frac{1}{W}\sum_{d}\langle p\,n\rangle\paren{R, d}`, says: `shell by shell; the empty vacuum is ρ = ${f(cX.empty, 4)} on the field. Fitted with k free on the field: k = ${f(fX.k, 2)}, ℓ = ${f(fX.l, 3)} (G^XOR), k = ${f(fE.k, 2)}, ℓ = ${f(fE.l, 3)} (G^XOR+XOR)`, work: [
+         ...cl(cX, 9).map(r => R`G^{XOR},\ R = ${r}: \quad ${f(cX.polarity.rays[r], 3)} \aside{rays}, \quad ${f(cX.polarity.field[r], 3)} \aside{field}`),
+         ...cl(cE, 9).map(r => R`G^{XOR+XOR},\ R = ${r}: \quad ${f(cE.polarity.rays[r], 3)} \aside{rays}, \quad ${f(cE.polarity.field[r], 3)} \aside{field}${cE.charge ? R`, \quad q: ${f(cE.charge.rays[r], 3)}, ${f(cE.charge.field[r], 3)}` : ''}`)], notes: [] },
+diff --git a/physics.orbitmines.com/physics/Field.ts b/physics.orbitmines.com/physics/Field.ts
+index 5c72a202..6d62b223 100644
+--- a/physics.orbitmines.com/physics/Field.ts
++++ b/physics.orbitmines.com/physics/Field.ts
+@@ -4,7 +4,7 @@
+ //
+ // Every place gathers what comes to it, so no two threads write to one number, and the card can run it as it runs the rest.
+ import { equation, kinds, tables, SUM, type Table } from './Reading.ts'
+-import { HOLD, MASS, HELD_MOST, PAIRED, landOf, program, type Kernel } from './Kernel.ts'
++import { HOLD, MASS, HELD_MOST, pairedOf, landOf, program, type Kernel } from './Kernel.ts'
+ import { World, tradesOf, type Layout, type Setup } from './World.ts'
+ import { hold } from './Calm.ts'
+ import { read } from '../ray/Program.ts'
+@@ -470,7 +470,10 @@ ${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${
+         // light dark. What lands on a ray comes from the one point behind it.
+         const L = (x: string) => `(${K1.map(i => `f${i}[${x}]`).join(' + ')})`, G = (x: string) => `lsum[${x}]`
+         // How lit each ray is, added once for the gain to read (a point reads its neighbours' twice over).
+-        kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.rule, text: `lsum[r] = ${L('r')}` })
++        // (`x.was.lights_around`: how lit as the tick began, before any rule of it has run - a kernel of no rule runs at the tick's start;
++        // a line is then dark as the tick began and still, (1 - ρ₀)(1 - ρ), and it lights the point's own two ways, not the rays a step on)
++        kernels.push({ name: `${name}_lit`, over: 'rays', rule: t.was ? -1 : t.rule, text: `lsum[r] = ${L('r')}` })
++        const still = t.was ? ` * max(real(0), 1 - ${L('r')}) * max(real(0), 1 - ${L('b')})` : ''
+         // A ray in set j: its way as the set needs (`joined`: past the lattice's ways; `ahead`: it leads somewhere), and lit or dark as it needs.
+         const member = (j: number) => { const set = H!.sets[j], tests = set.filter(l => l.word !== 'active').map(l => l.word === 'joined' ? `${l.is ? '' : '!'}(d >= ${s.WAYS})` : `${l.is ? '' : '!'}(across[r] >= 0)`), act = set.filter(l => l.word === 'active').map(l => l.is ? `${G('r')}` : `max(real(0), 1 - ${G('r')})`)
+           return `(${tests.length ? `${tests.join(' & ')} ? ` : ''}${act.length ? act.join(' * ') : 'real(1)'}${tests.length ? ' : real(0)' : ''})` }
+@@ -479,11 +482,11 @@ ${K1.length > 1 ? `${K1.map(i => `${pk('r', i)} = v * (keep * (l > 0.000001 ? ${
+ if there[n] == 1 & made > 0.000001 {\nArray.range(W).for(d => {\nr := n * W + d\n${H!.sets.map((_, j) => `c${j} := ${member(j)}\ne${j} = e${j} + c${j}\n${[...Array(CM[j]).keys()].reverse().map(c => `p${j}_${c + 1} = p${j}_${c + 1} * (1 - c${j}) + p${j}_${c} * c${j}`).join('\n')}\np${j}_0 = p${j}_0 * (1 - c${j})`).join('\n')}\n})\n}
+ ${H!.draws.map((dr, j) => { const terms = grid.map(at => [Math.min(Math.max(0, counted(dr.k, at)), at[dr.set]), at] as [number, number[]]).filter(([v]) => v > 0).map(([v, at]) => `${v} * ${at.map((c, q) => `p${q}_${c}`).join(' * ')}`)
+   return `hs${j}[n] = e${dr.set} > 0.000001 ? (${terms.join(' + ') || 'real(0)'}) / e${dr.set} : real(0)` }).join('\n')}`
+-        kernels.push({ name: `${name}_gain`, over: 'points', rule: t.rule, text: `all := real(1)\nnone := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nall = all * (1 - dl * (1 - t1 * t2))\nnone = none * (1 - dl)\n}\n})
++        kernels.push({ name: `${name}_gain`, over: 'points', rule: t.rule, text: `all := real(1)\nnone := real(1)\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})${still}\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nall = all * (1 - dl * (1 - t1 * t2))\nnone = none * (1 - dl)\n}\n})
+ made := there[n] == 1 ? max(real(0), all - none) : real(0)\nmade_at_[n] = made
+-Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\nif q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}\n}\n})`.replace('made_at_[n]', 'wdark[n]') })
++Array.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & there[n] == 1 {\nq := across[r]\no := across[b]\ndl := (1 - ${G('r')}) * (1 - ${G('b')})${still}\nt1 := q >= 0 ? 1 - ${G('opposite[q]')} : real(1)\nt2 := o >= 0 ? 1 - ${G('opposite[o]')} : real(1)\nrest := 1 - dl * (1 - t1 * t2)\np := rest > 0.000001 ? all / rest * dl * t1 * t2 : real(0)\n${t.was ? 'gain[r] = gain[r] + p\ngain[b] = gain[b] + p' : 'if q >= 0 {\ngain[opposite[q]] = gain[opposite[q]] + p\n}\nif o >= 0 {\ngain[opposite[o]] = gain[opposite[o]] + p\n}'}\n}\n})`.replace('made_at_[n]', 'wdark[n]') })
+         // Where rays carry a polarity, a line lights an opposite pair: each ray it lights is + or − alike often, and nothing else.
+-        const paired = PAIRED.fields.filter(f => every.some(k => k[f] !== undefined)), made = every.map((k, i) => ({ k, i })).filter(({ k }) => paired.length ? Object.entries(k).every(([f, v]) => paired.includes(f) ? v !== 0 : v === 0) : true), share = made.length ? 1 / made.length : 1
++        const paired = pairedOf(theory.fields).filter(f => every.some(k => k[f] !== undefined)), made = every.map((k, i) => ({ k, i })).filter(({ k }) => paired.length ? Object.entries(k).every(([f, v]) => paired.includes(f) ? v !== 0 : v === 0) : true), share = made.length ? 1 / made.length : 1
+         kernels.push({ name, over: 'rays', rule: t.rule, text: `if gain[r] > 0 {\nroom := max(real(0), 1 - ${L('r')})\ngot := min(room, gain[r])\n${(made.length ? made : [{ i: 0 }]).map(({ i }) => `f${i}[r] = f${i}[r] + got * ${num(share)}`).join('\n')}\ngain[r] = real(0)\n}` })
+         // WHAT THE BODY DOES AFTER ITS UNFOLD (Kernel.ts `_hand`): once the pass's lights have landed, as the rays have it - the sets read
+         // off the rays as they now are, and each ray of a drawn set gains as often as the point makes, it is in the set and is drawn, in
+diff --git a/physics.orbitmines.com/physics/Kernel.ts b/physics.orbitmines.com/physics/Kernel.ts
+index 905e8599..43e373c9 100644
+--- a/physics.orbitmines.com/physics/Kernel.ts
++++ b/physics.orbitmines.com/physics/Kernel.ts
+@@ -75,8 +75,14 @@ export function lists(theory: Theory, { follow = false } = {}): Record<string, S
+ export const FIXED: Record<string, 'ray' | 'way' | 'source' | 'source way'> = { across: 'ray', opposite: 'ray', unit: 'way', offset: 'way', bright: 'source way', mass: 'source', weighs: 'source', moves: 'source' }
+ export const fixed = (theory: Theory) => ({ ...FIXED, ...Object.fromEntries(theory.carried.map(f => [`choose_${f}`, 'source way' as const])) })
+ 
+-/** What the vacuum makes in opposite pairs, where the rays carry it: a polarity (G^XOR). A charge is open (Electro readings). */
+-export const PAIRED: { fields: string[] } = { fields: ['polarity'] }
++/**
++ * What creation makes in opposite pairs (the user 2026-12-28, "Signed fields, general"): every signed field - its values sum to
++ * 0 - is made so that what is made adds up to nothing. Read off the field's values, not its name: a field with a 0 among its
++ * values is made 0 (a charge), one without (a polarity, -1 | 1) is made as an opposite pair on a line. `PAIRED.fields` overrides
++ * the derived list, for a research reading only.
++ */
++export const PAIRED: { fields?: string[] } = {}
++export const pairedOf = (fields: { name: string, values: number[] }[]) => PAIRED.fields?.filter(f => fields.some(x => x.name === f)) ?? fields.filter(f => f.values.length > 1 && f.values.reduce((a, b) => a + b, 0) === 0 && !f.values.includes(0)).map(f => f.name)
+ export class Unknown extends Error {}
+ /**
+  * The landing (`x.settle`): what is left where two rays come onto one way. Where rays carry a polarity (G^XOR, G^XOR+XOR) the
+@@ -223,7 +229,7 @@ class Lowering {
+       if (name === 'density') return { is: 'number', text: `density[${n}]` }
+       if (name === 'busy') return { is: 'truth', text: `source[${n}] >= 0 | ${this.lit(n, x.then)} > 0` }
+       if (name === 'neutral') return { is: 'truth', text: `source[${n}] < 0 & ${this.lit(n, x.then)} == 0` }
+-      if (x.then && !['source', 'vacuum'].includes(name)) return this.no(`Of how a point stood when the tick began only \`neutral\`, \`busy\` and its \`rays\` can be read`)
++      if (x.then && !['source', 'vacuum', 'lights_around'].includes(name)) return this.no(`Of how a point stood when the tick began only \`neutral\`, \`busy\` and its \`rays\` can be read`)
+       if (name === 'folds') { const c = this.fresh(); this.out.push(`${c} := 0`); this.loop(n, (_, r) => this.out.push(`${c} = ${c} + folds[${r}]`)); return { is: 'number', text: c } }
+       if (['unfold', 'grow', 'trade', 'lights_around'].includes(name)) { this.act(x, name, []); return name === 'lights_around' ? { is: 'truth', text: '0 == 0' } : { is: 'none' } }
+     }
+@@ -305,7 +311,7 @@ class Lowering {
+     }
+     if (x.is === 'vertex') {
+       if (name === 'trade') { this.trading = true; return }
+-      if (name === 'lights_around') { this.touched.light = true; this.out.push(`ar_${x.n} := 0`); this.around = x.n; return }
++      if (name === 'lights_around') { this.touched.light = true; this.out.push(`ar_${x.n} := 0`); this.around = x.n; this.around_was = !!x.then; return }
+       if (name === 'unfold') {
+         this.touched.returns = this.makes = true
+         this.loop(x.n, (_, r) => this.out.push(`folds[${r}] = 0`))
+@@ -339,6 +345,8 @@ class Lowering {
+   turning = false
+   trading = false
+   around = ''
++  /** `x.was.lights_around`: a point reads its lines, and the rays a step on, as they stood when the tick began, and lights its own ways */
++  around_was = false
+   keeping = false
+   /** Whether it can make a point of space stand. */
+   makes = false
+@@ -544,6 +552,7 @@ export function lower(theory: Theory, readings: Readings, { extra = false, flat
+   for (const c of theory.carried) if (!theory.fields.some(f => f.name === c)) throw new Unknown(`"${c}" is carried, but \`Boundary += { }\` does not say what it is`)
+   const K = (name: string, over: Kernel['over'], text: string) => kernel(name, over, text, extra, flat)
+   const was = { read: false }
++  { const ss = theory.rules.map(r => idSalt(r.id)); if (new Set(ss).size !== ss.length) throw new Unknown(`Two rules' ids draw the same coins: ${theory.rules.map(r => r.id).join(', ')}`) }
+   const passes = theory.rules.map((rule, i): Pass => {
+     try { return { rule, kernels: rulePass(theory, readings, rule, i, K, was, trades, dims, lattice, follow) } } catch (e) { throw e instanceof Unknown ? new Unknown(`${rule.id} ${rule.name}: ${e.message}`) : e }
+   })
+@@ -571,11 +580,15 @@ export function afterUnfold(rule: Rule): { first: Node, rest: Node } | null {
+   return { first: (b.construct === 'block' ? { ...b, statements: [head] } : head) as Node, rest: { construct: 'block', statements: yes.slice(k + 1) } as unknown as Node }
+ }
+ 
++/** A rule's coin salt from its id (FNV-1a, 1..4095): the same rule draws the same coins wherever it stands in the theory. */
++export const idSalt = (id: string) => { let h = 2166136261; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return 1 + h % 4095 }
+ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K: (name: string, over: Kernel['over'], text: string) => Kernel, was = { read: false }, trades: number[][] = [], dims = 3, lattice = 0, follow = false): Kernel[] {
++  // the rule's coins are keyed by its id, not its place in the list, so the same rule draws the same in any order of the rules
++  const S = idSalt(rule.id)
+   const out: Kernel[] = [], name = `rule${i}`
+   const at = { Edge: 'r', Ray: 'r', Boundary: 'r', Vertex: 'n', Source: 's', World: 's' }[rule.over]
+   if (!at || rule.over === 'World') throw new Unknown(`A rule is about each Edge, Ray, Boundary, Vertex or Source, not ${rule.over}`)
+-  const l = new Lowering(theory, readings, i + 1, rule.over === 'Edge' ? 'r' : at); l.follow = follow
++  const l = new Lowering(theory, readings, S, rule.over === 'Edge' ? 'r' : at); l.follow = follow
+   const self: Thing = rule.over === 'Edge' ? { is: 'edge', a: 'a', b: 'b' } : rule.over === 'Vertex' ? { is: 'vertex', n: 'n' } : rule.over === 'Source' ? { is: 'source', s: 's' } : { is: rule.over === 'Ray' ? 'ray' : 'boundary', r: 'r' }
+   l.begin(rule, self)
+   const where = l.where(rule, self), before = l.out.splice(0).join('\n')
+@@ -597,7 +610,7 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K:
+     // join ways makes no trade touching one of its parted lattice ways. `follow`: where each ray a trade moves came from (a measurement).
+     const TR = readings.trades ?? 'every match', coin = /^one a point on a coin of ([\d.]+)$/.exec(TR)
+     const ONE = TR === 'one a point' || TR === 'one a point, head-on' || !!coin, ONCE = TR === 'a ray once', HEAD = TR === 'head-on' || TR === 'one a point, head-on', FIRST = TR === 'one try a point'
+-    const go = coin ? `go := rnd(${(i + 1) * 16 + 14}, n) < ${Math.round(Math.max(0, Math.min(1, +coin[1])) * 2147483647)} ? 1 : 0\n` : ''
++    const go = coin ? `go := rnd(${S * 16 + 14}, n) < ${Math.round(Math.max(0, Math.min(1, +coin[1])) * 2147483647)} ? 1 : 0\n` : ''
+     const when = `${ONE ? ' & done == 0' : ''}${FIRST ? ' & j == 0' : ''}${coin ? ' & go == 1' : ''}`
+     const own = lattice ? `own := 0\nArray.range(W - ${lattice}).for(q => {\nif across[n * W + ${lattice} + q] >= 0 {\nown = 1\n}\n})\n` : ''
+     const guard = HEAD || lattice ? `ok_ := ${HEAD ? 'opposite[a] == b ? 1 : 0' : '1'}\n${lattice ? 'if own == 1 & (across[a] < 0 | across[b] < 0 | across[e] < 0 | across[f] < 0) {\nok_ = 0\n}\n' : ''}` : '', ok = HEAD || lattice ? 'ok_ == 1 & ' : ''
+@@ -605,20 +618,27 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K:
+     const did = ONE ? 'done = 1\n' : '', clear = ONCE ? `Array.range(W).for(d => {\ngave[n * W + d] = 0\n})\n` : ''
+     const fresh = follow ? `Array.range(W).for(d => {\nfollow[n * W + d] = 0\n})\n` : '', tagF = follow ? 'ta_ := follow[a]\ntb_ := follow[b]\nfollow[a] = 0\nfollow[b] = 0\nfollow[e] = ta_ > 0 ? ta_ : a + 1\nfollow[f] = tb_ > 0 ? tb_ : b + 1\n' : '', tagB = follow ? 'te_ := follow[e]\ntf_ := follow[f]\nfollow[e] = 0\nfollow[f] = 0\nfollow[a] = te_ > 0 ? te_ : e + 1\nfollow[b] = tf_ > 0 ? tf_ : f + 1\n' : ''
+     // The coin is drawn only where its trade can be made: a draw changes nothing, so the same trades are made, and most cannot be.
+-    out.push(K(name, 'points', `if there[n] == 1 {\n${fresh}off := rnd(${(i + 1) * 16 + 12}, n) % ${NT}\npick := rnd(${(i + 1) * 16 + 13}, n) % ${strides.length * 2}\nst := ${strides[0]}\n${strides.map((v, j) => `if pick % ${strides.length} == ${j} {\nst = ${v}\n}`).join('\n')}\n${ONE ? 'done := 0\n' : ''}${go}${own}Array.range(${trades.length}).for(j => {\nk := (j * st + off) % ${NT}\nif pick >= ${strides.length} {\nk = ${NT} - 1 - k\n}\na := n * W + trade_of[k * 4]\nb := n * W + trade_of[k * 4 + 1]\ne := n * W + trade_of[k * 4 + 2]\nf := n * W + trade_of[k * 4 + 3]\n${guard}if ${ok}active[a] > 0 & active[b] > 0 & active[e] == 0 & active[f] == 0${okF} {\nif rnd(${(i + 1) * 16 + 11}, n * ${NT} + k) % 2 == 0${when} {\nactive[a] = 0\nactive[b] = 0\nactive[e] = 1\nactive[f] = 1\n${did}${mkF}${tagF}${carry('a', 'b', 'e', 'f')}}\n} else {\nif ${ok}active[a] == 0 & active[b] == 0 & active[e] > 0 & active[f] > 0${okB} {\nif rnd(${(i + 1) * 16 + 11}, n * ${NT} + k) % 2 == 0${when} {\nactive[a] = 1\nactive[b] = 1\nactive[e] = 0\nactive[f] = 0\n${did}${mkB}${tagB}${carry('e', 'f', 'a', 'b')}}\n}\n}\n})\n${clear}}`))
++    out.push(K(name, 'points', `if there[n] == 1 {\n${fresh}off := rnd(${S * 16 + 12}, n) % ${NT}\npick := rnd(${S * 16 + 13}, n) % ${strides.length * 2}\nst := ${strides[0]}\n${strides.map((v, j) => `if pick % ${strides.length} == ${j} {\nst = ${v}\n}`).join('\n')}\n${ONE ? 'done := 0\n' : ''}${go}${own}Array.range(${trades.length}).for(j => {\nk := (j * st + off) % ${NT}\nif pick >= ${strides.length} {\nk = ${NT} - 1 - k\n}\na := n * W + trade_of[k * 4]\nb := n * W + trade_of[k * 4 + 1]\ne := n * W + trade_of[k * 4 + 2]\nf := n * W + trade_of[k * 4 + 3]\n${guard}if ${ok}active[a] > 0 & active[b] > 0 & active[e] == 0 & active[f] == 0${okF} {\nif rnd(${S * 16 + 11}, n * ${NT} + k) % 2 == 0${when} {\nactive[a] = 0\nactive[b] = 0\nactive[e] = 1\nactive[f] = 1\n${did}${mkF}${tagF}${carry('a', 'b', 'e', 'f')}}\n} else {\nif ${ok}active[a] == 0 & active[b] == 0 & active[e] > 0 & active[f] > 0${okB} {\nif rnd(${S * 16 + 11}, n * ${NT} + k) % 2 == 0${when} {\nactive[a] = 1\nactive[b] = 1\nactive[e] = 0\nactive[f] = 0\n${did}${mkB}${tagB}${carry('e', 'f', 'a', 'b')}}\n}\n}\n})\n${clear}}`))
+   }
+   else if (l.around) {
+     // Where the rays carry a polarity, the two rays a line lights carry opposite ones - which is which on an even coin, a coin to
+     // a line - and nothing else: the pair is made from nothing, so it adds up to nothing.
+-    const paired = PAIRED.fields.filter(f => theory.fields.some(x => x.name === f)), polar = paired.length > 0, salt = (f: string, k: number) => (i + 1) * 16 + (f === 'polarity' ? 14 : 12) + k
++    const paired = pairedOf(theory.fields), polar = paired.length > 0, salt = (f: string, k: number) => S * 16 + (f === 'polarity' ? 14 : 12) + k
+     const pair = paired.map(f => `\nput_${f}[opposite[q]] = put_${f}[opposite[q]] + (rnd(${salt(f, 0)}, min(r, b)) % 2 == 0 ? 1 : -1) * (r < b ? 1 : -1)`).join('')
+     // A point lights the rays a step on along every line dark at it, both ways, as the pass began - all of them, or none where one is
+     // lit already. Read off the tick as it stood, so it is the same in any order; what two points light at once is lit once.
++    // `x.was.lights_around` (user 2026-12-26 "Adopt", 2026-12-28 "1."): a point lights its own two ways along every line dark at it
++    // as the tick began and still - none where a ray a step on was lit as the tick began. It reads the tick's start and writes only
++    // its own ways, so news of it goes a step a tick.
++    if (l.around_was) {
++      const own = paired.map(f => `\nput_${f}[r] = put_${f}[r] + (rnd(${salt(f, 0)}, min(r, b)) % 2 == 0 ? 1 : -1) * (r < b ? 1 : -1)\nput_${f}[b] = put_${f}[b] - (rnd(${salt(f, 0)}, min(r, b)) % 2 == 0 ? 1 : -1) * (r < b ? 1 : -1)`).join('')
++      out.push(K(name, 'points', `${before}\nif there[n] == 1 & ${where} {\nok := 1\nany := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r != b & was[r] == 0 & was[b] == 0 & active[r] == 0 & active[b] == 0 {\nany = 1\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\nif was[opposite[q]] > 0 {\nok = 0\n}\n}\n}\n})\nif ok == 1 & any == 1 {\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif r < b & was[r] == 0 & was[b] == 0 & active[r] == 0 & active[b] == 0 {\ngave[r] = gave[r] + 1\ngave[b] = gave[b] + 1${own}\n}\n})\n${l.out.filter(x => !x.startsWith('ar_')).join('\n')}${split ? '\nfired[n] = 1' : ''}\n}\n}`))
++    } else
+     out.push(K(name, 'points', `${before}\nif there[n] == 1 & ${where} {\nok := 1\nany := 0\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nany = 1\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\nif active[opposite[q]] > 0 {\nok = 0\n}\n}\n}\n})\nif ok == 1 & any == 1 {\nArray.range(W).for(d => {\nr := n * W + d\nb := opposite[r]\nif active[r] == 0 & active[b] == 0 {\nq := across[r]\nif q >= 0 & there[quotient(q, W)] == 1 {\ngave[opposite[q]] = gave[opposite[q]] + 1${pair}\n}\n}\n})\n${l.out.filter(x => !x.startsWith('ar_')).join('\n')}${split ? '\nfired[n] = 1' : ''}\n}\n}`))
+     out.push(K(`${name}_done`, 'rays', `if gave[r] > 0 {\nactive[r] = 1\ngave[r] = 0\n${polar ? `${theory.fields.filter(f => !paired.includes(f.name)).map(f => `${f.name}[r] = 0\n`).join('')}${paired.map(f => `${f}[r] = put_${f}[r] > 0 ? 1 : (put_${f}[r] < 0 ? -1 : (rnd(${salt(f, 1)}, r) % 2 == 0 ? 1 : -1))\nput_${f}[r] = 0\n${l.touched.fields ? `wrote_${f}[r] = 0\n` : ''}`).join('')}` : ''}}`))
+     // the rest of the body, once the lights have landed: each lit point draws only its own ways, and what it lights lands at once
+     if (split) {
+-      const h = new Lowering(theory, readings, i + 1, at); h.begin(rule, self); h.where(rule, self); const hb = h.out.splice(0).join('\n'); h.run(split.rest)
++      const h = new Lowering(theory, readings, S, at); h.begin(rule, self); h.where(rule, self); const hb = h.out.splice(0).join('\n'); h.run(split.rest)
+       if (h.around || h.trading || h.turning || h.keeping || h.moving || h.handed) throw new Unknown(`${rule.id}: what creation does after its lights must only light and mark its own ways`)
+       out.push(K(`${name}_hand`, 'points', `if fired[n] == 1 {\nfired[n] = 0\n${hb}\n${h.out.join('\n')}\n}`))
+       const lines: string[] = [`if took[r] > 0 | gave[r] > 0 {\nactive[r] = took[r] > 0 ? 0 : 1\ntook[r] = 0\ngave[r] = 0\n}`]
+@@ -634,7 +654,7 @@ function rulePass(theory: Theory, readings: Readings, rule: Rule, i: number, K:
+   else if (l.turning) out.push(K(name, 'points', turn(theory, l)))
+   else if (l.keeping) out.push(...keep(l, name, K))
+   else if (l.moving) out.push(...move(theory, name, where, K, readings, dims))
+-  else if (rule.over === 'Edge') out.push(K(name, 'rays', `o := across[r]\nif o > r {\nif there[quotient(r, W)] == 1 & there[quotient(o, W)] == 1 {\nflip := rnd(${(i + 1) * 16 + FLIP}, r) % 2\na := flip == 0 ? r : o\nb := flip == 0 ? o : r\n${body}\n}\n}`))
++  else if (rule.over === 'Edge') out.push(K(name, 'rays', `o := across[r]\nif o > r {\nif there[quotient(r, W)] == 1 & there[quotient(o, W)] == 1 {\nflip := rnd(${S * 16 + FLIP}, r) % 2\na := flip == 0 ? r : o\nb := flip == 0 ? o : r\n${body}\n}\n}`))
+   else if (rule.over === 'Source') out.push(K(name, 'sources', body))
+   else out.push(K(name, rule.over === 'Vertex' ? 'points' : 'rays', `if there[${rule.over === 'Vertex' ? 'n' : 'quotient(r, W)'}] == 1 {\n${body}\n}`))
+ 
+@@ -678,7 +698,7 @@ came[n * W + d] = 0
+   // A ray handed on is there once every ray has been handed (all step at once, none sees another half done): unless a rule of its
+   // own says when (`x.settle`, the older G/4), it lands at the end of the pass that handed it.
+   if (l.handed && !theory.rules.some(r => JSON.stringify(r.body).includes('"settle"'))) {
+-    const m = new Lowering(theory, readings, i + 1, 'r'); m.act({ is: 'ray', r: 'r' }, 'settle', []); out.push(K(`${name}_land`, 'rays', m.out.join('\n')))
++    const m = new Lowering(theory, readings, S, 'r'); m.act({ is: 'ray', r: 'r' }, 'settle', []); out.push(K(`${name}_land`, 'rays', m.out.join('\n')))
+     const LAND = landOf(theory)
+     if (LAND !== 'merge' && theory.carried.includes('polarity')) { // the landing: the alike ray the merge would drop is put where the reading says, if that way is dark
+       const put = (o: string) => theory.carried.map(f => { const fl = theory.fields.find(x => x.name === f)!, lo = Math.min(...fl.values), hi = Math.max(...fl.values); return `${f}[r] = max(${lo}, min(${hi}, x_${f}[${o}]))` }).join('\n')
+diff --git a/physics.orbitmines.com/physics/Reading.ts b/physics.orbitmines.com/physics/Reading.ts
+index 6105269d..58f465eb 100644
+--- a/physics.orbitmines.com/physics/Reading.ts
++++ b/physics.orbitmines.com/physics/Reading.ts
+@@ -65,7 +65,7 @@ export type Carrying = { does: 'carry', rule: number }
+ export type Trading = { does: 'trade', rule: number }
+ /** A point lights the rays a step on along every line dark at it (Kernel.ts `lights_around`); `back`: and hands a point back. */
+ /** `hand`: what the creation's rule goes on to do at the point that made rays, read off its words (below), if anything. */
+-export type Around = { does: 'around', rule: number, back: boolean, hand?: Handing }
++export type Around = { does: 'around', rule: number, back: boolean, hand?: Handing, /** `x.was.lights_around`: its own ways, along lines dark as the tick began and still, none where a ray a step on was lit as it began */ was?: boolean }
+ /**
+  * WHAT A POINT THAT MAKES RAYS DOES TO ITS OWN RAYS, read word by word (the lines after `x.unfold` under `if x.lights_around`):
+  * `sets`, the rays it keeps (`x.rays ~ (r => …)`), each a list of what a ray must be (`joined`, `active`, `ahead` there, each as is or
+@@ -144,7 +144,7 @@ export function tables(theory: Theory, readings: Readings = AS_WRITTEN, only?: n
+       out.push(t); return
+     }
+     if (rule.over === 'Vertex' && words.includes('trade')) { out.push({ does: 'trade', rule: i }); return }
+-    if (rule.over === 'Vertex' && words.includes('lights_around')) { out.push({ does: 'around', rule: i, back: words.includes('unfold'), hand: handing(rule) }); return }
++    if (rule.over === 'Vertex' && words.includes('lights_around')) { out.push({ does: 'around', rule: i, back: words.includes('unfold'), hand: handing(rule), was: words.includes('was') }); return }
+     if (rule.over === 'Vertex') {
+       const p = patch(small(theory, readings, { space: { geometry: 'SQUARE4', size: [5, 5, 1], ends: ['closed', 'closed', 'closed'] } })), { of: l, space: s } = p.world, n = s.index('0,0,0'), mine = p.mine = i => i === n || Math.floor(i / s.W) === n, fill = () => { for (let r = 0; r < s.P * s.W; r++) if (Math.floor(r / s.W) !== n) p.put(r, every[0]) }
+       void mine; const lit = zero(K + 1); let grows = 0
+diff --git a/physics.orbitmines.com/physics/theories/G.ray b/physics.orbitmines.com/physics/theories/G.ray
+index 36fc0905..b5eb053d 100644
+--- a/physics.orbitmines.com/physics/theories/G.ray
++++ b/physics.orbitmines.com/physics/theories/G.ray
+@@ -19,8 +19,8 @@ G: Theory = class {
+   /* two lit ways of a point for two dark ones with the same sum, at random: the heading kept, the rays refracted */
+   rule /t "Refraction" | ν (x: Vertex) => x.trade
+ 
+-  /* a point lights the rays a step on along every line dark at it, both ways - and where it lit them it is handed back a point */
+-  rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
++  /* a point lights its own ways along every line dark at it, as the tick began and still, both ways - none where a ray a step on was lit as the tick began - and where it lit them it is handed back a point */
++  rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.was.lights_around
+ 
+   /* a body sends on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
+   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+diff --git a/physics.orbitmines.com/physics/theories/XOR+XOR.ray b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+index a91b7b44..172c6915 100644
+--- a/physics.orbitmines.com/physics/theories/XOR+XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR+XOR.ray
+@@ -12,13 +12,14 @@ G_XOR_XOR: Theory = class {
+   name = "G^XOR+XOR"
+   carried = ["polarity", "charge"]
+ 
+-  rule /M.1 "Annihilation and turning" | σ (x: 1 Edge{active}) => {
++  rule /1 "Annihilation and turning" | σ (x: 1 Edge{active}) => {
+     a := x.initial.ray
+     b := x.terminal.ray
+     if a.polarity == b.polarity {
+       a.bounced = 1
+       b.bounced = 1
+       a.leaving.grow
++      b.leaving.grow
+     } else {
+       /* opposite polarities annihilate only where their charges cancel; where they don't, they turn back as alike ones do (R1: the user 2026-12-26, "R1 + LANDQ") */
+       if a.charge + b.charge == 0 {
+@@ -31,6 +32,7 @@ G_XOR_XOR: Theory = class {
+         a.bounced = 1
+         b.bounced = 1
+         a.leaving.grow
++        b.leaving.grow
+       }
+     }
+   }
+@@ -41,13 +43,14 @@ G_XOR_XOR: Theory = class {
+   rule /t "Refraction" | ν (x: Vertex) => x.trade
+ 
+   /*
+-   * a point dark on every line makes rays; where its space was joined on past the lattice's own ways it also hands its own
++   * a point lights its own ways along every line dark at it, as the tick began and still (none where a ray a step on was lit as
++   * the tick began); where its space was joined on past the lattice's own ways it also hands its own
+    * dark joined ways + and as many of its dark lattice ways − (hand-back, the user 2026-12-25: "Yes, try it in the rules").
+    * The rays it hands keep the charge creation leaves them, none (the user: "permute"; a charge on either side, or both,
+    * steers them off the nucleus and it is gone within one or two electrons - hydrogen why.md section 19)
+    */
+-  rule /M.2 "Creation" | ν (x: Vertex) => {
+-    if x.lights_around {
++  rule /2 "Creation" | ν (x: Vertex) => {
++    if x.was.lights_around {
+       x.unfold
+       closed := x.rays ~ (r => r.joined & !r.active & r.ahead != None)
+       lattice := x.rays ~ (r => !r.joined & !r.active & r.ahead != None)
+diff --git a/physics.orbitmines.com/physics/theories/XOR.ray b/physics.orbitmines.com/physics/theories/XOR.ray
+index 4a767ae5..722cbe57 100644
+--- a/physics.orbitmines.com/physics/theories/XOR.ray
++++ b/physics.orbitmines.com/physics/theories/XOR.ray
+@@ -8,14 +8,15 @@ G_XOR: Theory = class {
+   name = "G^XOR"
+   carried = ["polarity"]
+ 
+-  rule /M.1 "Annihilation and turning" | σ (x: 1 Edge{active}) => {
++  rule /1 "Annihilation and turning" | σ (x: 1 Edge{active}) => {
+     a := x.initial.ray
+     b := x.terminal.ray
+     if a.polarity == b.polarity {
+-      /* alike: both turn back, and the point between them is made room for */
++      /* alike: both turn back, and each makes room past its own end (the user 2026-12-28: "Alike bounce grows both") */
+       a.bounced = 1
+       b.bounced = 1
+       a.leaving.grow
++      b.leaving.grow
+     } else {
+       /* opposite: as G's, each leaves the point behind it where the way behind is dark */
+       a.deactivate
+@@ -32,8 +33,8 @@ G_XOR: Theory = class {
+   /* two lit ways of a point for two dark ones with the same sum, at random, each keeping its polarity */
+   rule /t "Refraction" | ν (x: Vertex) => x.trade
+ 
+-  /* a point lights the rays a step on along every line dark at it, both ways, as an opposite pair - and is handed back a point */
+-  rule /M.2 "Creation" | ν (x: Vertex) => x.unfold if x.lights_around
++  /* a point lights its own ways along every line dark at it, as the tick began and still, both ways - none where a ray a step on was lit as the tick began - and is handed back a point (a polarity, a signed field, is made in opposite pairs, so what is made adds up to nothing: the lowering's reading of every signed field, the user 2026-12-28) */
++  rule /2 "Creation" | ν (x: Vertex) => x.unfold if x.was.lights_around
+ 
+   /* a body sends, at the polarity it gives that way, on what it stands of its step: its rays go a step a tick, and what of that goes along with it is not left for standing (spare, /S.v) - and only onto a way that is dark (a lit way takes nothing more, nor a polarity); it is pushed back by every send, onto a lit way as well */
+   rule /S.1 "Emission" (x: 1 Boundary{emits & vertex.source.spare}) => {
+diff --git a/physics.orbitmines.com/research/harness/cloud.mjs b/physics.orbitmines.com/research/harness/cloud.mjs
+index 8391a168..3f6789d7 100644
+--- a/physics.orbitmines.com/research/harness/cloud.mjs
++++ b/physics.orbitmines.com/research/harness/cloud.mjs
+@@ -74,6 +74,7 @@ for (let t = 0; t < TT; t++) { for (let k = 0; k < NR; k++) { const lv = PP && w
+     const b = PP ? sq() : null, b0 = SPLIT && w.rules[k].id === (process.env.SPLIT) ? snapP() : null; F ? F.step() : w.step(); if (b0) { const a0 = snapP(); for (let r = 0; r < a0.length; r++) if (a0[r] !== b0[r]) { const n = Math.floor(r / W), j = (r % W) >= WAYS ? 1 : 0, ib = ballIdx.has(n) ? 0 : 2, nw = a0[r] - b0[r]; if (b0[r] === 0) { if (a0[r] > 0) SPLIT[ib + j]++; else SPLIT[4 + ib + j]++ } else SPLIT[8 + ib + j] += nw } } if (PP) { const a = sq(); PP[k][0] += a[0] - b[0]; PP[k][1] += a[1] - b[1] } }
+   if (SPLIT && t % 10 === 9) console.error('split [ball lattice, ball joined, out lattice, out joined] lit +', [...SPLIT.slice(0, 4)], 'lit −', [...SPLIT.slice(4, 8)], 'resigned', [...SPLIT.slice(8)])
+   if (PP && t % 10 === 9) console.error('rays on ways that lead nowhere before /c: Σp', LEAVE[0], 'count', LEAVE[1])
++  if (PP && t % 10 === 9 && w.of.dropped) console.error('dropped by landings so far', w.of.dropped.reduce((a, b) => a + b, 0))
+   if (PP && t % 10 === 9) console.error('per pass Σq, Σp to t', t, JSON.stringify(w.rules.map((r, k) => [r.id ?? k, PP[k][0], PP[k][1]])))
+   const o = readQ(); if (t >= T0) { ticks++; for (let i = 0; i < o.length; i++) acc[i] += o[i] }
+   // the net polarity on lattice ways outside the ball (r >= 4) and within it, a tick
+diff --git a/physics.orbitmines.com/session/Films.ts b/physics.orbitmines.com/session/Films.ts
+index 52eb568f..b1926d9c 100644
+--- a/physics.orbitmines.com/session/Films.ts
++++ b/physics.orbitmines.com/session/Films.ts
+@@ -507,12 +507,11 @@ const base = (id: string) => JSON.parse(JSON.stringify(FILMS.find(f => f.id ===
+ const signed = (from: string, id: string, name: string, about: string, rules: string[], signs: number[], until?: number): Preset => {
+   const f = base(from); f.id = id; f.name = name; f.about = about; (f as Preset & { theory: string }).theory = 'XOR'; f.readings = { ...(f.readings ?? {}), carried: 'goes along' }; f.rules = rules
+   f.events?.forEach((e, i) => { if (e.edit.do === 'light') (e.edit as { polarity?: number }).polarity = signs[i] ?? 1 })
+-  f.look?.strip?.reads?.forEach(r => { r.after = r.after === '/2' ? '/M.2' : r.after })
+   if (until && f.clock) f.clock.until = until
+   return f
+ }
+ FILMS.push(
+-  signed('film.annihilation', 'film.xor.opposite', 'Two opposite rays meet', 'A + and a − meet across an edge: both are gone, and the two points fold into one', ['/M.1', '/c'], [1, -1]),
+-  signed('film.annihilation', 'film.xor.alike', 'Two alike rays meet', 'Two + meet across an edge: both turn back the way they came', ['/M.1', '/c'], [1, 1], 11),
+-  signed('film.creation', 'film.xor.creation', 'A dark point lights, signed', 'Along every line dark at a point, the rays a step on light, one + and one −: what is made from nothing adds up to nothing', ['/M.1', '/c', '/M.2'], []),
++  signed('film.annihilation', 'film.xor.opposite', 'Two opposite rays meet', 'A + and a − meet across an edge: both are gone, and the two points fold into one', ['/1', '/c'], [1, -1]),
++  signed('film.annihilation', 'film.xor.alike', 'Two alike rays meet', 'Two + meet across an edge: both turn back the way they came', ['/1', '/c'], [1, 1], 11),
++  signed('film.creation', 'film.xor.creation', 'A dark point lights, signed', 'Along every line dark at a point, the rays a step on light, one + and one −: what is made from nothing adds up to nothing', ['/M.1', '/c', '/2'], []),
+ )
+diff --git a/physics.orbitmines.com/session/Laws.ts b/physics.orbitmines.com/session/Laws.ts
+index 212d9d30..e7f9e7fc 100644
+--- a/physics.orbitmines.com/session/Laws.ts
++++ b/physics.orbitmines.com/session/Laws.ts
+@@ -994,7 +994,7 @@ const angularTest: Test = {
+ /**
+  * Charge kept locally (conservation.charge-continuity; the critic's missing-tests.md A2): ∂q/∂t + ∇·j = 0 at every point, pass by
+  * pass, on XOR+XOR's rays in a box with its ends joined. q is the charge on a point's lit ways; j is what rays carry across edges:
+- * under /c each lit ray came from the point behind it along its way, and under /M.1 a pair taken across an edge carries one's charge
++ * under /c each lit ray came from the point behind it along its way, and under /1 a pair taken across an edge carries one's charge
+  * to the other. The residual is what is left at a point, per rule: 0 where the rule keeps charge there. Two worlds: no body, and one
+  * held dim body (b .02) sending charge +: where the residual sits says where charge is made; and a start of charges + and 0, whose
+  * unequal pairs bounce. Under /c j follows each ray to the way it was handed onto (Kernel.ts `went`), so the landing's part is in the point.
+@@ -1011,7 +1011,7 @@ function continuity(setup: Setup, ask: Ask): Measured {
+     // /c: each ray's charge carried from its point to the point of the way it was handed onto (Kernel.ts `went`); what the landing
+     // then does stays within that point, so a residual left is the landing making or losing charge there
+     if (id === '/c') for (let r = 0; r < PW; r++) { if (!act0[r] || !ch0[r]) continue; const g = w.of.went[r]; if (!g) continue; div[Math.floor(r / W)] += ch0[r]; div[Math.floor((g - 1) / W)] -= ch0[r] }
+-    if (id === '/M.1') for (let r = 0; r < PW; r++) { if (!act0[r] || w.of.active[r] || !ch0[r]) continue; const a = across[r]; if (a < 0 || !act0[a] || w.of.active[a] || ch0[a] !== -ch0[r]) continue; div[Math.floor(r / W)] += ch0[r] / 2; div[Math.floor(a / W)] -= ch0[r] / 2 }
++    if (id === '/1') for (let r = 0; r < PW; r++) { if (!act0[r] || w.of.active[r] || !ch0[r]) continue; const a = across[r]; if (a < 0 || !act0[a] || w.of.active[a] || ch0[a] !== -ch0[r]) continue; div[Math.floor(r / W)] += ch0[r] / 2; div[Math.floor(a / W)] -= ch0[r] / 2 }
+     let most = 0, sum = 0, n = 0, atBody = 0, total = 0
+     for (let k = 0; k < P; k++) { const e = q1[k] - q0[k] + div[k]; total += q1[k] - q0[k]; if (Math.abs(e) < 1e-9) continue; n++; sum += e; most = Math.max(most, Math.abs(e)); if (src.includes(k)) atBody += e }
+     rows.push({ tick: w.tick, pass: p, most, sum, n, atBody, total })
+@@ -1230,7 +1230,7 @@ const andersonTest: Test = {
+  *  - room as parallel ways: the effective resistance between the marks, each link's conductance its ends' mean density;
+  *  - hops on the graph with each folded point counted as its hub (a topological count);
+  *  - how many points stand, how much is lit, and the density in shells around a body.
+- * Beside it the same world with no creation (/2, /M.2), so only annihilation's grow is left. Calibrated: /c alone keeps every distance.
++ * Beside it the same world with no creation (/2), so only annihilation's grow is left. Calibrated: /c alone keeps every distance.
+  */
+ const HUB = { ticks: 600, every: 60, radar: [60, 200, 400, 580], seeds: 8 } // radar from t 60, past the fold transient (the critic's W36)
+ function hops(setup0: Setup, ask: Ask): Measured {
+@@ -1281,7 +1281,7 @@ const hopsOf = (m: Measured) => { const r = m.rows.filter(x => x.radar === undef
+   return { a, z, plateau, radar: ts.map(t => ({ t, ...at(t, 0) })), ruler: ts.map(t => ({ t, ...at(t, 1) })), series: r } }
+ const hubbleTest: Test = {
+   version: 3, minutes: 60, world: { space: cube(16), start: { lit: '.197869' }, sources: [{ name: 'A', points: { at: ['-4,0,0'] }, bright: '.01', moves: true }, { name: 'B', points: { at: ['4,0,0'] }, bright: '.01', moves: true }] }, ask: { ticks: HUB.ticks, every: HUB.every, seeds: HUB.seeds }, needs: [], measure: hops,
+-  also: { 'no creation': { readings: { without: ['/2', '/M.2'] } as unknown as Partial<Readings>, ask: { seeds: 1 } } },
++  also: { 'no creation': { readings: { without: ['/2'] } as unknown as Partial<Readings>, ask: { seeds: 1 } } },
+   calibrate: [{ name: '/c alone keeps every distance', world: { rules: ['/c'], sources: [], ask: { ticks: 40, every: 20 } }, expect: m => { const h = hopsOf(m), keys = ['lattice', 'length', 'volume', 'resistance', 'hub'], off = Math.max(...keys.map(k => Math.abs(h.z[k] - h.a[k]))); return { ok: off < 1e-6 && h.a.lattice > 0, says: `nothing folds or grows: the marks stay ${h.a.lattice} hops apart and every weighted distance where it was (off by ${off.toExponential(1)})`, value: h.a.lattice } } }],
+   judge(m, _t, theory, more) {
+     const h = hopsOf(m), t = more['no creation'] ? hopsOf(more['no creation']) : undefined, { a, z } = h, g = (k: string) => z[k] / a[k]
+@@ -1295,7 +1295,7 @@ const hubbleTest: Test = {
+   },
+ }
+ /**
+- * Two slits with an alternating-polarity train (em.diffraction on the rays; the critic's test-accuracy.md W29): XOR's /M.1 takes
++ * Two slits with an alternating-polarity train (em.diffraction on the rays; the critic's test-accuracy.md W29): XOR's /1 takes
+  * opposite polarities that meet, which is the one way in the rules a wave could cancel. A box 60 × 48 × 4, open in x, joined in y and z,
+  * settled; from tick 40 (past the fold sector's transient) the plane x = −28 (|y| < 20) lights its +x-leaning ways every tick, + for λ/2 ticks and − for λ/2 (period λ);
+  * a wall of two removed planes at x = −10, −9 with two slits of width 2 at y = ±4 (d = 8); the screen is x = 10 (L = 20). Read per
+@@ -1673,7 +1673,7 @@ const onsagerTest: Test = {
+     const pg = more['polarity gradient']; if (!pg) return { state: 'unknown', says: 'no polarity gradient' }
+     const nn = barOf(m, 'j'), pn = barOf(m, 'jp'), pp = barOf(pg, 'jp'), np = barOf(pg, 'j'), Lpn = { mu: pn.mu / 1, se: pn.se }, Lnp = { mu: np.mu / 2, se: np.se / 2 }
+     const z = Math.abs(Lpn.mu - Lnp.mu) / Math.hypot(Lpn.se, Lnp.se), trivial = Math.abs(Lpn.mu) < 3 * Lpn.se && Math.abs(Lnp.mu) < 3 * Lnp.se
+-    // a polarity gradient held as + at one end and − at the other is a density gradient too: + rays reaching the held − end are taken (/M.1),
++    // a polarity gradient held as + at one end and − at the other is a density gradient too: + rays reaching the held − end are taken (/1),
+     // so the bar empties toward it; a ray current there is that, not a cross effect - the force is not clean, so the ratio is not read
+     const mixed = Math.abs(np.mu) > 3 * np.se
+     return { state: mixed ? 'not measurable' : z <= 2 ? (trivial ? 'partial' : 'holds') : 'fails', value: z, checks: [seedsAgree('the currents', [nn, pn, pp, np])],
+diff --git a/physics.orbitmines.com/test/hand.test.ts b/physics.orbitmines.com/test/hand.test.ts
+index 0b33bdfb..bdc34fb5 100644
+--- a/physics.orbitmines.com/test/hand.test.ts
++++ b/physics.orbitmines.com/test/hand.test.ts
+@@ -9,7 +9,7 @@ const theory = (name: string) => read.theory(readFileSync(new URL(`../physics/th
+ // Creation's hand-back (what it does after `x.unfold`) is drawn once the pass's lights have landed: in its own kernel, never also in the
+ // kernel that lights (2026-12-28, the nucleus ledger), whether the body is a block or a bare `if`.
+ test('the hand-back runs once, after the lights', () => {
+-  const th = theory('XOR+XOR'), i = th.rules.findIndex(r => r.id === '/M.2'), pass = lower(th, AS_WRITTEN, { extra: true }).passes[i]
++  const th = theory('XOR+XOR'), i = th.rules.findIndex(r => r.id === '/2'), pass = lower(th, AS_WRITTEN, { extra: true }).passes[i]
+   const text = (k: string) => JSON.stringify(pass.kernels.find(x => x.name === k)?.body ?? null)
+   assert.ok(pass.kernels.some(k => k.name === `rule${i}_hand`))
+   assert.ok(!text(`rule${i}`).includes('wrote_polarity'), 'the lighting kernel signs no drawn way')

@@ -614,3 +614,40 @@ meeting does all of /M.1" has nothing to apply to, consistently.
   - Routing rays on inner ways (instead of dropping them) and letting the one behind wait did not close it: the waiting ray's
     way can be another's exit.
   - Needs a rule for two rays on one line of one hub (they are one point's way twice). Open.
+
+## 20. pe2 with G's standing-point folds, the no-carry rule, and the sync batch (2026-12-28)
+
+**Standing-point folds** (G as written, `folds: 'standing points'`: an offer only where both end points stand, `into < 0`; the
+critic). **No-carry** (the critic's (a)): no fold while another edge between the two hubs carries a ray, read at E's end. A bug
+in hub creation is fixed: it lit one way of a line, not both, so polarity was made unpaired.
+Results on 10³, 1000 ticks, block on, second half, from starts .02 / .2 / .8:
+
+| | ρ | meetings | creations | held | largest hub (t 250..1000) | Σ |
+|---|---|---|---|---|---|---|
+| G | .120 / .119 / .121 | .35 | .015 | .69-.70 | 14-27 points | |
+| XOR | .112 / .111 / .111 | .13 | .006 | .65 | 12-22 | Σpol drifts 8-16 over 1000 ticks |
+| XOR+XOR (random ±1/0 charge start) | .113 / .113 / .213 | .12 / .12 / .008 | | .66-.70 | 10-26 | Σq exact |
+
+- The hubs no longer percolate. Today's G has ~410 hubs, the largest 11-20 points, held .57-.59 (critic).
+- No-carry blocks .003-.007 folds a point a tick.
+- XOR+XOR from .8 with a random charge start jams: 1.46 alike-or-uncancelled bounces a point a tick, .008 meetings. That is the
+  charge wind in the prototype (charged rays can't annihilate on neutral ones).
+- Σ polarity still moves by 8-16 over 1000 ticks (it was −92..+138). A rare leak is left at hubs. Open.
+- **The front in hops on the graph as it is (a hub one point):** G 1, 2, 3, 3, 3, 4, 4, ... (box-limited at 4); XOR 1, 2, 3, 3,
+  4, 4, ... So it is ≤ 1 a tick. In lattice hops it is 2, 3, 4, 6, 6, 6, 7, 8, 9, 9: folds shortening the way, as the user
+  intends.
+
+**The sync batch in res4** (`orderfree/sync-batch.diff`):
+- Own-ways creation and coins keyed by id.
+- Ids unified (/1 and /2 in every theory; Films, ElectroDynamics, Laws and hand.test follow).
+- The alike bounce grows both `leaving`.
+- **Signed fields, general** (the user 2026-12-28): `PAIRED = ['polarity']` is gone. `pairedOf(fields)` reads the values: a
+  field whose values sum to 0 and hold no 0 (polarity) is made in opposite pairs, one holding a 0 (charge) is made 0. XOR's
+  comment points at the reading.
+
+Reruns on XOR+XOR:
+- em.charge fails as before (Σ charge kept every tick; the minority annihilates away).
+- em.polarity fails as before.
+- conservation.heading partial as before (/c's steering).
+- matter.vacuum: rays .22511 ± .00024 against the stored .21698, field .23884 against .21396; the levels are 6% apart under
+  own-ways.
