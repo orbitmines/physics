@@ -1065,3 +1065,34 @@ A code-and-text review, with no runs. The question is where Tick.ts (lowerTwo) i
 **Not gaps:** the block lasting one tick ("as the tick began" in /2's text); no-carry (`carries`); /1's fold of the two meeting hubs; grows (already in the W61 probe).
 
 **Order:** M6 diagnostic, then M1, then M1 + M2, then M3, then M4, each on the (b .4 − b .1)/.3 ladder with the W60 companion judge. M5's beat test runs beside them. M1, M2 and M4 are readings of the existing text and can be adopted if a single one survives. M3 needs the user's OK on the word, and M5 is a new rule.
+
+## W63 the beat as an aggregate: review of the researcher's design, fact 3's reading, and the M1/default estimates, 2026-12-29
+
+The user's answer on M5: the beat is an aggregate effect, at least in G, on aggregate in G^XOR, at least away from mass; with mass it has to be measured. So there is no phase bit.
+
+**The design (period-2 component and lag-1 autocorrelation of regional create and annihilate counts, at several region sizes, G and XOR, rays and field, then by shell round a body) is the right start. Four changes:**
+1. **Lag-1 autocorrelation can't tell a beat from local refractoriness.** A point that just created is lit and can't create next tick. §26's re-creation profile (P(makes | made k ago): k=0 .07–.10, k=2 .04–.06, k=3 .02, rest .012) gives a negative lag-1 correlation of regional counts at every region size, with no coherence between points.
+   - The discriminant is the scaling with region size N. Incoherent cells give period-2 power ∝ N (amplitude ∝ √N). A coherent, phase-locked beat gives power ∝ N² (amplitude ∝ N).
+   - Better: the phase-demodulated cross-correlation between points at distance r, C₂(r) = ⟨(−1)^t δc_i(t) δc_j(t)⟩, and from it a coherence length ξ.
+   - "The beat on aggregate" is real as a field-like thing only if ξ is several hops or more.
+2. **Measure the whole spectrum (lags 1–8), not only period 2.** §23 found a 3-tick breathing in the field, and §26's age table has its peak at k = 2–3. The aggregate rhythm may be period 3, or a band.
+3. **Use complex demodulation in windows, not one global (−1)^t.** In a box where the exact beat is unstable (W44), the phase can drift or form domains. A fixed reference averages a real but drifting beat to zero. Read the local phase per region and window, and correlate the phases.
+4. **The field can show only the mean mode, not the coherence.** Its per-cell closure drops pair correlations (W52). So compare rays against field on the mean period-k response only, and read ξ and the phase correlation on the rays (GPU).
+
+**Is "a body suppressing or shifting the regional beat, and that spreading" the right reading of fact 3? Yes, as a reading. It is also the first one with a mechanism for long range, but only if the beat is coherent.**
+- A phase of a coherent oscillation is a soft (Goldstone-like) mode: a point source of phase slip gives a static 1/r profile in 3D (Laplace) and travels as a front.
+- An amplitude, such as the held count or the lit share, is a stiff mode. It relaxes within the correlation length, which is what W58–W61 measured: shell 1 only.
+- So the pre-registration:
+  - (i) in the source-free vacuum, ξ ≫ 1 hop. If not, the beat has no stiffness, and a body's phase effect dies within ξ like held space.
+  - (ii) round a body, the beat's local phase shift against the twin falls as 1/d over d ≥ 2, with a 1/d² alternative, and the amplitude suppression is read beside it.
+  - (iii) switching the body on sends a phase front at about c (lagged correlation per shell, as W61's design).
+- If (i) fails, fact 3 under the aggregate reading is stopped by the vacuum's own incoherence. That is a measured result to show the user, not a reason to add a phase bit, which the user has declined.
+
+**The researcher's estimates:**
+- **M1 (whole-hub unfold) freezes the whole vacuum.** With about 2.4 rays a point, nearly every hub of 2 or more always holds a ray. So hubs never return, folds (.009 a point a tick) collect everything into hubs, and nothing grows round the body in particular. Accept that as the expected outcome. Confirm it with one short card run (ρ, the folded share and the mean hub size against t, about 300 ticks). If it freezes, reject M1 as a reading; don't run the ladder on it.
+- **The default as 1/d² × attenuation is already strained by the data.** With ℓ 5.3, a pure flux term predicts h(2)/h(1) ≈ .25 × e^(−1/5.3) ≈ .21. The measured .014 ± .049 excludes that at about 4σ if d1 were all flux.
+  - So d1 needs a contact term (the block bit or the source's own folds, W62 M6) of at least ~8 of its 38 %pt per unit b at 3σ, and the flux term at most ~30.
+  - The estimate has to carry both terms, and M6's diagnostic (fold rate against lifetime per shell) splits them.
+- **One consistency point for the judges.** If held space follows the ray flux (∝ 1/d²), then held space is a force-like density, not the potential. W54 registered h ∝ 1/d because held was read as the potential.
+  - Under the flux mechanism, the matching law is h ∝ 1/d² with the force read directly, not as h's gradient, which would be 1/d³.
+  - Which one held space is, is a reading. The judge must name it before the runs, as W54 did, and not switch after.
