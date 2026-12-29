@@ -989,3 +989,22 @@ Pre-registered, before any run:
     - (b) a bound on any tail, A_{1/d} < X·b at 3σ (now 9.7 %pt per unit b), stated as a bound, not a value.
   - "Fails" goes on the held-space-as-potential reading if (a) holds. "Gravity fails" doesn't follow until the pull is read, and the pull still isn't measured.
 - **For the user's picture ("the discrepancy spreads at c"):** a static profile in a closed box can be null while a front still travels. Use the modulated source's lagged cross-correlation (W58 point 2) on the brightest rung as the second test, before telling the user that held space carries nothing past the neighbours.
+
+## W61 held space under the permuted readings, and the modulated source (laws-rays 502414d6, 5588a62c), 2026-12-29
+
+- **Accepted as measured.** The setup: G, 16³, 16 seeds on the card, t 2000–2400, the (b .4 − b .1)/.3 ladder differenced per seed.
+  - Default reading: d1 38.2 ± 3.5, h(2)/h(1) .014 ± .049, h(3)/h(1) −.052 ± .025.
+  - unfolds 'members only': ratios −.046 ± .053 and .030 ± .034.
+  - 1/d and 1/d² are excluded at > 4σ in both.
+  - The modulated source (b .4, period 400) has d1 at 6.0 ± .4 with a lag of 20 ticks, and d2–d6 null after the look-elsewhere allowance. So no front passes shell 1.
+- **The permutation covers 2 of the free readings, not all.** The user's answer was "Permute the free readings". Kernel.ts's Readings for G also has these switches, which may bear on held space:
+  - folds ('standing points' | 'all it holds'): whose edges fold. This is the most direct lever on how far folding reaches.
+  - lights ('its points' | 'all it holds'): a source lighting the ways of what is folded into it.
+  - grows ('yes' | 'no'): room made at the edge by a lone creation, which is the expansion side of held space.
+  - meets ('across an edge' | 'on a point too'): a second annihilation channel, so more held.
+  - holds, trades (the /t trade count) and keeps.
+  - Run each one that is valid on the two-phase tick, or say why it isn't (one-phase only, or no effect on a fixed source). Then the verdict "held space reaches only the neighbours under every reading" is earned. steer-if-free is XOR+XOR's rule and is a no-op on G, so it needs no run here.
+- **hubTrades 'no' is correctly labelled a diagnostic.** It contradicts /t's text (W49), so it isn't a free reading.
+- **Small items:**
+  - h(3)/h(1) −.052 ± .025 under the default is −2.1σ: a possible deficit ring at d3. W48 saw a ring on 16³ too (d2 < 0 < d3). Look at it in the 20³ ring run, not here.
+  - d1's lag of 20 ticks is a fold and unfold time (held points live ~180 ticks, W48), not travel. It isn't a speed.
