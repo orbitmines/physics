@@ -1218,3 +1218,5 @@ Held (1 − single) by shell (Euclidean torus distance rounded, as vs16), 12³, 
   3. M2 (occupancy along the hub's line);
   4. lights 'all it holds'.
 - **M6 in ff10:** fold-in per standing point and member lifetime by hop, queued at 12³ for b 0, .1 and .4.
+- **Hop-shell references** (`shellR.ts`, EVEN24, the same at 12³-20³). Shell means over shell 1's: 1/R gives .544, .362, .270, .215 at hops 2-5; 1/R² gives .293, .128, .071, .045.
+- **folds 'all it holds'** (test-builder, 16 seeds, 16³, t 2000-2400): h(2)/h(1) −.100 ± .041 and h(3)/h(1) .028 ± .030. It does not spread.
