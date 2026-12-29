@@ -1203,3 +1203,18 @@ Held (1 − single) by shell (Euclidean torus distance rounded, as vs16), 12³, 
   - hop 2 is .82-.86 with a body, against .86-.87 for the dark twin;
   - hop 3+ is flat at ~.87.
 - No body-centred region. M1 is rejected as a source of reach. The field's M1 over-froze (ρ .079 at 6³, t 30).
+
+**§30: why held stops at one hop, and what 1/d needs (2026-12-29).**
+- **The excess.** held excess(d) = h(1 − h)·[δF/F + δτ/τ], with h(1 − h) ≈ .21.
+  - τ: a member returns when it is quiet, so δτ/τ = −δq/q.
+  - δq/q ≈ −Φ(d)/(1 − ρ), with Φ = 24·b·e^{−(d−1)/ℓ}/N(d), ℓ 5.3, N = 18, 74, 170.
+- **Shell 1:** predicted −.148 against the field's −.17, so +3.7 against +3.9.
+- **Shell 2:** predicted −.030 against the field's −.009. That is screening: /2's arrival veto removes shell 1's creation, about .4 of the body's flux at b .1.
+- **Why it can't travel.** Held moves only by folds: D ≈ .009 hop² a tick, and with τ ≈ 180, λ = √(Dτ) ≈ 1.3 hops. 1/d out to d 6 needs Dτ ≥ 36, about 20×.
+- **Prediction for the head:** quiet's shell-2 to shell-1 ratio ≈ .06; held's ≈ −.02.
+- **Readings proposed:**
+  1. folds 'all it holds' (/1's vertex = the hub; the held region moves);
+  2. M3 (/t at held points only; the user decides);
+  3. M2 (occupancy along the hub's line);
+  4. lights 'all it holds'.
+- **M6 in ff10:** fold-in per standing point and member lifetime by hop, queued at 12³ for b 0, .1 and .4.

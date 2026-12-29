@@ -1,0 +1,20 @@
+keep_N 1.000 1.000 0.842 0.652 0.516 0.430 0.370 0.327
+  kap of pair 0 1.0003
+  J: both age 0 over the product 0.999
+  members by hop at t 0 0.0000 0.1871 0.1871 0.1871 0.1871 0.1871 0.1871
+t 0 rho 0.16012 phi 0.0220 single 0.5858 member 0.1870 quiet 0.00007 folds/pt 0.18703 unf 0.00002 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  members by hop at t 25 0.0000 0.6844 0.6408 0.6413 0.6410 0.6410 0.6407
+  kap of pair 0 1.0889
+  J: both age 0 over the product 1.015
+  members by hop at t 50 0.0000 0.7269 0.6702 0.6717 0.6714 0.6714 0.6710
+t 50 rho 0.09924 phi 0.1039 single 0.0716 member 0.6715 quiet 0.01358 folds/pt 0.00962 unf 0.02653 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  members by hop at t 75 0.0000 0.7391 0.6783 0.6804 0.6800 0.6800 0.6796
+  kap of pair 0 1.0873
+  J: both age 0 over the product 1.013
+  members by hop at t 100 0.0000 0.7454 0.6831 0.6854 0.6850 0.6850 0.6846
+t 100 rho 0.09944 phi 0.0978 single 0.0844 member 0.6851 quiet 0.01334 folds/pt 0.00909 unf 0.02458 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  members by hop at t 125 0.0000 0.7493 0.6863 0.6887 0.6883 0.6883 0.6879
+  kap of pair 0 1.0862
+  J: both age 0 over the product 1.012
+  members by hop at t 150 0.0000 0.7520 0.6884 0.6909 0.6905 0.6905 0.6901
+t 150 rho 0.09956 phi 0.0935 single 0.0947 member 0.6906 quiet 0.01317 folds/pt 0.00883 unf 0.02285 meet/offer/fold per pt 0.0000 0.0000 0.0000

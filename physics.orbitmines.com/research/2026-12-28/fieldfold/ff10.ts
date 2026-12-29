@@ -166,7 +166,7 @@ const out: number[] = []; let folds = 0, unf = 0, fstat = [0, 0, 0]
 const ST: Record<string, number> = {}; const st = (k: string, v: number) => { ST[k] = (ST[k] ?? 0) + v }; const RD = +(process.env.RD ?? 50)
 const hop0 = new Int32Array(P).fill(-1); if (BODY !== undefined) { const o = w.space.index('0,0,0'); hop0[o] = 0; let fr = [o]; while (fr.length) { const nx: number[] = []; for (const n of fr) for (let d = 0; d < W; d++) { const x = across[n * W + d]; if (x < 0) continue; const y = Math.floor(x / W); if (hop0[y] < 0) { hop0[y] = hop0[n] + 1; nx.push(y) } } fr = nx } }
 const hopNow = (tick: number) => { const z = [0, 0, 0, 0, 0, 0, 0], c_ = [0, 0, 0, 0, 0, 0, 0]; for (let n = 0; n < P; n++) if (hop0[n] >= 0 && hop0[n] < 7) { z[hop0[n]] += mem[n]; c_[hop0[n]]++ } console.log('  members by hop at t', tick, z.map((v, i) => c_[i] ? (v / c_[i]).toFixed(4) : '-').join(' ')) }
-const PR = { held: new Float64Array(P), mem: new Float64Array(P), rho: new Float64Array(P), q: new Float64Array(P), k: 0 }
+const PR = { held: new Float64Array(P), mem: new Float64Array(P), rho: new Float64Array(P), q: new Float64Array(P), fin: new Float64Array(P), out: new Float64Array(P), k: 0 }
 for (let tick = 0; tick < TT; tick++) {
   const rdP = tick >= TT - RD; if (rdP) { PR.k++; for (let n = 0; n < P; n++) { PR.held[n] += 1 - singleOf(n); PR.mem[n] += mem[n]; let l = 0; for (let d = 0; d < W; d++) l += sum(f, n * W + d); PR.rho[n] += l } }
   fE0.set(f)
@@ -213,7 +213,7 @@ for (let tick = 0; tick < TT; tick++) {
     folds = 0
     for (let n = 0; n < P; n++) for (const [m, ws] of nbr[n]) { if (m <= n) continue; let Fp = 0; for (const r of ws) Fp += Fe(r); if (Fp < 1e-12) continue
       const wN = src[n] >= 0 ? 1 : src[m] >= 0 ? 0 : .5 // the chance n is the root of the fold (a body always is)
-      folds += Fp; addA(n, m, Fp * wN); addA(m, n, Fp * (1 - wN)); dm[n] += Fp * (1 - wN); dm[m] += Fp * wN
+      folds += Fp; addA(n, m, Fp * wN); addA(m, n, Fp * (1 - wN)); dm[n] += Fp * (1 - wN); dm[m] += Fp * wN; if (rd) { PR.fin[n] += Fp * (1 - wN); PR.fin[m] += Fp * wN }
       if (ROOTS) { let vn = 0, vm = 0; for (const r of ws) { vn += Fe(r) * Vs[r]; vm += Fe(r) * Vs[across[r]] } vn /= Fp; vm /= Fp
         const wOf = (z: number, v: number) => { const sd = Math.max(1e-9, 1 - mem[z]), w0 = new Float64Array(KS + 1); let ab = 0; for (let k = 0; k <= KS; k++) { w0[k] = hs[k][z] / sd; ab += k * w0[k] }
           if (RSEL && ab > 1e-6) { let zz = 0; for (let k = 0; k <= KS; k++) { w0[k] *= Math.pow(Math.max(1e-12, v), k / ab); zz += w0[k] } for (let k = 0; k <= KS; k++) w0[k] /= Math.max(1e-15, zz) } else { let zz = 0; for (let k = 0; k <= KS; k++) zz += w0[k]; for (let k = 0; k <= KS; k++) w0[k] /= Math.max(1e-15, zz) } return w0 }
@@ -327,7 +327,7 @@ for (let tick = 0; tick < TT; tick++) {
           for (let j = 0; j <= k; j++) { if (j > 0) cb = cb * (k - j + 1) / j; const v = hk * cb * Math.pow(1 - e, j) * Math.pow(e, k - j); const rj = UNFOLD === 'm1' ? Math.min(1, qr1[n] * Math.pow(pm1[n], j)) : ROOTA ? Math.min(1, qaR[n] * (1 - Math.pow(1 - pR[n], j)) + qhR[n]) : rr; if (j === 0) tmpH[0] += v; else { tmpH[j - 1] += v * rj; tmpH[j] += v * (1 - rj) } } }
         let lost = 0; for (let k = 1; k <= KS; k++) hs[k][n] = tmpH[k]; lost = tmpH[0]; hs[0][n] += lost; rhoR[n] = 0
         if (rd) st('root->single', lost) } }
-    for (let n = 0; n < P; n++) { eta[n] = Math.min(1, eta[n]); if (ROOTS) hs[0][n] += mem[n] * eta[n]; mem[n] -= mem[n] * eta[n] }
+    for (let n = 0; n < P; n++) { eta[n] = Math.min(1, eta[n]); if (ROOTS) hs[0][n] += mem[n] * eta[n]; if (rd) PR.out[n] += mem[n] * eta[n]; mem[n] -= mem[n] * eta[n] }
     if (ROOTS && rd) { let ks = 0, rt = 0; for (let n = 0; n < P; n++) for (let k = 1; k <= KS; k++) { ks += k * hs[k][n]; rt += hs[k][n] } st('roots:members', ks); st('roots:tail', hs.at(-1)!.reduce((a, b) => a + b, 0)) }
     for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < 0) continue; const n = Math.floor(r / W), m = Math.floor(o / W)
       const la = A[r] * eta[m]; A[r] -= la; unf += la; if (o > r) { const lb = B[r] * (1 - (1 - eta[n]) * (1 - eta[m])); B[r] -= lb; B[o] = B[r]; unf += lb } }
@@ -390,6 +390,8 @@ if (BODY !== undefined) { const at = w.space.at, o = w.space.index('0,0,0'), spa
   for (let n = 0; n < P; n++) { const z = HS[hop[n]]; z[0]++; z[1] += PR.held[n] / PR.k; z[2] += PR.mem[n] / PR.k; z[3] += PR.rho[n] / PR.k / W; z[4] += PR.q[n] / PR.k }
   console.log('hop profile: BODY', BODY, 'L', L, '(held share = member, into >= 0)'); console.log('hop points  1-single member  rho     quiet')
   for (let r = 0; r < HR; r++) { const z = HS[r]; if (!z[0]) continue; console.log(String(r).padEnd(3), String(z[0]).padStart(6), (z[1] / z[0]).toFixed(5), (z[2] / z[0]).toFixed(5), (z[3] / z[0]).toFixed(5), (z[4] / z[0]).toFixed(5)) }
+  // M6 (W62): per hop shell, the fold rate into membership per standing point and a member's held lifetime (members / hand-backs)
+  console.log('M6 by hop: fold-in per standing point a tick, member lifetime (ticks)'); for (let r = 0; r < Math.min(HR, 8); r++) { let fi = 0, ou = 0, me = 0, c_ = 0; for (let n = 0; n < P; n++) if (hop[n] === r) { fi += PR.fin[n] / PR.k; ou += PR.out[n] / PR.k; me += PR.mem[n] / PR.k; c_++ } console.log('  ', r, (fi / Math.max(1e-12, c_ - me)).toFixed(5), (ou > 1e-12 ? me / ou : 0).toFixed(2)) }
   if (process.env.DUMP) (await import('node:fs')).writeFileSync(process.env.DUMP, JSON.stringify({ BODY, L, hop: Array.from(hop), sh: Array.from(sh), held: Array.from(PR.held, v => v / PR.k), mem: Array.from(PR.mem, v => v / PR.k), rho: Array.from(PR.rho, v => v / PR.k / W), q: Array.from(PR.q, v => v / PR.k) }))
   console.log('profile: BODY', BODY, 'L', L, 'read the last', PR.k, 'ticks'); console.log('r   points  held    member  rho     quiet')
   for (let r = 0; r < R; r++) { const z = S[r]; if (!z[0]) continue; console.log(String(r).padEnd(3), String(z[0]).padStart(6), (z[1] / z[0]).toFixed(4), (z[2] / z[0]).toFixed(4), (z[3] / z[0]).toFixed(4), (z[4] / z[0]).toFixed(5)) } }
