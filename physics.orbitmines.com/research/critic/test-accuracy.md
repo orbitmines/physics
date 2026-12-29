@@ -1013,3 +1013,55 @@ Pre-registered, before any run:
 - **One limit.** Bit-identical over 300 ticks of one seed proves no effect only if the events the switch gates happened in that run. grows acts only on a lone creation with nothing to hand back. meets 'on a point too' and some trades readings act only on rare coincidences.
 - So for each switch found identical, also count the events it gates in the default run (for grows, the lone creations). Call it "no effect" only if that count is > 0. A count of 0 means "not exercised here", and the switch needs a world that exercises it.
 - Use 4 seeds and the full 2400 ticks for the identity check. On the card that costs little.
+
+## W62 what the lowering misses for held space: §3 and G.ray against Tick.ts (twophase 283e79ae), 2026-12-29
+
+A code-and-text review, with no runs. The question is where Tick.ts (lowerTwo) is narrower than §3's three facts and G.ray's /1, /2, /t and /c, or where the words leave a reading open. Each item is marked **reading** (a permutation of existing text) or **new rule** (needs the user).
+
+**Who hands back, and when (Tick.ts:221, 258).**
+- A whole hub that is quiet (hubk 0, block[root] 0, root quiet) hands back its newest member and creates.
+- Otherwise, in a busy hub:
+  - every quiet member returns itself (`if quiet[n] == 1 { if n != h { returning[n] = 1 }`);
+  - in the default reading, a quiet root also hands back its newest member that has no ray.
+- So a ray on one member keeps only that member, and the hub leaks its other members one by one while rays still cross it.
+
+**M1 (reading, strongest candidate). /2 at a hub: Vertex = the whole hub.**
+- /2's `x: Vertex{neutral}` is one vertex, which for a folded hub is the whole hub. W49 used the same argument for /t at hubs, and that fix changed the vacuum.
+- `neutral` for a hub means no ray on any member and no source. Read that way, nothing in a hub unfolds while any member carries a ray, and a quiet member doesn't return itself.
+- Switch: `unfolds: 'whole hub'`, with hand-back only when hq_ holds.
+- Consequences to measure:
+  - A hub holding the source is never neutral, so it never unfolds. It keeps every fold made at its edge and grows.
+  - That gives a held region spreading out from the body, the "more vacuum near mass" shape. Measure its size against t; growth without bound would be the black-hole end.
+- Also, hq_ reads block of the root only. Under M1 it reads block on every member.
+
+**M2 (reading). A ray routed through a hub occupies every member on its line.**
+- P sends an arrival out by its line's other end through the inner edges, in one tick. k_ counts the active ways at each member n, so the members a ray passes through inside the hub count as empty and can return themselves.
+- "Rays occupying spatial points" read with line identity: the ray occupies the line's points in the hub.
+- Switch: `occupies: 'its ways' | 'its line through the hub'`. It matters mostly together with M1's default off.
+
+**M3 (reading, of a word whose definition is recorded). What makes rays refract.**
+- Fact 2: "the space stays annihilated, which causes rays to refract". In the lowering, /t (`Vertex{busy & vacuum}`, where vacuum means no source stands on it, Kernel.ts:141) trades at every busy point, whether held or not. So held space never changes how rays move, except by the hubs' line routing.
+- Reading: refraction where the space is annihilated, i.e. /t only at folded points (members or roots of a hub with ≥ 2 points).
+- Expected mechanism: rays scatter in the held region, stay near it longer, and keep more of it held, which feeds back outward.
+- Switch: `refracts: 'every busy point' | 'held points only'`.
+- This changes what the recorded word `vacuum` lowers to, so run it as a permutation and take it to the user before adopting.
+
+**M4 (reading). Which point a root hands back.**
+- "hand back a point it holds" doesn't say which. The lowering takes the newest (LIFO, last/newest).
+- Switch: `handsBack: 'newest' | 'oldest' | 'coin'`. Oldest returns the inner folds first, which keeps outer recent folds, the ones near the body's rays, held longer.
+
+**M5 (new rule, ask the user). Fact 1's beat is not a stable state of the lowered vacuum.**
+- §3 fact 1 has a vacuum creating everything, then annihilating everything, with source rays "falling in between". W44: the uniform beat escapes to ρ .11–.23 within 10–20 ticks of a single flipped ray, and the settled vacuum carries about 2.4 rays a point.
+- In that vacuum, "rays on folded points" are mostly the vacuum's own rays. A source's extra ray changes held space only where a point would otherwise be quiet (about 1.3% a tick), so its reach is diluted to its neighbours. That is what W58–W61 measured.
+- The words separate the source's rays (out of phase) from the vacuum's (in phase), but the lowered state has no phase to tell them apart.
+- Anything that makes the beat an attractor, or keeps only out-of-phase rays holding points, needs a new bit or a new rule. That is the user's call.
+- One cheap reading test first: start in the exact beat with a source at b .1 and track the disturbed radius R(t). If R grows at about 1 hop a tick and the beat never heals behind the front, the "discrepancy spreads at c" of fact 3 is the beat's breakdown, not a held profile. The user should see that picture.
+
+**M6 (diagnostic, no switch). What shell 1's excess is made of.**
+- It can be more folds (a rate: the source's rays meet vacuum rays) or longer holding (a lifetime: rays keep points from going quiet).
+- A direct flux effect predicts h(2)/h(1) ≈ .25 (flux ∝ 1/d²). The measured .014 ± .049 excludes that too, so shell 1 is probably the block bit or the folds the source makes, not occupancy.
+- Measure the fold rate and the mean held lifetime per shell, source against twin. That says which of M1–M4 can carry it further.
+
+**Not gaps:** the block lasting one tick ("as the tick began" in /2's text); no-carry (`carries`); /1's fold of the two meeting hubs; grows (already in the W61 probe).
+
+**Order:** M6 diagnostic, then M1, then M1 + M2, then M3, then M4, each on the (b .4 − b .1)/.3 ladder with the W60 companion judge. M5's beat test runs beside them. M1, M2 and M4 are readings of the existing text and can be adopted if a single one survives. M3 needs the user's OK on the word, and M5 is a new rule.
