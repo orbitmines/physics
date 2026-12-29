@@ -1240,3 +1240,10 @@ From W74's read (28³, 16 seeds, batched; jackknife over seeds): M3's push × R�
 - **(1) radial, 28³, M3, 64 seeds, ticks 1000–3000:** a weighted fit of push = A/R^n over R 3–10 (shells weighted by the pooled variance, n and A jackknifed over seeds) gives n = 2 within 1σ, with A ≈ −.9e-3 a point a tick. The outflow's own fit in the same worlds gives n ≈ 2 too. The push's n and the outflow's n agree within 1σ.
 - **(2) then the 64-seed pulls, M3 first,** as W74 (2).
 - No 64-seed default radial: its 16-seed zero (W74) stands as the control.
+
+## W76 predictions registered: the default's far push, window against box (test-builder), 2026-12-29
+
+The default's push × R² over R 3–7/9 (jackknife over 16 seeds) reads −.81 ± .22e-3 at 20³ over t 300–1200 but −.09 ± .23e-3 at 28³ over t 1000–3000; box and window are confounded. The 2×2's other half, 16 seeds each, registered before the runs:
+
+- **(a) 28³, t 300–1200:** about −.8e-3 (the tail is there early).
+- **(b) 20³, t 1000–3000:** about 0 (the tail is early-time only). If it stays near −.8e-3 instead, the tail depends on the box, not the window.
