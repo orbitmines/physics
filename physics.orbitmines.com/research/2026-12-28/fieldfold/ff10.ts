@@ -136,6 +136,9 @@ const mem = new Float64Array(P)
 // none stands alone. single and root are read off it, not off phi as if a point's inner edges were independent.
 const ROOTS = +(process.env.ROOTS ?? 0), RSEL = +(process.env.RSEL ?? 0), PICK = process.env.PICK !== '0', KS = +(process.env.KS ?? 24)
 const hs = Array.from({ length: KS + 1 }, (_, k) => new Float64Array(P).fill(k === 0 ? 1 : 0)), dH = Array.from({ length: KS + 1 }, () => new Float64Array(P))
+// UNFOLD (twophase 84a27718): a, as adopted - a quiet root hands back its newest member with no ray on it (none, nothing goes back), and
+// quiet members hand themselves back; b - a root hands back nothing, only quiet members return themselves (hub quiet or not)
+const UNFOLD = process.env.UNFOLD ?? 'a'
 const ROOTA = +(process.env.ROOTA ?? 0), pR = new Float64Array(P), qaR = new Float64Array(P), qhR = new Float64Array(P)
 const Vs = new Float64Array(P * W).fill(1), etaM = new Float64Array(P), rhoR = new Float64Array(P)
 for (let n = 0; n < P; n++) { slot0[n] = slotM.length; for (const [m, ws] of nbr[n]) { slotM.push(m); slotWays.push(ws); if (m > n && !pairIx.has(n * P + m)) pairIx.set(n * P + m, NPAIR++) } } slot0[P] = slotM.length
@@ -297,9 +300,9 @@ for (let tick = 0; tick < TT; tick++) {
     // the hand-back at P's end, by cause: a member quiet alone hands itself back; a root quiet alone hands back a member with no ray
     // that is not quiet; a quiet hub's root hands back a member. Each takes away every inner edge of the member handed back.
     unf = 0; const rd = tick >= TT - RD
-    for (let n = 0; n < P; n++) { const hc = dark[n] > 1e-12 ? Math.min(1, Qh[n] / dark[n]) : 0; eta[n] = mem[n] > 1e-9 ? Math.min(1, qMem[n] * (1 - hc)) : 0; etaM[n] = eta[n]; if (rd) st('back:member-alone', mem[n] * eta[n]) }
-    qaR.fill(0); qhR.fill(0); pR.fill(0)
-    for (let x = 0; x < P; x++) { const R = rootOf(x); if (R < 1e-9) continue; const hc = dark[x] > 1e-12 ? Math.min(1, Qh[x] / dark[x]) : 0
+    for (let n = 0; n < P; n++) { const hc = dark[n] > 1e-12 ? Math.min(1, Qh[n] / dark[n]) : 0; eta[n] = mem[n] > 1e-9 ? Math.min(1, qMem[n] * (UNFOLD === 'b' ? 1 : 1 - hc)) : 0; etaM[n] = eta[n]; if (rd) st('back:member-alone', mem[n] * eta[n]) }
+    qaR.fill(0); qhR.fill(0); pR.fill(0); rhoR.fill(0)
+    if (UNFOLD !== 'b') for (let x = 0; x < P; x++) { const R = rootOf(x); if (R < 1e-9) continue; const hc = dark[x] > 1e-12 ? Math.min(1, Qh[x] / dark[x]) : 0
       let sa = 0, none = 1; for (const [y, wy] of nbr[x]) { const a = A[wy[0]]; sa += a; none *= 1 - Math.min(1, a / R) * noM[y] * (1 - qMem[y]) }
       if (sa < 1e-12) continue; let alone = R * qRoot[x] * (1 - hc) * (1 - none); const hub = R * qRoot[x] * hc; rhoR[x] = Math.min(1, (alone + hub) / R)
       // ROOTA: the root hands back its newest member with no ray that is not quiet, of ALL its hub's members (nqnew), not only the
@@ -370,6 +373,13 @@ if (BODY !== undefined) { const at = w.space.at, o = w.space.index('0,0,0'), spa
   const sh = new Int32Array(P); for (let n = 0; n < P; n++) { let s = 0; for (let i = 0; i < 3; i++) { let d = Math.abs(at[n * 3 + i] - at[o * 3 + i]); d = Math.min(d, span[i] - d); s += d * d } sh[n] = Math.round(Math.sqrt(s)) }
   const R = Math.max(...sh) + 1, S = Array.from({ length: R }, () => [0, 0, 0, 0, 0])
   for (let n = 0; n < P; n++) { const z = S[sh[n]]; let lit = 0; for (let d = 0; d < W; d++) lit += sum(f, n * W + d); z[0]++; z[1] += PR.held[n] / PR.k; z[2] += PR.mem[n] / PR.k; z[3] += PR.rho[n] / PR.k / W; z[4] += PR.q[n] / PR.k }
+  // hop shells: graph distance from the body over its ways (the test-builder's 'by hop shell'); per-point means dumped for any other shell
+  const hop = new Int32Array(P).fill(-1); hop[o] = 0; let fr = [o]; while (fr.length) { const nx: number[] = []; for (const n of fr) for (let d = 0; d < W; d++) { const x = across[n * W + d]; if (x < 0) continue; const y = Math.floor(x / W); if (hop[y] < 0) { hop[y] = hop[n] + 1; nx.push(y) } } fr = nx }
+  const HR = Math.max(...hop) + 1, HS = Array.from({ length: HR }, () => [0, 0, 0, 0, 0])
+  for (let n = 0; n < P; n++) { const z = HS[hop[n]]; z[0]++; z[1] += PR.held[n] / PR.k; z[2] += PR.mem[n] / PR.k; z[3] += PR.rho[n] / PR.k / W; z[4] += PR.q[n] / PR.k }
+  console.log('hop profile: BODY', BODY, 'L', L, '(held share = member, into >= 0)'); console.log('hop points  1-single member  rho     quiet')
+  for (let r = 0; r < HR; r++) { const z = HS[r]; if (!z[0]) continue; console.log(String(r).padEnd(3), String(z[0]).padStart(6), (z[1] / z[0]).toFixed(5), (z[2] / z[0]).toFixed(5), (z[3] / z[0]).toFixed(5), (z[4] / z[0]).toFixed(5)) }
+  if (process.env.DUMP) (await import('node:fs')).writeFileSync(process.env.DUMP, JSON.stringify({ BODY, L, hop: Array.from(hop), sh: Array.from(sh), held: Array.from(PR.held, v => v / PR.k), mem: Array.from(PR.mem, v => v / PR.k), rho: Array.from(PR.rho, v => v / PR.k / W), q: Array.from(PR.q, v => v / PR.k) }))
   console.log('profile: BODY', BODY, 'L', L, 'read the last', PR.k, 'ticks'); console.log('r   points  held    member  rho     quiet')
   for (let r = 0; r < R; r++) { const z = S[r]; if (!z[0]) continue; console.log(String(r).padEnd(3), String(z[0]).padStart(6), (z[1] / z[0]).toFixed(4), (z[2] / z[0]).toFixed(4), (z[3] / z[0]).toFixed(4), (z[4] / z[0]).toFixed(5)) } }
 for (const k of Object.keys(ST).sort()) console.log('  ' + k.padEnd(26), (ST[k] / RD / P).toFixed(5))

@@ -1,0 +1,68 @@
+keep_N 1.000 1.000 0.842 0.652 0.516 0.430 0.370 0.327
+  kap of pair 0 1.0003
+  J: both age 0 over the product 0.999
+t 0 rho 0.16012 phi 0.0220 single 0.5858 member 0.1870 quiet 0.00007 folds/pt 0.18703 unf 0.00002 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.1079
+  J: both age 0 over the product 1.099
+t 50 rho 0.10511 phi 0.1169 single 0.0504 member 0.7146 quiet 0.01545 folds/pt 0.00760 unf 0.02169 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.1058
+  J: both age 0 over the product 1.094
+t 100 rho 0.10513 phi 0.1122 single 0.0574 member 0.7307 quiet 0.01516 folds/pt 0.00710 unf 0.02117 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.1042
+  J: both age 0 over the product 1.094
+t 150 rho 0.10535 phi 0.1060 single 0.0679 member 0.7377 quiet 0.01492 folds/pt 0.00685 unf 0.01939 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  kap of pair 0 1.1033
+  J: both age 0 over the product 1.095
+t 200 rho 0.10549 phi 0.1021 single 0.0753 member 0.7415 quiet 0.01479 folds/pt 0.00668 unf 0.01824 meet/offer/fold per pt 0.0000 0.0000 0.0000
+quiet/pt 0.01472 Q1 0.038 (w 0.0147) Q2 0.000 (w 0.0142) Q3 0.420 (w 0.0142) Q4 0.009 (w 0.0082)
+hop profile: BODY .1 L 12 (held share = member, into >= 0)
+hop points  1-single member  rho     quiet
+0        1 0.98294 0.00000 0.14164 0.00000
+1       18 0.89558 0.80081 0.10653 0.01294
+2       74 0.87715 0.74067 0.10564 0.01472
+3      170 0.87823 0.74289 0.10551 0.01476
+4      306 0.87801 0.74249 0.10550 0.01478
+5      482 0.87799 0.74245 0.10549 0.01478
+6      446 0.87783 0.74214 0.10547 0.01480
+7      168 0.87801 0.74251 0.10548 0.01478
+8       56 0.87790 0.74228 0.10547 0.01479
+9        7 0.87760 0.74171 0.10542 0.01483
+profile: BODY .1 L 12 read the last 50 ticks
+r   points  held    member  rho     quiet
+0        1 0.9829 0.0000 0.1416 0.00000
+1       18 0.8956 0.8008 0.1065 0.01294
+2       62 0.8759 0.7382 0.1055 0.01482
+3       98 0.8787 0.7439 0.1056 0.01471
+4      210 0.8781 0.7426 0.1055 0.01477
+5      350 0.8779 0.7422 0.1055 0.01479
+6      387 0.8780 0.7424 0.1055 0.01478
+7      332 0.8781 0.7426 0.1055 0.01478
+8      195 0.8779 0.7423 0.1055 0.01478
+9       68 0.8779 0.7422 0.1055 0.01479
+10       7 0.8776 0.7417 0.1054 0.01483
+  adjMem*standing            0.29174
+  annihilated (E)            0.29729
+  back:hub-quiet             0.00009
+  back:member-alone          0.00609
+  back:root-alone            0.00040
+  created (P)                0.29733
+  fold:single-single         0.00181
+  fold:size-sum              0.02909
+  folds                      0.00663
+  inner                      1.21146
+  innerPairs*member          1.44074
+  innerPairs*root            0.29174
+  lost:all                   0.01789
+  members                    0.74256
+  new:mem-mem                0.00176
+  new:one-hop                0.00624
+  new:root-root              0.00939
+  quiet                      0.01475
+  rays/pt                    2.53259
+  root->single               0.00032
+  roots                      0.13563
+  roots:members              0.73068
+  roots:tail                 0.00024
+  single                     0.12181
+  standing                   0.25744
+G TAGS 4 D 4 rho (last 100) 0.10547

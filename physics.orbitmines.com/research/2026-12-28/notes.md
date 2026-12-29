@@ -1165,3 +1165,19 @@ Held (1 − single) by shell (Euclidean torus distance rounded, as vs16), 12³, 
 - Past r2 the profile is a damped oscillation that falls faster than a power law, with no 1/r or 1/r² tail at the 1e-4 level.
 - Against the rays: at b .04, d1 is +1.9 ± 1.2 (main's GPU pilot) against the field's +.9. At b .1, 12³, main quotes +12 and vs16 gave −2.8 (one seed). The definitions are to be checked.
 - 16³ at b .1 is running.
+
+**§30 continued: held share by hop shell, and the unfold permutation on the field (2026-12-29).** The observable is the test-builder's held share (a member, into ≥ 0) by hop shell, against a dark-body twin under the same reading. Hop 1 is the same 18 points as r1. 12³, t 250, the last 50 read; each point's values are in `ff10-G-*-12.json`.
+
+| reading | b | shell 1 | shell 2 | shell 3 |
+|---|---|---|---|---|
+| (a) adopted | .04 | +1.65 | | |
+| (a) | .1 | +3.90 | | |
+| (a) | .4 | +13.6 | | |
+| (b) roots hand back nothing | .1 | +3.87 | −.07 | +.07 |
+| (b) | .4 | +13.79 | −.23 | +.23 |
+| hub /t off (TW=single) | .1 | +3.24 | −.05 | +.06 |
+| hub /t off | .4 | +11.14 | −.14 | +.21 |
+
+- Rays: 3.4 ± 1.3 (b .1), 1.9 ± 1.2 (b .04), 14-16 (b .4). The field agrees at shell 1 under every reading.
+- Shell 2 is about −2% of shell 1 and shell 3 about +2%. The field, like the rays, carries nothing past one hop.
+- (a) and (b) hardly differ, because roots' hand-backs are ~9% of all of them.
