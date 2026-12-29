@@ -1096,3 +1096,25 @@ The user's answer on M5: the beat is an aggregate effect, at least in G, on aggr
 - **One consistency point for the judges.** If held space follows the ray flux (∝ 1/d²), then held space is a force-like density, not the potential. W54 registered h ∝ 1/d because held was read as the potential.
   - Under the flux mechanism, the matching law is h ∝ 1/d² with the force read directly, not as h's gradient, which would be 1/d³.
   - Which one held space is, is a reading. The judge must name it before the runs, as W54 did, and not switch after.
+
+## W64 the landing triage (joint 5588a62c..8ad6641c, the merge onto main 45 files), 2026-12-29
+
+- **Class (b), both engine bugs, accepted:**
+  - (1) steer re-read `bounced` after `loose` had cleared it. The order is now route, trade, steer, loose; the XOR+XOR sub-cycle holds 12/12, and G is bit-identical.
+  - (2) `follow` was stale at quiet points and hubs; it is now cleared at every point at P's start.
+- **Class (a), the todos by reason:** field pending (presets 66 run on rays, field 9, reduce 2, trades 1, engine 1), the reader can't read /1 (drawing 3, field 2), no two-phase closed form (1), measured null (1), the beat is aggregate (1). Each states its reason, and none turns a judge into a pass.
+  - derivation.test lets a theorem stand false where it rests on an unread number on the rays. That is a loosening, but a bounded one, since the nulls are listed in G.md (W59).
+  - world.test's settled-ρ check now reads the kept ρ in place of .198. With no two-phase closed form, no independent number pins ρ, and what is left is "one vacuum from another start and box, within .012". That's acceptable, but it is now a self-consistency test, not an anchor.
+- **The hand-back is inert because of own-ways creation, not by its wording (engine's question).**
+  - On the one-phase tick, `lights_around` lit "the rays a step on along every line dark here", at the neighbours, so the point's own ways stayed dark for XOR+XOR /2's hand-back (`closed`/`lattice`: own ways `!r.active`).
+  - "/2 acts on the point's own ways only" (user 2026-12-28) moved creation onto the same own ways, so by the time the hand-back runs it finds none dark.
+  - Two user-approved texts (12-25 hand-back, 12-28 own ways) now overlap. Readings to permute:
+    - (i) hand-back reads its ways as they stood when the tick began (`was`, as `lights_around` does), so it re-signs the lines /2 lights: joined ways +, as many lattice ways −;
+    - (ii) hand-back first, then `lights_around` on what stays dark.
+  - Judge both on what the hand-back was for: the nucleus's electrons, as in hyd why.md §19 on the one-phase tick. If both or neither work, ask the user.
+  - **For the merge:** state in the landing commit and on the atoms and hydrogen laws that hand-back is inert on the two-phase tick. Every result that rests on it (hydrogen electrons, the nucleus cloud) is not carried over until a reading lands.
+- **world.test's todo text is wrong.** It says lit-whole G "is dark after one meeting". W43 measured 1 → 0 → .938 → 0 → .93… on the two-phase tick: once all is dark nothing is blocked, so everything is made again.
+  - Write the todo as "period-2 blink, measure zero (user 2026-12-28)", or assert the blink itself.
+  - The new test "every edge meets at once" asserts only one tick, which is fine.
+- **Class (c), server.test 10/21 failing the same as on main:** accepted as pre-existing. Rerun the one 60 s timeout unloaded once before calling it load.
+- **Verdict: the merge may go,** once the hand-back regression is stated (commit message plus the atoms and hydrogen laws' says) and the world todo text is fixed. Nothing else found blocks it.
