@@ -1232,3 +1232,11 @@ From W72–W73's first reads: the default's 16-seed pull at R 4 is toward the bo
 - **(1) radial, 28³, 16 seeds, ticks 1000–3000, M3 then the default:** M3's push × R² is negative and flat at about −1.4e-3 over R 2–8 (within 2σ of one value at every shell); the default's is not (mixed signs past R 2, its R 4–8 mean consistent with 0).
 - **(2) pull, 20³, R 4/6/8 on x, 64 seeds, M3 then the default:** M3's pull × R²/Ewald is toward the body and flat in R (one value within 2σ at the three R); the default's R 4 stays toward the body and its R 6–8 are consistent with 0.
 - A Newton pass on W65 item 4 needs (2) flat and toward at 3σ at each R, and (1) agreeing in sign; then the 28³ pull at R 6–12 both directions, and the purpose checks plus slits/CHSH for M3 (its /t row).
+
+## W75 predictions registered: M3's radial power, 64 seeds (test-builder), 2026-12-29
+
+From W74's read (28³, 16 seeds, batched; jackknife over seeds): M3's push × R² over R 3–9 is −.934 ± .179e-3 against the default's −.09 ± .23e-3, and the body's outflow × R² is flat at .92 ± .03 in the same run (push/outflow −1.01 ± .18e-3). W74 (1) is read as a partial pass: flat from R 3, two thirds of the level, and R 2 (−5.35e-3) is an excess. Registered before the run.
+
+- **(1) radial, 28³, M3, 64 seeds, ticks 1000–3000:** a weighted fit of push = A/R^n over R 3–10 (shells weighted by the pooled variance, n and A jackknifed over seeds) gives n = 2 within 1σ, with A ≈ −.9e-3 a point a tick. The outflow's own fit in the same worlds gives n ≈ 2 too. The push's n and the outflow's n agree within 1σ.
+- **(2) then the 64-seed pulls, M3 first,** as W74 (2).
+- No 64-seed default radial: its 16-seed zero (W74) stands as the control.
