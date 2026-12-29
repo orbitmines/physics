@@ -1202,3 +1202,15 @@ Before the runs. The W70 setup is amended: the box is warmed 600 ticks dark (the
 - **The split source × vacuum against vacuum × vacuum is not observable in the rules:** a ray carries no mark of where it was made (W63's note: a source's ray can't be told from a vacuum ray). What is read is the twin's own rate (vacuum × vacuum, the twin) and body less twin (what the body's rays change), which is the source's part.
 - **Prediction:** Δann is positive at R 1–2 and is consistent with 0 at R ≥ 3 at 3σ; it does not follow the bare flux's e^{−R/5.3}/R² (Δann × R² is not flat to R ≈ 5 and does not fall only as e^{−R/5.3}). The deficit Δheld + Δann likewise sits at R ≤ 2. If Δann × R² does follow e^{−R/5.3} out to R 6, the annihilation carries the source's reach where held space doesn't, and the pull is read against it.
 - The same readout is then run on the default held ladder (b .1/.4, 16 seeds, t 2000–2400, and a fresh seed set offset by 1000), prediction: Δann(2)/Δann(1) = 0 ± .1.
+
+## W72 predictions registered: the pull screen over the changeable two-phase additions (test-builder), 2026-12-29
+
+The user: the 12-28 two-phase additions are changeable; fix them so gravity works. Screen, each switch alone from the default (joint 7ba9b290, card parity first: gpu.ts G XOR+XOR, the switches' cases included): box 20³ EVEN24 joined, warmed 600 ticks dark, body b 1 at 0 and test point b .25 at x 4, 6, 8 lit, the pull read from 200 ticks after (early and late halves to 1500 after), 2 seeds, body less twin from the same warmed state, × R²/Ewald; with the engine's fold tally (offered, vetoed, taken, blocked) on the test body's near and far sides beside it. Judged on the sign (toward the body) and on pull × R² across R (flat: Newton). The judge is the force (W65 item 4); held and annihilation by shell are read only on the survivors.
+
+- **default:** no flat pull × R²; the sign at R 4 is away from the body (the 12³ smoke: −2 to −3 in the world's momentum units), so the source repels a dim test body on the two-phase tick.
+- **veto 'off':** the engine's C-list: the veto makes the repulsion, so its sign flips (toward the body) at R 4–6; not flat.
+- **veto 'toward the keeper' and 'away from the keeper':** opposite signs to each other at R 4; one of them toward the body.
+- **block 'off':** the near-side deficit (blocks on the ring toward the source) grows, and the pull moves toward the body against the default; not flat.
+- **lightsGate 'none', guards 'any', offers 'one per edge':** no sign registered; pull × R² not flat (no mechanism for reach proposed).
+- **offers 'one per edge' with veto 'toward the keeper':** as veto 'toward the keeper'.
+- A switch passes the screen if the pull is toward the body at all three R, at 2σ each, with pull × R²/Ewald flat to 30% over R 4–8; then the vacuum must still settle (ρ steady over the run) and the full W70 pull (28³, R 6–12, both directions) and the held + annihilation ladder are run on it.
