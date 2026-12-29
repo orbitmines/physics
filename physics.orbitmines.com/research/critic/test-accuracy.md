@@ -1187,3 +1187,11 @@ The critic and researcher have stopped; the test-builder judges each gravity run
   - (ii) no 1/R phase profile round a body (b .1, .4): the shell coherence ⟨z z_body⟩/⟨z²⟩ is 0 within its error at d ≥ 2; ⟨z²⟩ by shell rises over the vacuum only at d ≤ 1.
   - (iii) a switch-on run (the body lit at a settled t, the phase change by shell over time) only if (i) passes: moot if the beat is incoherent.
   - Basis: the L 8 smoke run, make C₂(1) −.045, lit −.09. If (i) fails as predicted, the beat is no carrier and W65 item 5 closes negative.
+
+## W71 predictions registered: annihilation by shell (the user: gravity is both held folded space and the rays annihilating), 2026-12-29
+
+Before the runs. The W70 setup is amended: the box is warmed 600 ticks dark (the two-phase vacuum, ρ ≈ .101, not the one-phase .197869), then the body and test point are lit, and the pull is read from 200 ticks after (early and late halves to t 3000 apart). Readout by Euclidean shell, body less twin from the same warmed state and seed: /1's annihilations a point a tick (rays lost across each edge in /1's pass, half to each end, every 4th tick by passes on the processor from the card's state), held share, and the deficit Δheld + Δann.
+
+- **The split source × vacuum against vacuum × vacuum is not observable in the rules:** a ray carries no mark of where it was made (W63's note: a source's ray can't be told from a vacuum ray). What is read is the twin's own rate (vacuum × vacuum, the twin) and body less twin (what the body's rays change), which is the source's part.
+- **Prediction:** Δann is positive at R 1–2 and is consistent with 0 at R ≥ 3 at 3σ; it does not follow the bare flux's e^{−R/5.3}/R² (Δann × R² is not flat to R ≈ 5 and does not fall only as e^{−R/5.3}). The deficit Δheld + Δann likewise sits at R ≤ 2. If Δann × R² does follow e^{−R/5.3} out to R 6, the annihilation carries the source's reach where held space doesn't, and the pull is read against it.
+- The same readout is then run on the default held ladder (b .1/.4, 16 seeds, t 2000–2400, and a fresh seed set offset by 1000), prediction: Δann(2)/Δann(1) = 0 ± .1.
