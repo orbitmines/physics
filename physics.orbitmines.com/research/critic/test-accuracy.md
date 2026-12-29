@@ -1135,3 +1135,15 @@ The merge waits on gravity. These are the checks every gravity claim must pass b
    - it starts from the measured settled numbers (quiet .013, folds .009, held lifetime ~180, ℓ 5.3);
    - it says which term of the rules supplies each factor;
    - it predicts a number the current head can be checked against before any reading is changed.
+
+## W66 the researcher's held-space derivation (a fold rate and lifetime for 1/d), 2026-12-29
+
+- **Accepted as the right shape:** held space is a screened (massive) field. It is made where the source's rays suppress quiet points, it relaxes locally with τ ≈ 180, and its own spread is λ = √(Dτ) ≈ 1.3 hops. That explains the shell-1-only result and agrees with W63 (an amplitude, not a soft mode). A 1/d profile out to d 6 needs Dτ ≥ 36, about 22× what the head gives.
+- **Prediction registered for the current head:** quiet's shell-2 to shell-1 ratio is ≈ .06, and held's is ≈ −.02. Held's agrees with the measured .014 ± .049. Quiet's ratio is the new check: it must come from the same runs (t ≥ 2000, twin, ladder).
+- **Three points:**
+  1. **The block counts twice.** A lit ray stops creation at its own point (k_ > 0) and, through E0's block bit, at the point a step on along its line. So one source ray suppresses quiet at about 2 points, not 1. Say whether Φ carries that factor, because it changes the predicted shell 1 and the d2/d1 ratio of quiet.
+  2. **Hop shells are not spheres.** On EVEN24 a hop shell d mixes Euclidean radii, and N(d) at d 1–3 is not 4πd². W54's registered 1/d and 1/d² (and heldPower's plants) are in hops.
+     - Compute the predicted shell means of 1/R and 1/R² from each point's own R, as the tides fix did, and judge h(2)/h(1) against those, not .5 and .25.
+     - Otherwise a true 1/R reads as off-law at small d.
+  3. **D as fold-driven transport.** Held space isn't conserved: it is made and lost locally. Its long reach can only come from what makes it, the ray flux Φ ∝ e^{−d/ℓ}/N(d) with ℓ 5.3, not from D. So the profile is Φ's shape convolved with a 1.3-hop kernel.
+     - Before folds 'all it holds' is run, predict its D (or λ) and the d2/d1 of held under it, and register them. A reading that moves the held region has to reach Dτ ≥ 36 to pass, and the run checks the predicted number first.
