@@ -1188,6 +1188,13 @@ The critic and researcher have stopped; the test-builder judges each gravity run
   - (iii) a switch-on run (the body lit at a settled t, the phase change by shell over time) only if (i) passes: moot if the beat is incoherent.
   - Basis: the L 8 smoke run, make C₂(1) −.045, lit −.09. If (i) fails as predicted, the beat is no carrier and W65 item 5 closes negative.
 
+## W70 predictions registered: the one-phase Newton checks on the two-phase tick (test-builder), 2026-12-29
+
+The checks that gave Newton on the one-phase trade model (spec/answers.md 2026-12-22 night), rays on the card, the current head (laws-rays 5934d99f), box 28³ EVEN24 joined, body b 1 at 0, test point b .25 (start amended in W71). Every pull is body less the same seed with the body dark, × R² over the box's Ewald factor (3D, from round4/ewald.py: .954, .874, .729, .476 at x 6, 8, 10, 12; .975, .946, .900, .838, .765 on the diagonal (k,k,k), k 3–7). The judge names the pull × R²/Ewald as the force (law: flat in R; alternative: falling faster); W65 item 4.
+
+- **(a) outflow** (the body's outward heading a point by Euclidean shell, body less twin, × R², 1 seed, every 4 ticks): not flat; under 10% of its R 2 value by R 4 (the held ladders: nothing past shell 1).
+- **(b) pull × R²/Ewald** at x 6–12 and the diagonal, 2 seeds: not flat; at R ≥ 8 consistent with 0 at 3σ, or falling more than 2× from R 6 to 12. If it is flat, the force passes W65 item 4 on this setup, whatever held space does.
+
 ## W71 predictions registered: annihilation by shell (the user: gravity is both held folded space and the rays annihilating), 2026-12-29
 
 Before the runs. The W70 setup is amended: the box is warmed 600 ticks dark (the two-phase vacuum, ρ ≈ .101, not the one-phase .197869), then the body and test point are lit, and the pull is read from 200 ticks after (early and late halves to t 3000 apart). Readout by Euclidean shell, body less twin from the same warmed state and seed: /1's annihilations a point a tick (rays lost across each edge in /1's pass, half to each end, every 4th tick by passes on the processor from the card's state), held share, and the deficit Δheld + Δann.
