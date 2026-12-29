@@ -1173,3 +1173,17 @@ The merge waits on gravity. These are the checks every gravity claim must pass b
 - **Predictions registered before the runs: accepted.** The prediction for trades 'a ray once', 'head-on' and 'one try a point', keeps 'nothing' and carried 'stays' is d2/d1 = 0 ± .05. 'head-on' and 'one try a point' have a lower d1 and no D.
   - keeps 'nothing' and carried 'stays' go through the ladder, since their 125 differing numbers aren't located.
 - **Order: accepted.** M6 (quiet by shell, against the researcher's .06 and −.02) after 'a ray once'. M2–M4 as the engine lowers them.
+
+## W69 predictions registered before the runs (test-builder), 2026-12-29
+
+The critic and researcher have stopped; the test-builder judges each gravity run on W65's gate. Every judge names held as the potential (law 1/R, alternative 1/R², by hop shell: W68's .544, .362 and .293, .128). All ladders are ladder2: b .1/.4 against the dark twin, t 2000–2400, per seed differenced, 16 seeds unless said.
+
+- **hubTrades 'no' (a diagnostic, W68), 48 seeds:** d1 ≈ 11 %pt per unit b (the field's ff10 registers 26: a match flags a rays/field gap in the hub layer); h(2)/h(1) = 0 ± .17, h(3)/h(1) = 0.
+- **refracts 'held points only' (M3, a probe; adopting it is the user's):** h(2)/h(1) = 0 ± .05, so 1/R and 1/R² are both excluded; d1 per unit b within ±30% of the default's 38; λ stays ≲ 1.5 hops (W66's Dτ ≥ 36 is not reached).
+- **handsBack 'oldest' and 'coin' (M4):** h(2)/h(1) = 0 ± .05; d1 within ±20% of 38. Both fail.
+- **M6 (b .4 and .1, 16 seeds):** the researcher's W66 numbers, δq/q(2) / δq/q(1) ≈ .06 and δheld(2) / δheld(1) ≈ −.02.
+- **vs17, the beat (W63; W65 item 5), rays on the card at 16³ and 20³, G and XOR:**
+  - (i) the source-free beat is incoherent: C₂(1)/C₂(0) within ±.1 at periods 2 and 3, of both make and lit, so ξ < 1 hop; P2 grows as N (not N²) over hop balls of radius 0–4; P2/var under 1 by hop 4 (no peak).
+  - (ii) no 1/R phase profile round a body (b .1, .4): the shell coherence ⟨z z_body⟩/⟨z²⟩ is 0 within its error at d ≥ 2; ⟨z²⟩ by shell rises over the vacuum only at d ≤ 1.
+  - (iii) a switch-on run (the body lit at a settled t, the phase change by shell over time) only if (i) passes: moot if the beat is incoherent.
+  - Basis: the L 8 smoke run, make C₂(1) −.045, lit −.09. If (i) fails as predicted, the beat is no carrier and W65 item 5 closes negative.
