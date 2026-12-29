@@ -1118,3 +1118,20 @@ The user's answer on M5: the beat is an aggregate effect, at least in G, on aggr
   - The new test "every edge meets at once" asserts only one tick, which is fine.
 - **Class (c), server.test 10/21 failing the same as on main:** accepted as pre-existing. Rerun the one 60 s timeout unloaded once before calling it load.
 - **Verdict: the merge may go,** once the hand-back regression is stated (commit message plus the atoms and hydrogen laws' says) and the world todo text is fixed. Nothing else found blocks it.
+
+## W65 the gravity gate (user: "Requirement for landing is gravity working"), 2026-12-29
+
+The merge waits on gravity. These are the checks every gravity claim must pass before it counts toward the gate, fixed now, before any result:
+1. **Settled.** Read from t ≥ 2000 (W49's d1 creep and d3–d5 arrivals), against a no-body or moved-body twin, with the box drift taken by the twin or a free C (W55). 16³ or larger, the current head, and the seeds' SE from a jackknife.
+2. **The law named before the judge.** The judge names held, the beat's phase or any other carrier as either the potential (law 1/d, alternative 1/d²) or the force density (law 1/d², force read directly). It names the other as the alternative, and doesn't switch after the numbers (W54, W63).
+3. **Past shell 1 means d ≥ 2.** d1 is the body's neighbours, where a contact term sits (W60, W63). Brightness ladder differenced per seed, linear across rungs, and the dim limit as the slope.
+4. **A force on a body.** The paired pull on a dim test body, with the seeds sized for a 3σ bound near 1e-4 a tick; else "pull not measured". A profile alone, potential or density, passes the gate only as "carrier found", not "gravity works".
+5. **The beat (vs17, W63 pre-registration):**
+   - (i) ξ ≫ 1 hop in the source-free vacuum, from C₂(r) by hop within half the box's largest hop, demodulated at the spectral peak (period 2 and 3);
+   - (ii) the body's phase shift ∝ 1/d over d ≥ 2, against 1/d²;
+   - (iii) a phase front at about c on switch-on.
+   - Each is judged on rays at 16³ or larger. 10³ CPU pilots count only as pilots.
+6. **The researcher's derivation (the fold rate and lifetime a 1/d profile needs)** is judged on three things:
+   - it starts from the measured settled numbers (quiet .013, folds .009, held lifetime ~180, ℓ 5.3);
+   - it says which term of the rules supplies each factor;
+   - it predicts a number the current head can be checked against before any reading is changed.
