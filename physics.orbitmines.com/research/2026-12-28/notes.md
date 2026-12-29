@@ -1195,3 +1195,11 @@ Held (1 − single) by shell (Euclidean torus distance rounded, as vs16), 12³, 
 - **Pre-registered (W63):** (i) ξ ≫ 1 hop with no source; (ii) the body's phase shift ∝ 1/d against 1/d²; (iii) a phase front at about c.
 - **M1 on the rays** waits on the engine's `unfolds: 'whole hub'` commit. Run it at G 10³ for 300 ticks (ρ, members, hub size, quiet against t), and reject M1 if it freezes.
 - **Beat test (rays, 6³, the exact beat with one ray flipped):** both meets readings give the same series and settle to ρ ~.11 by tick 9. The user's ruling: the beat is aggregate.
+
+**§30: M1 on the rays** (`vs18.ts`, joint 1c491fc8, `unfolds: 'whole hub'`).
+- **Vacuum, G 10³, 300 ticks.** ρ stays ~.097 and quiet ~.013, so the rays don't freeze. Members climb from .76 (t 40) to .88 (t 300), and hub size from 4.6 to 8.6, still rising. The default holds at .65 members and hub size 4.2.
+- **Body at 12³**, held share by hop, the last 100 ticks, 2 seeds:
+  - hop 1 is saturated (.89-1.0) with or without light;
+  - hop 2 is .82-.86 with a body, against .86-.87 for the dark twin;
+  - hop 3+ is flat at ~.87.
+- No body-centred region. M1 is rejected as a source of reach. The field's M1 over-froze (ρ .079 at 6³, t 30).

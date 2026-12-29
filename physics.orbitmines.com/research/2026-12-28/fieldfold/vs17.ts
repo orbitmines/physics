@@ -15,9 +15,10 @@ const hopFrom = (o: number) => { const h = new Int32Array(P).fill(-1); h[o] = 0;
 const RAD = [0, 1, 2, 3, 4], centres = Array.from({ length: Math.min(P, 40) }, (_, i) => Math.floor(i * P / 40))
 const balls = RAD.map(R => centres.map(c => { const h = hopFrom(c); const l: number[] = []; for (let n = 0; n < P; n++) if (h[n] >= 0 && h[n] <= R) l.push(n); return l }))
 const o0 = w.space.index('0,0,0'), h0 = hopFrom(o0), SH = 8
-const make = new Float64Array(P), ann = new Float64Array(P), MK = new Float32Array(P * T), AN = new Float32Array(P * T)
+const make = new Float64Array(P), ann = new Float64Array(P), MK = new Float32Array(P * T), AN = new Float32Array(P * T), LT = new Float32Array(P * T)
 for (let t = 0; t < T; t++) {
-  const A0 = Uint8Array.from(w.of.active as any), made0 = Float64Array.from(w.of.made as any); w.step(); const A1 = w.of.active
+  const A0 = Uint8Array.from(w.of.active as any), made0 = Float64Array.from(w.of.made as any); for (let n = 0; n < P; n++) { let k = 0; for (let d = 0; d < W; d++) k += A0[n * W + d]; LT[n * T + t] = k }
+  w.step(); const A1 = w.of.active
   ann.fill(0); for (let r = 0; r < P * W; r++) { const o = across[r]; if (o < r) continue; const lost = (A0[r] + A0[o]) - (A1[r] + A1[o]); if (lost > 0) { ann[Math.floor(r / W)] += lost / 2; ann[Math.floor(o / W)] += lost / 2 } }
   for (let i = 1; i < np; i++) w.step()
   for (let n = 0; n < P; n++) { make[n] = w.of.made[n] - made0[n]; MK[n * T + t] = make[n]; AN[n * T + t] = ann[n] }
@@ -27,7 +28,7 @@ for (let t = 0; t < T; t++) {
 // averaged away; (2) the autocorrelation at lags 1-8
 const WIN = +(process.env.WIN ?? 16), NWIN = Math.floor(T / WIN)
 const detr = (X: Float32Array) => { const D = new Float64Array(P * T); for (let n = 0; n < P; n++) { let m = 0; for (let t = 0; t < T; t++) m += X[n * T + t]; m /= T; for (let t = 0; t < T; t++) D[n * T + t] = X[n * T + t] - m } return D }
-for (const [name, X] of [['make', MK], ['ann', AN]] as const) {
+for (const [name, X] of [['make', MK], ['ann', AN], ['lit', LT]] as const) {
   const D = detr(X)
   console.log(`== ${name}: region (hop ball) N, P2 = |sum (-1)^t dx|^2 / T, P2/N, P2/var, acf lags 1-8`)
   RAD.forEach((R, ri) => { let n_ = 0, p2 = 0, vv = 0; const ac = new Array(9).fill(0); for (let ci = 0; ci < centres.length; ci++) { const ball = balls[ri][ci], x = new Float64Array(T); for (const n of ball) for (let t = 0; t < T; t++) x[t] += D[n * T + t]
