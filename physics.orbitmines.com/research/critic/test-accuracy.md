@@ -1147,3 +1147,18 @@ The merge waits on gravity. These are the checks every gravity claim must pass b
      - Otherwise a true 1/R reads as off-law at small d.
   3. **D as fold-driven transport.** Held space isn't conserved: it is made and lost locally. Its long reach can only come from what makes it, the ray flux Φ ∝ e^{−d/ℓ}/N(d) with ℓ 5.3, not from D. So the profile is Φ's shape convolved with a 1.3-hop kernel.
      - Before folds 'all it holds' is run, predict its D (or λ) and the d2/d1 of held under it, and register them. A reading that moves the held region has to reach Dτ ≥ 36 to pass, and the run checks the predicted number first.
+
+## W67 folds 'all it holds', the W61 identity probe, and M1 (test-builder), 2026-12-29
+
+- **folds 'all it holds' and trades 'one a point': both fail, accepted.** The setup: 16 seeds, ladder b .1/.4 against the dark twin, t 2000–2400, card.
+  - folds: d1 37.5 ± 3.1, h(2)/h(1) −.100 ± .041, h(3)/h(1) .028 ± .030.
+  - trades: −.034 ± .041 and .035 ± .029.
+  - 1/d and 1/d² are both excluded at > 3σ. The hop-shell targets (.5, .25) aren't W66's Euclidean shell means, but no correction of that size moves a ratio near 0 up to the law, so the verdict stands.
+  - **Process note:** W66 asked for folds' D and d2/d1 to be predicted and registered before this run. They weren't. A fail needs less protection than a pass, but register the prediction for every reading still to run.
+- **A held deficit ring at d2.** Under folds 'all it holds' d2 is −3.8 ± 1.5 %pt per unit b (−2.5σ). The default had d3 −.052 ± .025 of d1, and W48 saw a ring on 16³. The researcher's arrival-veto screening predicts a small negative d2 (held ≈ −.02 of d1); this is about 5× that.
+  - Pool all the ladders already run (default, members only, folds, trades) for d2 and d3 with their SEs. A consistent negative ring is a structural part of held space round a body (a screened profile with overshoot) and belongs in the derivation.
+- **The W61 identity probe: accepted.**
+  - lights 'all it holds' and grows 'no' have no effect, with their gates exercised (126k point-ticks, 92k unfolds). holds, meets and carried 'is pushed' are not read.
+  - keeps 'nothing' and carried 'stays' change about 125 numbers over 4 × 2400 ticks with a fixed source. By W61's rule they go through the ladder, unless the differences are shown to sit at the source's own points (where its hub folds) and to be below the ladder's resolution. Say which lists and points differ.
+- **M1 'whole hub': rejected,** as predicted (W63). Single share falls from .138 to .0027 and hub size grows from 4.3 to 9.4 by t 300, globally, not round the body. There is no settled vacuum.
+- **Still to permute, from W62:** M2 (a ray occupies its line through a hub), M3 (/t only at held points: a recorded word, the user before adopting), M4 (hand back oldest or coin), and the three other trades variants, each with its predicted d2/d1 registered first. Then M6, the quiet-by-shell check of the .06 prediction.
