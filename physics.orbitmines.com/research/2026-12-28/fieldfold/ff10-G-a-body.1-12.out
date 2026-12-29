@@ -18,3 +18,4 @@ t 100 rho 0.09944 phi 0.0978 single 0.0844 member 0.6851 quiet 0.01334 folds/pt 
   J: both age 0 over the product 1.012
   members by hop at t 150 0.0000 0.7520 0.6884 0.6909 0.6905 0.6905 0.6901
 t 150 rho 0.09956 phi 0.0935 single 0.0947 member 0.6906 quiet 0.01317 folds/pt 0.00883 unf 0.02285 meet/offer/fold per pt 0.0000 0.0000 0.0000
+  members by hop at t 175 0.0000 0.7538 0.6898 0.6923 0.6919 0.6919 0.6915

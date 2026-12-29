@@ -1220,3 +1220,24 @@ Held (1 − single) by shell (Euclidean torus distance rounded, as vs16), 12³, 
 - **M6 in ff10:** fold-in per standing point and member lifetime by hop, queued at 12³ for b 0, .1 and .4.
 - **Hop-shell references** (`shellR.ts`, EVEN24, the same at 12³-20³). Shell means over shell 1's: 1/R gives .544, .362, .270, .215 at hops 2-5; 1/R² gives .293, .128, .071, .045.
 - **folds 'all it holds'** (test-builder, 16 seeds, 16³, t 2000-2400): h(2)/h(1) −.100 ± .041 and h(3)/h(1) .028 ± .030. It does not spread.
+
+**§30 wind-down (2026-12-29, researcher stopped at main's request).** All background runs are killed. The (a) b .1 hop-shell run, the vs17 CPU pilots and the field M6, M1 and M2 runs did not finish. The GPU vs17 and the rays' M6 (test-builder) supersede them.
+- **Field state:** ff10 = ff9 + ROOTS/ROOTA/RSEL/PICK=0 + BODY + UNFOLD a|b|m1 + OCC=line + TW=single + BEAT + M6 by hop + DUMP.
+  - Roles at 10³ are single/root/member .150/.157/.693, against the rays' .137/.203/.660. ρ is −1.4%.
+  - Held at shell 1 matches the rays: +3.9 at b .1, +1.65 at b .04, +13.6 at b .4.
+- **Readings tried, none reaching past shell 1:**
+  - rays: (a), (b), /t off, M1 (coarsens everywhere), folds 'all it holds' (h2/h1 −.10 ± .04);
+  - field: (a), (b) and /t off.
+- **Open readings:**
+  - M2 (occupancy along the hub's line; engine, after the landing);
+  - M3 (/t at held points only; needs the user's OK on the word `vacuum`);
+  - M4 (which member is handed back);
+  - lights 'all it holds'.
+  - The bar from §30's derivation is Dτ ≥ 36 hop² (now ~1.6).
+- **Registered predictions:**
+  1. Quiet's shell-2 to shell-1 ratio ≈ .06 on the current head (field .053 at b .1, .072 at b .4), and held's ≈ −.02 (rays' M6, test-builder).
+  2. hubTrades 'no' ladder: the field gives d1 26 %pt per unit b against the test-builder's ~11, and h2/h1 ≈ −.01, h3/h1 ≈ +.02.
+  3. W63 beat (GPU vs17), unchanged from the critic's registration: (i) ξ ≫ 1 hop with no source; (ii) the body's phase shift ∝ 1/d against 1/d²; (iii) a phase front at about c.
+  4. folds 'all it holds', registered after the run (late): λ 2-3.5 hops, h2/h1 .2-.4. The run gave −.10, so it failed.
+- **References:** hop-shell 1/R .544/.362/.270 and 1/R² .293/.128/.071 at hops 2-4 (shellR.ts).
+- **Worktrees to remove:** scratchpad/ffwt (4f07dfe7), scratchpad/m1wt (1c491fc8).
