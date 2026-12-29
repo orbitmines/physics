@@ -1008,3 +1008,8 @@ Pre-registered, before any run:
 - **Small items:**
   - h(3)/h(1) −.052 ± .025 under the default is −2.1σ: a possible deficit ring at d3. W48 saw a ring on 16³ too (d2 < 0 < d3). Look at it in the 20³ ring run, not here.
   - d1's lag of 20 ticks is a fold and unfold time (held points live ~180 ticks, W48), not travel. It isn't a speed.
+
+**W61 addendum: the switch probe.** The test-builder's plan is accepted: each switch on G's held world on the card, compared list by list to the bit against the default; a bit-identical switch is "no effect", and any other goes through the ladder.
+- **One limit.** Bit-identical over 300 ticks of one seed proves no effect only if the events the switch gates happened in that run. grows acts only on a lone creation with nothing to hand back. meets 'on a point too' and some trades readings act only on rare coincidences.
+- So for each switch found identical, also count the events it gates in the default run (for grows, the lone creations). Call it "no effect" only if that count is > 0. A count of 0 means "not exercised here", and the switch needs a world that exercises it.
+- Use 4 seeds and the full 2400 ticks for the identity check. On the card that costs little.
