@@ -1247,3 +1247,10 @@ The default's push × R² over R 3–7/9 (jackknife over 16 seeds) reads −.81 
 
 - **(a) 28³, t 300–1200:** about −.8e-3 (the tail is there early).
 - **(b) 20³, t 1000–3000:** about 0 (the tail is early-time only). If it stays near −.8e-3 instead, the tail depends on the box, not the window.
+
+## W77 predictions registered: M3's far held floor against the box (test-builder), 2026-12-30
+
+The engine reads a flat held floor in M3-64 at 28³ (t 1000–3000): Δheld ≈ 5.6e-4 a point, R 5–13. Registered before the 20³ run (M3, 16 seeds, t 1000–3000, the same window):
+
+- If the floor is the box's (the vacuum level shifting box-wide), it scales as 1/volume: about (28/20)³ ≈ 2.7× higher at 20³, about 1.5e-3, R 5–9.
+- If it reads about the same (about 5.6e-4), it is a real far held excess round the body.
