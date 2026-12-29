@@ -139,6 +139,10 @@ const hs = Array.from({ length: KS + 1 }, (_, k) => new Float64Array(P).fill(k =
 // UNFOLD (twophase 84a27718): a, as adopted - a quiet root hands back its newest member with no ray on it (none, nothing goes back), and
 // quiet members hand themselves back; b - a root hands back nothing, only quiet members return themselves (hub quiet or not)
 const UNFOLD = process.env.UNFOLD ?? 'a'
+// UNFOLD=m1 (critic W62 M1, unfolds: 'whole hub'): /2's Vertex{neutral} is the whole hub - nothing in a hub unfolds or creates while any
+// member carries a ray or is blocked; a wholly quiet hub's root creates and hands back its newest member. OCC=line (W62 M2): a ray routed
+// through a hub occupies every member on its line, so a member's (and the root's) inner ways count as carrying, at the line's density.
+const OCC = process.env.OCC ?? 'ways', qr1 = new Float64Array(P), pm1 = new Float64Array(P)
 const ROOTA = +(process.env.ROOTA ?? 0), pR = new Float64Array(P), qaR = new Float64Array(P), qhR = new Float64Array(P)
 const Vs = new Float64Array(P * W).fill(1), etaM = new Float64Array(P), rhoR = new Float64Array(P)
 for (let n = 0; n < P; n++) { slot0[n] = slotM.length; for (const [m, ws] of nbr[n]) { slotM.push(m); slotWays.push(ws); if (m > n && !pairIx.has(n * P + m)) pairIx.set(n * P + m, NPAIR++) } } slot0[P] = slotM.length
@@ -160,6 +164,8 @@ const pc = new Float64Array(P * W * K)
 let fE0 = new Float64Array(f.length), g = new Float64Array(f.length)
 const out: number[] = []; let folds = 0, unf = 0, fstat = [0, 0, 0]
 const ST: Record<string, number> = {}; const st = (k: string, v: number) => { ST[k] = (ST[k] ?? 0) + v }; const RD = +(process.env.RD ?? 50)
+const hop0 = new Int32Array(P).fill(-1); if (BODY !== undefined) { const o = w.space.index('0,0,0'); hop0[o] = 0; let fr = [o]; while (fr.length) { const nx: number[] = []; for (const n of fr) for (let d = 0; d < W; d++) { const x = across[n * W + d]; if (x < 0) continue; const y = Math.floor(x / W); if (hop0[y] < 0) { hop0[y] = hop0[n] + 1; nx.push(y) } } fr = nx } }
+const hopNow = (tick: number) => { const z = [0, 0, 0, 0, 0, 0, 0], c_ = [0, 0, 0, 0, 0, 0, 0]; for (let n = 0; n < P; n++) if (hop0[n] >= 0 && hop0[n] < 7) { z[hop0[n]] += mem[n]; c_[hop0[n]]++ } console.log('  members by hop at t', tick, z.map((v, i) => c_[i] ? (v / c_[i]).toFixed(4) : '-').join(' ')) }
 const PR = { held: new Float64Array(P), mem: new Float64Array(P), rho: new Float64Array(P), q: new Float64Array(P), k: 0 }
 for (let tick = 0; tick < TT; tick++) {
   const rdP = tick >= TT - RD; if (rdP) { PR.k++; for (let n = 0; n < P; n++) { PR.held[n] += 1 - singleOf(n); PR.mem[n] += mem[n]; let l = 0; for (let d = 0; d < W; d++) l += sum(f, n * W + d); PR.rho[n] += l } }
@@ -261,7 +267,7 @@ for (let tick = 0; tick < TT; tick++) {
     const cr = 1 - ct; let nbR = 1, arrR = 1, arrM = 1, arrRo = 1, arrS = 1
     if (cr > 1e-6) { for (let d = 0; d < W; d++) { const off = n * NC + d * (2 * D + 1)
       const o1 = lineOf[off + 2]; if (o1 >= 0) { let s = sum(fE0, o1); for (let k = 1; k <= KM; k++) if (c[k][n] > 1e-9) { /* tag's E-start o_1 is gone (E ran in place); use its block factor share */ } nbR *= 1 }
-      let s = sum(f, n * W + d); for (let k = 1; k <= KM; k++) if (c[k][n] > 1e-9) s -= c[k][n] * sum(tag[k], off); arrR *= Math.max(0, 1 - Math.max(0, s / cr)); if (HUB) { const r = n * W + d, o = across[r], pr = Math.min(1, Math.max(0, s / cr) / Math.max(1e-9, 1 - phi[r])), im = o < 0 ? 0 : Math.min(1, (A[o] + B[r]) / Math.max(1e-9, mem[n])), ir = Math.min(1, A[r] / Math.max(1e-9, rootOf(n))); arrM *= 1 - (1 - im) * pr; arrRo *= 1 - (1 - ir) * pr; arrS *= 1 - pr } }
+      let s = sum(f, n * W + d); for (let k = 1; k <= KM; k++) if (c[k][n] > 1e-9) s -= c[k][n] * sum(tag[k], off); arrR *= Math.max(0, 1 - Math.max(0, s / cr)); if (HUB) { const r = n * W + d, o = across[r], pr = Math.min(1, Math.max(0, s / cr) / Math.max(1e-9, 1 - phi[r])), im = o < 0 ? 0 : Math.min(1, (A[o] + B[r]) / Math.max(1e-9, mem[n])), ir = Math.min(1, A[r] / Math.max(1e-9, rootOf(n))); arrM *= 1 - (OCC === 'line' ? 1 : 1 - im) * pr; arrRo *= 1 - (OCC === 'line' ? 1 : 1 - ir) * pr; arrS *= 1 - pr } }
       // the block of the rest: nb's product with the tags' block factors taken off, per factor (a mean over the mixture)
       let nbm = nb[n]; let tb = 0; for (let k = 1; k <= KM; k++) tb += c[k][n] * tB[k][n]; nbR = Math.max(0, Math.min(1, (nbm - tb) / cr)) }
     if (PAIRW) nbR = Math.min(1, nbR * pw[n])
@@ -273,6 +279,9 @@ for (let tick = 0; tick < TT; tick++) {
     const m = mem[n], Sg = singleOf(n), Ro = Math.max(0, 1 - m - Sg), fs = Sg + Ro > 1e-12 ? Sg / (Sg + Ro) : 1, nm = Math.max(0, 1 - m - ct)
     qS[n] = q * fs + nm * fs * nbR * arrS; qR[n] = q * (1 - fs) + nm * (1 - fs) * nbR * arrRo; qM[n] = m * nbR * arrM
     dark[n] = qS[n] + qR[n] + qM[n]; cs += ct }
+  if (UNFOLD === 'm1' && HUB) { let gq = 0, gw = 0; for (let n = 0; n < P; n++) { gq += mem[n] * qMem[n]; gw += mem[n] } const gm = gw > 1e-12 ? gq / gw : 0
+    for (let n = 0; n < P; n++) { qr1[n] = 0; pm1[n] = 0; if (!(there[n] === 1 && src[n] < 0)) continue; const R = rootOf(n); let sa = 0, sq = 0; for (const [y, wy] of nbr[n]) { const a = A[wy[0]]; sa += a; sq += a * qMem[y] } const pm = sa > 1e-9 ? sq / sa : gm
+      let ph = 0; for (let k = 1; k <= KS; k++) ph += hs[k][n] * Math.pow(pm, k); qr1[n] = R > 1e-9 ? Math.min(1, qR[n] / R) : 0; pm1[n] = pm; qR[n] = qr1[n] * ph; qM[n] = 0; dark[n] = qS[n] + qR[n] + qM[n] } }
   if (tick >= TT - RD) for (let n = 0; n < P; n++) PR.q[n] += dark[n]
   const L1 = litN(f)
   if (HUB) { // a hub's quiet: messages along folded edges, each the chance the hub beyond is clear
@@ -290,7 +299,7 @@ for (let tick = 0; tick < TT; tick++) {
       for (let k = 0; k < K; k++) gR[r * K + k] = (1 - phi[r]) * g[r * K + k]
       const u = 1 - phi[r]; const lo = lights(r), z0 = opposite[r], o_ = across[r], oz = z0 !== r ? across[z0] : -1, m_ = mem[n], R_ = rootOf(n), hp = m_ + R_
         const outM = (x: number, ox: number) => ox < 0 ? 1 : 1 - Math.min(1, (A[ox] + B[x]) / Math.max(1e-9, m_)), outR = (x: number) => 1 - Math.min(1, A[x] / Math.max(1e-9, R_))
-        const own = qS[n] + (qR[n] * outR(r) * (z0 !== r ? outR(z0) : 1) + qM[n] * outM(r, o_) * (z0 !== r ? outM(z0, oz) : 1)) * (1 - hcl[n]) + (qR[n] + qM[n]) * hcl[n] * (1 - Math.min(1, phi[r] / Math.max(1e-9, hp)))
+        const own = UNFOLD === 'm1' ? qS[n] + qR[n] * (1 - Math.min(1, phi[r] / Math.max(1e-9, hp))) : qS[n] + (qR[n] * outR(r) * (z0 !== r ? outR(z0) : 1) + qM[n] * outM(r, o_) * (z0 !== r ? outM(z0, oz) : 1)) * (1 - hcl[n]) + (qR[n] + qM[n]) * hcl[n] * (1 - Math.min(1, phi[r] / Math.max(1e-9, hp)))
       for (let k = 0; k < K; k++) g[r * K + k] = Math.min(1, Math.max(0, u * g[r * K + k] + (lo ? own * lo[k + 1] : 0))) }
     // /S.1: a body lights each of its ways that leads out of its hub and is dark, on a coin of its bright (a fixed body always stands)
     if (BODY !== undefined) { if (K !== 1) throw new Error('bodies: only one kind of ray here'); for (let n = 0; n < P; n++) { if (src[n] < 0) continue; const k = src[n]
@@ -300,14 +309,14 @@ for (let tick = 0; tick < TT; tick++) {
     // the hand-back at P's end, by cause: a member quiet alone hands itself back; a root quiet alone hands back a member with no ray
     // that is not quiet; a quiet hub's root hands back a member. Each takes away every inner edge of the member handed back.
     unf = 0; const rd = tick >= TT - RD
-    for (let n = 0; n < P; n++) { const hc = dark[n] > 1e-12 ? Math.min(1, Qh[n] / dark[n]) : 0; eta[n] = mem[n] > 1e-9 ? Math.min(1, qMem[n] * (UNFOLD === 'b' ? 1 : 1 - hc)) : 0; etaM[n] = eta[n]; if (rd) st('back:member-alone', mem[n] * eta[n]) }
+    for (let n = 0; n < P; n++) { const hc = dark[n] > 1e-12 ? Math.min(1, Qh[n] / dark[n]) : 0; eta[n] = mem[n] > 1e-9 && UNFOLD !== 'm1' ? Math.min(1, qMem[n] * (UNFOLD === 'b' ? 1 : 1 - hc)) : 0; etaM[n] = eta[n]; if (rd) st('back:member-alone', mem[n] * eta[n]) }
     qaR.fill(0); qhR.fill(0); pR.fill(0); rhoR.fill(0)
     if (UNFOLD !== 'b') for (let x = 0; x < P; x++) { const R = rootOf(x); if (R < 1e-9) continue; const hc = dark[x] > 1e-12 ? Math.min(1, Qh[x] / dark[x]) : 0
       let sa = 0, none = 1; for (const [y, wy] of nbr[x]) { const a = A[wy[0]]; sa += a; none *= 1 - Math.min(1, a / R) * noM[y] * (1 - qMem[y]) }
-      if (sa < 1e-12) continue; let alone = R * qRoot[x] * (1 - hc) * (1 - none); const hub = R * qRoot[x] * hc; rhoR[x] = Math.min(1, (alone + hub) / R)
+      if (sa < 1e-12) continue; let alone = UNFOLD === 'm1' ? 0 : R * qRoot[x] * (1 - hc) * (1 - none); const hub = UNFOLD === 'm1' ? qR[x] : R * qRoot[x] * hc; rhoR[x] = Math.min(1, (alone + hub) / R)
       // ROOTA: the root hands back its newest member with no ray that is not quiet, of ALL its hub's members (nqnew), not only the
       // adjacent ones: with k members, 1 - (1 - p)^k, p the chance a member has no ray and is not quiet (its adjacent members' mean)
-      if (ROOTS && ROOTA) { let sp = 0; for (const [y, wy] of nbr[x]) sp += A[wy[0]] * noM[y] * (1 - qMem[y]); const pp = Math.min(1, sp / sa); pR[x] = pp; qaR[x] = qRoot[x] * (1 - hc); qhR[x] = qRoot[x] * hc
+      if (ROOTS && ROOTA && UNFOLD !== 'm1') { let sp = 0; for (const [y, wy] of nbr[x]) sp += A[wy[0]] * noM[y] * (1 - qMem[y]); const pp = Math.min(1, sp / sa); pR[x] = pp; qaR[x] = qRoot[x] * (1 - hc); qhR[x] = qRoot[x] * hc
         let ex = 0; for (let k = 1; k <= KS; k++) ex += hs[k][x] * (1 - Math.pow(1 - pp, k)); alone = qaR[x] * ex }
       if (rd) { st('back:root-alone', alone); st('back:hub-quiet', hub) }
       for (const [y, wy] of nbr[x]) { const a = A[wy[0]]; if (a < 1e-12 || mem[y] < 1e-9) continue; eta[y] += (alone + hub) * a / sa / mem[y] } }
@@ -315,7 +324,7 @@ for (let tick = 0; tick < TT; tick++) {
       for (let n = 0; n < P; n++) { const R = 1 - mem[n] - hs[0][n]; if (R < 1e-9) { rhoR[n] = 0; continue }
         let sa = 0, se = 0; for (const [y, wy] of nbr[n]) { const a = A[wy[0]]; sa += a; se += a * etaM[y] } const e = sa > 1e-9 ? Math.min(1, se / sa) : eg, rr = rhoR[n]
         tmpH.fill(0); for (let k = 1; k <= KS; k++) { const hk = hs[k][n]; if (hk < 1e-15) continue; let cb = 1 // j kept of k: binomial(k, 1 - e)
-          for (let j = 0; j <= k; j++) { if (j > 0) cb = cb * (k - j + 1) / j; const v = hk * cb * Math.pow(1 - e, j) * Math.pow(e, k - j); const rj = ROOTA ? Math.min(1, qaR[n] * (1 - Math.pow(1 - pR[n], j)) + qhR[n]) : rr; if (j === 0) tmpH[0] += v; else { tmpH[j - 1] += v * rj; tmpH[j] += v * (1 - rj) } } }
+          for (let j = 0; j <= k; j++) { if (j > 0) cb = cb * (k - j + 1) / j; const v = hk * cb * Math.pow(1 - e, j) * Math.pow(e, k - j); const rj = UNFOLD === 'm1' ? Math.min(1, qr1[n] * Math.pow(pm1[n], j)) : ROOTA ? Math.min(1, qaR[n] * (1 - Math.pow(1 - pR[n], j)) + qhR[n]) : rr; if (j === 0) tmpH[0] += v; else { tmpH[j - 1] += v * rj; tmpH[j] += v * (1 - rj) } } }
         let lost = 0; for (let k = 1; k <= KS; k++) hs[k][n] = tmpH[k]; lost = tmpH[0]; hs[0][n] += lost; rhoR[n] = 0
         if (rd) st('root->single', lost) } }
     for (let n = 0; n < P; n++) { eta[n] = Math.min(1, eta[n]); if (ROOTS) hs[0][n] += mem[n] * eta[n]; mem[n] -= mem[n] * eta[n] }
@@ -326,6 +335,7 @@ for (let tick = 0; tick < TT; tick++) {
     phiAll()
     if (rd) { st('lost:all', unf); let ph = 0, sg = 0, mm = 0, qq = 0, ra = 0; for (let r = 0; r < P * W; r++) if (across[r] > r) ph += phi[r]; for (let n = 0; n < P; n++) { sg += singleOf(n); mm += mem[n]; qq += dark[n]; ra += rootOf(n) } st('inner', ph); st('single', sg); st('members', mm); st('roots', ra); st('quiet', qq) } }
   ;[f, g] = [g, f]
+  if (process.env.BEAT) { const L2 = litN(f); console.log('beat', tick, ((L0 - L1) / P).toFixed(6), ((L2 - L1) / P).toFixed(6), (L2 / P).toFixed(6)) }
   if (tick >= TT - RD) { const L2 = litN(f); st('rays/pt', L0); st('annihilated (E)', L0 - L1); st('created (P)', L2 - L1)
     for (let n = 0; n < P; n++) { let sa = 0, im = 0; for (const [x, ws] of nbr[n]) { sa += A[ws[0]]; im += A[nbr[x].get(n)![0]] + B[ws[0]] } st('adjMem*standing', sa); st('standing', 1 - mem[n]); st('innerPairs*member', im); st('innerPairs*root', sa) } }
   // tags: age, P, and the newborn (conditioned on its quiet, from E's start)
@@ -367,6 +377,7 @@ for (let tick = 0; tick < TT; tick++) {
   if (tick === TT - 1 && !KM) { let qa = 0; for (let n = 0; n < P; n++) qa += dark[n]; console.log('quiet/pt', (qa / P).toFixed(5)) }
   let lit = 0, live = 0; for (let r = 0; r < P * W; r++) if (across[r] >= 0) { live++; lit += sum(f, r) }
   if (tick >= TT - 100) out.push(lit / live)
+  if (BODY !== undefined && tick % 25 === 0) hopNow(tick)
   if (tick % 50 === 0) { let ph = 0, sg = 0; for (let r = 0; r < P * W; r++) ph += phi[r]; for (let n = 0; n < P; n++) { let v = 1; for (let d = 0; d < W; d++) v *= 1 - phi[n * W + d]; sg += v } let qq = 0; for (let n = 0; n < P; n++) qq += dark[n]; console.log('t', tick, 'rho', (lit / live).toFixed(5), 'phi', (ph / P / W).toFixed(4), 'single', (sg / P).toFixed(4), 'member', (mem.reduce((a, b) => a + b, 0) / P).toFixed(4), 'quiet', (qq / P).toFixed(5), 'folds/pt', (folds / P).toFixed(5), 'unf', (unf / P).toFixed(5), 'meet/offer/fold per pt', fstat.map(x => x.toFixed(4)).join(' ')) }
 }
 if (BODY !== undefined) { const at = w.space.at, o = w.space.index('0,0,0'), span = [0, 1, 2].map(i => { let lo = Infinity, hi = -Infinity; for (let n = 0; n < P; n++) { lo = Math.min(lo, at[n * 3 + i]); hi = Math.max(hi, at[n * 3 + i]) } return hi - lo + 1 })

@@ -1181,3 +1181,17 @@ Held (1 − single) by shell (Euclidean torus distance rounded, as vs16), 12³, 
 - Rays: 3.4 ± 1.3 (b .1), 1.9 ± 1.2 (b .04), 14-16 (b .4). The field agrees at shell 1 under every reading.
 - Shell 2 is about −2% of shell 1 and shell 3 about +2%. The field, like the rays, carries nothing past one hop.
 - (a) and (b) hardly differ, because roots' hand-backs are ~9% of all of them.
+
+**§30 state (2026-12-29, for a successor).**
+- **ff10 switches:**
+  - ROOTS, ROOTA, RSEL and PICK=0 (the standard set);
+  - BODY=b, with DUMP=json and hop shells;
+  - UNFOLD=a|b|m1 (m1 = W62 M1, whole-hub unfold);
+  - OCC=line (W62 M2, a ray through a hub occupies its line's members);
+  - TW=single (hub /t off);
+  - BEAT=1 (logs annihilated and created each tick).
+- **Runs:** `scratchpad/adark.sh` runs the (a) dark twin and b .1 by hop shell. Then `q2.sh` runs vs17 (the rays' aggregate beat: G 10³ × 3 seeds, XOR, G 12³ body .1/.4 × 2), then `m12.sh` (field M1 vacuum for 300 ticks, then the M2 ladder 0/.1/.4).
+- **vs17** (W63): period-2 power by region size (∝ N incoherent, ∝ N² locked), lags 1-8, C2(r) at periods 2 and 3 by windowed demodulation out to half the box's hop, and ⟨z²⟩ by shell round a body.
+- **Pre-registered (W63):** (i) ξ ≫ 1 hop with no source; (ii) the body's phase shift ∝ 1/d against 1/d²; (iii) a phase front at about c.
+- **M1 on the rays** waits on the engine's `unfolds: 'whole hub'` commit. Run it at G 10³ for 300 ticks (ρ, members, hub size, quiet against t), and reject M1 if it freezes.
+- **Beat test (rays, 6³, the exact beat with one ray flipped):** both meets readings give the same series and settle to ρ ~.11 by tick 9. The user's ruling: the beat is aggregate.
