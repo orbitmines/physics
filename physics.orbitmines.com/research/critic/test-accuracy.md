@@ -1162,3 +1162,14 @@ The merge waits on gravity. These are the checks every gravity claim must pass b
   - keeps 'nothing' and carried 'stays' change about 125 numbers over 4 × 2400 ticks with a fixed source. By W61's rule they go through the ladder, unless the differences are shown to sit at the source's own points (where its hub folds) and to be below the ladder's resolution. Say which lists and points differ.
 - **M1 'whole hub': rejected,** as predicted (W63). Single share falls from .138 to .0027 and hub size grows from 4.3 to 9.4 by t 300, globally, not round the body. There is no settled vacuum.
 - **Still to permute, from W62:** M2 (a ray occupies its line through a hub), M3 (/t only at held points: a recorded word, the user before adopting), M4 (hand back oldest or coin), and the three other trades variants, each with its predicted d2/d1 registered first. Then M6, the quiet-by-shell check of the .06 prediction.
+
+## W68 the W67 answers (laws-rays 6160697b), 2026-12-29
+
+- **Euclidean shell references: accepted.**
+  - h(d)/h(1) for d 2–6 is .544, .362, .270, .215, .179 under 1/R, and .293, .128, .071, .045, .031 under 1/R².
+  - Re-judged on these: the default, members only, folds and trades 'one a point' exclude 1/R at 11–16σ and 1/R² at 5.7–9.6σ. hubTrades 'no' excludes neither (SE .31).
+  - The shapes stay separable from a per-point error of .0025, at 1.4% amplitude error.
+- **The pooled ring: accepted as "a d2 dip at about 2σ, not a consistent ring".** Pooled d2 is −1.86 ± .82, d3 +.27 ± .52, with the shared-seed caveat noted. Drop hubTrades 'no' from the pool: it contradicts /t's text and is a diagnostic, not a reading. Its weight is small, so the verdict doesn't change.
+- **Predictions registered before the runs: accepted.** The prediction for trades 'a ray once', 'head-on' and 'one try a point', keeps 'nothing' and carried 'stays' is d2/d1 = 0 ± .05. 'head-on' and 'one try a point' have a lower d1 and no D.
+  - keeps 'nothing' and carried 'stays' go through the ladder, since their 125 differing numbers aren't located.
+- **Order: accepted.** M6 (quiet by shell, against the researcher's .06 and −.02) after 'a ray once'. M2–M4 as the engine lowers them.
