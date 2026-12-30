@@ -7,8 +7,8 @@
 import { World, type Setup } from '../physics/World.ts'
 import { INKS, type Strip } from './Strip.ts'
 
-/** A charge's two inks, the editor's CHARGE and AGAINST (interface/View.ts). */
-export const CHARGE_PLUS = '255,204,51', CHARGE_MINUS = '38,217,230'
+/** A charge's two inks, gold as the editor's CHARGE (interface/View.ts), purple for −. */
+export const CHARGE_PLUS = '255,204,51', CHARGE_MINUS = '170,110,240'
 
 export type Mark = { x: number, y: number, ux: number, uy: number, ink: string, charged: boolean }
 export type Scene = { points: [number, number][], rays: Mark[], sources: [number, number][], /** each charged ray's path so far, in its ink */ trails: { ink: string, at: [number, number][] }[] }
@@ -28,7 +28,7 @@ export class PlaneHistory {
       const x = at[n * 3], y = at[n * 3 + 1]; s.points.push([x, y]); if (of.source[n] >= 0) s.sources.push([x, y])
       for (let d = 0; d < W; d++) { const r = n * W + d; if (!of.active[r]) continue
         const ux = u[d * 3], uy = u[d * 3 + 1], l = Math.hypot(ux, uy) || 1, q = of.charge?.[r] ?? 0, sign = of.polarity?.[r] ?? 0
-        // as the editor's 3D view inks them (View.ts): a charge gold (+) or cyan (−), a polarity red (+) or blue (−)
+        // as the editor's 3D view inks them (View.ts): a charge gold (+) or purple (−), a polarity red (+) or blue (−)
         const ink = q > 0 ? CHARGE_PLUS : q < 0 ? CHARGE_MINUS : sign > 0 ? strip.plus ?? INKS.plus : sign < 0 ? strip.minus ?? INKS.minus : strip.neutral ?? INKS.neutral
         s.rays.push({ x, y, ux: ux / l, uy: uy / l, ink, charged: !!q }) }
     }
