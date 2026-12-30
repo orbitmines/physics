@@ -1279,3 +1279,10 @@ The R 4 check (M3, 20³, 64 seeds) showed the test body's pull is its own send r
 - **(1) cross-talk:** with every other body (HALF), the per-body mean pull agrees with the full run within 2σ (M3, R 8).
 - **(2) M3:** R 4 toward the body (as at 20³, about 1 in pull x R²/Ewald); R 6–8 consistent with 0 (radv found no far tail on vacuum points). A Newton pass would instead need R 4–8 flat and toward at 2σ each.
 - **(3) the default:** R 4 toward, R 6–8 consistent with 0.
+
+## W81 predictions registered: the default's pull, steady or transient (test-builder), 2026-12-30
+
+The default's many-body pull (28³, 16 seeds; toward the body, x R²/Ewald, a body) is flat over R 4–8 at .67 ± .19 over the whole window, but 1.20 ± .27 early against .22 ± .21 late (source lit at t 600). Next: the default at R 6 (8 bodies, 16 seeds), the source lit from t 0, read t 1000–9000 in four blocks of 2000, with the box-wide take deficit and the test bodies' held space per block. Registered before the run:
+
+- **Steady:** all four blocks agree, at about .2–.6.
+- **Transient:** the pull falls to 0 by the last blocks. Matched against the take deficit and Δheld per block: a fading pull that tracks a still-settling vacuum is the switch-on, not gravity.
