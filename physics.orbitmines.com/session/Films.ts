@@ -516,3 +516,29 @@ FILMS.push(
   signed('film.annihilation', 'film.xor.alike', 'Two alike rays meet', 'Two + meet across an edge: both turn back the way they came', ['/M.1', '/c'], [1, 1], 11),
   signed('film.creation', 'film.xor.creation', 'A dark point lights, signed', 'Along every line dark at a point, the rays a step on light, one + and one −: what is made from nothing adds up to nothing', ['/M.1', '/c', '/M.2'], []),
 )
+
+/** G^XOR+XOR's steering (/c), on a plane: a ray with a charge (ringed) turns by the polarities of the rays beside it on its point,
+ * one way round for + charge and the other for −. Only /c runs (and /S.1 where a body sends), so nothing annihilates: what is seen is the turn alone. */
+const plane = (id: string, name: string, about: string, size: number, events: Preset['events'], sources: Preset['sources'], rules: string[], until: number, span?: number, centre = 0, top = 0, space?: Preset['space']): Preset => ({
+  id, group: 'Rules', name, about, theory: 'XOR+XOR', readings: { carried: 'goes along' },
+  space: space ?? { geometry: 'SQUARE8', size: [size, size, 1], ends: ['open', 'open', 'open'] }, sources, events, seed: 1, rules,
+  look: { points: 'lit', rays: 'yes', links: true, dark: true, folded: true, exposure: false, where: '', history: 0,
+    strip: { width: 900, height: 480, first: 30, last: 40, reads: [{ frames: 22, closed: [1, 1] }], every: true, ...(span ? { span, centre, top } : {}), behind: .32, front: 1, head: .97, dot: .6, line: .1 } },
+  clock: { playing: true, speed: 1, until, loop: 1 },
+} as Preset)
+const lit = (tick: number, at: string, ways: string, polarity: number, charge: number) => ({ tick, edit: { do: 'light', points: { at: [at] }, ways, polarity, charge } }) as NonNullable<Preset['events']>[number]
+FILMS.push(
+  /* A: one meeting each. A + ray (no charge) crosses the charged ray's point as it arrives: + charge turns one way, − the other. */
+  plane('film.steer.meet', 'A charge turns, once', 'A charged ray (ringed; gold +, cyan −) meets a ray of + polarity (red): + charge turns one way round, − charge the other', 21,
+    [lit(0, '-7,4,0', 'x > .5 & y == 0', 1, 1), lit(0, '0,-3,0', 'y > .5 & x == 0', 1, 0), lit(0, '-7,-3,0', 'x > .5 & y == 0', 1, -1), lit(0, '0,-10,0', 'y > .5 & x == 0', 1, 0)],
+    [], ['/c'], 16, 9, 1, .5),
+  /* B: a magnet, dense enough that the field steers the way it does at large scale: a disc of points, each sending − (blue) on its
+   * ways to the right and + (red) on those to the left; a + charge from the left and a − one from the right, point-mirrored, curl round opposite ways. */
+  plane('film.steer.body', 'Charges by a magnet', 'A magnet sends − to the right and + to the left; a + charge from the left and a − charge from the right curl round it opposite ways', 45,
+    [lit(14, '-20,8,0', 'x > .5 & y == 0', 1, 1), lit(14, '20,-8,0', 'x < -.5 & y == 0', -1, -1)],
+    [{ name: 'magnet', points: { where: 'r < 3' }, bright: '1', polarity: '-sign(x + .01 * y)' }], ['/c', '/S.1'], 58, 22),
+  /* C: two charges, + and −, through a stream of + rays going up: the stream turns them opposite ways. */
+  plane('film.steer.beam', 'Two charges through a stream', 'A + and a − charge cross a stream of + rays going up: the stream turns them opposite ways round', 23,
+    [lit(0, '-9,2,0', 'x > .5 & y == 0', 1, 1), lit(0, '-9,-2,0', 'x > .5 & y == 0', 1, -1), ...[-11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1].map(y => lit(0, `0,${y},0`, 'y > .5 & x == 0', 1, 0))],
+    [], ['/c'], 16, 11),
+)

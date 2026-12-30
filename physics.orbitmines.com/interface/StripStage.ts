@@ -5,6 +5,8 @@
 import { History, INKS, type Lane, type Strip } from '../session/Strip.ts'
 import type { Setup } from '../physics/World.ts'
 import { Ink, paint, type PaintLane } from '../session/Paint.ts'
+import { onLine } from '../session/Strip.ts'
+import { PlaneHistory, onPlane, paintPlane, framing } from '../session/Plane.ts'
 
 type Area = { x: number, y: number, wide: number, high: number }
 /** Drawn here, by the painter of session/Paint.ts: always ready. */
@@ -26,6 +28,7 @@ const surface = (ctx: CanvasRenderingContext2D, width: number, height: number, d
 export class StripStage {
   readonly canvas = document.createElement('canvas')
   private history?: History
+  private plane?: PlaneHistory
   private said = ''
   /** Moved and brought closer, as a hand on the stage does it. */
   k = 1; x = 0; y = 0
@@ -35,7 +38,12 @@ export class StripStage {
   fit() { this.k = 1; this.x = this.y = 0 }
   /** Drawn: the moment `phase` into the tick, or after `rules` of the one that follows; how far it is looked at is up to `until`. */
   draw(setup: Setup, strip: Strip, at: { tick: number, phase: number, rules: number, until: number, frame?: number }, area: Area, ratio: number, wide: number, high: number, marks: { points: number[], colour: string }[]) {
-    const said = JSON.stringify([setup, strip]); if (said !== this.said) { this.said = said; this.history = new History(setup, strip) }
+    this.ready(setup, strip)
+    if (this.plane) { const p = this.plane, scene = at.frame !== undefined ? p.frame(at.frame, at.until) : p.at(at.tick), { canvas } = this, ctx = canvas.getContext('2d')!
+      if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high }
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = strip.back ?? INKS.back; ctx.fillRect(0, 0, wide, high)
+      const s = Math.min(area.wide * .97 / strip.width, area.high * .9 / strip.height) * this.k, left = area.x - strip.width * s / 2 + this.x, top = area.y - strip.height * s / 2 + this.y
+      ctx.setTransform(s * ratio, 0, 0, s * ratio, left * ratio, top * ratio); paintPlane(ctx, scene, strip, framing(setup, strip)); this.dots.clear(); return }
     const h = this.history!, lane = at.frame !== undefined ? h.frame(at.frame, at.until) : at.rules ? h.within(at.tick, at.rules) : h.shown(at.tick, at.phase), last = strip.span !== undefined ? lane : h.last(Math.max(at.tick, Math.min(2000, at.until)))
     const { canvas } = this, ctx = canvas.getContext('2d')!; if (canvas.width !== wide || canvas.height !== high) { canvas.width = wide; canvas.height = high }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = strip.back ?? INKS.back; ctx.fillRect(0, 0, wide, high)
@@ -51,6 +59,8 @@ export class StripStage {
     for (const m of marks) { ctx.strokeStyle = m.colour; ctx.lineWidth = 1.5 / s; for (const n of m.points) { const d = this.dots.get(n); if (!d) continue; ctx.beginPath(); ctx.arc((d[0] - left) / s, (d[1] - top) / s, 12 / Math.max(1, s * .6), 0, 7); ctx.stroke() } }
   }
   /** How many frames the film of a strip has, to `until` (gen/visuals.mjs films it frame by frame). */
-  frames(setup: Setup, strip: Strip, until: number): number { const said = JSON.stringify([setup, strip]); if (said !== this.said) { this.said = said; this.history = new History(setup, strip) } return this.history!.frames(until) }
+  frames(setup: Setup, strip: Strip, until: number): number { this.ready(setup, strip); return this.plane ? this.plane.frames(until) : this.history!.frames(until) }
+  /** The line's history, or the plane's (session/Plane.ts) where the world is flat, made again only where it or the strip changed. */
+  private ready(setup: Setup, strip: Strip) { const said = JSON.stringify([setup, strip]); if (said !== this.said) { this.said = said; this.plane = !onLine(setup) && onPlane(setup) ? new PlaneHistory(setup, strip) : undefined; this.history = this.plane ? undefined : new History(setup, strip) } }
   pick(x: number, y: number): number { let best = -1, least = Math.max(14, this.cell * .6); for (const [n, d] of this.dots) { const far = Math.hypot(d[0] - x, (d[1] - y) * .6); if (far < least) { least = far; best = n } } return best }
 }

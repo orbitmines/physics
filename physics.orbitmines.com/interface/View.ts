@@ -10,6 +10,7 @@ import type { Theory } from '../ray/Program.ts'
 import type { Setup } from '../physics/World.ts'
 import { onLine } from '../session/Strip.ts'
 import { StripStage, painter } from './StripStage.ts'
+import { onPlane } from '../session/Plane.ts'
 import { FilmStage, filmSize } from './FilmStage.ts'
 import { whenLawMade, whenMade } from '../session/Sky.ts'
 import { whenDiscsMade } from '../session/Discs.ts'
@@ -83,7 +84,7 @@ export class View {
   /** What it is a view of, for what draws it from the setup itself. */
   of(setup: Setup | null | undefined, until = 0) { if (setup && (setup !== this.told?.setup || until !== this.told.until)) { this.told = { setup, until }; this.dirty = true } }
   get filmed() { return !!this.look?.film && !this.free && this.shown.length >= 1 && !!this.told && !!this.space && this.shown[0].P === this.space.P }
-  get stripped() { return !!this.look?.strip && !this.free && this.shown.length === 1 && this.shown[0].level === 'rays' && !!this.told && onLine(this.told.setup) }
+  get stripped() { return !!this.look?.strip && !this.free && this.shown.length === 1 && this.shown[0].level === 'rays' && !!this.told && (onLine(this.told.setup) || onPlane(this.told.setup)) }
   dirty = true
   /** Drawn anew, though nothing it shows changed. */
   again() { this.dirty = true }
