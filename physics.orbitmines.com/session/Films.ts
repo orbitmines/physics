@@ -532,11 +532,11 @@ FILMS.push(
   plane('film.steer.meet', 'A charge turns, once', 'A charged ray (ringed; gold +, cyan −) meets a ray of + polarity (red): + charge turns one way round, − charge the other', 21,
     [lit(0, '-7,4,0', 'x > .5 & y == 0', 1, 1), lit(0, '0,-3,0', 'y > .5 & x == 0', 1, 0), lit(0, '-7,-3,0', 'x > .5 & y == 0', 1, -1), lit(0, '0,-10,0', 'y > .5 & x == 0', 1, 0)],
     [], ['/c'], 16, 9, 1, .5),
-  /* B: a magnet: a line of points right through space, up and down, each sending − (blue) to the right and + (red) to the left, and
-   * nothing up or down; a + charge on the left and a − one on the right, point-mirrored, turn round opposite ways from the first tick. */
-  plane('film.steer.body', 'Charges by a magnet', 'A line of points sends − to the right and + to the left; a + charge on the left and a − charge on the right turn round opposite ways', 45,
-    [lit(0, '-8,4,0', 'x > .5 & y == 0', 1, 1), lit(0, '8,-4,0', 'x < -.5 & y == 0', -1, -1)],
-    [{ name: 'magnet', points: { where: 'abs(x) < .5' }, bright: 'abs(y) < .1', polarity: '-sign(x)' }], ['/c', '/S.1'], 40, 22),
+  /* B: a magnet: a line of points up and down, sending + (red) to the left, now and then, so the field is a weak band; a + and a −
+   * charge come down side by side from the field-free space above it and bend apart in it, as a pair does in a bubble chamber. */
+  plane('film.steer.body', 'Charges by a magnet', 'A line of points sends + to the left now and then, a weak band of field; a + and a − charge come down into it side by side and bend apart, round opposite ways', 45,
+    [lit(0, '-12,14,0', 'y < -.5 & x == 0', 1, 1), lit(0, '-10,14,0', 'y < -.5 & x == 0', -1, -1)],
+    [{ name: 'magnet', points: { where: 'abs(x) < .5 & abs(y) < 7.5' }, bright: '.25 * (x < -.9) * (abs(y) < .1)', polarity: '1' }], ['/c', '/S.1'], 50, 22),
   /* C: two charges, + and −, through a stream of + rays going up: the stream turns them opposite ways. */
   plane('film.steer.beam', 'Two charges through a stream', 'A + and a − charge cross a stream of + rays going up: the stream turns them opposite ways round', 23,
     [lit(0, '-9,2,0', 'x > .5 & y == 0', 1, 1), lit(0, '-9,-2,0', 'x > .5 & y == 0', 1, -1), ...[-11, -10, -9, -8, -7, -6, -5, -4, -3, -2, -1, 0, 1].map(y => lit(0, `0,${y},0`, 'y > .5 & x == 0', 1, 0))],
