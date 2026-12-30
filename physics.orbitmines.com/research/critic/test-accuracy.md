@@ -1262,3 +1262,11 @@ The 64-seed pull on a test body (20³, b .25) does not resolve at R 6–8 (SE 1.
 - **(0) the check, M3 at R 4:** the expected push and the pull agree in mean up to one fixed factor (the momentum's units), the same factor early and late within 2σ, and correlate per seed (r > .5); the push's SE relative to its mean is at most half the pull's.
 - **(1) M3 at R 4/6/8:** the expected push x R²/Ewald is toward the body at 3σ at R 4 and falls faster than flat by R 8 (as M3's radial push, n ≈ 4 ± 1, W75).
 - **(2) the default at R 4/6/8:** toward at R 4, consistent with 0 at R 6–8.
+
+## W79 predictions registered: what moves a test body, per shell (test-builder), 2026-12-30
+
+W78 (0) failed: the fold-push tally on a test body's own points does not track its pull (per-seed r −.20, push .02 ± .02 against pull 1.03 ± .54 at M3 R 4); under `carried: stays` a take writes no momentum. The test body's momentum comes from its own sends' recoil (/S.1) and the hold (ν · held kicks). Estimator: those two parts at every point of a shell as virtual test bodies, body run less twin, x R², jackknife over 16 seeds, 28³, t 1000–3000, M3 and the default. Registered before the runs:
+
+- **Recoil is outward** (away from the body), about + the kept-momentum flux in size and shape (≈ 1/R²).
+- **The net sign is open.**
+- Check: the per-shell sum at R 4 agrees with the noisy pull's mean there (the same factor), within 2σ.
