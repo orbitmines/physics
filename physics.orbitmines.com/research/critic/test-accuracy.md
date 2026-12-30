@@ -1254,3 +1254,11 @@ The engine reads a flat held floor in M3-64 at 28³ (t 1000–3000): Δheld ≈ 
 
 - If the floor is the box's (the vacuum level shifting box-wide), it scales as 1/volume: about (28/20)³ ≈ 2.7× higher at 20³, about 1.5e-3, R 5–9.
 - If it reads about the same (about 5.6e-4), it is a real far held excess round the body.
+
+## W78 predictions registered: the expected push on the test body (test-builder), 2026-12-30
+
+The 64-seed pull on a test body (20³, b .25) does not resolve at R 6–8 (SE 1.3–3.6 in pull × R²/Ewald). The quieter estimator: the fold-push tally on the test body's own points (each take on a ray at one of them, along (p − q), toward the body), a tick, body less the run without the source, x R²/Ewald, in the same worlds as the pull. Registered before the runs (20³, 64 seeds, one world a batch):
+
+- **(0) the check, M3 at R 4:** the expected push and the pull agree in mean up to one fixed factor (the momentum's units), the same factor early and late within 2σ, and correlate per seed (r > .5); the push's SE relative to its mean is at most half the pull's.
+- **(1) M3 at R 4/6/8:** the expected push x R²/Ewald is toward the body at 3σ at R 4 and falls faster than flat by R 8 (as M3's radial push, n ≈ 4 ± 1, W75).
+- **(2) the default at R 4/6/8:** toward at R 4, consistent with 0 at R 6–8.
