@@ -1286,3 +1286,11 @@ The default's many-body pull (28³, 16 seeds; toward the body, x R²/Ewald, a bo
 
 - **Steady:** all four blocks agree, at about .2–.6.
 - **Transient:** the pull falls to 0 by the last blocks. Matched against the take deficit and Δheld per block: a fading pull that tracks a still-settling vacuum is the switch-on, not gravity.
+
+## W82 predictions registered: 'past the hub' at 28³, R4/R6/R8 pooled (test-builder), 2026-12-30
+
+Setup: ownHub 'past the hub' (joint f0db3e43). 28³, 16 seeds, lit from t0, blocks 1000-2000 and 2000-4000. Pull per shell and pooled, ×R²/Ewald, with box-wide Δtakes drift.
+
+- **Survivor:** the pooled pull is above 3σ in both blocks, and Δtakes is flat (no growth between blocks).
+- **No far pull:** the pooled pull is under 3σ in the late block, or fades as at 20³ (R4 .75 to .38, R6 null). Then recoil alone gives no far pull under this reading.
+- Expected: no far pull. The 20³ late block was .38±.26 at R4 and −.42±.47 at R6.
