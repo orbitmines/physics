@@ -1270,3 +1270,12 @@ W78 (0) failed: the fold-push tally on a test body's own points does not track i
 - **Recoil is outward** (away from the body), about + the kept-momentum flux in size and shape (≈ 1/R²).
 - **The net sign is open.**
 - Check: the per-shell sum at R 4 agrees with the noisy pull's mean there (the same factor), within 2σ.
+
+## W80 predictions registered: many test bodies a world (test-builder), 2026-12-30
+
+The R 4 check (M3, 20³, 64 seeds) showed the test body's pull is its own send recoil toward the space it holds: per seed r(pull, swallow + recoil) = .99, swallow ≈ 0, the hold (ν, lowering-only, not derived) small and reported apart. A vacuum point does not stand in for a body (radv: no far tail). So: many real test bodies a world (one point, b .25, held), each shell in its own worlds (R 4: 4, R 6: 8, R 8: 14 bodies, at least 6 hops apart), 28³, 16 seeds, against twins with the same test bodies and the source dark; M3 and the default. Registered before the runs:
+
+- **(0) the decomposition holds per shell:** r(pull, swallow + recoil) > .9 over seeds, the hold within 2σ of 0.
+- **(1) cross-talk:** with every other body (HALF), the per-body mean pull agrees with the full run within 2σ (M3, R 8).
+- **(2) M3:** R 4 toward the body (as at 20³, about 1 in pull x R²/Ewald); R 6–8 consistent with 0 (radv found no far tail on vacuum points). A Newton pass would instead need R 4–8 flat and toward at 2σ each.
+- **(3) the default:** R 4 toward, R 6–8 consistent with 0.
