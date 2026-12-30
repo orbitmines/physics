@@ -1294,3 +1294,4 @@ Setup: ownHub 'past the hub' (joint f0db3e43). 28³, 16 seeds, lit from t0, bloc
 - **Survivor:** the pooled pull is above 3σ in both blocks, and Δtakes is flat (no growth between blocks).
 - **No far pull:** the pooled pull is under 3σ in the late block, or fades as at 20³ (R4 .75 to .38, R6 null). Then recoil alone gives no far pull under this reading.
 - Expected: no far pull. The 20³ late block was .38±.26 at R4 and −.42±.47 at R6.
+- **Result (judged by test-builder):** no far pull, as expected. Pooled pull t 1000-2000 .01±.62, t 2000-4000 .30±.38. Late block per shell: R4 .42±.27, R6 .54±.62, R8 .17±.66. Swallow ≈ 0, hold ≈ 0, Δtakes flat at −2.6e-5. No shell reaches 3σ.
