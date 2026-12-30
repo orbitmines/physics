@@ -1,0 +1,8 @@
+t0 rho 0.2013 | t25 rho 0.0997 | t50 rho 0.1009 | t75 rho 0.0997 | t100 rho 0.0996 | t125 rho 0.1031 | t150 rho 0.0990 | t175 rho 0.0980 | t200 rho 0.0956 | t225 rho 0.0971 | t250 rho 0.1003 | t275 rho 0.1011 | t300 rho 0.1011 | t325 rho 0.1025 | t350 rho 0.1026 | t375 rho 0.1015
+fold-in per pt 0.00875 hand-back per pt 0.00883
+member   share 0.6636 out 0.0915 in 0.1007 both 0.0101 none out 0.1058
+loose    share 0.1256 out 0.1078 in 0.1059 both 0.0117 none out 0.1302
+root4+   share 0.0738 out 0.0934 in 0.0939 both 0.0103 none out 0.1286
+root2-3  share 0.0686 out 0.1003 in 0.0990 both 0.0110 none out 0.1180
+root1    share 0.0595 out 0.1022 in 0.1019 both 0.0113 none out 0.1180
+loose-new share 0.0088 out 0.7640 in 0.1048 both 0.0880 none out 0.0734
