@@ -21,7 +21,7 @@ Written by `npm run gen` from `physics/theories/*.ray`, through the kernels the 
 | XOR+XOR | Rust | `generated/XOR+XOR/run.rs` | `rustc -O run.rs && ./run` |
 | XOR+XOR | Java | `generated/XOR+XOR/run.java` | `java Run.java` |
 | XOR+XOR | JavaScript | `generated/XOR+XOR/run.js` | `node run.js` |
-| XOR+XOR | gives | hash **2105132398**, 465 rays lit after 20 ticks | |
+| XOR+XOR | gives | hash **1911474357**, 981 rays lit after 20 ticks | |
 | XOR | TypeScript | `generated/XOR/run.ts` | `node run.ts` |
 | XOR | WebGPU | `generated/XOR/run.wgsl` | `In a browser, or Deno with --unstable-webgpu` |
 | XOR | Python | `generated/XOR/run.py` | `python3 run.py` |
@@ -30,4 +30,4 @@ Written by `npm run gen` from `physics/theories/*.ray`, through the kernels the 
 | XOR | Rust | `generated/XOR/run.rs` | `rustc -O run.rs && ./run` |
 | XOR | Java | `generated/XOR/run.java` | `java Run.java` |
 | XOR | JavaScript | `generated/XOR/run.js` | `node run.js` |
-| XOR | gives | hash **434397794**, 520 rays lit after 20 ticks | |
+| XOR | gives | hash **354287513**, 637 rays lit after 20 ticks | |

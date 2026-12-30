@@ -34,8 +34,10 @@
 //     s := x.vertex.source
 //     out := x.ray
 //     if out != None {
-//       out.activate
-//       out.polarity = s.choose("polarity")(x.ray.exit)
+//       unless out.active {
+//         out.activate
+//         out.polarity = s.choose("polarity")(x.ray.exit)
+//       }
 //       s.momentum = s.momentum - x.ray.along
 //     }
 //   }
@@ -61,6 +63,8 @@ const arriving = new Int32Array(1296)
 const took = new Int32Array(1296)
 const gave = new Int32Array(1296)
 const offer = new Int32Array(1296)
+const x_n = new Int32Array(1296)
+const x_polarity = new Int32Array(1296)
 const arriving_polarity = new Int32Array(1296)
 const put_polarity = new Int32Array(1296)
 const wrote_polarity = new Int32Array(1296)
@@ -84,18 +88,23 @@ const lose = new Int32Array(108)
 const best = new Int32Array(108)
 const pick = new Int32Array(108)
 const landing = new Int32Array(108)
+const landing2 = new Int32Array(108)
 const body_next = unpacked('-1 12 0 31 47 1 0 2 48 1 50 1 0 1 62 1 0 5 -47 1 0 2 -48 1 -50 1 0 1 1 1 65 1 0 1 68 1 0 2 69 1 80 1 0 4 -63 1 -65 1 0 1 -68 1 0 2 14 1 -80 1 0 1 84 1 86 1 0 7 -83 1 0 2 -84 1 -86 1 0 12', 108)
 const body_next_new = new Int32Array(108)
+const dropped = new Int32Array(1296)
 const momentum = new Int32Array(3)
 const hold_p = new Int32Array(3)
 const was_p = new Int32Array(3)
 const owed_p = new Int32Array(3)
 const room_s = new Int32Array(2)
 const advance = new Int32Array(3)
+const turn_p = new Int32Array(3)
 const moved = new Int32Array(1)
 const stand = unpacked('1024 1', 1)
 const going = new Int32Array(1)
 const blocked = new Int32Array(1)
+const against = new Int32Array(1)
+const swing = new Int32Array(1)
 const on = new Int32Array(1)
 const body_head = unpacked('43 1', 1)
 const body_size = unpacked('13 1', 1)
@@ -105,8 +114,8 @@ const opposite = unpacked('11 1 10 1 9 1 8 1 7 1 6 1 5 1 4 1 3 1 2 1 1 1 0 1 12 
 const unit = unpacked('-181 2 0 1 -181 1 0 1 -181 2 0 1 181 1 -181 1 181 1 0 1 181 1 0 1 -181 1 181 1 -181 1 362 1 181 2 -362 1 181 1 0 1 181 2 0 1 181 3 -362 1 181 1 -181 1 362 1 181 1 0 1 -181 1', 36)
 const offset = unpacked('-1 2 0 1 -1 1 0 1 -1 2 0 1 1 1 -1 1 1 1 0 1 1 1 0 1 -1 1 1 1 -1 1 2 1 1 2 -2 1 1 1 0 1 1 2 0 1 1 3 -2 1 1 1 -1 1 2 1 1 1 0 1 -1 1', 36)
 const bright = unpacked('1073741824 12', 12)
-const mass = unpacked('19968 1', 1)
-const weighs = unpacked('19968 1', 1)
+const mass = unpacked('5111808 1', 1)
+const weighs = unpacked('5111808 1', 1)
 const moves = new Int32Array(1)
 const choose_polarity = unpacked('1 1 -1 1 1 2 -1 1 1 1 -1 1 1 2 -1 1 1 2', 12)
 /* The same draw for the same tick, rule and place, on any machine: nothing is kept between draws. */
@@ -391,13 +400,102 @@ function rule1_there() {
 function rule1_land() {
   for (let r = 0; r < P * W; r++) {
     active[r] = Math.min(arriving[r], 1)
+    let an_ = arriving[r]
+    let ap_ = arriving_polarity[r]
+    let aq_ = 0
     polarity[r] = ((active[r] > 0) ? Math.max((-1), Math.min(1, arriving_polarity[r])) : 0)
+    x_polarity[r] = ((active[r] > 0) ? (arriving_polarity[r] - polarity[r]) : 0)
     arriving_polarity[r] = 0
     if ((polarity[r] === 0)) {
       active[r] = 0
     }
     bounced[r] = 0
+    x_n[r] = ((x_polarity[r] > 0) ? x_polarity[r] : (0 - x_polarity[r]))
+    if ((an_ >= 2)) {
+      let pa_ = ((ap_ > 0) ? ap_ : (0 - ap_))
+      let qa_ = ((aq_ > 0) ? aq_ : (0 - aq_))
+      let m_ = ((pa_ > qa_) ? pa_ : qa_)
+      if ((((m_ - pa_) % 2) !== 0)) {
+        m_ = (m_ + 1)
+      }
+      if ((m_ === 0)) {
+        active[r] = 0
+        polarity[r] = 0
+        x_polarity[r] = 0
+        x_n[r] = 0
+      } else {
+        active[r] = 1
+        polarity[r] = ((ap_ > 0) ? 1 : ((ap_ < 0) ? (-1) : (((rnd(4091, r) % 2) === 0) ? 1 : (-1))))
+        x_polarity[r] = (ap_ - polarity[r])
+        x_n[r] = (m_ - 1)
+      }
+    }
     arriving[r] = 0
+  }
+}
+
+function rule1_xland() {
+  for (let n = 0; n < P; n++) {
+    for (let d = 0; d < W; d++) {
+      let o = ((n * W) + d)
+      if ((x_n[o] > 0)) {
+        let pr_ = x_polarity[o]
+        let left_ = x_n[o]
+        for (let j = 0; j < W; j++) {
+          if ((left_ > 0)) {
+            let k = 0
+            let to = (-1)
+            for (let e = 0; e < W; e++) {
+              let t = ((n * W) + e)
+              if (((active[t] === 0) && (across[t] >= 0))) {
+                k = (k + 1)
+                if (((rnd((4093 + j), ((o * W) + e)) % k) === 0)) {
+                  to = t
+                }
+              }
+            }
+            if ((to >= 0)) {
+              active[to] = 1
+              polarity[to] = ((pr_ < 0) ? (-1) : 1)
+              pr_ = (pr_ - polarity[to])
+              left_ = (left_ - 1)
+            }
+          }
+        }
+        x_n[o] = left_
+        x_polarity[o] = pr_
+      }
+    }
+  }
+}
+
+function rule1_xback() {
+  for (let r = 0; r < P * W; r++) {
+    let xb_ = across[r]
+    if ((xb_ >= 0)) {
+      let o = opposite[xb_]
+      if (((x_n[o] > 0) && (active[r] === 0))) {
+        active[r] = 1
+        polarity[r] = ((x_polarity[o] < 0) ? (-1) : 1)
+        x_polarity[o] -= polarity[r]
+        x_n[o] -= 1
+      }
+    }
+  }
+}
+
+function rule1_xdrop() {
+  for (let r = 0; r < P * W; r++) {
+    if ((x_n[r] > 0)) {
+      dropped[r] += x_n[r]
+    }
+  }
+}
+
+function rule1_xclear() {
+  for (let r = 0; r < P * W; r++) {
+    x_n[r] = 0
+    x_polarity[r] = 0
   }
 }
 
@@ -436,12 +534,12 @@ function rule2() {
         if ((pick >= 8)) {
           k = ((33 - 1) - k)
         }
-        if (((rnd(59, ((n * 33) + k)) % 2) === 0)) {
-          let a = ((n * W) + trade_of[(k * 4)])
-          let b = ((n * W) + trade_of[((k * 4) + 1)])
-          let e = ((n * W) + trade_of[((k * 4) + 2)])
-          let f = ((n * W) + trade_of[((k * 4) + 3)])
-          if (((((active[a] > 0) && (active[b] > 0)) && (active[e] === 0)) && (active[f] === 0))) {
+        let a = ((n * W) + trade_of[(k * 4)])
+        let b = ((n * W) + trade_of[((k * 4) + 1)])
+        let e = ((n * W) + trade_of[((k * 4) + 2)])
+        let f = ((n * W) + trade_of[((k * 4) + 3)])
+        if (((((active[a] > 0) && (active[b] > 0)) && (active[e] === 0)) && (active[f] === 0))) {
+          if (((rnd(59, ((n * 33) + k)) % 2) === 0)) {
             active[a] = 0
             active[b] = 0
             active[e] = 1
@@ -454,8 +552,10 @@ function rule2() {
             bounced[f] = bounced[b]
             bounced[a] = 0
             bounced[b] = 0
-          } else {
-            if (((((active[a] === 0) && (active[b] === 0)) && (active[e] > 0)) && (active[f] > 0))) {
+          }
+        } else {
+          if (((((active[a] === 0) && (active[b] === 0)) && (active[e] > 0)) && (active[f] > 0))) {
+            if (((rnd(59, ((n * 33) + k)) % 2) === 0)) {
               active[a] = 1
               active[b] = 1
               active[e] = 0
@@ -630,14 +730,16 @@ function rule4() {
       }
       let v3 = ((r / W) | 0)
       let v4 = source[v3]
-      if (((v2 === 1) && (((rnd(81, v4) / 2097152) | 0) < stand[v4]))) {
+      if (((v2 === 1) && (((rnd(81, body_head[Math.max(v4, 0)]) / 2097152) | 0) < stand[v4]))) {
         let v5 = ((r / W) | 0)
         let v6 = source[v5]
         if ((r >= 0)) {
-          gave[r] += 1
-          let v7 = ((v6 >= 0) ? (choose_polarity[((Math.max(v6, 0) * W) + (r - (((r / W) | 0) * W)))] * (1 - (2 * flip_polarity[((Math.max(v6, 0) * W) + (r - (((r / W) | 0) * W)))]))) : 0)
-          put_polarity[r] += v7
-          wrote_polarity[r] += 1
+          if (!(active[r] > 0)) {
+            gave[r] += 1
+            let v7 = ((v6 >= 0) ? (choose_polarity[((Math.max(v6, 0) * W) + (r - (((r / W) | 0) * W)))] * (1 - (2 * flip_polarity[((Math.max(v6, 0) * W) + (r - (((r / W) | 0) * W)))]))) : 0)
+            put_polarity[r] += v7
+            wrote_polarity[r] += 1
+          }
           let v8 = (r - (((r / W) | 0) * W))
           if ((v6 >= 0)) {
             momentum[((v6 * 3) + 0)] -= offset[((v8 * 3) + 0)]
@@ -684,6 +786,8 @@ function rule5() {
     moved[s] = 0
     going[s] = 0
     blocked[s] = 0
+    against[s] = 0
+    swing[s] = 0
     let k = body_head[s]
     let seen = 0
     let fired = 0
@@ -720,10 +824,12 @@ function rule5() {
     let nu = 0
     if (((g > 0) && (weighs[s] > 0))) {
       let t = (((a0 * 4096) / g) | 0)
-      let part = ((t / 256) | 0)
+      let wh = (((weighs[s] / 65536) | 0) * ((65536 / 65536) | 0))
+      let wl = (weighs[s] - (((weighs[s] / 65536) | 0) * 65536))
+      let t8 = ((t / 256) | 0)
       let r = 2000000000
-      if ((part < ((2000000000 / weighs[s]) | 0))) {
-        r = ((part * weighs[s]) + ((((t - (part * 256)) * weighs[s]) / 256) | 0))
+      if ((((wh === 0) || (t < ((2000000000 / Math.max(1, wh)) | 0))) && ((wl === 0) || (t8 < ((2000000000 / Math.max(1, wl)) | 0))))) {
+        r = Math.min(2000000000, (((t * wh) + (((t8 * wl) / ((65536 / 256) | 0)) | 0)) + ((((t - (t8 * 256)) * ((wl / 256) | 0)) / ((65536 / 256) | 0)) | 0)))
       }
       if ((r < 523000)) {
         nu = (root((4096 * (1024 + r))) - 2048)
@@ -746,9 +852,9 @@ function rule5() {
       was_p[((s * 3) + i)] = momentum[((s * 3) + i)]
     }
     if ((moves[s] > 0)) {
-      let px = (momentum[(s * 3)] * 256)
-      let py = (momentum[((s * 3) + 1)] * 256)
-      let pz = (momentum[((s * 3) + 2)] * 256)
+      let px = (momentum[(s * 3)] * 65536)
+      let py = (momentum[((s * 3) + 1)] * 65536)
+      let pz = (momentum[((s * 3) + 2)] * 65536)
       let most = Math.max(Math.max(mass[s], Math.max(px, (0 - px))), Math.max(Math.max(py, (0 - py)), Math.max(pz, (0 - pz))))
       let fine = Math.max(1, ((20000 / Math.max(1, most)) | 0))
       let cut = Math.max(1, ((most / 20000) | 0))
@@ -758,8 +864,11 @@ function rule5() {
       pz = (((pz * fine) / cut) | 0)
       let size = Math.max(1, root(((((m * m) + (px * px)) + (py * py)) + (pz * pz))))
       stand[s] = (((m * 1024) / size) | 0)
-      let pace = (1024 * FINE)
+      let ix = ((((px * 1024) * FINE) / size) | 0)
+      let iy = ((((py * 1024) * FINE) / size) | 0)
+      let iz = ((((pz * 1024) * FINE) / size) | 0)
       if ((FINE > 1)) {
+        let pace = (1024 * FINE)
         let closest = 0
         for (let d = 0; d < WAYS; d++) {
           let toward = (((px * offset[(d * 3)]) + (py * offset[((d * 3) + 1)])) + (pz * offset[((d * 3) + 2)]))
@@ -777,14 +886,23 @@ function rule5() {
             }
           }
         }
+        let il = root((((ix * ix) + (iy * iy)) + (iz * iz)))
+        if ((il > pace)) {
+          ix = (((ix * pace) / il) | 0)
+          iy = (((iy * pace) / il) | 0)
+          iz = (((iz * pace) / il) | 0)
+        }
       }
-      advance[(s * 3)] += (((px * pace) / size) | 0)
-      advance[((s * 3) + 1)] += (((py * pace) / size) | 0)
-      advance[((s * 3) + 2)] += (((pz * pace) / size) | 0)
+      let ax = (advance[(s * 3)] + ix)
+      let ay = (advance[((s * 3) + 1)] + iy)
+      let az = (advance[((s * 3) + 2)] + iz)
+      advance[(s * 3)] = ax
+      advance[((s * 3) + 1)] = ay
+      advance[((s * 3) + 2)] = az
       most = 0
       let ties = 0
       for (let d = 0; d < WAYS; d++) {
-        let along = (((advance[(s * 3)] * offset[(d * 3)]) + (advance[((s * 3) + 1)] * offset[((d * 3) + 1)])) + (advance[((s * 3) + 2)] * offset[((d * 3) + 2)]))
+        let along = (((ax * offset[(d * 3)]) + (ay * offset[((d * 3) + 1)])) + (az * offset[((d * 3) + 2)]))
         let stepsq = (1024 * (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)])))
         let fit = ((2 * along) - stepsq)
         if (((along >= stepsq) && (fit > 0))) {
@@ -795,7 +913,7 @@ function rule5() {
           } else {
             if ((fit === most)) {
               ties = (ties + 1)
-              if (((rnd(65521, ((s * WAYS) + d)) % ties) === 0)) {
+              if (((rnd(65521, ((body_head[s] * WAYS) + d)) % ties) === 0)) {
                 going[s] = (d + 1)
               }
             }
@@ -857,6 +975,140 @@ function rule5_ahead() {
           if ((((source[m] < 0) || (source[m] === s)) && (landing[m] === (s + 1)))) {
             free = 1
           }
+          if (((source[m] >= 0) && (source[m] !== s))) {
+            against[s] = Math.max(against[s], (source[m] + 1))
+          }
+          let nx = body_next[n]
+          let nn = (-1)
+          if ((nx >= 0)) {
+            let q2 = across[(((nx * W) + going[s]) - 1)]
+            if ((q2 >= 0)) {
+              nn = ((q2 / W) | 0)
+            }
+          }
+          if ((free === 1)) {
+            body_next_new[m] = nn
+          }
+        }
+        if ((free === 0)) {
+          blocked[s] = 1
+        }
+      }
+    }
+  }
+}
+
+function rule5_side() {
+  for (let s = 0; s < S; s++) {
+    if ((((blocked[s] === 1) && (against[s] > 0)) && (going[s] > 0))) {
+      let d = (going[s] - 1)
+      let best = 0
+      let pick = 0
+      let ties = 0
+      for (let e = 0; e < WAYS; e++) {
+        let sx = (offset[(e * 3)] - offset[(d * 3)])
+        let sy = (offset[((e * 3) + 1)] - offset[((d * 3) + 1)])
+        let sz = (offset[((e * 3) + 2)] - offset[((d * 3) + 2)])
+        if ((((sx !== 0) || (sy !== 0)) || (sz !== 0))) {
+          let near = 0
+          for (let f = 0; f < WAYS; f++) {
+            if ((((offset[(f * 3)] === sx) && (offset[((f * 3) + 1)] === sy)) && (offset[((f * 3) + 2)] === sz))) {
+              near = 1
+            }
+          }
+          let ss = (((sx * sx) + (sy * sy)) + (sz * sz))
+          let es = (((offset[(e * 3)] * sx) + (offset[((e * 3) + 1)] * sy)) + (offset[((e * 3) + 2)] * sz))
+          let tx = ((offset[(e * 3)] * ss) - (es * sx))
+          let ty = ((offset[((e * 3) + 1)] * ss) - (es * sy))
+          let tz = ((offset[((e * 3) + 2)] * ss) - (es * sz))
+          let open = 1
+          let k = body_head[s]
+          for (let i = 0; i < body_size[s]; i++) {
+            if ((k >= 0)) {
+              let a = across[((k * W) + e)]
+              if ((a < 0)) {
+                open = 0
+              } else {
+                if (((source[((a / W) | 0)] >= 0) && (source[((a / W) | 0)] !== s))) {
+                  open = 0
+                }
+              }
+              k = body_next[k]
+            }
+          }
+          if ((((near === 1) && (open === 1)) && (((tx !== 0) || (ty !== 0)) || (tz !== 0)))) {
+            let fit = (((advance[(s * 3)] * offset[(e * 3)]) + (advance[((s * 3) + 1)] * offset[((e * 3) + 1)])) + (advance[((s * 3) + 2)] * offset[((e * 3) + 2)]))
+            if (((pick === 0) || (fit > best))) {
+              best = fit
+              pick = (e + 1)
+              ties = 1
+            } else {
+              if ((fit === best)) {
+                ties = (ties + 1)
+                if (((rnd(65513, ((body_head[s] * WAYS) + e)) % ties) === 0)) {
+                  pick = (e + 1)
+                }
+              }
+            }
+          }
+        }
+      }
+      if ((pick > 0)) {
+        swing[s] = (d + 1)
+        going[s] = pick
+        blocked[s] = 0
+      }
+    }
+  }
+}
+
+function rule5_claim2() {
+  for (let n = 0; n < P; n++) {
+    let best = 0
+    let top = (-1)
+    if ((landing[n] === 0)) {
+      for (let e = 0; e < W; e++) {
+        let q = across[((n * W) + e)]
+        if ((q >= 0)) {
+          let o = ((q / W) | 0)
+          let s = source[o]
+          if ((s >= 0)) {
+            if ((swing[s] > 0)) {
+              let a = across[(((o * W) + going[s]) - 1)]
+              if ((a >= 0)) {
+                if (((((a / W) | 0) === n) && ((source[n] < 0) || (source[n] === s)))) {
+                  let c = rnd(65517, ((n * W) + e))
+                  if ((c > top)) {
+                    top = c
+                    best = (s + 1)
+                  } else {
+                    if ((c === top)) {
+                      best = Math.max(best, (s + 1))
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    landing2[n] = best
+  }
+}
+
+function rule5_ahead2() {
+  for (let n = 0; n < P; n++) {
+    let s = source[n]
+    if ((s >= 0)) {
+      if ((swing[s] > 0)) {
+        let q = across[(((n * W) + going[s]) - 1)]
+        let free = 0
+        if ((q >= 0)) {
+          let m = ((q / W) | 0)
+          if ((((source[m] < 0) || (source[m] === s)) && (landing2[m] === (s + 1)))) {
+            free = 1
+          }
           let nx = body_next[n]
           let nn = (-1)
           if ((nx >= 0)) {
@@ -892,7 +1144,7 @@ function rule5_land() {
   for (let n = 0; n < P; n++) {
     let s = (landing[n] - 1)
     if ((s >= 0)) {
-      if ((blocked[s] === 0)) {
+      if (((blocked[s] === 0) && (swing[s] === 0))) {
         source[n] = s
         there[n] = 1
         body_next[n] = body_next_new[n]
@@ -901,6 +1153,18 @@ function rule5_land() {
         }
       }
       landing[n] = 0
+    }
+    let s2 = (landing2[n] - 1)
+    if ((s2 >= 0)) {
+      if (((blocked[s2] === 0) && (swing[s2] > 0))) {
+        source[n] = s2
+        there[n] = 1
+        body_next[n] = body_next_new[n]
+        if ((into[n] >= 0)) {
+          returning[n] = 1
+        }
+      }
+      landing2[n] = 0
     }
   }
 }
@@ -985,6 +1249,60 @@ function rule5_moved() {
       for (let i = 0; i < 3; i++) {
         advance[((s * 3) + i)] -= (1024 * offset[(((going[s] - 1) * 3) + i)])
       }
+      if ((swing[s] > 0)) {
+        let d = (swing[s] - 1)
+        let e = (going[s] - 1)
+        let b = (against[s] - 1)
+        let sx = (offset[(e * 3)] - offset[(d * 3)])
+        let sy = (offset[((e * 3) + 1)] - offset[((d * 3) + 1)])
+        let sz = (offset[((e * 3) + 2)] - offset[((d * 3) + 2)])
+        let ss = (((sx * sx) + (sy * sy)) + (sz * sz))
+        let es = (((offset[(e * 3)] * sx) + (offset[((e * 3) + 1)] * sy)) + (offset[((e * 3) + 2)] * sz))
+        let tx = ((offset[(e * 3)] * ss) - (es * sx))
+        let ty = ((offset[((e * 3) + 1)] * ss) - (es * sy))
+        let tz = ((offset[((e * 3) + 2)] * ss) - (es * sz))
+        let tt = (((tx * tx) + (ty * ty)) + (tz * tz))
+        let sl = Math.max(1, root((ss * 1048576)))
+        let tl = Math.max(1, root((tt * 1048576)))
+        let fb = 1024
+        if ((moves[b] > 0)) {
+          let tot = (mass[s] + mass[b])
+          let k = (1 + ((tot / 2000000) | 0))
+          fb = ((tot > 0) ? (((((mass[b] / k) | 0) * 1024) / Math.max(1, ((tot / k) | 0))) | 0) : 512)
+        }
+        let rx = ((((momentum[(s * 3)] * fb) / 1024) | 0) - (((momentum[(b * 3)] * (1024 - fb)) / 1024) | 0))
+        let ry = ((((momentum[((s * 3) + 1)] * fb) / 1024) | 0) - (((momentum[((b * 3) + 1)] * (1024 - fb)) / 1024) | 0))
+        let rz = ((((momentum[((s * 3) + 2)] * fb) / 1024) | 0) - (((momentum[((b * 3) + 2)] * (1024 - fb)) / 1024) | 0))
+        let ra = ((((((rx * sx) + (ry * sy)) + (rz * sz)) * 1024) / sl) | 0)
+        let rc = ((((((rx * tx) + (ry * ty)) + (rz * tz)) * 1024) / tl) | 0)
+        let rr = (2 * root(((((ra * ra) / 4) | 0) + (((rc * rc) / 4) | 0))))
+        let sg = ((rc < 0) ? (-1) : 1)
+        let dx = ((((((0 - ra) * sx) * 1024) / sl) | 0) + ((((((sg * rr) - rc) * tx) * 1024) / tl) | 0))
+        let dy = ((((((0 - ra) * sy) * 1024) / sl) | 0) + ((((((sg * rr) - rc) * ty) * 1024) / tl) | 0))
+        let dz = ((((((0 - ra) * sz) * 1024) / sl) | 0) + ((((((sg * rr) - rc) * tz) * 1024) / tl) | 0))
+        turn_p[(s * 3)] += dx
+        turn_p[((s * 3) + 1)] += dy
+        turn_p[((s * 3) + 2)] += dz
+        if ((moves[b] > 0)) {
+          turn_p[(b * 3)] -= dx
+          turn_p[((b * 3) + 1)] -= dy
+          turn_p[((b * 3) + 2)] -= dz
+        }
+        let av = (((advance[(s * 3)] * sx) + (advance[((s * 3) + 1)] * sy)) + (advance[((s * 3) + 2)] * sz))
+        advance[(s * 3)] -= (((av * sx) / ss) | 0)
+        advance[((s * 3) + 1)] -= (((av * sy) / ss) | 0)
+        advance[((s * 3) + 2)] -= (((av * sz) / ss) | 0)
+      }
+    }
+  }
+}
+
+function rule5_turned() {
+  for (let s = 0; s < S; s++) {
+    for (let i = 0; i < 3; i++) {
+      momentum[((s * 3) + i)] += turn_p[((s * 3) + i)]
+      was_p[((s * 3) + i)] += turn_p[((s * 3) + i)]
+      turn_p[((s * 3) + i)] = 0
     }
   }
 }
@@ -1006,6 +1324,10 @@ for (; tick < ticks; tick++) {
   rule1()
   rule1_there()
   rule1_land()
+  rule1_xland()
+  rule1_xback()
+  rule1_xdrop()
+  rule1_xclear()
   rule2()
   rule3()
   rule3_done()
@@ -1021,6 +1343,9 @@ for (; tick < ticks; tick++) {
   rule5_room()
   rule5_claim()
   rule5_ahead()
+  rule5_side()
+  rule5_claim2()
+  rule5_ahead2()
   rule5_step()
   rule5_land()
   rule5_lose()
@@ -1029,6 +1354,7 @@ for (; tick < ticks; tick++) {
   rule5_newest()
   rule5_last()
   rule5_moved()
+  rule5_turned()
 }
 let hash = 0
 for (const list of [active, folds, into, source]) for (const v of list) hash = mixed(hash, v)

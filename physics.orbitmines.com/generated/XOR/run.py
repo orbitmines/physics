@@ -34,8 +34,10 @@
 #     s := x.vertex.source
 #     out := x.ray
 #     if out != None {
-#       out.activate
-#       out.polarity = s.choose("polarity")(x.ray.exit)
+#       unless out.active {
+#         out.activate
+#         out.polarity = s.choose("polarity")(x.ray.exit)
+#       }
 #       s.momentum = s.momentum - x.ray.along
 #     }
 #   }
@@ -68,6 +70,8 @@ arriving = [0] * 1296
 took = [0] * 1296
 gave = [0] * 1296
 offer = [0] * 1296
+x_n = [0] * 1296
+x_polarity = [0] * 1296
 arriving_polarity = [0] * 1296
 put_polarity = [0] * 1296
 wrote_polarity = [0] * 1296
@@ -91,18 +95,23 @@ lose = [0] * 108
 best = [0] * 108
 pick = [0] * 108
 landing = [0] * 108
+landing2 = [0] * 108
 body_next = unpacked("-1 12 0 31 47 1 0 2 48 1 50 1 0 1 62 1 0 5 -47 1 0 2 -48 1 -50 1 0 1 1 1 65 1 0 1 68 1 0 2 69 1 80 1 0 4 -63 1 -65 1 0 1 -68 1 0 2 14 1 -80 1 0 1 84 1 86 1 0 7 -83 1 0 2 -84 1 -86 1 0 12")
 body_next_new = [0] * 108
+dropped = [0] * 1296
 momentum = [0] * 3
 hold_p = [0] * 3
 was_p = [0] * 3
 owed_p = [0] * 3
 room_s = [0] * 2
 advance = [0] * 3
+turn_p = [0] * 3
 moved = [0] * 1
 stand = unpacked("1024 1")
 going = [0] * 1
 blocked = [0] * 1
+against = [0] * 1
+swing = [0] * 1
 on = [0] * 1
 body_head = unpacked("43 1")
 body_size = unpacked("13 1")
@@ -112,8 +121,8 @@ opposite = unpacked("11 1 10 1 9 1 8 1 7 1 6 1 5 1 4 1 3 1 2 1 1 1 0 1 12 1284")
 unit = unpacked("-181 2 0 1 -181 1 0 1 -181 2 0 1 181 1 -181 1 181 1 0 1 181 1 0 1 -181 1 181 1 -181 1 362 1 181 2 -362 1 181 1 0 1 181 2 0 1 181 3 -362 1 181 1 -181 1 362 1 181 1 0 1 -181 1")
 offset = unpacked("-1 2 0 1 -1 1 0 1 -1 2 0 1 1 1 -1 1 1 1 0 1 1 1 0 1 -1 1 1 1 -1 1 2 1 1 2 -2 1 1 1 0 1 1 2 0 1 1 3 -2 1 1 1 -1 1 2 1 1 1 0 1 -1 1")
 bright = unpacked("1073741824 12")
-mass = unpacked("19968 1")
-weighs = unpacked("19968 1")
+mass = unpacked("5111808 1")
+weighs = unpacked("5111808 1")
 moves = [0] * 1
 choose_polarity = unpacked("1 1 -1 1 1 2 -1 1 1 1 -1 1 1 2 -1 1 1 2")
 M = 0xffffffff
@@ -364,12 +373,83 @@ def rule1_there():
 def rule1_land():
     for r in range(P * W):
         active[r] = min(arriving[r], 1)
+        an_ = arriving[r]
+        ap_ = arriving_polarity[r]
+        aq_ = 0
         polarity[r] = (max((-1), min(1, arriving_polarity[r])) if (active[r] > 0) else 0)
+        x_polarity[r] = ((arriving_polarity[r] - polarity[r]) if (active[r] > 0) else 0)
         arriving_polarity[r] = 0
         if (polarity[r] == 0):
             active[r] = 0
         bounced[r] = 0
+        x_n[r] = (x_polarity[r] if (x_polarity[r] > 0) else (0 - x_polarity[r]))
+        if (an_ >= 2):
+            pa_ = (ap_ if (ap_ > 0) else (0 - ap_))
+            qa_ = (aq_ if (aq_ > 0) else (0 - aq_))
+            m_ = (pa_ if (pa_ > qa_) else qa_)
+            if (((m_ - pa_) % 2) != 0):
+                m_ = (m_ + 1)
+            if (m_ == 0):
+                active[r] = 0
+                polarity[r] = 0
+                x_polarity[r] = 0
+                x_n[r] = 0
+            else:
+                active[r] = 1
+                polarity[r] = (1 if (ap_ > 0) else ((-1) if (ap_ < 0) else (1 if ((rnd(4091, r) % 2) == 0) else (-1))))
+                x_polarity[r] = (ap_ - polarity[r])
+                x_n[r] = (m_ - 1)
         arriving[r] = 0
+
+
+def rule1_xland():
+    for n in range(P):
+        for d in range(W):
+            o = ((n * W) + d)
+            if (x_n[o] > 0):
+                pr_ = x_polarity[o]
+                left_ = x_n[o]
+                for j in range(W):
+                    if (left_ > 0):
+                        k = 0
+                        to = (-1)
+                        for e in range(W):
+                            t = ((n * W) + e)
+                            if ((active[t] == 0) and (across[t] >= 0)):
+                                k = (k + 1)
+                                if ((rnd((4093 + j), ((o * W) + e)) % k) == 0):
+                                    to = t
+                        if (to >= 0):
+                            active[to] = 1
+                            polarity[to] = ((-1) if (pr_ < 0) else 1)
+                            pr_ = (pr_ - polarity[to])
+                            left_ = (left_ - 1)
+                x_n[o] = left_
+                x_polarity[o] = pr_
+
+
+def rule1_xback():
+    for r in range(P * W):
+        xb_ = across[r]
+        if (xb_ >= 0):
+            o = opposite[xb_]
+            if ((x_n[o] > 0) and (active[r] == 0)):
+                active[r] = 1
+                polarity[r] = ((-1) if (x_polarity[o] < 0) else 1)
+                x_polarity[o] -= polarity[r]
+                x_n[o] -= 1
+
+
+def rule1_xdrop():
+    for r in range(P * W):
+        if (x_n[r] > 0):
+            dropped[r] += x_n[r]
+
+
+def rule1_xclear():
+    for r in range(P * W):
+        x_n[r] = 0
+        x_polarity[r] = 0
 
 
 def rule2():
@@ -398,12 +478,12 @@ def rule2():
                 k = (((j * st) + off) % 33)
                 if (pick >= 8):
                     k = ((33 - 1) - k)
-                if ((rnd(59, ((n * 33) + k)) % 2) == 0):
-                    a = ((n * W) + trade_of[(k * 4)])
-                    b = ((n * W) + trade_of[((k * 4) + 1)])
-                    e = ((n * W) + trade_of[((k * 4) + 2)])
-                    f = ((n * W) + trade_of[((k * 4) + 3)])
-                    if ((((active[a] > 0) and (active[b] > 0)) and (active[e] == 0)) and (active[f] == 0)):
+                a = ((n * W) + trade_of[(k * 4)])
+                b = ((n * W) + trade_of[((k * 4) + 1)])
+                e = ((n * W) + trade_of[((k * 4) + 2)])
+                f = ((n * W) + trade_of[((k * 4) + 3)])
+                if ((((active[a] > 0) and (active[b] > 0)) and (active[e] == 0)) and (active[f] == 0)):
+                    if ((rnd(59, ((n * 33) + k)) % 2) == 0):
                         active[a] = 0
                         active[b] = 0
                         active[e] = 1
@@ -416,8 +496,9 @@ def rule2():
                         bounced[f] = bounced[b]
                         bounced[a] = 0
                         bounced[b] = 0
-                    else:
-                        if ((((active[a] == 0) and (active[b] == 0)) and (active[e] > 0)) and (active[f] > 0)):
+                else:
+                    if ((((active[a] == 0) and (active[b] == 0)) and (active[e] > 0)) and (active[f] > 0)):
+                        if ((rnd(59, ((n * 33) + k)) % 2) == 0):
                             active[a] = 1
                             active[b] = 1
                             active[e] = 0
@@ -550,14 +631,15 @@ def rule4():
                     v2 = 1
             v3 = quotient(r, W)
             v4 = source[v3]
-            if ((v2 == 1) and (quotient(rnd(81, v4), 2097152) < stand[v4])):
+            if ((v2 == 1) and (quotient(rnd(81, body_head[max(v4, 0)]), 2097152) < stand[v4])):
                 v5 = quotient(r, W)
                 v6 = source[v5]
                 if (r >= 0):
-                    gave[r] += 1
-                    v7 = ((choose_polarity[((max(v6, 0) * W) + (r - (quotient(r, W) * W)))] * (1 - (2 * flip_polarity[((max(v6, 0) * W) + (r - (quotient(r, W) * W)))]))) if (v6 >= 0) else 0)
-                    put_polarity[r] += v7
-                    wrote_polarity[r] += 1
+                    if (not (active[r] > 0)):
+                        gave[r] += 1
+                        v7 = ((choose_polarity[((max(v6, 0) * W) + (r - (quotient(r, W) * W)))] * (1 - (2 * flip_polarity[((max(v6, 0) * W) + (r - (quotient(r, W) * W)))]))) if (v6 >= 0) else 0)
+                        put_polarity[r] += v7
+                        wrote_polarity[r] += 1
                     v8 = (r - (quotient(r, W) * W))
                     if (v6 >= 0):
                         momentum[((v6 * 3) + 0)] -= offset[((v8 * 3) + 0)]
@@ -593,6 +675,8 @@ def rule5():
         moved[s] = 0
         going[s] = 0
         blocked[s] = 0
+        against[s] = 0
+        swing[s] = 0
         k = body_head[s]
         seen = 0
         fired = 0
@@ -622,10 +706,12 @@ def rule5():
         nu = 0
         if ((g > 0) and (weighs[s] > 0)):
             t = quotient((a0 * 4096), g)
-            part = quotient(t, 256)
+            wh = (quotient(weighs[s], 65536) * quotient(65536, 65536))
+            wl = (weighs[s] - (quotient(weighs[s], 65536) * 65536))
+            t8 = quotient(t, 256)
             r = 2000000000
-            if (part < quotient(2000000000, weighs[s])):
-                r = ((part * weighs[s]) + quotient(((t - (part * 256)) * weighs[s]), 256))
+            if (((wh == 0) or (t < quotient(2000000000, max(1, wh)))) and ((wl == 0) or (t8 < quotient(2000000000, max(1, wl))))):
+                r = min(2000000000, (((t * wh) + quotient((t8 * wl), quotient(65536, 256))) + quotient(((t - (t8 * 256)) * quotient(wl, 256)), quotient(65536, 256))))
             if (r < 523000):
                 nu = (root((4096 * (1024 + r))) - 2048)
             else:
@@ -642,9 +728,9 @@ def rule5():
             owed_p[((s * 3) + i)] -= (whole * 4096)
             was_p[((s * 3) + i)] = momentum[((s * 3) + i)]
         if (moves[s] > 0):
-            px = (momentum[(s * 3)] * 256)
-            py = (momentum[((s * 3) + 1)] * 256)
-            pz = (momentum[((s * 3) + 2)] * 256)
+            px = (momentum[(s * 3)] * 65536)
+            py = (momentum[((s * 3) + 1)] * 65536)
+            pz = (momentum[((s * 3) + 2)] * 65536)
             most = max(max(mass[s], max(px, (0 - px))), max(max(py, (0 - py)), max(pz, (0 - pz))))
             fine = max(1, quotient(20000, max(1, most)))
             cut = max(1, quotient(most, 20000))
@@ -654,8 +740,11 @@ def rule5():
             pz = quotient((pz * fine), cut)
             size = max(1, root(((((m * m) + (px * px)) + (py * py)) + (pz * pz))))
             stand[s] = quotient((m * 1024), size)
-            pace = (1024 * FINE)
+            ix = quotient(((px * 1024) * FINE), size)
+            iy = quotient(((py * 1024) * FINE), size)
+            iz = quotient(((pz * 1024) * FINE), size)
             if (FINE > 1):
+                pace = (1024 * FINE)
                 closest = 0
                 for d in range(WAYS):
                     toward = (((px * offset[(d * 3)]) + (py * offset[((d * 3) + 1)])) + (pz * offset[((d * 3) + 2)]))
@@ -669,13 +758,21 @@ def rule5():
                         else:
                             if (c == closest):
                                 pace = min(pace, reach)
-            advance[(s * 3)] += quotient((px * pace), size)
-            advance[((s * 3) + 1)] += quotient((py * pace), size)
-            advance[((s * 3) + 2)] += quotient((pz * pace), size)
+                il = root((((ix * ix) + (iy * iy)) + (iz * iz)))
+                if (il > pace):
+                    ix = quotient((ix * pace), il)
+                    iy = quotient((iy * pace), il)
+                    iz = quotient((iz * pace), il)
+            ax = (advance[(s * 3)] + ix)
+            ay = (advance[((s * 3) + 1)] + iy)
+            az = (advance[((s * 3) + 2)] + iz)
+            advance[(s * 3)] = ax
+            advance[((s * 3) + 1)] = ay
+            advance[((s * 3) + 2)] = az
             most = 0
             ties = 0
             for d in range(WAYS):
-                along = (((advance[(s * 3)] * offset[(d * 3)]) + (advance[((s * 3) + 1)] * offset[((d * 3) + 1)])) + (advance[((s * 3) + 2)] * offset[((d * 3) + 2)]))
+                along = (((ax * offset[(d * 3)]) + (ay * offset[((d * 3) + 1)])) + (az * offset[((d * 3) + 2)]))
                 stepsq = (1024 * (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)])))
                 fit = ((2 * along) - stepsq)
                 if ((along >= stepsq) and (fit > 0)):
@@ -686,7 +783,7 @@ def rule5():
                     else:
                         if (fit == most):
                             ties = (ties + 1)
-                            if ((rnd(65521, ((s * WAYS) + d)) % ties) == 0):
+                            if ((rnd(65521, ((body_head[s] * WAYS) + d)) % ties) == 0):
                                 going[s] = (d + 1)
 
 
@@ -730,6 +827,105 @@ def rule5_ahead():
                     m = quotient(q, W)
                     if (((source[m] < 0) or (source[m] == s)) and (landing[m] == (s + 1))):
                         free = 1
+                    if ((source[m] >= 0) and (source[m] != s)):
+                        against[s] = max(against[s], (source[m] + 1))
+                    nx = body_next[n]
+                    nn = (-1)
+                    if (nx >= 0):
+                        q2 = across[(((nx * W) + going[s]) - 1)]
+                        if (q2 >= 0):
+                            nn = quotient(q2, W)
+                    if (free == 1):
+                        body_next_new[m] = nn
+                if (free == 0):
+                    blocked[s] = 1
+
+
+def rule5_side():
+    for s in range(S):
+        if (((blocked[s] == 1) and (against[s] > 0)) and (going[s] > 0)):
+            d = (going[s] - 1)
+            best = 0
+            pick = 0
+            ties = 0
+            for e in range(WAYS):
+                sx = (offset[(e * 3)] - offset[(d * 3)])
+                sy = (offset[((e * 3) + 1)] - offset[((d * 3) + 1)])
+                sz = (offset[((e * 3) + 2)] - offset[((d * 3) + 2)])
+                if (((sx != 0) or (sy != 0)) or (sz != 0)):
+                    near = 0
+                    for f in range(WAYS):
+                        if (((offset[(f * 3)] == sx) and (offset[((f * 3) + 1)] == sy)) and (offset[((f * 3) + 2)] == sz)):
+                            near = 1
+                    ss = (((sx * sx) + (sy * sy)) + (sz * sz))
+                    es = (((offset[(e * 3)] * sx) + (offset[((e * 3) + 1)] * sy)) + (offset[((e * 3) + 2)] * sz))
+                    tx = ((offset[(e * 3)] * ss) - (es * sx))
+                    ty = ((offset[((e * 3) + 1)] * ss) - (es * sy))
+                    tz = ((offset[((e * 3) + 2)] * ss) - (es * sz))
+                    open = 1
+                    k = body_head[s]
+                    for i in range(body_size[s]):
+                        if (k >= 0):
+                            a = across[((k * W) + e)]
+                            if (a < 0):
+                                open = 0
+                            else:
+                                if ((source[quotient(a, W)] >= 0) and (source[quotient(a, W)] != s)):
+                                    open = 0
+                            k = body_next[k]
+                    if (((near == 1) and (open == 1)) and (((tx != 0) or (ty != 0)) or (tz != 0))):
+                        fit = (((advance[(s * 3)] * offset[(e * 3)]) + (advance[((s * 3) + 1)] * offset[((e * 3) + 1)])) + (advance[((s * 3) + 2)] * offset[((e * 3) + 2)]))
+                        if ((pick == 0) or (fit > best)):
+                            best = fit
+                            pick = (e + 1)
+                            ties = 1
+                        else:
+                            if (fit == best):
+                                ties = (ties + 1)
+                                if ((rnd(65513, ((body_head[s] * WAYS) + e)) % ties) == 0):
+                                    pick = (e + 1)
+            if (pick > 0):
+                swing[s] = (d + 1)
+                going[s] = pick
+                blocked[s] = 0
+
+
+def rule5_claim2():
+    for n in range(P):
+        best = 0
+        top = (-1)
+        if (landing[n] == 0):
+            for e in range(W):
+                q = across[((n * W) + e)]
+                if (q >= 0):
+                    o = quotient(q, W)
+                    s = source[o]
+                    if (s >= 0):
+                        if (swing[s] > 0):
+                            a = across[(((o * W) + going[s]) - 1)]
+                            if (a >= 0):
+                                if ((quotient(a, W) == n) and ((source[n] < 0) or (source[n] == s))):
+                                    c = rnd(65517, ((n * W) + e))
+                                    if (c > top):
+                                        top = c
+                                        best = (s + 1)
+                                    else:
+                                        if (c == top):
+                                            best = max(best, (s + 1))
+        landing2[n] = best
+
+
+def rule5_ahead2():
+    for n in range(P):
+        s = source[n]
+        if (s >= 0):
+            if (swing[s] > 0):
+                q = across[(((n * W) + going[s]) - 1)]
+                free = 0
+                if (q >= 0):
+                    m = quotient(q, W)
+                    if (((source[m] < 0) or (source[m] == s)) and (landing2[m] == (s + 1))):
+                        free = 1
                     nx = body_next[n]
                     nn = (-1)
                     if (nx >= 0):
@@ -754,13 +950,22 @@ def rule5_land():
     for n in range(P):
         s = (landing[n] - 1)
         if (s >= 0):
-            if (blocked[s] == 0):
+            if ((blocked[s] == 0) and (swing[s] == 0)):
                 source[n] = s
                 there[n] = 1
                 body_next[n] = body_next_new[n]
                 if (into[n] >= 0):
                     returning[n] = 1
             landing[n] = 0
+        s2 = (landing2[n] - 1)
+        if (s2 >= 0):
+            if ((blocked[s2] == 0) and (swing[s2] > 0)):
+                source[n] = s2
+                there[n] = 1
+                body_next[n] = body_next_new[n]
+                if (into[n] >= 0):
+                    returning[n] = 1
+            landing2[n] = 0
 
 
 def rule5_lose():
@@ -824,6 +1029,55 @@ def rule5_moved():
                 body_head[s] = quotient(h, W)
             for i in range(3):
                 advance[((s * 3) + i)] -= (1024 * offset[(((going[s] - 1) * 3) + i)])
+            if (swing[s] > 0):
+                d = (swing[s] - 1)
+                e = (going[s] - 1)
+                b = (against[s] - 1)
+                sx = (offset[(e * 3)] - offset[(d * 3)])
+                sy = (offset[((e * 3) + 1)] - offset[((d * 3) + 1)])
+                sz = (offset[((e * 3) + 2)] - offset[((d * 3) + 2)])
+                ss = (((sx * sx) + (sy * sy)) + (sz * sz))
+                es = (((offset[(e * 3)] * sx) + (offset[((e * 3) + 1)] * sy)) + (offset[((e * 3) + 2)] * sz))
+                tx = ((offset[(e * 3)] * ss) - (es * sx))
+                ty = ((offset[((e * 3) + 1)] * ss) - (es * sy))
+                tz = ((offset[((e * 3) + 2)] * ss) - (es * sz))
+                tt = (((tx * tx) + (ty * ty)) + (tz * tz))
+                sl = max(1, root((ss * 1048576)))
+                tl = max(1, root((tt * 1048576)))
+                fb = 1024
+                if (moves[b] > 0):
+                    tot = (mass[s] + mass[b])
+                    k = (1 + quotient(tot, 2000000))
+                    fb = (quotient((quotient(mass[b], k) * 1024), max(1, quotient(tot, k))) if (tot > 0) else 512)
+                rx = (quotient((momentum[(s * 3)] * fb), 1024) - quotient((momentum[(b * 3)] * (1024 - fb)), 1024))
+                ry = (quotient((momentum[((s * 3) + 1)] * fb), 1024) - quotient((momentum[((b * 3) + 1)] * (1024 - fb)), 1024))
+                rz = (quotient((momentum[((s * 3) + 2)] * fb), 1024) - quotient((momentum[((b * 3) + 2)] * (1024 - fb)), 1024))
+                ra = quotient(((((rx * sx) + (ry * sy)) + (rz * sz)) * 1024), sl)
+                rc = quotient(((((rx * tx) + (ry * ty)) + (rz * tz)) * 1024), tl)
+                rr = (2 * root((quotient((ra * ra), 4) + quotient((rc * rc), 4))))
+                sg = ((-1) if (rc < 0) else 1)
+                dx = (quotient((((0 - ra) * sx) * 1024), sl) + quotient(((((sg * rr) - rc) * tx) * 1024), tl))
+                dy = (quotient((((0 - ra) * sy) * 1024), sl) + quotient(((((sg * rr) - rc) * ty) * 1024), tl))
+                dz = (quotient((((0 - ra) * sz) * 1024), sl) + quotient(((((sg * rr) - rc) * tz) * 1024), tl))
+                turn_p[(s * 3)] += dx
+                turn_p[((s * 3) + 1)] += dy
+                turn_p[((s * 3) + 2)] += dz
+                if (moves[b] > 0):
+                    turn_p[(b * 3)] -= dx
+                    turn_p[((b * 3) + 1)] -= dy
+                    turn_p[((b * 3) + 2)] -= dz
+                av = (((advance[(s * 3)] * sx) + (advance[((s * 3) + 1)] * sy)) + (advance[((s * 3) + 2)] * sz))
+                advance[(s * 3)] -= quotient((av * sx), ss)
+                advance[((s * 3) + 1)] -= quotient((av * sy), ss)
+                advance[((s * 3) + 2)] -= quotient((av * sz), ss)
+
+
+def rule5_turned():
+    for s in range(S):
+        for i in range(3):
+            momentum[((s * 3) + i)] += turn_p[((s * 3) + i)]
+            was_p[((s * 3) + i)] += turn_p[((s * 3) + i)]
+            turn_p[((s * 3) + i)] = 0
 
 
 for tick in range(ticks):
@@ -843,6 +1097,10 @@ for tick in range(ticks):
     rule1()
     rule1_there()
     rule1_land()
+    rule1_xland()
+    rule1_xback()
+    rule1_xdrop()
+    rule1_xclear()
     rule2()
     rule3()
     rule3_done()
@@ -858,6 +1116,9 @@ for tick in range(ticks):
     rule5_room()
     rule5_claim()
     rule5_ahead()
+    rule5_side()
+    rule5_claim2()
+    rule5_ahead2()
     rule5_step()
     rule5_land()
     rule5_lose()
@@ -866,6 +1127,7 @@ for tick in range(ticks):
     rule5_newest()
     rule5_last()
     rule5_moved()
+    rule5_turned()
 hash = 0
 for values in (active, folds, into, source,):
     for v in values:

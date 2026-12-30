@@ -34,8 +34,10 @@
 //     s := x.vertex.source
 //     out := x.ray
 //     if out != None {
-//       out.activate
-//       out.polarity = s.choose("polarity")(x.ray.exit)
+//       unless out.active {
+//         out.activate
+//         out.polarity = s.choose("polarity")(x.ray.exit)
+//       }
 //       s.momentum = s.momentum - x.ray.along
 //     }
 //   }
@@ -57,6 +59,8 @@ public class Run {
   static int[] took = new int[1296];
   static int[] gave = new int[1296];
   static int[] offer = new int[1296];
+  static int[] x_n = new int[1296];
+  static int[] x_polarity = new int[1296];
   static int[] arriving_polarity = new int[1296];
   static int[] put_polarity = new int[1296];
   static int[] wrote_polarity = new int[1296];
@@ -80,18 +84,23 @@ public class Run {
   static int[] best = new int[108];
   static int[] pick = new int[108];
   static int[] landing = new int[108];
+  static int[] landing2 = new int[108];
   static int[] body_next = new int[108];
   static int[] body_next_new = new int[108];
+  static int[] dropped = new int[1296];
   static int[] momentum = new int[3];
   static int[] hold_p = new int[3];
   static int[] was_p = new int[3];
   static int[] owed_p = new int[3];
   static int[] room_s = new int[2];
   static int[] advance = new int[3];
+  static int[] turn_p = new int[3];
   static int[] moved = new int[1];
   static int[] stand = new int[1];
   static int[] going = new int[1];
   static int[] blocked = new int[1];
+  static int[] against = new int[1];
+  static int[] swing = new int[1];
   static int[] on = new int[1];
   static int[] body_head = new int[1];
   static int[] body_size = new int[1];
@@ -393,13 +402,102 @@ public class Run {
   static void rule1_land() {
     for (int r = 0; r < P * W; r++) {
       active[r] = Math.min(arriving[r], 1);
+      int an_ = arriving[r];
+      int ap_ = arriving_polarity[r];
+      int aq_ = 0;
       polarity[r] = ((active[r] > 0) ? Math.max((-1), Math.min(1, arriving_polarity[r])) : 0);
+      x_polarity[r] = ((active[r] > 0) ? (arriving_polarity[r] - polarity[r]) : 0);
       arriving_polarity[r] = 0;
       if ((polarity[r] == 0)) {
         active[r] = 0;
       }
       bounced[r] = 0;
+      x_n[r] = ((x_polarity[r] > 0) ? x_polarity[r] : (0 - x_polarity[r]));
+      if ((an_ >= 2)) {
+        int pa_ = ((ap_ > 0) ? ap_ : (0 - ap_));
+        int qa_ = ((aq_ > 0) ? aq_ : (0 - aq_));
+        int m_ = ((pa_ > qa_) ? pa_ : qa_);
+        if ((((m_ - pa_) % 2) != 0)) {
+          m_ = (m_ + 1);
+        }
+        if ((m_ == 0)) {
+          active[r] = 0;
+          polarity[r] = 0;
+          x_polarity[r] = 0;
+          x_n[r] = 0;
+        } else {
+          active[r] = 1;
+          polarity[r] = ((ap_ > 0) ? 1 : ((ap_ < 0) ? (-1) : (((rnd(4091, r) % 2) == 0) ? 1 : (-1))));
+          x_polarity[r] = (ap_ - polarity[r]);
+          x_n[r] = (m_ - 1);
+        }
+      }
       arriving[r] = 0;
+    }
+  }
+
+  static void rule1_xland() {
+    for (int n = 0; n < P; n++) {
+      for (int d = 0; d < W; d++) {
+        int o = ((n * W) + d);
+        if ((x_n[o] > 0)) {
+          int pr_ = x_polarity[o];
+          int left_ = x_n[o];
+          for (int j = 0; j < W; j++) {
+            if ((left_ > 0)) {
+              int k = 0;
+              int to = (-1);
+              for (int e = 0; e < W; e++) {
+                int t = ((n * W) + e);
+                if (((active[t] == 0) && (across[t] >= 0))) {
+                  k = (k + 1);
+                  if (((rnd((4093 + j), ((o * W) + e)) % k) == 0)) {
+                    to = t;
+                  }
+                }
+              }
+              if ((to >= 0)) {
+                active[to] = 1;
+                polarity[to] = ((pr_ < 0) ? (-1) : 1);
+                pr_ = (pr_ - polarity[to]);
+                left_ = (left_ - 1);
+              }
+            }
+          }
+          x_n[o] = left_;
+          x_polarity[o] = pr_;
+        }
+      }
+    }
+  }
+
+  static void rule1_xback() {
+    for (int r = 0; r < P * W; r++) {
+      int xb_ = across[r];
+      if ((xb_ >= 0)) {
+        int o = opposite[xb_];
+        if (((x_n[o] > 0) && (active[r] == 0))) {
+          active[r] = 1;
+          polarity[r] = ((x_polarity[o] < 0) ? (-1) : 1);
+          x_polarity[o] -= polarity[r];
+          x_n[o] -= 1;
+        }
+      }
+    }
+  }
+
+  static void rule1_xdrop() {
+    for (int r = 0; r < P * W; r++) {
+      if ((x_n[r] > 0)) {
+        dropped[r] += x_n[r];
+      }
+    }
+  }
+
+  static void rule1_xclear() {
+    for (int r = 0; r < P * W; r++) {
+      x_n[r] = 0;
+      x_polarity[r] = 0;
     }
   }
 
@@ -438,12 +536,12 @@ public class Run {
           if ((pick >= 8)) {
             k = ((33 - 1) - k);
           }
-          if (((rnd(59, ((n * 33) + k)) % 2) == 0)) {
-            int a = ((n * W) + trade_of[(k * 4)]);
-            int b = ((n * W) + trade_of[((k * 4) + 1)]);
-            int e = ((n * W) + trade_of[((k * 4) + 2)]);
-            int f = ((n * W) + trade_of[((k * 4) + 3)]);
-            if (((((active[a] > 0) && (active[b] > 0)) && (active[e] == 0)) && (active[f] == 0))) {
+          int a = ((n * W) + trade_of[(k * 4)]);
+          int b = ((n * W) + trade_of[((k * 4) + 1)]);
+          int e = ((n * W) + trade_of[((k * 4) + 2)]);
+          int f = ((n * W) + trade_of[((k * 4) + 3)]);
+          if (((((active[a] > 0) && (active[b] > 0)) && (active[e] == 0)) && (active[f] == 0))) {
+            if (((rnd(59, ((n * 33) + k)) % 2) == 0)) {
               active[a] = 0;
               active[b] = 0;
               active[e] = 1;
@@ -456,8 +554,10 @@ public class Run {
               bounced[f] = bounced[b];
               bounced[a] = 0;
               bounced[b] = 0;
-            } else {
-              if (((((active[a] == 0) && (active[b] == 0)) && (active[e] > 0)) && (active[f] > 0))) {
+            }
+          } else {
+            if (((((active[a] == 0) && (active[b] == 0)) && (active[e] > 0)) && (active[f] > 0))) {
+              if (((rnd(59, ((n * 33) + k)) % 2) == 0)) {
                 active[a] = 1;
                 active[b] = 1;
                 active[e] = 0;
@@ -632,14 +732,16 @@ public class Run {
         }
         int v3 = (r / W);
         int v4 = source[v3];
-        if (((v2 == 1) && ((rnd(81, v4) / 2097152) < stand[v4]))) {
+        if (((v2 == 1) && ((rnd(81, body_head[Math.max(v4, 0)]) / 2097152) < stand[v4]))) {
           int v5 = (r / W);
           int v6 = source[v5];
           if ((r >= 0)) {
-            gave[r] += 1;
-            int v7 = ((v6 >= 0) ? (choose_polarity[((Math.max(v6, 0) * W) + (r - ((r / W) * W)))] * (1 - (2 * flip_polarity[((Math.max(v6, 0) * W) + (r - ((r / W) * W)))]))) : 0);
-            put_polarity[r] += v7;
-            wrote_polarity[r] += 1;
+            if (!((active[r] > 0))) {
+              gave[r] += 1;
+              int v7 = ((v6 >= 0) ? (choose_polarity[((Math.max(v6, 0) * W) + (r - ((r / W) * W)))] * (1 - (2 * flip_polarity[((Math.max(v6, 0) * W) + (r - ((r / W) * W)))]))) : 0);
+              put_polarity[r] += v7;
+              wrote_polarity[r] += 1;
+            }
             int v8 = (r - ((r / W) * W));
             if ((v6 >= 0)) {
               momentum[((v6 * 3) + 0)] -= offset[((v8 * 3) + 0)];
@@ -686,6 +788,8 @@ public class Run {
       moved[s] = 0;
       going[s] = 0;
       blocked[s] = 0;
+      against[s] = 0;
+      swing[s] = 0;
       int k = body_head[s];
       int seen = 0;
       int fired = 0;
@@ -722,10 +826,12 @@ public class Run {
       int nu = 0;
       if (((g > 0) && (weighs[s] > 0))) {
         int t = ((a0 * 4096) / g);
-        int part = (t / 256);
+        int wh = ((weighs[s] / 65536) * (65536 / 65536));
+        int wl = (weighs[s] - ((weighs[s] / 65536) * 65536));
+        int t8 = (t / 256);
         int r = 2000000000;
-        if ((part < (2000000000 / weighs[s]))) {
-          r = ((part * weighs[s]) + (((t - (part * 256)) * weighs[s]) / 256));
+        if ((((wh == 0) || (t < (2000000000 / Math.max(1, wh)))) && ((wl == 0) || (t8 < (2000000000 / Math.max(1, wl)))))) {
+          r = Math.min(2000000000, (((t * wh) + ((t8 * wl) / (65536 / 256))) + (((t - (t8 * 256)) * (wl / 256)) / (65536 / 256))));
         }
         if ((r < 523000)) {
           nu = (root((4096 * (1024 + r))) - 2048);
@@ -748,9 +854,9 @@ public class Run {
         was_p[((s * 3) + i)] = momentum[((s * 3) + i)];
       }
       if ((moves[s] > 0)) {
-        int px = (momentum[(s * 3)] * 256);
-        int py = (momentum[((s * 3) + 1)] * 256);
-        int pz = (momentum[((s * 3) + 2)] * 256);
+        int px = (momentum[(s * 3)] * 65536);
+        int py = (momentum[((s * 3) + 1)] * 65536);
+        int pz = (momentum[((s * 3) + 2)] * 65536);
         int most = Math.max(Math.max(mass[s], Math.max(px, (0 - px))), Math.max(Math.max(py, (0 - py)), Math.max(pz, (0 - pz))));
         int fine = Math.max(1, (20000 / Math.max(1, most)));
         int cut = Math.max(1, (most / 20000));
@@ -760,8 +866,11 @@ public class Run {
         pz = ((pz * fine) / cut);
         int size = Math.max(1, root(((((m * m) + (px * px)) + (py * py)) + (pz * pz))));
         stand[s] = ((m * 1024) / size);
-        int pace = (1024 * FINE);
+        int ix = (((px * 1024) * FINE) / size);
+        int iy = (((py * 1024) * FINE) / size);
+        int iz = (((pz * 1024) * FINE) / size);
         if ((FINE > 1)) {
+          int pace = (1024 * FINE);
           int closest = 0;
           for (int d = 0; d < WAYS; d++) {
             int toward = (((px * offset[(d * 3)]) + (py * offset[((d * 3) + 1)])) + (pz * offset[((d * 3) + 2)]));
@@ -779,14 +888,23 @@ public class Run {
               }
             }
           }
+          int il = root((((ix * ix) + (iy * iy)) + (iz * iz)));
+          if ((il > pace)) {
+            ix = ((ix * pace) / il);
+            iy = ((iy * pace) / il);
+            iz = ((iz * pace) / il);
+          }
         }
-        advance[(s * 3)] += ((px * pace) / size);
-        advance[((s * 3) + 1)] += ((py * pace) / size);
-        advance[((s * 3) + 2)] += ((pz * pace) / size);
+        int ax = (advance[(s * 3)] + ix);
+        int ay = (advance[((s * 3) + 1)] + iy);
+        int az = (advance[((s * 3) + 2)] + iz);
+        advance[(s * 3)] = ax;
+        advance[((s * 3) + 1)] = ay;
+        advance[((s * 3) + 2)] = az;
         most = 0;
         int ties = 0;
         for (int d = 0; d < WAYS; d++) {
-          int along = (((advance[(s * 3)] * offset[(d * 3)]) + (advance[((s * 3) + 1)] * offset[((d * 3) + 1)])) + (advance[((s * 3) + 2)] * offset[((d * 3) + 2)]));
+          int along = (((ax * offset[(d * 3)]) + (ay * offset[((d * 3) + 1)])) + (az * offset[((d * 3) + 2)]));
           int stepsq = (1024 * (((offset[(d * 3)] * offset[(d * 3)]) + (offset[((d * 3) + 1)] * offset[((d * 3) + 1)])) + (offset[((d * 3) + 2)] * offset[((d * 3) + 2)])));
           int fit = ((2 * along) - stepsq);
           if (((along >= stepsq) && (fit > 0))) {
@@ -797,7 +915,7 @@ public class Run {
             } else {
               if ((fit == most)) {
                 ties = (ties + 1);
-                if (((rnd(65521, ((s * WAYS) + d)) % ties) == 0)) {
+                if (((rnd(65521, ((body_head[s] * WAYS) + d)) % ties) == 0)) {
                   going[s] = (d + 1);
                 }
               }
@@ -859,6 +977,140 @@ public class Run {
             if ((((source[m] < 0) || (source[m] == s)) && (landing[m] == (s + 1)))) {
               free = 1;
             }
+            if (((source[m] >= 0) && (source[m] != s))) {
+              against[s] = Math.max(against[s], (source[m] + 1));
+            }
+            int nx = body_next[n];
+            int nn = (-1);
+            if ((nx >= 0)) {
+              int q2 = across[(((nx * W) + going[s]) - 1)];
+              if ((q2 >= 0)) {
+                nn = (q2 / W);
+              }
+            }
+            if ((free == 1)) {
+              body_next_new[m] = nn;
+            }
+          }
+          if ((free == 0)) {
+            blocked[s] = 1;
+          }
+        }
+      }
+    }
+  }
+
+  static void rule5_side() {
+    for (int s = 0; s < S; s++) {
+      if ((((blocked[s] == 1) && (against[s] > 0)) && (going[s] > 0))) {
+        int d = (going[s] - 1);
+        int best = 0;
+        int pick = 0;
+        int ties = 0;
+        for (int e = 0; e < WAYS; e++) {
+          int sx = (offset[(e * 3)] - offset[(d * 3)]);
+          int sy = (offset[((e * 3) + 1)] - offset[((d * 3) + 1)]);
+          int sz = (offset[((e * 3) + 2)] - offset[((d * 3) + 2)]);
+          if ((((sx != 0) || (sy != 0)) || (sz != 0))) {
+            int near = 0;
+            for (int f = 0; f < WAYS; f++) {
+              if ((((offset[(f * 3)] == sx) && (offset[((f * 3) + 1)] == sy)) && (offset[((f * 3) + 2)] == sz))) {
+                near = 1;
+              }
+            }
+            int ss = (((sx * sx) + (sy * sy)) + (sz * sz));
+            int es = (((offset[(e * 3)] * sx) + (offset[((e * 3) + 1)] * sy)) + (offset[((e * 3) + 2)] * sz));
+            int tx = ((offset[(e * 3)] * ss) - (es * sx));
+            int ty = ((offset[((e * 3) + 1)] * ss) - (es * sy));
+            int tz = ((offset[((e * 3) + 2)] * ss) - (es * sz));
+            int open = 1;
+            int k = body_head[s];
+            for (int i = 0; i < body_size[s]; i++) {
+              if ((k >= 0)) {
+                int a = across[((k * W) + e)];
+                if ((a < 0)) {
+                  open = 0;
+                } else {
+                  if (((source[(a / W)] >= 0) && (source[(a / W)] != s))) {
+                    open = 0;
+                  }
+                }
+                k = body_next[k];
+              }
+            }
+            if ((((near == 1) && (open == 1)) && (((tx != 0) || (ty != 0)) || (tz != 0)))) {
+              int fit = (((advance[(s * 3)] * offset[(e * 3)]) + (advance[((s * 3) + 1)] * offset[((e * 3) + 1)])) + (advance[((s * 3) + 2)] * offset[((e * 3) + 2)]));
+              if (((pick == 0) || (fit > best))) {
+                best = fit;
+                pick = (e + 1);
+                ties = 1;
+              } else {
+                if ((fit == best)) {
+                  ties = (ties + 1);
+                  if (((rnd(65513, ((body_head[s] * WAYS) + e)) % ties) == 0)) {
+                    pick = (e + 1);
+                  }
+                }
+              }
+            }
+          }
+        }
+        if ((pick > 0)) {
+          swing[s] = (d + 1);
+          going[s] = pick;
+          blocked[s] = 0;
+        }
+      }
+    }
+  }
+
+  static void rule5_claim2() {
+    for (int n = 0; n < P; n++) {
+      int best = 0;
+      int top = (-1);
+      if ((landing[n] == 0)) {
+        for (int e = 0; e < W; e++) {
+          int q = across[((n * W) + e)];
+          if ((q >= 0)) {
+            int o = (q / W);
+            int s = source[o];
+            if ((s >= 0)) {
+              if ((swing[s] > 0)) {
+                int a = across[(((o * W) + going[s]) - 1)];
+                if ((a >= 0)) {
+                  if ((((a / W) == n) && ((source[n] < 0) || (source[n] == s)))) {
+                    int c = rnd(65517, ((n * W) + e));
+                    if ((c > top)) {
+                      top = c;
+                      best = (s + 1);
+                    } else {
+                      if ((c == top)) {
+                        best = Math.max(best, (s + 1));
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      landing2[n] = best;
+    }
+  }
+
+  static void rule5_ahead2() {
+    for (int n = 0; n < P; n++) {
+      int s = source[n];
+      if ((s >= 0)) {
+        if ((swing[s] > 0)) {
+          int q = across[(((n * W) + going[s]) - 1)];
+          int free = 0;
+          if ((q >= 0)) {
+            int m = (q / W);
+            if ((((source[m] < 0) || (source[m] == s)) && (landing2[m] == (s + 1)))) {
+              free = 1;
+            }
             int nx = body_next[n];
             int nn = (-1);
             if ((nx >= 0)) {
@@ -894,7 +1146,7 @@ public class Run {
     for (int n = 0; n < P; n++) {
       int s = (landing[n] - 1);
       if ((s >= 0)) {
-        if ((blocked[s] == 0)) {
+        if (((blocked[s] == 0) && (swing[s] == 0))) {
           source[n] = s;
           there[n] = 1;
           body_next[n] = body_next_new[n];
@@ -903,6 +1155,18 @@ public class Run {
           }
         }
         landing[n] = 0;
+      }
+      int s2 = (landing2[n] - 1);
+      if ((s2 >= 0)) {
+        if (((blocked[s2] == 0) && (swing[s2] > 0))) {
+          source[n] = s2;
+          there[n] = 1;
+          body_next[n] = body_next_new[n];
+          if ((into[n] >= 0)) {
+            returning[n] = 1;
+          }
+        }
+        landing2[n] = 0;
       }
     }
   }
@@ -987,6 +1251,60 @@ public class Run {
         for (int i = 0; i < 3; i++) {
           advance[((s * 3) + i)] -= (1024 * offset[(((going[s] - 1) * 3) + i)]);
         }
+        if ((swing[s] > 0)) {
+          int d = (swing[s] - 1);
+          int e = (going[s] - 1);
+          int b = (against[s] - 1);
+          int sx = (offset[(e * 3)] - offset[(d * 3)]);
+          int sy = (offset[((e * 3) + 1)] - offset[((d * 3) + 1)]);
+          int sz = (offset[((e * 3) + 2)] - offset[((d * 3) + 2)]);
+          int ss = (((sx * sx) + (sy * sy)) + (sz * sz));
+          int es = (((offset[(e * 3)] * sx) + (offset[((e * 3) + 1)] * sy)) + (offset[((e * 3) + 2)] * sz));
+          int tx = ((offset[(e * 3)] * ss) - (es * sx));
+          int ty = ((offset[((e * 3) + 1)] * ss) - (es * sy));
+          int tz = ((offset[((e * 3) + 2)] * ss) - (es * sz));
+          int tt = (((tx * tx) + (ty * ty)) + (tz * tz));
+          int sl = Math.max(1, root((ss * 1048576)));
+          int tl = Math.max(1, root((tt * 1048576)));
+          int fb = 1024;
+          if ((moves[b] > 0)) {
+            int tot = (mass[s] + mass[b]);
+            int k = (1 + (tot / 2000000));
+            fb = ((tot > 0) ? (((mass[b] / k) * 1024) / Math.max(1, (tot / k))) : 512);
+          }
+          int rx = (((momentum[(s * 3)] * fb) / 1024) - ((momentum[(b * 3)] * (1024 - fb)) / 1024));
+          int ry = (((momentum[((s * 3) + 1)] * fb) / 1024) - ((momentum[((b * 3) + 1)] * (1024 - fb)) / 1024));
+          int rz = (((momentum[((s * 3) + 2)] * fb) / 1024) - ((momentum[((b * 3) + 2)] * (1024 - fb)) / 1024));
+          int ra = (((((rx * sx) + (ry * sy)) + (rz * sz)) * 1024) / sl);
+          int rc = (((((rx * tx) + (ry * ty)) + (rz * tz)) * 1024) / tl);
+          int rr = (2 * root((((ra * ra) / 4) + ((rc * rc) / 4))));
+          int sg = ((rc < 0) ? (-1) : 1);
+          int dx = (((((0 - ra) * sx) * 1024) / sl) + (((((sg * rr) - rc) * tx) * 1024) / tl));
+          int dy = (((((0 - ra) * sy) * 1024) / sl) + (((((sg * rr) - rc) * ty) * 1024) / tl));
+          int dz = (((((0 - ra) * sz) * 1024) / sl) + (((((sg * rr) - rc) * tz) * 1024) / tl));
+          turn_p[(s * 3)] += dx;
+          turn_p[((s * 3) + 1)] += dy;
+          turn_p[((s * 3) + 2)] += dz;
+          if ((moves[b] > 0)) {
+            turn_p[(b * 3)] -= dx;
+            turn_p[((b * 3) + 1)] -= dy;
+            turn_p[((b * 3) + 2)] -= dz;
+          }
+          int av = (((advance[(s * 3)] * sx) + (advance[((s * 3) + 1)] * sy)) + (advance[((s * 3) + 2)] * sz));
+          advance[(s * 3)] -= ((av * sx) / ss);
+          advance[((s * 3) + 1)] -= ((av * sy) / ss);
+          advance[((s * 3) + 2)] -= ((av * sz) / ss);
+        }
+      }
+    }
+  }
+
+  static void rule5_turned() {
+    for (int s = 0; s < S; s++) {
+      for (int i = 0; i < 3; i++) {
+        momentum[((s * 3) + i)] += turn_p[((s * 3) + i)];
+        was_p[((s * 3) + i)] += turn_p[((s * 3) + i)];
+        turn_p[((s * 3) + i)] = 0;
       }
     }
   }
@@ -1009,8 +1327,8 @@ public class Run {
     unpacked(unit, new String[] { "-181 2 0 1 -181 1 0 1 -181 2 0 1 181 1 -181 1 181 1 0 1 181 1 0 1 -181 1 181 1 -181 1 362 1 181 2 -362 1 181 1 0 1 181 2 0 1 181 3 -362 1 181 1 -181 1 362 1 181 1 0 1 -181 1 " });
     unpacked(offset, new String[] { "-1 2 0 1 -1 1 0 1 -1 2 0 1 1 1 -1 1 1 1 0 1 1 1 0 1 -1 1 1 1 -1 1 2 1 1 2 -2 1 1 1 0 1 1 2 0 1 1 3 -2 1 1 1 -1 1 2 1 1 1 0 1 -1 1 " });
     unpacked(bright, new String[] { "1073741824 12 " });
-    unpacked(mass, new String[] { "19968 1 " });
-    unpacked(weighs, new String[] { "19968 1 " });
+    unpacked(mass, new String[] { "5111808 1 " });
+    unpacked(weighs, new String[] { "5111808 1 " });
     unpacked(choose_polarity, new String[] { "1 1 -1 1 1 2 -1 1 1 1 -1 1 1 2 -1 1 1 2 " });
     for (; tick < ticks; tick++) {
       begin();
@@ -1029,6 +1347,10 @@ public class Run {
       rule1();
       rule1_there();
       rule1_land();
+      rule1_xland();
+      rule1_xback();
+      rule1_xdrop();
+      rule1_xclear();
       rule2();
       rule3();
       rule3_done();
@@ -1044,6 +1366,9 @@ public class Run {
       rule5_room();
       rule5_claim();
       rule5_ahead();
+      rule5_side();
+      rule5_claim2();
+      rule5_ahead2();
       rule5_step();
       rule5_land();
       rule5_lose();
@@ -1052,6 +1377,7 @@ public class Run {
       rule5_newest();
       rule5_last();
       rule5_moved();
+      rule5_turned();
     }
     int hash = 0;
     for (int v : active) hash = mixed(hash, v);

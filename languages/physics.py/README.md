@@ -23,7 +23,7 @@ Each prints the world it ends with; the same as every other language gives:
 | theory | hash | rays lit |
 |---|---|---|
 | G | 285493429 | 1480 |
-| XOR | 434397794 | 520 |
-| XOR+XOR | 2105132398 | 465 |
+| XOR | 354287513 | 637 |
+| XOR+XOR | 1911474357 | 981 |
 
-Version 0.0.1-test.5. MIT License.
+Version 0.0.1-test.6. MIT License.
